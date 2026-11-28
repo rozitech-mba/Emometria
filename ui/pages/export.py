@@ -143,8 +143,8 @@ class ExportPage(Page):
     def refresh(self):
         from ui.data.results import sources
         from ui.data.study1 import archive_size
-        srcs = {s["kind"]: s for s in sources(S.get(S.RESULTS_DIR), S.get(S.OUTPUT_DIR))}
-        runs = [s for s in sources(S.get(S.RESULTS_DIR), S.get(S.OUTPUT_DIR)) if s["kind"] == "run"]
+        srcs = {s["kind"]: s for s in sources(S.get(S.RESULTS_DIR), S.output_dir())}
+        runs = [s for s in sources(S.get(S.RESULTS_DIR), S.output_dir()) if s["kind"] == "run"]
         current = self.scope.currentData()
         self.scope.blockSignals(True)
         self.scope.clear()
@@ -176,7 +176,7 @@ class ExportPage(Page):
                 "include_cost": self.opt_cost.isChecked()}
 
     def _paths(self):
-        return dict(results_dir=S.get(S.RESULTS_DIR), runs_dir=S.get(S.OUTPUT_DIR))
+        return dict(results_dir=S.get(S.RESULTS_DIR), runs_dir=S.output_dir())
 
     def download_project(self, folder=None):
         folder = folder or self.ask_folder()

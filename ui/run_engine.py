@@ -517,7 +517,7 @@ class RunController(QObject):
     def _run_experiment(self, config):
         """1.0.0 app.py _run_experiment, with the 1.1 additions described in the module docstring."""
         log = self.bridge.message.emit
-        from study2_guard import refuse_protected_output
+        from ui.data.guard import refuse_protected_output
         refuse_protected_output(config["output_dir"])
         data_dir = Path(config["data_dir"])
         output_dir = Path(config["output_dir"]) / model_subdir(config["model"])

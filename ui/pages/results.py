@@ -115,7 +115,7 @@ class ResultsPage(Page):
 
     # ----- sources -----
     def refresh_sources(self):
-        self.sources = R.sources(S.get(S.RESULTS_DIR), S.get(S.OUTPUT_DIR))
+        self.sources = R.sources(S.get(S.RESULTS_DIR), S.output_dir())
         items = [(s["key"], s["label"], s["available"] or s["kind"] == "archive") for s in self.sources]
         self.src.set_items(items)
         if self.source_key not in [s["key"] for s in self.sources]:
@@ -464,7 +464,7 @@ class ResultsPage(Page):
                     return None
                 out_dir, fmt = Path(dlg.output_dir_edit.text()), dlg.format_combo.currentText()
         try:
-            from study2_guard import refuse_protected_output
+            from ui.data.guard import refuse_protected_output
             refuse_protected_output(out_dir)
         except Exception as e:  # noqa: BLE001
             self.dl_note.setText(str(e))

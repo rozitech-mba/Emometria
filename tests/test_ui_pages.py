@@ -143,7 +143,9 @@ def test_stored_1_0_default_falls_back_to_runs(qapp, settings_file):
     from ui.pages.setup import SetupPage
     from ui.app_state import AppState
     page = SetupPage(AppState())
-    assert S.get(S.OUTPUT_DIR) == str(APP_DIR / "runs")
+    assert S.output_dir() == str(APP_DIR / "runs")              # new runs go to runs/
+    assert S.get(S.OUTPUT_DIR) == str(APP_DIR / "results")      # the shared store is not changed
+    assert page.output_dir.text() == str(APP_DIR / "runs")
     assert "Refused" in page.output_note.text()
 
 
@@ -314,11 +316,11 @@ def test_guarded_output_folder_refused_by_the_run(window, qapp, tmp_path):
     S.set(S.OUTPUT_DIR, str(APP_DIR / "results"))   # set behind the Setup screen's back
     page = window.pages["run"]
     page.refresh_all()
-    assert "Refused" in page.why.text() and not page.start_btn.isEnabled()
+    assert page.build_config()["output_dir"] == str(APP_DIR / "runs")   # the guarded folder is never used
     # The engine refuses on its own as well (1.0.0 guard check kept).
     run = window.state.run
     cfg_ = page.build_config()
-    cfg_.update(dry_run=True)
+    cfg_.update(dry_run=True, output_dir=str(APP_DIR / "results"))
     run.start(cfg_)
     assert run.wait(10)
     qapp.processEvents()
@@ -627,3 +629,58 @@ def _qt_teardown():
     tasks._live.clear()
     gc.collect()
     app.processEvents()
+
+
+
+def test_guarded_folders_of_another_checkout_are_refused(window, qapp, tmp_path):
+    """The settings store is shared: folders of another Emometria checkout must be guarded too."""
+    from ui import settings as S
+    from ui.data import prompts as D
+    from ui.data.guard import ArchiveWriteRefused, refuse_protected_output
+    other = tmp_path / "other_checkout"
+    (other / "results" / "m").mkdir(parents=True)
+    (other / "prompts").mkdir()
+    (other / "study1_manifest.json").write_text("{}", encoding="utf-8")
+    for p in (other / "results", other / "results" / "m", other / "prompts", other / "primary_run_data" / "x"):
+        with pytest.raises(ArchiveWriteRefused):
+            refuse_protected_output(p)
+    assert refuse_protected_output(other / "runs") == (other / "runs").resolve()
+    assert D.is_archived(other / "prompts")
+    with pytest.raises(D.PromptSetError):
+        D.save_prompt(other / "prompts", "germany_uncited.txt", "changed")
+    S.set(S.OUTPUT_DIR, str(other / "results"))
+    window.state.settings_changed.emit()
+    page = window.pages["run"]
+    page.refresh_all()
+    assert S.output_dir() != str(other / "results") and S.get(S.OUTPUT_DIR) == str(other / "results")
+    assert page.build_config()["output_dir"] == S.output_dir()
+    run = window.state.run
+    cfg_ = page.build_config()
+    cfg_.update(dry_run=True, output_dir=str(other / "results"))
+    run.start(cfg_)
+    assert run.wait(10)
+    qapp.processEvents()
+    assert run.state == "error" and "Refused" in run.end_text
+    assert [p.name for p in (other / "results").iterdir()] == ["m"]
+
+
+
+def test_pasted_key_with_line_break_is_cleaned(window, qapp):
+    from ui import settings as S
+    S.set(S.API_KEY, "sk-ant-abc\ndef ")
+    assert S.api_key("anthropic") == "sk-ant-abcdef"
+    page = window.pages["setup"]
+    page.load()
+    seen = []
+    page.test_key("anthropic", check=lambda k: seen.append(k) or "works")
+    assert wait_until(qapp, lambda: page.key_tests["anthropic"].isEnabled())
+    assert seen == ["sk-ant-abcdef"]
+
+
+def test_model_field_shows_the_real_choice(window, qapp):
+    from ui import settings as S
+    S.set(S.PROVIDER, "openrouter")
+    S.set(S.OPENROUTER_MODEL, "No model selected")
+    page = window.pages["setup"]
+    page.load()
+    assert page.model_combo.currentText() == "OpenRouter: no model chosen yet"

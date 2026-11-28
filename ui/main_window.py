@@ -100,7 +100,7 @@ class MainWindow(QMainWindow):
         try:
             from ui.data.runs import results_last_change
             from ui import settings as S
-            self._results_change = results_last_change([S.path(S.OUTPUT_DIR)])
+            self._results_change = results_last_change([S.output_dir()])
         except Exception:  # noqa: BLE001 (a missing folder must never stop the rail)
             pass
         snap = self.state.snapshot(self._results_change)

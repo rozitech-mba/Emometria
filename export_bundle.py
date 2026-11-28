@@ -374,7 +374,7 @@ def known_secrets() -> list:
 def build_bundle(scope: str, out_dir, results_dir=None, runs_dir=None, prompts_dir=None, options: dict = None,
                  progress=None, secrets=(), now: datetime = None, keep_folder=None) -> Path:
     """Build the bundle zip in out_dir and return its path. Raises BundleError with a plain message."""
-    from study2_guard import ArchiveWriteRefused, refuse_protected_output
+    from ui.data.guard import ArchiveWriteRefused, refuse_protected_output
     if scope not in SCOPES:
         raise BundleError(f"Unknown scope {scope}; use one of {', '.join(SCOPES)}.")
     options = {"print_quality": True, "include_prompts": True, "include_cost": True, **(options or {})}
@@ -446,7 +446,7 @@ PARTS = {("tables", "xlsx"), ("tables", "csv"), ("charts", "png"), ("charts", "s
 def build_part(scope: str, part: str, fmt: str, out_dir, results_dir=None, runs_dir=None, progress=None,
                now: datetime = None) -> Path:
     """Write one part of the bundle (a single file, or a zip when the part has several files)."""
-    from study2_guard import ArchiveWriteRefused, refuse_protected_output
+    from ui.data.guard import ArchiveWriteRefused, refuse_protected_output
     if (part, fmt) not in PARTS:
         raise BundleError(f"Unknown part {part} in {fmt}.")
     out_dir = Path(out_dir).expanduser()

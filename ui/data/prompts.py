@@ -278,7 +278,7 @@ def missing_files(prompts_dir: Path) -> list:
 def create_prompt_set(name: str, source_dir: Path = PROMPTS_DIR, root: Path = None,
                       app_dir: Path = APP_DIR) -> Path:
     """Copy the twelve Study 1 prompt files into prompt_sets/<name>/ (a new folder, never under prompts/)."""
-    from study2_guard import ArchiveWriteRefused, refuse_protected_output
+    from ui.data.guard import ArchiveWriteRefused, refuse_protected_output
     name = (name or "").strip()
     if not _NAME.match(name):
         raise PromptSetError("Use letters, numbers, spaces, hyphens or underscores for the name (up to 60).")
@@ -302,12 +302,15 @@ def is_archived(prompts_dir: Path, app_dir: Path = APP_DIR) -> bool:
     """True when the folder is the archived prompts/ folder (or inside it): never editable."""
     p = Path(prompts_dir).resolve()
     a = (Path(app_dir) / "prompts").resolve()
-    return p == a or a in p.parents
+    if p == a or a in p.parents:
+        return True
+    from ui.data.guard import is_protected
+    return is_protected(p)   # prompts/ of any Emometria checkout
 
 
 def save_prompt(prompts_dir: Path, filename: str, text: str, app_dir: Path = APP_DIR) -> Path:
     """Save one edited prompt of a prompt set; refused for the archived prompts."""
-    from study2_guard import refuse_protected_output
+    from ui.data.guard import refuse_protected_output
     if is_archived(prompts_dir, app_dir):
         raise PromptSetError("Archived prompts are read only. Save as a new prompt set to edit.")
     target = Path(prompts_dir) / filename

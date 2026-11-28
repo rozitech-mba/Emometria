@@ -353,9 +353,9 @@ class RunPage(Page):
                        "with a known price in Setup, or tick Dry run."
             if S.ceiling() is None:
                 return "Live mode needs a spending ceiling. Set it in Setup, then come back."
-        from study2_guard import ArchiveWriteRefused, refuse_protected_output
+        from ui.data.guard import ArchiveWriteRefused, refuse_protected_output
         try:
-            refuse_protected_output(S.get(S.OUTPUT_DIR))
+            refuse_protected_output(S.output_dir())
         except ArchiveWriteRefused as e:
             return str(e)
         return ""
@@ -412,7 +412,7 @@ class RunPage(Page):
         self.t_model_line.setText(f"{'Anthropic' if provider == 'anthropic' else 'OpenRouter'}, temperature "
                                   f"{cfg.TEMPERATURE}, {cfg.MAX_TOKENS} output tokens")
         cultures, conditions = self.selection()
-        p = R.plan(S.get(S.OUTPUT_DIR), m["model"], S.get(S.DATA_DIR), cultures, conditions,
+        p = R.plan(S.output_dir(), m["model"], S.get(S.DATA_DIR), cultures, conditions,
                    self.max_items.value() or None, self.overwrite.isChecked(), self.rerun.isChecked())
         if run is not None and st["state"] != "idle":
             planned, done = st["planned"], st["done_total"]
@@ -464,14 +464,14 @@ class RunPage(Page):
                                   f"{'call' if f_ == 1 else 'calls'}")
         # Cells
         running = st.get("current") if st["state"] == "running" else None
-        rows = R.cell_matrix(S.get(S.OUTPUT_DIR), model or m["model"], S.get(S.DATA_DIR), conditions=self._matrix_conditions,
+        rows = R.cell_matrix(S.output_dir(), model or m["model"], S.get(S.DATA_DIR), conditions=self._matrix_conditions,
                              running=running, failed=st.get("failed_cells", set()))
         for row in rows:
             for cell in row["cells"]:
                 w = self.cell_widgets.get((row["key"], cell["condition"]))
                 if w is not None:
                     w.set(cell)
-        folder = R.model_folder(S.get(S.OUTPUT_DIR), model or m["model"])
+        folder = R.model_folder(S.output_dir(), model or m["model"])
         self.cells_note.setText(f"Counted from the result files in {folder}.")
         # Buttons
         why = self.blocked_reason()
@@ -497,7 +497,7 @@ class RunPage(Page):
             self.dry.setEnabled(False)
         self._render_activity()
         if run is not None:
-            self.state.latest_run_complete = R.latest_run_complete(S.get(S.OUTPUT_DIR), m["model"], S.get(S.DATA_DIR))
+            self.state.latest_run_complete = R.latest_run_complete(S.output_dir(), m["model"], S.get(S.DATA_DIR))
 
     # ----- actions -----
     def build_config(self) -> dict:
@@ -506,7 +506,7 @@ class RunPage(Page):
         return {
             "provider": m["provider"], "api_key": S.api_key(m["provider"]), "model": m["model"],
             "data_dir": str(S.get(S.DATA_DIR)), "prompts_dir": str(S.get(S.PROMPTS_DIR)),
-            "output_dir": str(S.get(S.OUTPUT_DIR)), "culture": self.context.currentData(),
+            "output_dir": S.output_dir(), "culture": self.context.currentData(),
             "condition": self.condition.currentData(), "max_items": self.max_items.value() or None,
             "dry_run": self.dry.isChecked(), "overwrite": self.overwrite.isChecked(),
             "rerun_invalid": self.rerun.isChecked(), "classification_instruction": self.instruction.toPlainText(),

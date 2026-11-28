@@ -100,11 +100,16 @@ def path(key: str) -> Path:
     return Path(str(get(key)))
 
 
+def clean_key(key) -> str:
+    """API keys never contain spaces or line breaks; a pasted key often does (an HTTP header cannot carry them)."""
+    return "".join(str(key or "").split())
+
+
 def api_key(provider: str) -> str:
-    """The stored key, or the environment variable as in 1.0.0. Never displayed."""
+    """The stored key, or the environment variable as in 1.0.0, without spaces or line breaks. Never displayed."""
     if provider == "openrouter":
-        return str(get(OPENROUTER_KEY, "") or "") or os.environ.get("OPENROUTER_API_KEY", "")
-    return str(get(API_KEY, "") or "") or os.environ.get("ANTHROPIC_API_KEY", "")
+        return clean_key(get(OPENROUTER_KEY, "")) or clean_key(os.environ.get("OPENROUTER_API_KEY", ""))
+    return clean_key(get(API_KEY, "")) or clean_key(os.environ.get("ANTHROPIC_API_KEY", ""))
 
 
 def ceiling():
@@ -123,3 +128,14 @@ def current_model() -> dict:
     if provider == "openrouter":
         return {"provider": "openrouter", "model": str(get(OPENROUTER_MODEL))}
     return {"provider": "anthropic", "model": str(get(ANTHROPIC_MODEL))}
+
+
+def output_dir() -> str:
+    """The folder for new runs: the stored one, or runs/ of this application when the stored one is guarded.
+
+    The fallback is not written back: the settings store is shared with other copies of the application
+    (for example a 1.0.0 window of another checkout), whose setting must not change behind its back.
+    """
+    from ui.data.guard import is_protected
+    stored = str(get(OUTPUT_DIR))
+    return defaults()[OUTPUT_DIR] if is_protected(stored) else stored

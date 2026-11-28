@@ -349,17 +349,17 @@ class SetupPage(Page):
 
     def _check_stored_output(self):
         """Section 10 item 1: a stored output folder that the guard refuses falls back to runs/."""
-        from study2_guard import ArchiveWriteRefused, refuse_protected_output
+        from ui.data.guard import ArchiveWriteRefused, refuse_protected_output
         stored = str(S.get(S.OUTPUT_DIR))
         try:
             refuse_protected_output(stored)
             self.output_dir.setText(stored)
             self.output_note.setVisible(False)
         except ArchiveWriteRefused as e:
-            default = S.defaults()[S.OUTPUT_DIR]
-            S.set(S.OUTPUT_DIR, default)
+            # Not written back: the settings store is shared with other copies of the application.
+            default = S.output_dir()
             self.output_dir.setText(default)
-            self.output_note.setText(f"{e} The folder for new runs was set to {default}.")
+            self.output_note.setText(f"{e} New runs of this application go to {default} until you choose a folder.")
             self.output_note.setVisible(True)
 
     def set_mode(self, mode: str):
@@ -370,7 +370,7 @@ class SetupPage(Page):
 
     def _key_edited(self, provider: str):
         key = S.OPENROUTER_KEY if provider == "openrouter" else S.API_KEY
-        S.set(key, self.key_edits[provider].text())
+        S.set(key, S.clean_key(self.key_edits[provider].text()))
         status = S.get_json(S.KEY_STATUS, {}) or {}
         status.pop(provider, None)
         S.set_json(S.KEY_STATUS, status)
@@ -386,7 +386,9 @@ class SetupPage(Page):
                 word, T.MUTED)
             icon = {"works": "check", "rejected": "alert", "unreachable": "alert"}.get(word, "info")
             w.icon.setPixmap(theme.icon_pixmap(icon, colour, 16))
-            w.text.setText(WORDS.get(word, word))
+            from ui.keycheck import LAST_DETAIL
+            detail = LAST_DETAIL.get(provider) if word in ("rejected", "unreachable") else None
+            w.text.setText(WORDS.get(word, word) + (f" ({detail})" if detail else ""))
             w.text.setStyleSheet(f"color: {colour}; background: transparent;")
             w.setAccessibleName(f"{provider} key: {WORDS.get(word, word)}")
 
@@ -395,6 +397,8 @@ class SetupPage(Page):
         if check is None:
             check = check_openrouter if provider == "openrouter" else check_anthropic
         self._key_edited(provider)            # the key is kept even if the test fails
+        from ui.keycheck import LAST_DETAIL
+        LAST_DETAIL.pop(provider, None)
         key = S.api_key(provider)
         button_ = self.key_tests[provider]
         status = self.key_status[provider]
@@ -430,9 +434,12 @@ class SetupPage(Page):
             prov = e["provider"]
             entries.append((prov, mid, f"{mid} ({'Anthropic' if prov == 'anthropic' else 'OpenRouter'})"))
         current = S.current_model()
-        if not any(p == current["provider"] and m == current["model"] for p, m, _ in entries) and \
-                current["provider"] == "openrouter" and current["model"] not in ("", "No model selected"):
-            entries.append(("openrouter", current["model"], f"{current['model']} (OpenRouter)"))
+        if not any(p == current["provider"] and m == current["model"] for p, m, _ in entries):
+            if current["provider"] == "openrouter" and current["model"] in ("", "No model selected"):
+                entries.insert(0, ("openrouter", current["model"], "OpenRouter: no model chosen yet"))
+            else:
+                entries.append((current["provider"], current["model"], f"{current['model']} "
+                                f"({'OpenRouter' if current['provider'] == 'openrouter' else 'Anthropic'})"))
         idx = 0
         for i, (p, m, text) in enumerate(entries):
             self.model_combo.addItem(text, (p, m))
@@ -495,7 +502,7 @@ class SetupPage(Page):
         self.state.settings_changed.emit()
 
     def _output_changed(self):
-        from study2_guard import ArchiveWriteRefused, refuse_protected_output
+        from ui.data.guard import ArchiveWriteRefused, refuse_protected_output
         text = self.output_dir.text().strip()
         path = Path(text) if Path(text).is_absolute() else (Path(S.defaults()[S.OUTPUT_DIR]).parent / text)
         try:
@@ -503,7 +510,7 @@ class SetupPage(Page):
         except ArchiveWriteRefused as e:
             self.output_note.setText(str(e))
             self.output_note.setVisible(True)
-            self.output_dir.setText(str(S.get(S.OUTPUT_DIR)))
+            self.output_dir.setText(S.output_dir())
             return
         self.output_note.setVisible(False)
         S.set(S.OUTPUT_DIR, str(path))

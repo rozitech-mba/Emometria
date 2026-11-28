@@ -14,7 +14,7 @@ from ui.widgets.base import Card, button, card_header, label
 
 def guarded_path(path) -> Path:
     """Refuse a download into a Study 1 archive folder or prompts/ (the archive guard)."""
-    from study2_guard import refuse_protected_output
+    from ui.data.guard import refuse_protected_output
     refuse_protected_output(Path(path).parent)
     return Path(path)
 
