@@ -1,0 +1,1 @@
+Inference criteria: an interval that excludes zero is reported as such; for the primary family the Bonferroni-adjusted p-value and the family-adjusted interval are reported next to the unadjusted ones. A non-significant contrast is never reported as evidence of no effect.

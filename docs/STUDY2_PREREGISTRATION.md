@@ -17,7 +17,7 @@ Study 2 is a separate, fresh experiment. Every confirmatory contrast is computed
 ## 3. Disclosures
 
 - The Study 1 results are known to the investigator (manuscript version 2.9, 23 October 2026), including the per-context results for Germany and Mexico.
-- An operational pilot was run before this registration on 20 synthetic scenarios (not CuLEmo rows), context Germany, all conditions, six models, to test request construction, parsing, provenance, retries, reasoning-token behaviour and cost. Pilot records are ineligible for analysis and were not used to choose wording. Pilot report: docs/CHECKPOINT_2_REPORT.md.
+- An operational pilot was run before this registration on 20 synthetic scenarios (not CuLEmo rows), context Germany, all conditions, six models (four kept), to test request construction, parsing, provenance, retries, reasoning-token behaviour and cost. Pilot records are ineligible for analysis and were not used to choose wording. Pilot report: docs/CHECKPOINT_2_REPORT.md.
 - The sentence partition was proposed by an automatic detector and the development agent and decided by the investigator at Checkpoint 1 (two units changed from the proposal). Two blind codings were made before the decision: one by a model-assisted advisor on its own segmentation of 221 units, before any proposal existed; one by Codex from the unit list, under the definitions of protocol version 1.1. The line of protocol Section 3.2 was fixed afterwards, at Checkpoint 1. Agreement at the level wrapper, content, cue on the 221 sentence units, quoted from docs/review/PARTITION_AGREEMENT.md:
 
 | pair | units compared | percent agreement | Cohen's kappa |
@@ -69,9 +69,11 @@ Models, roles and decoding (protocol Sections 3.5 and 3.6; frozen 28 November 20
 | role | model | path | sampling | output limit | reasoning | API version |
 |---|---|---|---|---|---|---|
 | confirmatory | claude-sonnet-4-6 | Anthropic API | temperature 0 | 16 | thinking parameter omitted | 2023-06-01 |
-| confirmatory | {{GEMINI_CONFIRMATORY}} | OpenRouter | temperature 0 | {{GEMINI_LIMIT}} | {{GEMINI_REASONING}} | |
+| confirmatory | google/gemini-4-neon | OpenRouter | temperature 0 | 512 | effort low; reasoning cannot be disabled on Gemini 4, reasoning tokens are billed and recorded per call | |
 | continuity | anthropic/claude-opus-4.6 | OpenRouter | temperature 0 | 16 | not sent | |
-| generalisation | {{GENERALISATION_MODELS_AFTER_PILOT}} | | provider default, no sampling parameter sent | 16 | switched off by the documented setting | |
+| generalisation | claude-sonnet-5-5 | Anthropic API | provider default, no sampling parameter sent | 16 | thinking off ({type: between_tools}) | as sent by the pinned SDK (2026-10-21) |
+
+Pilot outcome under the rules fixed before the pilot (docs/STUDY2_FREEZE.md): reasoning cannot be disabled on Gemini 4 (HTTP 400), so neither Gemini 4 Neon nor its reserve Hydrogen met the zero-reasoning test, and Neon runs at the smallest documented level (low) with the output limit raised to 512 tokens, the first rung of a probe ladder (64 to 4,096) at which every probe call returned a label. The two confirmatory models are therefore not identically configured: Claude Sonnet 4.6 runs without reasoning and a 16-token limit, Gemini 4 Neon with low reasoning (mean 189 billed output tokens per pilot call) and a 512-token limit. The planned second generalisation model, openai/gpt-6.2-sol, was dropped and not replaced because its reasoning cannot be disabled (protocol 1.2 Section 3.5).
 
 Two decoding regimes, and why. Temperature 0 is the registered decoding of the primary family: it keeps decoding deterministic and links Study 2 to Study 1 like for like. On 28 November 2026 the newest models of two provider families no longer accept a temperature setting (Anthropic models from Claude 4.7 on; every current OpenAI text model on the provider path used here). They run as generalisation models at the provider default, with no sampling parameter sent, and are reported as secondary; they never enter the primary family, so two decoding regimes are never mixed in one inferential family. The continuity model is the Study 1 model of the manuscript's Claude copy, with the Study 1 decoding.
 
@@ -83,11 +85,11 @@ Execution: calls are interleaved by item; for each item, all conditions are issu
 
 Existing data: the CuLEmo benchmark items (Belay et al., 2025) as archived for Study 1, 400 English rows per context, identity fixed by study1_manifest.json. Model responses do not exist before the research run.
 
-Volume: 15,200 calls in replicate 1 and 8,000 in replicate 2 per confirmatory or generalisation model; 15,200 calls for the continuity model.
+Volume: 15,200 calls in replicate 1 and 8,000 in replicate 2 per confirmatory or generalisation model (three models); 15,200 calls for the continuity model; 84,800 calls in total.
 
 Sample size rationale: fixed by the benchmark (400 rows per context). The sensitivity analysis (analysis_study2/SENSITIVITY.md) shows that per cell the design detects paired accuracy differences of about 5.3 to 9.1 percentage points with 80 percent power at alpha 0.05 / 4, for discordance between 0.10 and 0.30.
 
-Stopping rule: every cell is run to completion once; no cell is re-run to rescue a result. Runs pause, and resume only through the manifest-verified path, on 5 consecutive transport failures, more than 10 percent invalid responses in the first 50 items of a cell, running cost at 90 percent of the model's ceiling, or a provider model string that differs from the requested identifier. Budget: 400 USD in total; per-model ceilings {{PER_MODEL_CEILINGS}}. A cell that cannot be completed is reported as incomplete.
+Stopping rule: every cell is run to completion once; no cell is re-run to rescue a result. Runs pause, and resume only through the manifest-verified path, on 5 consecutive transport failures, more than 10 percent invalid responses in the first 50 items of a cell, running cost at 90 percent of the model's ceiling, or a provider model string that differs from the requested identifier. Budget: 400 USD in total; per-model ceilings as confirmed in the PI's CP2 reply: {{PER_MODEL_CEILINGS_CONFIRMED}} (proposed at CP2 from measured pilot usage: claude-sonnet-4-6 36.89, google/gemini-4-neon 142.15, anthropic/claude-opus-4.6 73.69, claude-sonnet-5-5 20.24 USD; sum 272.97 USD). A cell that cannot be completed is reported as incomplete.
 
 ## 7. Variables
 
@@ -113,7 +115,7 @@ Missing data: transport failures are retried (three attempts, then one end-of-ce
 
 ## 9. Deviations and versions
 
-Code identity: Emometria 1.1.0-rc2 at tag v1.1.0-rc2, commit `b0910233d668f2d2cce4fbd9062e1d6b558f3a3f` (1.1.0-rc1, commit `b99cc7ec4b898e682be0933334ea8dee153e6c38`, differed only in the pilot cost rule; docs/DEVIATIONS.md). Any code change after the freeze produces a new release candidate with its own hash; affected cells are re-run in full and the change is recorded in docs/DEVIATIONS.md with its timestamp and reason. Prompt wording does not change after the freeze. Results are reported whatever they show.
+Code identity: Emometria 1.1.0-rc4 at tag v1.1.0-rc4, commit `8e98aa20cc802a881d58b44c111c68f607cd93d7`. Earlier release candidates before registration: 1.1.0-rc1 (commit `b99cc7ec4b898e682be0933334ea8dee153e6c38`), 1.1.0-rc2 (commit `b0910233d668f2d2cce4fbd9062e1d6b558f3a3f`) and 1.1.0-rc3 (commit `6aa64905f81097808621d2cecb29ad46ed536163`); the changes are recorded in docs/DEVIATIONS.md (pilot cost rule; application of the pilot rules; pilot reporting tool without runtime change).
 
 ## 10. What Study 2 will not claim
 

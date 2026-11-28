@@ -1,0 +1,3 @@
+Execution: calls are interleaved by item; for each item, all conditions are issued in an order shuffled with a seed derived from sha256 of `study_id|model_id|context|replicate`, recorded in the run manifest. Stage 1: the confirmatory pair; stage 2, after stage 1: the continuity and generalisation models.
+
+Replicates: replicate 1 of every condition is the primary data. Replicate 2 of S2-B, S2-X, S2-L and S2-XL in the five cue contexts feeds the stability analysis only (confirmatory and generalisation models). Replicates are never pooled as additional items. The continuity model runs replicate 1 only.

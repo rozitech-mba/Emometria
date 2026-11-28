@@ -1,0 +1,1 @@
+Before the investigator decided the sentence partition, two independent codings were made blind to the automatic proposal and to each other (Section 3 of the description; docs/review/PARTITION_AGREEMENT.md).

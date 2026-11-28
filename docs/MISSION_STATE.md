@@ -1,13 +1,14 @@
 # Mission state
-Phase: 2a
-Last completed task: CP1 reply applied (steps 1 to 8): protocol 1.2, partition approved and built, agreement, Codex findings 1 to 17, model set, pinned dependencies, freeze v1.1.0-rc1
-Next step: run the pilot (docs/STUDY2_RUNBOOK.md section 5, six models, --budget-ceiling 5), apply the replacement and drop rules of docs/STUDY2_FREEZE.md, write the OSF packet and docs/CHECKPOINT_2_REPORT.md, stop at CP2
+Phase: CP2
+Last completed task: 2a pilot (six models, four kept; Gemini 4 Neon at effort low, limit 512; Hydrogen and gpt-6.2-sol dropped), rc2 to rc4, OSF packet, docs/CHECKPOINT_2_REPORT.md
+Next step: wait for the PI's CP2 reply (pilot accepted, per-model ceilings confirmed, OSF URL, DOI, timestamp); record the ceilings and the registration in docs/STUDY2_PREREGISTRATION.md and docs/STUDY2_FREEZE.md only (the ceilings are passed with --budget-ceiling; study2_config.py stays frozen); commit 'Record OSF registration'; start stage 1 of S2-2026 (docs/STUDY2_RUNBOOK.md section 6)
 MAIN_CHECKOUT: /Users/eryndai/Documents/07_MBA_Dissertation/Emometria_releases/emometria-release
-Code tag: v1.1.0-rc1
+Code tag: v1.1.0-rc4
 Blockers:
 - none for the pilot. For CP3: the public repository is empty, so the local history (main, study2) must be pushed unchanged for the registered commit to belong to the public history (docs/GIT_RECONCILIATION.md).
 Repository facts:
 - origin = https://github.com/rozitech-mba/emometria (empty on 2026-11-28; nothing pushed).
+- Pilot records: study2_runs/S2-PILOT/ (gitignored); runs used for CP2: run-20261128-rc2-claude-sonnet-4-6, run-20261128-rc2-anthropic--claude-opus-4.6, run-20261128-rc2-claude-sonnet-5-5, run-20261128-rc3-google--gemini-4-neon; probe output_limit_probe_google--gemini-4-neon.json. Pilot spend 1.62 USD.
 - Single-window mode (PI instruction, accepted at CP1): no worktrees; W1, W2, W3 and the integration ran in the main checkout on branch study2. Branches study2-prompts and study2-analysis were not created, so no merges were needed.
 - Not a git repository on arrival (see Blockers). Initialised 28 November 2026 with git 2.54.0.
 - docs/ existed with ARCHITECTURE.md, EXPERIMENTAL_DESIGN.md, OPEN_SOURCE_RELEASE_CHECKLIST.md, RESULTS_OVERVIEW.md; the mission files were already in docs/ (no doc/ folder). The PI replaced them during Phase 1 with protocol 1.1 (sha256 83d9b674...8360957, verified), mission version 2 and launch version 2.

@@ -1,0 +1,5 @@
+Code identity: Emometria 1.1.0-rc4 at tag v1.1.0-rc4, commit `8e98aa20cc802a881d58b44c111c68f607cd93d7`. Earlier release candidates before registration: 1.1.0-rc1 (commit `b99cc7ec4b898e682be0933334ea8dee153e6c38`), 1.1.0-rc2 (commit `b0910233d668f2d2cce4fbd9062e1d6b558f3a3f`) and 1.1.0-rc3 (commit `6aa64905f81097808621d2cecb29ad46ed536163`); the changes are recorded in docs/DEVIATIONS.md (pilot cost rule; application of the pilot rules; pilot reporting tool without runtime change).
+
+No claim about the model's internal mechanism; no claim about cultural understanding as a construct; no generalisation to untested contexts, prompts or models; no description of benchmark subsets as representative populations; no claim that the absence of detected cues proves the absence of leakage; no claim that the mismatched-content control isolates cultural knowledge completely (it holds the wrapper and the amount of exposition comparable, and the visible mismatch between country and content is part of that condition).
+
+Protocol: docs/STUDY2_PROTOCOL.md version 1.2 (sha256 96b95800f4a455c69d219f308626365ea881c262bc601071ded35c21b654e9df).
