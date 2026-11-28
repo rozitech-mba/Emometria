@@ -207,8 +207,9 @@ def live_ok(monkeypatch, synthetic_prompts, tmp_path):
     freeze = tmp_path / "STUDY2_FREEZE.md"
     freeze.write_text("# Freeze\n\n- Code tag: v1.1.0-rc1\n", encoding="utf-8")
     monkeypatch.setattr(rs, "git_tag_commit", lambda tag, root=None: "abc123")
-    monkeypatch.setattr(rs, "git_head", lambda root=None: "abc123")
-    monkeypatch.setattr(rs, "code_files_modified", lambda root=None: [])
+    monkeypatch.setattr(rs, "git_head", lambda root=None: "def456")
+    monkeypatch.setattr(rs, "git_is_ancestor", lambda a, d, root=None: a == "abc123")
+    monkeypatch.setattr(rs, "code_files_changed_since", lambda c, root=None: [])
     monkeypatch.setitem(s2cfg.MODELS, TEST_MODEL, {"provider": "openrouter",
                                                    "decoding": {"temperature": 0, "max_tokens": 16}})
     return {"freeze": freeze, "env": {"OPENROUTER_API_KEY": FAKE_KEY}}
@@ -239,10 +240,25 @@ def test_live_refuses_missing_freeze(tmp_path, synthetic_prompts, synthetic_data
 
 
 def test_live_refuses_mismatched_tag(tmp_path, synthetic_prompts, synthetic_data, live_ok, monkeypatch):
-    monkeypatch.setattr(rs, "git_head", lambda root=None: "def456")
+    monkeypatch.setattr(rs, "git_is_ancestor", lambda a, d, root=None: False)
     args = live_args(tmp_path, synthetic_prompts, synthetic_data)
     problems = rs.live_problems(args, freeze_file=live_ok["freeze"], env=live_ok["env"])
-    assert any("does not point at the current commit" in p for p in problems)
+    assert any("is not part of the current history" in p for p in problems)
+
+
+def test_live_refuses_code_changed_since_the_tag(tmp_path, synthetic_prompts, synthetic_data, live_ok, monkeypatch):
+    monkeypatch.setattr(rs, "code_files_changed_since", lambda c, root=None: ["run_study2.py"])
+    args = live_args(tmp_path, synthetic_prompts, synthetic_data)
+    problems = rs.live_problems(args, freeze_file=live_ok["freeze"], env=live_ok["env"])
+    assert any("differ from the freeze tag" in p and "run_study2.py" in p for p in problems)
+
+
+def test_code_path_filter_and_real_git_helpers():
+    assert rs._is_code_path("run_study2.py") and rs._is_code_path("prompts/study2/germany_s2x.txt")
+    assert rs._is_code_path("requirements.lock") and not rs._is_code_path("docs/CHECKPOINT_2_REPORT.md")
+    head = rs.git_head(REPO_ROOT)
+    assert rs.git_is_ancestor(head, head, REPO_ROOT)
+    assert not rs.git_is_ancestor("0" * 40, head, REPO_ROOT)
 
 
 def test_live_refuses_missing_key_and_unapproved_file(tmp_path, synthetic_prompts, synthetic_data, live_ok):

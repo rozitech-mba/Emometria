@@ -161,6 +161,30 @@ def code_files_modified(repo_root: Path = REPO_ROOT) -> list:
             or p == "requirements.txt"]
 
 
+def _is_code_path(p: str) -> bool:
+    return (p.endswith(".py") or p.startswith(("prompts/", "data/"))
+            or p in ("requirements.txt", "requirements.lock"))
+
+
+def code_files_changed_since(commit: str, repo_root: Path = REPO_ROOT) -> list:
+    """Code, prompt, data and requirements files that differ between a commit and the working tree
+    (committed or not). Documentation commits after the freeze tag are allowed; code changes are not."""
+    try:
+        out = subprocess.run(["git", "diff", "--name-only", commit], cwd=repo_root,
+                             capture_output=True, text=True, check=True).stdout.split()
+    except Exception:
+        return ["(git diff failed)"]
+    return [p for p in out if _is_code_path(p)]
+
+
+def git_is_ancestor(ancestor: str, descendant: str, repo_root: Path = REPO_ROOT) -> bool:
+    if not ancestor or not descendant:
+        return False
+    r = subprocess.run(["git", "merge-base", "--is-ancestor", ancestor, descendant], cwd=repo_root,
+                       capture_output=True, text=True)
+    return r.returncode == 0
+
+
 def git_tag_commit(tag: str, repo_root: Path = REPO_ROOT):
     try:
         return subprocess.run(["git", "rev-parse", f"{tag}^{{commit}}"], cwd=repo_root,
@@ -393,13 +417,14 @@ def live_problems(args, repo_root: Path = REPO_ROOT, freeze_file: Path = FREEZE_
         else:
             tag_commit = git_tag_commit(tag, repo_root)
             head = git_head(repo_root)
-            if tag_commit is None or tag_commit != head:
-                problems.append(f"The freeze tag {tag} does not point at the current commit "
+            if tag_commit is None or not git_is_ancestor(tag_commit, head, repo_root):
+                problems.append(f"The freeze tag {tag} is not part of the current history "
                                 f"({(head or 'unknown')[:12]}); check out the frozen code.")
-            modified = code_files_modified(repo_root)
-            if modified:
-                problems.append("Code, prompt or data files differ from the frozen commit: "
-                                + ", ".join(modified))
+            else:
+                changed = code_files_changed_since(tag_commit, repo_root)
+                if changed:
+                    problems.append(f"Code, prompt, data or requirements files differ from the freeze tag {tag}: "
+                                    + ", ".join(changed))
     model_cfg = s2cfg.MODELS.get(args.model)
     if model_cfg is None:
         problems.append(f"Model {args.model} is not in study2_config.MODELS (filled at Checkpoint 1).")

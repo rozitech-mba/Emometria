@@ -282,7 +282,99 @@ def build() -> str:
     return "\n".join(L) + "\n"
 
 
-def main() -> int:
+DRY_BUILT = REPO_ROOT / "study2_runs/_dryrun/S2-2026/run-20261128-built/run_manifest.json"
+DRY_BUILT_PILOT = REPO_ROOT / "study2_runs/_dryrun/S2-PILOT/run-20261128-built/run_manifest.json"
+COUNTS_DIR = REPO_ROOT / "study2_runs/_dryrun/token_counts"
+FINAL_OUT = REPO_ROOT / "docs" / "STUDY2_COST_ESTIMATE.md"
+MIN_CACHE = {"claude-sonnet-4-6": 1024, "claude-sonnet-5-5": 512}
+
+
+def final_cells(model_id: str, cfg: dict, scope: str) -> tuple:
+    """Per-cell calls, input tokens and system tokens for one model; returns (cells, token source)."""
+    built = cells(DRY_BUILT if scope != "pilot" else DRY_BUILT_PILOT)
+    counts_path = COUNTS_DIR / f"{model_id.replace('/', '--').replace(':', '-')}.json"
+    if cfg["provider"] == "anthropic" and counts_path.is_file():
+        counted = json.loads(counts_path.read_text(encoding="utf-8"))["counts"]
+        out = {}
+        for (culture, code), c in built.items():
+            key = f"{'german' if scope == 'pilot' else culture}|{code}"
+            mean = counted[key]["input_tokens_mean"]
+            ratio = mean / (c["tokens"] / c["calls"])
+            out[(culture, code)] = {"calls": c["calls"], "tokens": mean * c["calls"],
+                                    "system_tokens": c["system_tokens"] * ratio}
+        source = "Anthropic count_tokens on the built prompts (10 items per cell; pilot: German means)"
+    else:
+        out = built
+        source = "characters / 4 on the built prompts (estimate; the pilot measures)"
+    if scope == "rep2":
+        out = {k: v for k, v in out.items() if k[0] in CUE_CONTEXTS and k[1] in REP2_CODES}
+    return out, source
+
+
+def build_final() -> tuple:
+    import study2_config as s2cfg
+    lines = ["# Study 2 cost estimate for the final model set (before the pilot)", "",
+             "Model set, roles and decoding as decided at CP1 (docs/CP1_REPLY.md Section 5; study2_config.MODELS). "
+             "Prompts: the build from the approved decisions file (prompts/study2/). Token counts: Anthropic "
+             "count_tokens (free) for the two Anthropic SDK models; characters / 4 for the OpenRouter models. "
+             f"Output: {EXPECTED_OUTPUT_TOKENS} tokens per call expected, 16 at the limit; no reasoning tokens assumed "
+             f"(the pilot measures them). Every figure includes a {RETRY_MARGIN:.0%} retry margin. Caching: Anthropic "
+             "SDK models only, one 5-minute write per cell and reads afterwards where the system prompt reaches the "
+             "model's minimum cacheable length (lower bound). The pilot replaces these figures with measured ones; "
+             "per-model ceilings are proposed at CP2.", "",
+             "| model | role | scope | calls | input tokens | no caching, expected | no caching, at limit | caching, expected | token source |",
+             "|---|---|---|---|---|---|---|---|---|"]
+    per_call, totals = {}, {}
+    for mid, cfg in s2cfg.MODELS.items():
+        scopes = ["pilot", "rep1"] + ([] if cfg["role"] == "continuity" else ["rep2"])
+        p = cfg["prices_usd_per_m"]
+        for scope in scopes:
+            cm, source = final_cells(mid, cfg, scope)
+            n = sum(c["calls"] for c in cm.values())
+            tok = sum(c["tokens"] for c in cm.values())
+            e = cost(cm, p, EXPECTED_OUTPUT_TOKENS)
+            a = cost(cm, p, 16)
+            cc = cost(cm, p, EXPECTED_OUTPUT_TOKENS, caching=True, min_cache=MIN_CACHE.get(mid)) if mid in MIN_CACHE else None
+            t = totals.setdefault(mid, {"role": cfg["role"], "expected": 0.0, "limit": 0.0, "caching": 0.0})
+            t["expected"] += e
+            t["limit"] += a
+            t["caching"] += cc if cc is not None else e
+            if scope == "pilot":
+                per_call[mid] = e / (1 + RETRY_MARGIN) / n
+            lines.append(f"| `{mid}` | {cfg['role']} | {scope} | {n:,} | {tok:,.0f} | {e:,.2f} | {a:,.2f} | "
+                         f"{f'{cc:,.2f}' if cc is not None else 'n/a'} | {source} |")
+    lines += ["", "| model | role | total, expected | total, at limit | total with caching where possible | "
+              "estimated cost per pilot call (no caching, expected) |", "|---|---|---|---|---|---|"]
+    for mid, t in totals.items():
+        lines.append(f"| `{mid}` | {t['role']} | {t['expected']:,.2f} | {t['limit']:,.2f} | {t['caching']:,.2f} | "
+                     f"{per_call[mid]:.6f} |")
+    by_role = {}
+    for mid, t in totals.items():
+        if s2cfg.MODELS[mid].get("reserve_for"):
+            continue
+        by_role[t["role"]] = by_role.get(t["role"], 0.0) + t["expected"]
+    reserve = [m for m in totals if s2cfg.MODELS[m].get("reserve_for")]
+    orouter = sum(t["expected"] for m, t in totals.items() if s2cfg.MODELS[m]["provider"] == "openrouter"
+                  and not s2cfg.MODELS[m].get("reserve_for"))
+    lines += ["", "Expected cost by role (no caching; the reserve "
+              f"{', '.join(reserve)} counted only for its pilot, which is in its row above): "
+              + "; ".join(f"{r} {v:,.2f} USD" for r, v in by_role.items())
+              + f"; all roles {sum(by_role.values()):,.2f} USD against the ceiling of {s2cfg.TOTAL_CEILING_USD:.0f} USD.",
+              "", f"OpenRouter share (expected, without the reserve): {orouter:,.2f} USD. The OpenRouter key reports a "
+              "limit of 250 USD of its own (checked on 28 November 2026 with the free key endpoint).", ""]
+    return "\n".join(lines) + "\n", per_call
+
+
+def main(argv=None) -> int:
+    if argv is None:
+        argv = sys.argv[1:]
+    if "--final" in argv:
+        text, per_call = build_final()
+        FINAL_OUT.write_text(text, encoding="utf-8")
+        print(f"Wrote {FINAL_OUT}")
+        for m, v in per_call.items():
+            print(f"  {m}: estimated cost per pilot call {v:.6f} USD")
+        return 0
     OUT.write_text(build(), encoding="utf-8")
     print(f"Wrote {OUT}")
     return 0

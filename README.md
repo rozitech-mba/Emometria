@@ -117,7 +117,7 @@ This sends one item to Claude Opus 4.6 under condition C3 and writes the result 
 
 ## Installation
 
-Requires Python 3.10 or newer.
+Requires Python 3.10 or newer. `requirements.txt` pins the direct dependencies; `requirements.lock` records the full environment used for Study 2.
 
 ```bash
 python -m venv .venv
@@ -166,9 +166,9 @@ To inspect the project without running any model calls, browse the included arte
 python generate_dummy_results.py
 ```
 
-## Study 2 (Emometria 1.1.0-dev, in development)
+## Study 2 (Emometria 1.1.0, in development)
 
-Study 2 separates the components of the Study 1 cultural prompt (cultural exposition and label cues) under one fixed wrapper and one fixed message role. The design is fixed in [docs/STUDY2_PROTOCOL.md](docs/STUDY2_PROTOCOL.md) (version 1.1); the build state is in [docs/MISSION_STATE.md](docs/MISSION_STATE.md). No Study 2 data exist yet.
+Study 2 separates the components of the Study 1 cultural prompt (cultural exposition and label cues) under one fixed wrapper and one fixed message role. The design is fixed in [docs/STUDY2_PROTOCOL.md](docs/STUDY2_PROTOCOL.md) (version 1.2); the frozen settings are in `docs/STUDY2_FREEZE.md`; the build state is in [docs/MISSION_STATE.md](docs/MISSION_STATE.md).
 
 Conditions, all in the system message, with the Study 1 condition 3 user message:
 
@@ -176,19 +176,21 @@ Conditions, all in the system message, with the Study 1 condition 3 user message
 |---|---|
 | s2a | wrapper without country identification (anchor) |
 | s2b | wrapper with country identification (matched base) |
-| s2x | wrapper, bridge, cultural content without cues |
-| s2l | wrapper, bridge, label cues without content |
-| s2xl | wrapper, bridge, content and cues |
-| s2m | the target's wrapper with another context's content (fixed rotation; five cue contexts) |
+| s2x | wrapper, bridges, cultural content without cues |
+| s2l | wrapper, bridges, label cues without content |
+| s2xl | wrapper, bridges, content and cues |
+| s2m | the target's wrapper and bridges with another context's content (fixed rotation; five cue contexts) |
 | s2h | the Study 1 uncited profile, byte for byte |
+
+Models and roles. Confirmatory models (temperature 0) carry the primary family; generalisation models (current models that no longer accept a temperature setting, run at the provider default) and a continuity model (a Study 1 model with the Study 1 decoding) are secondary and are never merged with the primary family. The model set is in `study2_config.py`.
 
 Modes. `run_study2.py` runs offline by default: it constructs no provider client, makes no network call and writes dry-run records only under `study2_runs/_dryrun/`. Live mode is paid and refuses to start without `--confirm-live`, `--confirm-study <study id>`, an approved `prompts/study2/decisions.yaml`, the freeze file with a tag at the current commit, keys in `.env` and `--budget-ceiling`. Every command is in [docs/STUDY2_RUNBOOK.md](docs/STUDY2_RUNBOOK.md).
 
-Provenance. Each record stores the redacted request, the raw response text before parsing, provider identifiers, usage as returned, timestamps, latency, retries, decoding, prompt, data and code hashes; fields a provider does not supply are null and listed in `missing_fields`. Each run has a manifest, an event log and a progress table.
+Provenance. Each record stores the redacted request, the raw response text before parsing, provider identifiers, usage as returned (including reasoning tokens where the provider reports them), timestamps, latency, retries, decoding, prompt, data and code hashes; fields a provider does not supply are null and listed in `missing_fields`. Each run has a manifest, an event log and a progress table.
 
-Prompt audit. `prompt_audit.py` splits the profiles into sentence units and proposes tags (wrapper, content, three cue classes, mixed). It is a candidate finder for human review and does not prove the absence of leakage; the PI decides every sentence. See [docs/STUDY2_PROMPTS.md](docs/STUDY2_PROMPTS.md).
+Partition. `prompt_audit.py` splits the profiles into sentence units and proposes tags; it is a candidate finder and does not prove the absence of leakage. The PI decided every unit; the decisions, the boundary sentences, the cue dose and the agreement of two blind codings are in `prompts/study2/` and `docs/review/`. See [docs/STUDY2_PROMPTS.md](docs/STUDY2_PROMPTS.md).
 
-Analysis. `study2_analysis.py`, `study2_report.py`, `study2_sensitivity.py` and `study2_figures.py` run offline; see [docs/STUDY2_ANALYSIS.md](docs/STUDY2_ANALYSIS.md).
+Analysis. `study2_analysis.py`, `study2_report.py`, `study2_sensitivity.py` and `study2_figures.py` run offline on `tools/study1_reference.py`; see [docs/STUDY2_ANALYSIS.md](docs/STUDY2_ANALYSIS.md).
 
 Study 1 identity. `study1_manifest.json` holds the sha256 of the 72 archived result files, the 12 Study 1 prompt files, the six data files and the protocol. `python study2_guard.py verify` checks the tree against it; `run_experiment.py`, the GUI and the Study 2 runner refuse output folders inside the archive or `prompts/`.
 

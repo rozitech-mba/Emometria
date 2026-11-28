@@ -25,7 +25,8 @@ from dotenv import load_dotenv
 import study2_config as s2cfg
 import study2_providers as providers
 from run_experiment import CULTURES, model_subdir, read_json
-from run_study2 import DEFAULT_PROMPTS_DIR, DEFAULT_RUNS_ROOT, REPO_ROOT, load_prompt, user_message_for, utc_now
+from run_study2 import (DEFAULT_PROMPTS_DIR, DEFAULT_RUNS_ROOT, REPO_ROOT, built_conditions, load_prompt,
+                        user_message_for, utc_now)
 
 
 def count(client, model: str, contexts, codes, prompts_dir: Path, data_dir: Path, sample: int) -> dict:
@@ -33,7 +34,8 @@ def count(client, model: str, contexts, codes, prompts_dir: Path, data_dir: Path
            "created_utc": utc_now(), "counts": {}}
     for culture in contexts:
         items = read_json(Path(data_dir) / CULTURES[culture]["file"])[:sample]
-        for code in codes:
+        built = built_conditions(prompts_dir, culture)
+        for code in [c for c in codes if built is None or c in built]:
             system, prompt_sha = load_prompt(prompts_dir, culture, code)
             values = []
             for item in items:
@@ -55,7 +57,7 @@ def count(client, model: str, contexts, codes, prompts_dir: Path, data_dir: Path
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description="Count Study 2 input tokens (Anthropic, free endpoint)")
     p.add_argument("--model", required=True)
-    p.add_argument("--contexts", nargs="+", choices=list(s2cfg.CONTEXT_ORDER), default=["german"])
+    p.add_argument("--contexts", nargs="+", choices=list(s2cfg.CONTEXT_ORDER), default=list(s2cfg.CONTEXT_ORDER))
     p.add_argument("--conditions", nargs="+", choices=list(s2cfg.CONDITION_CODES),
                    default=list(s2cfg.CONDITION_CODES))
     p.add_argument("--prompts-dir", default=str(DEFAULT_PROMPTS_DIR))

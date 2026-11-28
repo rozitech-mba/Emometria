@@ -63,13 +63,71 @@ PILOT_COST_PER_CALL_RATIO = 1.5
 # Offline token estimate for providers without a free counter: characters / 4.
 CHARS_PER_TOKEN_ESTIMATE = 4
 
-# Per-model table, keyed by the provider model id. Filled at Checkpoint 1.
-# Schema of one entry:
-#   "provider": "anthropic" | "openrouter",
-#   "decoding": {"temperature": 0, "max_tokens": <int>, "extra": {<provider body fields>},
-#                "anthropic_version": "2023-06-01"},   # optional, Anthropic only; temperature None omits it
-#   "prices_usd_per_m": {"input": f, "output": f, "cache_write": f, "cache_read": f},
-#   "estimated_cost_per_call_usd": f or None,   # from the CP1 cost table, for the pilot stop rule
-#   "role": "primary" | "continuity",
-#   "notes": "<reasoning control, output-limit semantics>",
-MODELS: dict = {}
+# Per-model table, keyed by the provider model id (CP1 reply Section 5; protocol 1.2 Sections 3.5, 3.6).
+# Frozen in docs/STUDY2_FREEZE.md at tag v1.1.0-rc1 and never changed during a run.
+#   "provider": "anthropic" | "openrouter"
+#   "role": "confirmatory" | "generalisation" | "continuity"
+#   "decoding": {"temperature": 0 or None (None = provider default, no sampling parameter sent),
+#                "max_tokens": <int>, "extra": {<provider body fields>}, "anthropic_version": <header> (optional)}
+#   "prices_usd_per_m": {"input", "output", "cache_write", "cache_read"}, list prices, source in "price_source"
+#   "estimated_cost_per_call_usd": from the CP1 cost table (pilot stop rule: 1.5 x)
+#   "budget_ceiling_usd": set at CP2 (measured expected cost x 1.15), None before
+#   "reserve_for": the model a reserve replaces under the rule in STUDY2_FREEZE.md
+OPENROUTER_PRICES = "OpenRouter public model list, 28 November 2026 (docs/gate_b/openrouter_models_2026-11-28.json)"
+ANTHROPIC_PRICES = "Claude API model reference (cached 3 November 2026); cache write = 1.25 x input (5-minute TTL)"
+
+MODELS: dict = {
+    "claude-sonnet-4-6": {
+        "provider": "anthropic", "role": "confirmatory",
+        "decoding": {"temperature": 0, "max_tokens": 16, "extra": {}, "anthropic_version": "2023-06-01"},
+        "prices_usd_per_m": {"input": 3.00, "output": 15.00, "cache_write": 3.75, "cache_read": 0.30},
+        "price_source": ANTHROPIC_PRICES,
+        "notes": "thinking parameter omitted (thinking off); temperature 0 needs anthropic-version 2023-06-01",
+        "estimated_cost_per_call_usd": 0.002262, "budget_ceiling_usd": None,
+    },
+    "google/gemini-4-neon": {
+        "provider": "openrouter", "role": "confirmatory",
+        "decoding": {"temperature": 0, "max_tokens": 16, "extra": {"reasoning": {"effort": "none"}}},
+        "prices_usd_per_m": {"input": 3.00, "output": 15.00, "cache_write": 0.0833, "cache_read": 0.15},
+        "price_source": OPENROUTER_PRICES,
+        "notes": "reasoning effort none; kept only if every pilot call bills zero reasoning tokens and returns a label",
+        "estimated_cost_per_call_usd": 0.002824, "budget_ceiling_usd": None,
+    },
+    "google/gemini-4-hydrogen": {
+        "provider": "openrouter", "role": "confirmatory", "reserve_for": "google/gemini-4-neon",
+        "decoding": {"temperature": 0, "max_tokens": 16, "extra": {"reasoning": {"effort": "none"}}},
+        "prices_usd_per_m": {"input": 1.50, "output": 7.50, "cache_write": 0.0833, "cache_read": 0.075},
+        "price_source": OPENROUTER_PRICES,
+        "notes": "reserve for Gemini 4 Neon (replacement rule 1 in STUDY2_FREEZE.md); same settings",
+        "estimated_cost_per_call_usd": 0.001412, "budget_ceiling_usd": None,
+    },
+    "anthropic/claude-opus-4.6": {
+        "provider": "openrouter", "role": "continuity",
+        "decoding": {"temperature": 0, "max_tokens": 16, "extra": {}},
+        "prices_usd_per_m": {"input": 5.00, "output": 25.00, "cache_write": 6.25, "cache_read": 0.50},
+        "price_source": OPENROUTER_PRICES,
+        "notes": "Study 1 identifier of the manuscript's Claude copy; Study 1 decoding; reasoning not sent; replicate 1 only",
+        "estimated_cost_per_call_usd": 0.004706, "budget_ceiling_usd": None,
+    },
+    "claude-sonnet-5-5": {
+        "provider": "anthropic", "role": "generalisation",
+        "decoding": {"temperature": None, "max_tokens": 16, "extra": {"thinking": {"type": "between_tools"}}},
+        "prices_usd_per_m": {"input": 2.00, "output": 10.00, "cache_write": 2.50, "cache_read": 0.10},
+        "price_source": ANTHROPIC_PRICES,
+        "notes": "provider default sampling (no sampling parameter); thinking off by {type: between_tools}; API version "
+                 "as the pinned SDK sends it (2026-10-21)",
+        "estimated_cost_per_call_usd": 0.002277, "budget_ceiling_usd": None,
+    },
+    "openai/gpt-6.2-sol": {
+        "provider": "openrouter", "role": "generalisation",
+        "decoding": {"temperature": None, "max_tokens": 16, "extra": {"reasoning": {"effort": "none"}}},
+        "prices_usd_per_m": {"input": 2.00, "output": 10.00, "cache_write": 2.50, "cache_read": 0.10},
+        "price_source": OPENROUTER_PRICES,
+        "notes": "provider default sampling (no sampling parameter); reasoning effort none",
+        "estimated_cost_per_call_usd": 0.001882, "budget_ceiling_usd": None,
+    },
+}
+
+# Total ceiling for the pilot and every run (CP1 reply Section 7); the pilot may spend at most PILOT_CEILING_USD.
+TOTAL_CEILING_USD = 400.0
+PILOT_CEILING_USD = 5.0

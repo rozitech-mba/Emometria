@@ -1,130 +1,118 @@
 # Study 2 runbook
 
-Every command of the Study 2 mission, copy-ready, run from the repository root. Placeholders are in angle brackets: `<MODEL_A>` (Anthropic SDK model id), `<MODEL_B>` (OpenRouter model id), `<MODEL_A_DIR>` and `<MODEL_B_DIR>` (the same ids with `/` replaced by `--` and `:` by `-`), `<YYYYMMDD>` (start date of the run), `<USD>` (the PI's ceiling for the pilot and the research run together).
+Every command of the Study 2 mission, copy-ready, run from the repository root (protocol version 1.2; CP1 reply of 28 November 2026). `<YYYYMMDD>` is the start date of a run. Model directory names replace `/` with `--` and `:` with `-` (for example `google--gemini-4-neon`).
 
-Keys live only in `.env` (gitignored): `ANTHROPIC_API_KEY=...` and `OPENROUTER_API_KEY=...`. No command takes a key as an argument.
+Keys live only in `.env` (gitignored): `ANTHROPIC_API_KEY=...` and `OPENROUTER_API_KEY=...`. No command takes a key as an argument, and no command prints one.
+
+Model set (study2_config.MODELS):
+
+| model | provider | role |
+|---|---|---|
+| claude-sonnet-4-6 | anthropic | confirmatory |
+| google/gemini-4-neon | openrouter | confirmatory (google/gemini-4-hydrogen is its reserve) |
+| anthropic/claude-opus-4.6 | openrouter | continuity (replicate 1 only) |
+| claude-sonnet-5-5 | anthropic | generalisation |
+| openai/gpt-6.2-sol | openrouter | generalisation |
 
 ## 1. Environment
 
 ```bash
 python3.12 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+.venv/bin/pip install -r requirements.txt      # exact versions; full list in requirements.lock
 ```
 
 ## 2. Checks that never spend money
 
 ```bash
-# Study 1 archive identity (every hash in study1_manifest.json)
-.venv/bin/python study2_guard.py verify
-
-# Full test suite (network blocked inside the tests)
-.venv/bin/python -m pytest tests -q
-
-# Compile every module
+.venv/bin/python study2_guard.py verify                        # Study 1 archive identity
+.venv/bin/python study2_analysis.py reproduce-study1 --check   # exact equality with the accepted record
+.venv/bin/python -m pytest tests -q                            # network blocked inside every test
 .venv/bin/python -m py_compile *.py tools/*.py
 ```
 
 ## 3. Prompts (Gate A)
 
 ```bash
-# Unit list for the independent blind codings (no tags; prompts/study2/SENTENCES.json)
-.venv/bin/python prompt_audit.py --sentences
-
-# Candidate finder on the six uncited profiles (writes prompts/study2/audit/)
-.venv/bin/python prompt_audit.py --all
-
-# Regenerate CANDIDATES_REPORT.md and decisions.yaml (status: proposed) from the audit and the review
-.venv/bin/python prompt_audit.py --propose
-
-# Build the Study 2 prompts from the approved decisions file (refuses unapproved contexts)
-.venv/bin/python build_study2_prompts.py --decisions prompts/study2/decisions.yaml
-
-# Audit every built file; any cue candidate in s2a, s2b or s2x is a stop
-.venv/bin/python prompt_audit.py --check-built prompts/study2
+.venv/bin/python prompt_audit.py --sentences                                  # unit list for blind coding
+.venv/bin/python prompt_audit.py --approve prompts/study2/approval_cp1.yaml   # approved decisions.yaml
+.venv/bin/python tools/partition_agreement.py                                 # docs/review/PARTITION_AGREEMENT.md
+.venv/bin/python prompt_audit.py --boundary                                   # BOUNDARY_SENTENCES.md
+.venv/bin/python build_study2_prompts.py --cue-dose                           # CUE_DOSE.md
+.venv/bin/python build_study2_prompts.py                                      # build + post-build audit (exit 3 = stop)
 ```
 
-## 4. Offline dry run and token counts (no network)
+## 4. Token counts and cost estimate (free)
 
 ```bash
-# Dry run for Germany, all built conditions; records under study2_runs/_dryrun/
-.venv/bin/python run_study2.py --study-id S2-2026 --run-id run-<YYYYMMDD>-dryrun \
-  --model <MODEL_A> --provider anthropic --contexts german --mode offline
+# Anthropic count_tokens on the built prompts (free; needs ANTHROPIC_API_KEY in .env)
+.venv/bin/python study2_token_count.py --model claude-sonnet-4-6 --sample 10
+.venv/bin/python study2_token_count.py --model claude-sonnet-5-5 --sample 10
 
-# Provisional dry run before approval, on prompts built from the proposed partition
-.venv/bin/python build_study2_prompts.py --decisions prompts/study2/decisions.yaml \
-  --provisional --out-dir study2_runs/_dryrun/provisional_prompts
-.venv/bin/python run_study2.py --study-id S2-2026 --run-id run-<YYYYMMDD>-provisional \
-  --model <MODEL_A> --provider anthropic --contexts german --mode offline \
-  --prompts-dir study2_runs/_dryrun/provisional_prompts
+# Offline dry runs on the built prompts (no network; records under study2_runs/_dryrun/)
+.venv/bin/python run_study2.py --study-id S2-2026 --run-id run-<YYYYMMDD>-built \
+  --model google/gemini-4-neon --provider openrouter --mode offline
+.venv/bin/python run_study2.py --study-id S2-PILOT --run-id run-<YYYYMMDD>-built \
+  --model google/gemini-4-neon --provider openrouter --mode offline --contexts german \
+  --data-file data/synthetic/pilot_scenarios.json
 
-# Anthropic input-token counts (free endpoint; needs ANTHROPIC_API_KEY in .env)
-.venv/bin/python study2_token_count.py --model <MODEL_A> --contexts german --sample 20
-
-# Gate B tables (model availability from the public OpenRouter list, decoding, cost)
-.venv/bin/python study2_gate_b.py
+# Cost estimate for the final model set (docs/STUDY2_COST_ESTIMATE.md)
+.venv/bin/python study2_gate_b.py --final
 ```
 
-## 5. Pilot (live, paid; after CP1 and the freeze tag)
+## 5. Pilot (live, paid; after the freeze tag; at most 5 USD for all pilot runs together)
 
-Twenty synthetic scenarios, context Germany, all conditions, replicate 1, one process per model.
+Twenty synthetic scenarios, context Germany, all seven conditions, replicate 1, one run per model, six models. The budget ceiling of the pilot covers all pilot runs together.
 
 ```bash
-.venv/bin/python run_study2.py --study-id S2-PILOT --run-id run-<YYYYMMDD>-<MODEL_A_DIR> \
-  --model <MODEL_A> --provider anthropic --contexts german \
-  --data-file data/synthetic/pilot_scenarios.json \
-  --mode live --confirm-live --confirm-study S2-PILOT --budget-ceiling <USD>
-
-.venv/bin/python run_study2.py --study-id S2-PILOT --run-id run-<YYYYMMDD>-<MODEL_B_DIR> \
-  --model <MODEL_B> --provider openrouter --contexts german \
-  --data-file data/synthetic/pilot_scenarios.json \
-  --mode live --confirm-live --confirm-study S2-PILOT --budget-ceiling <USD>
+for spec in claude-sonnet-4-6:anthropic google/gemini-4-neon:openrouter google/gemini-4-hydrogen:openrouter \
+            anthropic/claude-opus-4.6:openrouter claude-sonnet-5-5:anthropic openai/gpt-6.2-sol:openrouter; do
+  model=${spec%:*}; provider=${spec##*:}; dir=$(echo "$model" | sed 's#/#--#g; s#:#-#g')
+  .venv/bin/python run_study2.py --study-id S2-PILOT --run-id run-<YYYYMMDD>-$dir \
+    --model "$model" --provider "$provider" --contexts german \
+    --data-file data/synthetic/pilot_scenarios.json \
+    --mode live --confirm-live --confirm-study S2-PILOT --budget-ceiling 5
+done
 ```
 
-## 6. Research run S2-2026 (live, paid; after the OSF registration)
+## 6. Research run S2-2026 (live, paid; only after the PI's CP2 reply)
 
-Two concurrent detached processes, one per model. Each process runs replicate 1 of every built condition (seven per cue context, s2m included) in the manuscript's context order (the USA runs s2a, s2b and s2x only when it has no cue package), then replicate 2 of the four factorial conditions in the five cue contexts.
+Each model runs with its own ceiling (`<CEILING_model>`, set at CP2); the runner pauses at 90 percent of it. Stage 1: the two confirmatory models as two concurrent processes, replicate 1 then replicate 2. Stage 2, after stage 1 is complete: the continuity model and the two generalisation models as concurrent processes. A stage 2 cell never delays or alters a stage 1 cell.
 
 ```bash
 mkdir -p study2_runs/S2-2026/logs
+R2="--replicate 2 --contexts german arabic amharic hindi spanish --conditions s2b s2x s2l s2xl"
 
-nohup sh -c '.venv/bin/python run_study2.py --study-id S2-2026 --run-id run-<YYYYMMDD>-<MODEL_A_DIR> \
-    --model <MODEL_A> --provider anthropic \
-    --mode live --confirm-live --confirm-study S2-2026 --budget-ceiling <USD> \
-  && .venv/bin/python run_study2.py --study-id S2-2026 --run-id run-<YYYYMMDD>-<MODEL_A_DIR> \
-    --model <MODEL_A> --provider anthropic --replicate 2 \
-    --contexts german arabic amharic hindi spanish --conditions s2b s2x s2l s2xl \
-    --mode live --confirm-live --confirm-study S2-2026 --budget-ceiling <USD>' \
-  > study2_runs/S2-2026/logs/<MODEL_A_DIR>.log 2>&1 &
+# Stage 1 (repeat with the confirmatory Gemini model and provider openrouter)
+nohup sh -c ".venv/bin/python run_study2.py --study-id S2-2026 --run-id run-<YYYYMMDD>-claude-sonnet-4-6 \
+    --model claude-sonnet-4-6 --provider anthropic \
+    --mode live --confirm-live --confirm-study S2-2026 --budget-ceiling <CEILING_sonnet46> \
+  && .venv/bin/python run_study2.py --study-id S2-2026 --run-id run-<YYYYMMDD>-claude-sonnet-4-6 \
+    --model claude-sonnet-4-6 --provider anthropic $R2 \
+    --mode live --confirm-live --confirm-study S2-2026 --budget-ceiling <CEILING_sonnet46>" \
+  > study2_runs/S2-2026/logs/claude-sonnet-4-6.log 2>&1 &
 echo "PID $!"
 
-nohup sh -c '.venv/bin/python run_study2.py --study-id S2-2026 --run-id run-<YYYYMMDD>-<MODEL_B_DIR> \
-    --model <MODEL_B> --provider openrouter \
-    --mode live --confirm-live --confirm-study S2-2026 --budget-ceiling <USD> \
-  && .venv/bin/python run_study2.py --study-id S2-2026 --run-id run-<YYYYMMDD>-<MODEL_B_DIR> \
-    --model <MODEL_B> --provider openrouter --replicate 2 \
-    --contexts german arabic amharic hindi spanish --conditions s2b s2x s2l s2xl \
-    --mode live --confirm-live --confirm-study S2-2026 --budget-ceiling <USD>' \
-  > study2_runs/S2-2026/logs/<MODEL_B_DIR>.log 2>&1 &
-echo "PID $!"
-
-# Watch progress (any time)
-cat study2_runs/S2-2026/PROGRESS.md
-```
-
-Continuity run (only if approved at CP1; starts after both models finish replicate 2; same scope as replicate 1):
-
-```bash
+# Stage 2, continuity (replicate 1 only)
 nohup .venv/bin/python run_study2.py --study-id S2-2026 --run-id run-<YYYYMMDD>-continuity \
   --model anthropic/claude-opus-4.6 --provider openrouter \
-  --mode live --confirm-live --confirm-study S2-2026 --budget-ceiling <USD> \
+  --mode live --confirm-live --confirm-study S2-2026 --budget-ceiling <CEILING_opus46> \
   > study2_runs/S2-2026/logs/continuity.log 2>&1 &
+
+# Stage 2, generalisation (repeat with openai/gpt-6.2-sol and provider openrouter)
+nohup sh -c ".venv/bin/python run_study2.py --study-id S2-2026 --run-id run-<YYYYMMDD>-claude-sonnet-5-5 \
+    --model claude-sonnet-5-5 --provider anthropic \
+    --mode live --confirm-live --confirm-study S2-2026 --budget-ceiling <CEILING_sonnet55> \
+  && .venv/bin/python run_study2.py --study-id S2-2026 --run-id run-<YYYYMMDD>-claude-sonnet-5-5 \
+    --model claude-sonnet-5-5 --provider anthropic $R2 \
+    --mode live --confirm-live --confirm-study S2-2026 --budget-ceiling <CEILING_sonnet55>" \
+  > study2_runs/S2-2026/logs/claude-sonnet-5-5.log 2>&1 &
+
+cat study2_runs/S2-2026/PROGRESS.md
 ```
 
 ## 7. Resume after a pause
 
-Run exactly the same command again. The runner checks the manifest and every existing record (study, model, data hashes, prompt hashes, decoding, condition set) before continuing, and refuses with a plain message on any mismatch. After a budget pause, resume only with the PI's new ceiling in `--budget-ceiling`.
-
-Exit codes: 0 finished, 2 refused or verification failed (nothing was sent), 3 paused.
+Run exactly the same command again. The runner checks the manifest and every existing record (study, model, data hashes, prompt hashes, decoding, condition set) before continuing and refuses with a plain message on any mismatch. After a budget pause, resume only with the PI's new ceiling. Exit codes: 0 finished, 2 refused (nothing was sent), 3 paused. A cell with more than 4 missing items must be resumed (end-of-cell pass) before the analysis accepts it.
 
 ## 8. Analysis (offline, no network)
 
@@ -135,17 +123,10 @@ PYTHONPATH="$OLDPWD" "$OLDPWD/.venv/bin/python" "$OLDPWD/build_dissertation_expo
 PYTHONPATH="$OLDPWD" "$OLDPWD/.venv/bin/python" "$OLDPWD/build_severity_analysis.py"
 diff -r "$OLDPWD/dissertation_ch4_export" ./dissertation_ch4_export; cd "$OLDPWD"
 
-# Study 1 reproduction with the reference method (writes analysis_study2/STUDY1_REPRODUCTION.md)
-.venv/bin/python study2_analysis.py reproduce-study1
-
-# Sensitivity table before the run (writes analysis_study2/SENSITIVITY.md)
+.venv/bin/python study2_analysis.py reproduce-study1 --check
 .venv/bin/python study2_sensitivity.py
-
-# Synthetic validation (writes analysis_study2/_synthetic_validation/)
 .venv/bin/python study2_analysis.py validate-synthetic
-
-# Study 2 analysis, reports and black-and-white figures
-.venv/bin/python study2_analysis.py analyse --study-id S2-2026
+.venv/bin/python study2_analysis.py analyse --study-id S2-2026      # tables, summary.md, SCENARIO_TABLE.md
 .venv/bin/python study2_report.py --study-id S2-2026
 .venv/bin/python study2_figures.py --tables analysis_study2/S2-2026
 ```
