@@ -1,0 +1,3172 @@
+{
+  "study_id": "SYNTHETIC-VALIDATION",
+  "method": "study1-reference-1 (cluster = trimmed question; percentile bootstrap 10,000; cluster swap 19,999, plus one)",
+  "groups": [
+    {
+      "conditions": [
+        {
+          "n_items": 400,
+          "n_missing": 0,
+          "n_invalid": 0,
+          "majority_label": "anger",
+          "accuracy": 0.45,
+          "balanced_accuracy": 0.4500226142017187,
+          "macro_f1": 0.45001411262212515,
+          "majority_share": 0.165,
+          "recall": {
+            "anger": 0.44776119402985076,
+            "fear": 0.44776119402985076,
+            "sadness": 0.44776119402985076,
+            "joy": 0.44776119402985076,
+            "guilt": 0.45454545454545453,
+            "neutral": 0.45454545454545453
+          },
+          "precision": {
+            "anger": 0.45454545454545453,
+            "fear": 0.44776119402985076,
+            "sadness": 0.44776119402985076,
+            "joy": 0.44776119402985076,
+            "guilt": 0.44776119402985076,
+            "neutral": 0.45454545454545453
+          },
+          "confusion": [
+            [
+              30,
+              37,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              30,
+              37,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              30,
+              37,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              30,
+              37,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              30,
+              36,
+              0,
+              0
+            ],
+            [
+              36,
+              0,
+              0,
+              0,
+              0,
+              30,
+              0,
+              0
+            ]
+          ],
+          "context": "german",
+          "condition": "s2a",
+          "replicate": 1
+        },
+        {
+          "n_items": 400,
+          "n_missing": 0,
+          "n_invalid": 0,
+          "majority_label": "anger",
+          "accuracy": 0.5,
+          "balanced_accuracy": 0.5,
+          "macro_f1": 0.49999064826244716,
+          "majority_share": 0.1675,
+          "recall": {
+            "anger": 0.5074626865671642,
+            "fear": 0.5074626865671642,
+            "sadness": 0.4925373134328358,
+            "joy": 0.4925373134328358,
+            "guilt": 0.5,
+            "neutral": 0.5
+          },
+          "precision": {
+            "anger": 0.5074626865671642,
+            "fear": 0.5074626865671642,
+            "sadness": 0.5,
+            "joy": 0.4925373134328358,
+            "guilt": 0.4925373134328358,
+            "neutral": 0.5
+          },
+          "confusion": [
+            [
+              34,
+              33,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              34,
+              33,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              33,
+              34,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              33,
+              34,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              33,
+              33,
+              0,
+              0
+            ],
+            [
+              33,
+              0,
+              0,
+              0,
+              0,
+              33,
+              0,
+              0
+            ]
+          ],
+          "context": "german",
+          "condition": "s2b",
+          "replicate": 1
+        },
+        {
+          "n_items": 400,
+          "n_missing": 0,
+          "n_invalid": 0,
+          "majority_label": "anger",
+          "accuracy": 0.6,
+          "balanced_accuracy": 0.6000301522689582,
+          "macro_f1": 0.6000188168295002,
+          "majority_share": 0.165,
+          "recall": {
+            "anger": 0.5970149253731343,
+            "fear": 0.5970149253731343,
+            "sadness": 0.5970149253731343,
+            "joy": 0.5970149253731343,
+            "guilt": 0.6060606060606061,
+            "neutral": 0.6060606060606061
+          },
+          "precision": {
+            "anger": 0.6060606060606061,
+            "fear": 0.5970149253731343,
+            "sadness": 0.5970149253731343,
+            "joy": 0.5970149253731343,
+            "guilt": 0.5970149253731343,
+            "neutral": 0.6060606060606061
+          },
+          "confusion": [
+            [
+              40,
+              27,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              40,
+              27,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              40,
+              27,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              40,
+              27,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              40,
+              26,
+              0,
+              0
+            ],
+            [
+              26,
+              0,
+              0,
+              0,
+              0,
+              40,
+              0,
+              0
+            ]
+          ],
+          "context": "german",
+          "condition": "s2x",
+          "replicate": 1
+        },
+        {
+          "n_items": 400,
+          "n_missing": 0,
+          "n_invalid": 0,
+          "majority_label": "anger",
+          "accuracy": 0.55,
+          "balanced_accuracy": 0.5499773857982814,
+          "macro_f1": 0.5499773857982814,
+          "majority_share": 0.1675,
+          "recall": {
+            "anger": 0.5522388059701493,
+            "fear": 0.5522388059701493,
+            "sadness": 0.5522388059701493,
+            "joy": 0.5522388059701493,
+            "guilt": 0.5454545454545454,
+            "neutral": 0.5454545454545454
+          },
+          "precision": {
+            "anger": 0.5522388059701493,
+            "fear": 0.5522388059701493,
+            "sadness": 0.5522388059701493,
+            "joy": 0.5522388059701493,
+            "guilt": 0.5454545454545454,
+            "neutral": 0.5454545454545454
+          },
+          "confusion": [
+            [
+              37,
+              30,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              37,
+              30,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              37,
+              30,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              37,
+              30,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              36,
+              30,
+              0,
+              0
+            ],
+            [
+              30,
+              0,
+              0,
+              0,
+              0,
+              36,
+              0,
+              0
+            ]
+          ],
+          "context": "german",
+          "condition": "s2l",
+          "replicate": 1
+        },
+        {
+          "n_items": 400,
+          "n_missing": 0,
+          "n_invalid": 0,
+          "majority_label": "anger",
+          "accuracy": 0.65,
+          "balanced_accuracy": 0.6500075380672395,
+          "macro_f1": 0.6499953524698222,
+          "majority_share": 0.1675,
+          "recall": {
+            "anger": 0.6567164179104478,
+            "fear": 0.6567164179104478,
+            "sadness": 0.6417910447761194,
+            "joy": 0.6417910447761194,
+            "guilt": 0.6515151515151515,
+            "neutral": 0.6515151515151515
+          },
+          "precision": {
+            "anger": 0.6567164179104478,
+            "fear": 0.6567164179104478,
+            "sadness": 0.6515151515151515,
+            "joy": 0.6417910447761194,
+            "guilt": 0.6417910447761194,
+            "neutral": 0.6515151515151515
+          },
+          "confusion": [
+            [
+              44,
+              23,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              44,
+              23,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              43,
+              24,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              43,
+              24,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              43,
+              23,
+              0,
+              0
+            ],
+            [
+              23,
+              0,
+              0,
+              0,
+              0,
+              43,
+              0,
+              0
+            ]
+          ],
+          "context": "german",
+          "condition": "s2xl",
+          "replicate": 1
+        },
+        {
+          "n_items": 400,
+          "n_missing": 0,
+          "n_invalid": 0,
+          "majority_label": "anger",
+          "accuracy": 0.525,
+          "balanced_accuracy": 0.5250263832353385,
+          "macro_f1": 0.5250164647258126,
+          "majority_share": 0.165,
+          "recall": {
+            "anger": 0.5223880597014925,
+            "fear": 0.5223880597014925,
+            "sadness": 0.5223880597014925,
+            "joy": 0.5223880597014925,
+            "guilt": 0.5303030303030303,
+            "neutral": 0.5303030303030303
+          },
+          "precision": {
+            "anger": 0.5303030303030303,
+            "fear": 0.5223880597014925,
+            "sadness": 0.5223880597014925,
+            "joy": 0.5223880597014925,
+            "guilt": 0.5223880597014925,
+            "neutral": 0.5303030303030303
+          },
+          "confusion": [
+            [
+              35,
+              32,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              35,
+              32,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              35,
+              32,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              35,
+              32,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              35,
+              31,
+              0,
+              0
+            ],
+            [
+              31,
+              0,
+              0,
+              0,
+              0,
+              35,
+              0,
+              0
+            ]
+          ],
+          "context": "german",
+          "condition": "s2m",
+          "replicate": 1
+        },
+        {
+          "n_items": 400,
+          "n_missing": 0,
+          "n_invalid": 0,
+          "majority_label": "anger",
+          "accuracy": 0.625,
+          "balanced_accuracy": 0.6249811548319011,
+          "macro_f1": 0.6249811548319011,
+          "majority_share": 0.1675,
+          "recall": {
+            "anger": 0.6268656716417911,
+            "fear": 0.6268656716417911,
+            "sadness": 0.6268656716417911,
+            "joy": 0.6268656716417911,
+            "guilt": 0.6212121212121212,
+            "neutral": 0.6212121212121212
+          },
+          "precision": {
+            "anger": 0.6268656716417911,
+            "fear": 0.6268656716417911,
+            "sadness": 0.6268656716417911,
+            "joy": 0.6268656716417911,
+            "guilt": 0.6212121212121212,
+            "neutral": 0.6212121212121212
+          },
+          "confusion": [
+            [
+              42,
+              25,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              42,
+              25,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              42,
+              25,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              42,
+              25,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              41,
+              25,
+              0,
+              0
+            ],
+            [
+              25,
+              0,
+              0,
+              0,
+              0,
+              41,
+              0,
+              0
+            ]
+          ],
+          "context": "german",
+          "condition": "s2h",
+          "replicate": 1
+        },
+        {
+          "n_items": 400,
+          "n_missing": 0,
+          "n_invalid": 0,
+          "majority_label": "anger",
+          "accuracy": 0.45,
+          "balanced_accuracy": 0.4500226142017187,
+          "macro_f1": 0.45001411262212515,
+          "majority_share": 0.165,
+          "recall": {
+            "anger": 0.44776119402985076,
+            "fear": 0.44776119402985076,
+            "sadness": 0.44776119402985076,
+            "joy": 0.44776119402985076,
+            "guilt": 0.45454545454545453,
+            "neutral": 0.45454545454545453
+          },
+          "precision": {
+            "anger": 0.45454545454545453,
+            "fear": 0.44776119402985076,
+            "sadness": 0.44776119402985076,
+            "joy": 0.44776119402985076,
+            "guilt": 0.44776119402985076,
+            "neutral": 0.45454545454545453
+          },
+          "confusion": [
+            [
+              30,
+              37,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              30,
+              37,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              30,
+              37,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              30,
+              37,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              30,
+              36,
+              0,
+              0
+            ],
+            [
+              36,
+              0,
+              0,
+              0,
+              0,
+              30,
+              0,
+              0
+            ]
+          ],
+          "context": "spanish",
+          "condition": "s2a",
+          "replicate": 1
+        },
+        {
+          "n_items": 400,
+          "n_missing": 0,
+          "n_invalid": 0,
+          "majority_label": "anger",
+          "accuracy": 0.5,
+          "balanced_accuracy": 0.5,
+          "macro_f1": 0.49999064826244716,
+          "majority_share": 0.1675,
+          "recall": {
+            "anger": 0.5074626865671642,
+            "fear": 0.5074626865671642,
+            "sadness": 0.4925373134328358,
+            "joy": 0.4925373134328358,
+            "guilt": 0.5,
+            "neutral": 0.5
+          },
+          "precision": {
+            "anger": 0.5074626865671642,
+            "fear": 0.5074626865671642,
+            "sadness": 0.5,
+            "joy": 0.4925373134328358,
+            "guilt": 0.4925373134328358,
+            "neutral": 0.5
+          },
+          "confusion": [
+            [
+              34,
+              33,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              34,
+              33,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              33,
+              34,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              33,
+              34,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              33,
+              33,
+              0,
+              0
+            ],
+            [
+              33,
+              0,
+              0,
+              0,
+              0,
+              33,
+              0,
+              0
+            ]
+          ],
+          "context": "spanish",
+          "condition": "s2b",
+          "replicate": 1
+        },
+        {
+          "n_items": 400,
+          "n_missing": 0,
+          "n_invalid": 0,
+          "majority_label": "anger",
+          "accuracy": 0.6,
+          "balanced_accuracy": 0.6000301522689582,
+          "macro_f1": 0.6000188168295002,
+          "majority_share": 0.165,
+          "recall": {
+            "anger": 0.5970149253731343,
+            "fear": 0.5970149253731343,
+            "sadness": 0.5970149253731343,
+            "joy": 0.5970149253731343,
+            "guilt": 0.6060606060606061,
+            "neutral": 0.6060606060606061
+          },
+          "precision": {
+            "anger": 0.6060606060606061,
+            "fear": 0.5970149253731343,
+            "sadness": 0.5970149253731343,
+            "joy": 0.5970149253731343,
+            "guilt": 0.5970149253731343,
+            "neutral": 0.6060606060606061
+          },
+          "confusion": [
+            [
+              40,
+              27,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              40,
+              27,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              40,
+              27,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              40,
+              27,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              40,
+              26,
+              0,
+              0
+            ],
+            [
+              26,
+              0,
+              0,
+              0,
+              0,
+              40,
+              0,
+              0
+            ]
+          ],
+          "context": "spanish",
+          "condition": "s2x",
+          "replicate": 1
+        },
+        {
+          "n_items": 400,
+          "n_missing": 0,
+          "n_invalid": 0,
+          "majority_label": "anger",
+          "accuracy": 0.55,
+          "balanced_accuracy": 0.5499773857982814,
+          "macro_f1": 0.5499773857982814,
+          "majority_share": 0.1675,
+          "recall": {
+            "anger": 0.5522388059701493,
+            "fear": 0.5522388059701493,
+            "sadness": 0.5522388059701493,
+            "joy": 0.5522388059701493,
+            "guilt": 0.5454545454545454,
+            "neutral": 0.5454545454545454
+          },
+          "precision": {
+            "anger": 0.5522388059701493,
+            "fear": 0.5522388059701493,
+            "sadness": 0.5522388059701493,
+            "joy": 0.5522388059701493,
+            "guilt": 0.5454545454545454,
+            "neutral": 0.5454545454545454
+          },
+          "confusion": [
+            [
+              37,
+              30,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              37,
+              30,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              37,
+              30,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              37,
+              30,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              36,
+              30,
+              0,
+              0
+            ],
+            [
+              30,
+              0,
+              0,
+              0,
+              0,
+              36,
+              0,
+              0
+            ]
+          ],
+          "context": "spanish",
+          "condition": "s2l",
+          "replicate": 1
+        },
+        {
+          "n_items": 400,
+          "n_missing": 0,
+          "n_invalid": 0,
+          "majority_label": "anger",
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.7500376903361978,
+          "macro_f1": 0.7500235210368752,
+          "majority_share": 0.165,
+          "recall": {
+            "anger": 0.746268656716418,
+            "fear": 0.746268656716418,
+            "sadness": 0.746268656716418,
+            "joy": 0.746268656716418,
+            "guilt": 0.7575757575757576,
+            "neutral": 0.7575757575757576
+          },
+          "precision": {
+            "anger": 0.7575757575757576,
+            "fear": 0.746268656716418,
+            "sadness": 0.746268656716418,
+            "joy": 0.746268656716418,
+            "guilt": 0.746268656716418,
+            "neutral": 0.7575757575757576
+          },
+          "confusion": [
+            [
+              50,
+              17,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              50,
+              17,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              50,
+              17,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              50,
+              17,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              50,
+              16,
+              0,
+              0
+            ],
+            [
+              16,
+              0,
+              0,
+              0,
+              0,
+              50,
+              0,
+              0
+            ]
+          ],
+          "context": "spanish",
+          "condition": "s2xl",
+          "replicate": 1
+        },
+        {
+          "n_items": 400,
+          "n_missing": 0,
+          "n_invalid": 0,
+          "majority_label": "anger",
+          "accuracy": 0.525,
+          "balanced_accuracy": 0.5250263832353385,
+          "macro_f1": 0.5250164647258126,
+          "majority_share": 0.165,
+          "recall": {
+            "anger": 0.5223880597014925,
+            "fear": 0.5223880597014925,
+            "sadness": 0.5223880597014925,
+            "joy": 0.5223880597014925,
+            "guilt": 0.5303030303030303,
+            "neutral": 0.5303030303030303
+          },
+          "precision": {
+            "anger": 0.5303030303030303,
+            "fear": 0.5223880597014925,
+            "sadness": 0.5223880597014925,
+            "joy": 0.5223880597014925,
+            "guilt": 0.5223880597014925,
+            "neutral": 0.5303030303030303
+          },
+          "confusion": [
+            [
+              35,
+              32,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              35,
+              32,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              35,
+              32,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              35,
+              32,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              35,
+              31,
+              0,
+              0
+            ],
+            [
+              31,
+              0,
+              0,
+              0,
+              0,
+              35,
+              0,
+              0
+            ]
+          ],
+          "context": "spanish",
+          "condition": "s2m",
+          "replicate": 1
+        },
+        {
+          "n_items": 400,
+          "n_missing": 0,
+          "n_invalid": 0,
+          "majority_label": "anger",
+          "accuracy": 0.625,
+          "balanced_accuracy": 0.6249811548319011,
+          "macro_f1": 0.6249811548319011,
+          "majority_share": 0.1675,
+          "recall": {
+            "anger": 0.6268656716417911,
+            "fear": 0.6268656716417911,
+            "sadness": 0.6268656716417911,
+            "joy": 0.6268656716417911,
+            "guilt": 0.6212121212121212,
+            "neutral": 0.6212121212121212
+          },
+          "precision": {
+            "anger": 0.6268656716417911,
+            "fear": 0.6268656716417911,
+            "sadness": 0.6268656716417911,
+            "joy": 0.6268656716417911,
+            "guilt": 0.6212121212121212,
+            "neutral": 0.6212121212121212
+          },
+          "confusion": [
+            [
+              42,
+              25,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              42,
+              25,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              42,
+              25,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              42,
+              25,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              41,
+              25,
+              0,
+              0
+            ],
+            [
+              25,
+              0,
+              0,
+              0,
+              0,
+              41,
+              0,
+              0
+            ]
+          ],
+          "context": "spanish",
+          "condition": "s2h",
+          "replicate": 1
+        }
+      ],
+      "primary": [
+        {
+          "contrast": "s2x - s2b",
+          "mode": "complete",
+          "n_pairs": 400,
+          "n_excluded_missing": 0,
+          "n_clusters": 400,
+          "majority_label": "anger",
+          "accuracy_diff": 0.09999999999999998,
+          "accuracy_ci95_low": 0.07250000000000001,
+          "accuracy_ci95_high": 0.13,
+          "balanced_accuracy_diff": 0.10003015226895817,
+          "balanced_accuracy_ci95_low": 0.07322208334663352,
+          "balanced_accuracy_ci95_high": 0.13021629284490835,
+          "macro_f1_diff": 0.10002816856705304,
+          "macro_f1_ci95_low": 0.07322823686137807,
+          "macro_f1_ci95_high": 0.13014675799349767,
+          "majority_share_diff": -0.0025000000000000022,
+          "majority_share_ci95_low": -0.020000000000000018,
+          "majority_share_ci95_high": 0.015000000000000013,
+          "accuracy_ci_family_low": 0.06499999999999997,
+          "accuracy_ci_family_high": 0.13876562500000036,
+          "family_alpha": 0.0125,
+          "p_value": 0.0005,
+          "p_bonferroni": 0.002,
+          "context": "german"
+        },
+        {
+          "contrast": "s2x - s2b",
+          "mode": "missing_as_incorrect",
+          "n_pairs": 400,
+          "n_excluded_missing": 0,
+          "n_clusters": 400,
+          "majority_label": "anger",
+          "accuracy_diff": 0.09999999999999998,
+          "accuracy_ci95_low": 0.07250000000000001,
+          "accuracy_ci95_high": 0.13,
+          "balanced_accuracy_diff": 0.10003015226895817,
+          "balanced_accuracy_ci95_low": 0.07322208334663352,
+          "balanced_accuracy_ci95_high": 0.13021629284490835,
+          "macro_f1_diff": 0.10002816856705304,
+          "macro_f1_ci95_low": 0.07322823686137807,
+          "macro_f1_ci95_high": 0.13014675799349767,
+          "majority_share_diff": -0.0025000000000000022,
+          "majority_share_ci95_low": -0.020000000000000018,
+          "majority_share_ci95_high": 0.015000000000000013,
+          "accuracy_ci_family_low": 0.06499999999999997,
+          "accuracy_ci_family_high": 0.13876562500000036,
+          "family_alpha": 0.0125,
+          "context": "german"
+        },
+        {
+          "contrast": "s2l - s2b",
+          "mode": "complete",
+          "n_pairs": 400,
+          "n_excluded_missing": 0,
+          "n_clusters": 400,
+          "majority_label": "anger",
+          "accuracy_diff": 0.050000000000000044,
+          "accuracy_ci95_low": 0.030000000000000027,
+          "accuracy_ci95_high": 0.07250000000000001,
+          "balanced_accuracy_diff": 0.04997738579828137,
+          "balanced_accuracy_ci95_low": 0.02990438410287396,
+          "balanced_accuracy_ci95_high": 0.07279838379199677,
+          "macro_f1_diff": 0.049986737535834214,
+          "macro_f1_ci95_low": 0.02997478050231092,
+          "macro_f1_ci95_high": 0.0725244629289267,
+          "majority_share_diff": 0.0,
+          "majority_share_ci95_low": -0.012500000000000011,
+          "majority_share_ci95_high": 0.012500000000000011,
+          "accuracy_ci_family_low": 0.025000000000000022,
+          "accuracy_ci_family_high": 0.08000000000000007,
+          "family_alpha": 0.0125,
+          "p_value": 0.0005,
+          "p_bonferroni": 0.002,
+          "context": "german"
+        },
+        {
+          "contrast": "s2l - s2b",
+          "mode": "missing_as_incorrect",
+          "n_pairs": 400,
+          "n_excluded_missing": 0,
+          "n_clusters": 400,
+          "majority_label": "anger",
+          "accuracy_diff": 0.050000000000000044,
+          "accuracy_ci95_low": 0.030000000000000027,
+          "accuracy_ci95_high": 0.07250000000000001,
+          "balanced_accuracy_diff": 0.04997738579828137,
+          "balanced_accuracy_ci95_low": 0.02990438410287396,
+          "balanced_accuracy_ci95_high": 0.07279838379199677,
+          "macro_f1_diff": 0.049986737535834214,
+          "macro_f1_ci95_low": 0.02997478050231092,
+          "macro_f1_ci95_high": 0.0725244629289267,
+          "majority_share_diff": 0.0,
+          "majority_share_ci95_low": -0.012500000000000011,
+          "majority_share_ci95_high": 0.012500000000000011,
+          "accuracy_ci_family_low": 0.025000000000000022,
+          "accuracy_ci_family_high": 0.08000000000000007,
+          "family_alpha": 0.0125,
+          "context": "german"
+        },
+        {
+          "contrast": "s2xl - s2x",
+          "mode": "complete",
+          "n_pairs": 400,
+          "n_excluded_missing": 0,
+          "n_clusters": 400,
+          "majority_label": "anger",
+          "accuracy_diff": 0.050000000000000044,
+          "accuracy_ci95_low": 0.030000000000000027,
+          "accuracy_ci95_high": 0.07250000000000001,
+          "balanced_accuracy_diff": 0.04997738579828137,
+          "balanced_accuracy_ci95_low": 0.02950719575969466,
+          "balanced_accuracy_ci95_high": 0.07248546538678054,
+          "macro_f1_diff": 0.049976535640322006,
+          "macro_f1_ci95_low": 0.029753073619591917,
+          "macro_f1_ci95_high": 0.07252956684709007,
+          "majority_share_diff": 0.0025000000000000022,
+          "majority_share_ci95_low": -0.010000000000000009,
+          "majority_share_ci95_high": 0.015000000000000013,
+          "accuracy_ci_family_low": 0.025000000000000022,
+          "accuracy_ci_family_high": 0.07750000000000001,
+          "family_alpha": 0.0125,
+          "p_value": 0.0005,
+          "p_bonferroni": 0.002,
+          "context": "german"
+        },
+        {
+          "contrast": "s2xl - s2x",
+          "mode": "missing_as_incorrect",
+          "n_pairs": 400,
+          "n_excluded_missing": 0,
+          "n_clusters": 400,
+          "majority_label": "anger",
+          "accuracy_diff": 0.050000000000000044,
+          "accuracy_ci95_low": 0.030000000000000027,
+          "accuracy_ci95_high": 0.07250000000000001,
+          "balanced_accuracy_diff": 0.04997738579828137,
+          "balanced_accuracy_ci95_low": 0.02950719575969466,
+          "balanced_accuracy_ci95_high": 0.07248546538678054,
+          "macro_f1_diff": 0.049976535640322006,
+          "macro_f1_ci95_low": 0.029753073619591917,
+          "macro_f1_ci95_high": 0.07252956684709007,
+          "majority_share_diff": 0.0025000000000000022,
+          "majority_share_ci95_low": -0.010000000000000009,
+          "majority_share_ci95_high": 0.015000000000000013,
+          "accuracy_ci_family_low": 0.025000000000000022,
+          "accuracy_ci_family_high": 0.07750000000000001,
+          "family_alpha": 0.0125,
+          "context": "german"
+        },
+        {
+          "contrast": "s2x - s2m",
+          "mode": "complete",
+          "n_pairs": 400,
+          "n_excluded_missing": 0,
+          "n_clusters": 400,
+          "majority_label": "anger",
+          "accuracy_diff": 0.07499999999999996,
+          "accuracy_ci95_low": 0.0524375,
+          "accuracy_ci95_high": 0.10249999999999998,
+          "balanced_accuracy_diff": 0.07500376903361972,
+          "balanced_accuracy_ci95_low": 0.050897402399939944,
+          "balanced_accuracy_ci95_high": 0.10165819122979163,
+          "macro_f1_diff": 0.07500235210368755,
+          "macro_f1_ci95_low": 0.051231435795138495,
+          "macro_f1_ci95_high": 0.10156164405163162,
+          "majority_share_diff": 0.0,
+          "majority_share_ci95_low": -0.017499999999999988,
+          "majority_share_ci95_high": 0.015000000000000013,
+          "accuracy_ci_family_low": 0.04500000000000004,
+          "accuracy_ci_family_high": 0.10876562500000035,
+          "family_alpha": 0.0125,
+          "p_value": 0.0005,
+          "p_bonferroni": 0.002,
+          "context": "german"
+        },
+        {
+          "contrast": "s2x - s2m",
+          "mode": "missing_as_incorrect",
+          "n_pairs": 400,
+          "n_excluded_missing": 0,
+          "n_clusters": 400,
+          "majority_label": "anger",
+          "accuracy_diff": 0.07499999999999996,
+          "accuracy_ci95_low": 0.0524375,
+          "accuracy_ci95_high": 0.10249999999999998,
+          "balanced_accuracy_diff": 0.07500376903361972,
+          "balanced_accuracy_ci95_low": 0.050897402399939944,
+          "balanced_accuracy_ci95_high": 0.10165819122979163,
+          "macro_f1_diff": 0.07500235210368755,
+          "macro_f1_ci95_low": 0.051231435795138495,
+          "macro_f1_ci95_high": 0.10156164405163162,
+          "majority_share_diff": 0.0,
+          "majority_share_ci95_low": -0.017499999999999988,
+          "majority_share_ci95_high": 0.015000000000000013,
+          "accuracy_ci_family_low": 0.04500000000000004,
+          "accuracy_ci_family_high": 0.10876562500000035,
+          "family_alpha": 0.0125,
+          "context": "german"
+        },
+        {
+          "contrast": "s2x - s2b",
+          "mode": "complete",
+          "n_pairs": 400,
+          "n_excluded_missing": 0,
+          "n_clusters": 400,
+          "majority_label": "anger",
+          "accuracy_diff": 0.09999999999999998,
+          "accuracy_ci95_low": 0.07250000000000001,
+          "accuracy_ci95_high": 0.13,
+          "balanced_accuracy_diff": 0.10003015226895817,
+          "balanced_accuracy_ci95_low": 0.07322208334663352,
+          "balanced_accuracy_ci95_high": 0.13021629284490835,
+          "macro_f1_diff": 0.10002816856705304,
+          "macro_f1_ci95_low": 0.07322823686137807,
+          "macro_f1_ci95_high": 0.13014675799349767,
+          "majority_share_diff": -0.0025000000000000022,
+          "majority_share_ci95_low": -0.020000000000000018,
+          "majority_share_ci95_high": 0.015000000000000013,
+          "accuracy_ci_family_low": 0.06499999999999997,
+          "accuracy_ci_family_high": 0.13876562500000036,
+          "family_alpha": 0.0125,
+          "p_value": 0.0005,
+          "p_bonferroni": 0.002,
+          "context": "spanish"
+        },
+        {
+          "contrast": "s2x - s2b",
+          "mode": "missing_as_incorrect",
+          "n_pairs": 400,
+          "n_excluded_missing": 0,
+          "n_clusters": 400,
+          "majority_label": "anger",
+          "accuracy_diff": 0.09999999999999998,
+          "accuracy_ci95_low": 0.07250000000000001,
+          "accuracy_ci95_high": 0.13,
+          "balanced_accuracy_diff": 0.10003015226895817,
+          "balanced_accuracy_ci95_low": 0.07322208334663352,
+          "balanced_accuracy_ci95_high": 0.13021629284490835,
+          "macro_f1_diff": 0.10002816856705304,
+          "macro_f1_ci95_low": 0.07322823686137807,
+          "macro_f1_ci95_high": 0.13014675799349767,
+          "majority_share_diff": -0.0025000000000000022,
+          "majority_share_ci95_low": -0.020000000000000018,
+          "majority_share_ci95_high": 0.015000000000000013,
+          "accuracy_ci_family_low": 0.06499999999999997,
+          "accuracy_ci_family_high": 0.13876562500000036,
+          "family_alpha": 0.0125,
+          "context": "spanish"
+        },
+        {
+          "contrast": "s2l - s2b",
+          "mode": "complete",
+          "n_pairs": 400,
+          "n_excluded_missing": 0,
+          "n_clusters": 400,
+          "majority_label": "anger",
+          "accuracy_diff": 0.050000000000000044,
+          "accuracy_ci95_low": 0.030000000000000027,
+          "accuracy_ci95_high": 0.07250000000000001,
+          "balanced_accuracy_diff": 0.04997738579828137,
+          "balanced_accuracy_ci95_low": 0.02990438410287396,
+          "balanced_accuracy_ci95_high": 0.07279838379199677,
+          "macro_f1_diff": 0.049986737535834214,
+          "macro_f1_ci95_low": 0.02997478050231092,
+          "macro_f1_ci95_high": 0.0725244629289267,
+          "majority_share_diff": 0.0,
+          "majority_share_ci95_low": -0.012500000000000011,
+          "majority_share_ci95_high": 0.012500000000000011,
+          "accuracy_ci_family_low": 0.025000000000000022,
+          "accuracy_ci_family_high": 0.08000000000000007,
+          "family_alpha": 0.0125,
+          "p_value": 0.0005,
+          "p_bonferroni": 0.002,
+          "context": "spanish"
+        },
+        {
+          "contrast": "s2l - s2b",
+          "mode": "missing_as_incorrect",
+          "n_pairs": 400,
+          "n_excluded_missing": 0,
+          "n_clusters": 400,
+          "majority_label": "anger",
+          "accuracy_diff": 0.050000000000000044,
+          "accuracy_ci95_low": 0.030000000000000027,
+          "accuracy_ci95_high": 0.07250000000000001,
+          "balanced_accuracy_diff": 0.04997738579828137,
+          "balanced_accuracy_ci95_low": 0.02990438410287396,
+          "balanced_accuracy_ci95_high": 0.07279838379199677,
+          "macro_f1_diff": 0.049986737535834214,
+          "macro_f1_ci95_low": 0.02997478050231092,
+          "macro_f1_ci95_high": 0.0725244629289267,
+          "majority_share_diff": 0.0,
+          "majority_share_ci95_low": -0.012500000000000011,
+          "majority_share_ci95_high": 0.012500000000000011,
+          "accuracy_ci_family_low": 0.025000000000000022,
+          "accuracy_ci_family_high": 0.08000000000000007,
+          "family_alpha": 0.0125,
+          "context": "spanish"
+        },
+        {
+          "contrast": "s2xl - s2x",
+          "mode": "complete",
+          "n_pairs": 400,
+          "n_excluded_missing": 0,
+          "n_clusters": 400,
+          "majority_label": "anger",
+          "accuracy_diff": 0.15000000000000002,
+          "accuracy_ci95_low": 0.11749999999999994,
+          "accuracy_ci95_high": 0.18500000000000005,
+          "balanced_accuracy_diff": 0.15000753806723965,
+          "balanced_accuracy_ci95_low": 0.11643550239487162,
+          "balanced_accuracy_ci95_high": 0.18521821266440336,
+          "macro_f1_diff": 0.150004704207375,
+          "macro_f1_ci95_low": 0.1167869785590042,
+          "macro_f1_ci95_high": 0.18554561719586865,
+          "majority_share_diff": 0.0,
+          "majority_share_ci95_low": -0.022499999999999992,
+          "majority_share_ci95_high": 0.022499999999999992,
+          "accuracy_ci_family_low": 0.10499999999999998,
+          "accuracy_ci_family_high": 0.19376562500000033,
+          "family_alpha": 0.0125,
+          "p_value": 0.0005,
+          "p_bonferroni": 0.002,
+          "context": "spanish"
+        },
+        {
+          "contrast": "s2xl - s2x",
+          "mode": "missing_as_incorrect",
+          "n_pairs": 400,
+          "n_excluded_missing": 0,
+          "n_clusters": 400,
+          "majority_label": "anger",
+          "accuracy_diff": 0.15000000000000002,
+          "accuracy_ci95_low": 0.11749999999999994,
+          "accuracy_ci95_high": 0.18500000000000005,
+          "balanced_accuracy_diff": 0.15000753806723965,
+          "balanced_accuracy_ci95_low": 0.11643550239487162,
+          "balanced_accuracy_ci95_high": 0.18521821266440336,
+          "macro_f1_diff": 0.150004704207375,
+          "macro_f1_ci95_low": 0.1167869785590042,
+          "macro_f1_ci95_high": 0.18554561719586865,
+          "majority_share_diff": 0.0,
+          "majority_share_ci95_low": -0.022499999999999992,
+          "majority_share_ci95_high": 0.022499999999999992,
+          "accuracy_ci_family_low": 0.10499999999999998,
+          "accuracy_ci_family_high": 0.19376562500000033,
+          "family_alpha": 0.0125,
+          "context": "spanish"
+        },
+        {
+          "contrast": "s2x - s2m",
+          "mode": "complete",
+          "n_pairs": 400,
+          "n_excluded_missing": 0,
+          "n_clusters": 400,
+          "majority_label": "anger",
+          "accuracy_diff": 0.07499999999999996,
+          "accuracy_ci95_low": 0.0524375,
+          "accuracy_ci95_high": 0.10249999999999998,
+          "balanced_accuracy_diff": 0.07500376903361972,
+          "balanced_accuracy_ci95_low": 0.050897402399939944,
+          "balanced_accuracy_ci95_high": 0.10165819122979163,
+          "macro_f1_diff": 0.07500235210368755,
+          "macro_f1_ci95_low": 0.051231435795138495,
+          "macro_f1_ci95_high": 0.10156164405163162,
+          "majority_share_diff": 0.0,
+          "majority_share_ci95_low": -0.017499999999999988,
+          "majority_share_ci95_high": 0.015000000000000013,
+          "accuracy_ci_family_low": 0.04500000000000004,
+          "accuracy_ci_family_high": 0.10876562500000035,
+          "family_alpha": 0.0125,
+          "p_value": 0.0005,
+          "p_bonferroni": 0.002,
+          "context": "spanish"
+        },
+        {
+          "contrast": "s2x - s2m",
+          "mode": "missing_as_incorrect",
+          "n_pairs": 400,
+          "n_excluded_missing": 0,
+          "n_clusters": 400,
+          "majority_label": "anger",
+          "accuracy_diff": 0.07499999999999996,
+          "accuracy_ci95_low": 0.0524375,
+          "accuracy_ci95_high": 0.10249999999999998,
+          "balanced_accuracy_diff": 0.07500376903361972,
+          "balanced_accuracy_ci95_low": 0.050897402399939944,
+          "balanced_accuracy_ci95_high": 0.10165819122979163,
+          "macro_f1_diff": 0.07500235210368755,
+          "macro_f1_ci95_low": 0.051231435795138495,
+          "macro_f1_ci95_high": 0.10156164405163162,
+          "majority_share_diff": 0.0,
+          "majority_share_ci95_low": -0.017499999999999988,
+          "majority_share_ci95_high": 0.015000000000000013,
+          "accuracy_ci_family_low": 0.04500000000000004,
+          "accuracy_ci_family_high": 0.10876562500000035,
+          "family_alpha": 0.0125,
+          "context": "spanish"
+        }
+      ],
+      "secondary": [
+        {
+          "contrast": "s2x - s2a",
+          "mode": "complete",
+          "n_pairs": 400,
+          "n_excluded_missing": 0,
+          "n_clusters": 400,
+          "majority_label": "anger",
+          "accuracy_diff": 0.14999999999999997,
+          "accuracy_ci95_low": 0.11499999999999999,
+          "accuracy_ci95_high": 0.18749999999999994,
+          "balanced_accuracy_diff": 0.1500075380672395,
+          "balanced_accuracy_ci95_low": 0.11547502716381727,
+          "balanced_accuracy_ci95_high": 0.18642715775870933,
+          "macro_f1_diff": 0.15000470420737505,
+          "macro_f1_ci95_low": 0.1153333368678786,
+          "macro_f1_ci95_high": 0.18681101907794181,
+          "majority_share_diff": 0.0,
+          "majority_share_ci95_low": -0.022499999999999992,
+          "majority_share_ci95_high": 0.022499999999999992,
+          "context": "german"
+        },
+        {
+          "contrast": "s2b - s2a",
+          "mode": "complete",
+          "n_pairs": 400,
+          "n_excluded_missing": 0,
+          "n_clusters": 400,
+          "majority_label": "anger",
+          "accuracy_diff": 0.04999999999999999,
+          "accuracy_ci95_low": 0.02999999999999997,
+          "accuracy_ci95_high": 0.07006249999999972,
+          "balanced_accuracy_diff": 0.049977385798281315,
+          "balanced_accuracy_ci95_low": 0.030226128072196434,
+          "balanced_accuracy_ci95_high": 0.07123660749712381,
+          "macro_f1_diff": 0.049976535640322006,
+          "macro_f1_ci95_low": 0.03017972704677347,
+          "macro_f1_ci95_high": 0.07103636502169629,
+          "majority_share_diff": 0.0025000000000000022,
+          "majority_share_ci95_low": -0.010000000000000009,
+          "majority_share_ci95_high": 0.015000000000000013,
+          "context": "german"
+        },
+        {
+          "contrast": "s2m - s2b",
+          "mode": "complete",
+          "n_pairs": 400,
+          "n_excluded_missing": 0,
+          "n_clusters": 400,
+          "majority_label": "anger",
+          "accuracy_diff": 0.025000000000000022,
+          "accuracy_ci95_low": 0.010000000000000009,
+          "accuracy_ci95_high": 0.04249999999999998,
+          "balanced_accuracy_diff": 0.025026383235338456,
+          "balanced_accuracy_ci95_low": 0.010332992206418054,
+          "balanced_accuracy_ci95_high": 0.041991631289418616,
+          "macro_f1_diff": 0.02502581646336549,
+          "macro_f1_ci95_low": 0.010383093648907857,
+          "macro_f1_ci95_high": 0.041567466897540296,
+          "majority_share_diff": -0.0025000000000000022,
+          "majority_share_ci95_low": -0.010062500000000005,
+          "majority_share_ci95_high": 0.0050000000000000044,
+          "context": "german"
+        },
+        {
+          "contrast": "s2h - s2xl",
+          "mode": "complete",
+          "n_pairs": 400,
+          "n_excluded_missing": 0,
+          "n_clusters": 400,
+          "majority_label": "anger",
+          "accuracy_diff": -0.025000000000000022,
+          "accuracy_ci95_low": -0.04249999999999998,
+          "accuracy_ci95_high": -0.010000000000000009,
+          "balanced_accuracy_diff": -0.025026383235338456,
+          "balanced_accuracy_ci95_low": -0.04214826634877718,
+          "balanced_accuracy_ci95_high": -0.010300320839563977,
+          "macro_f1_diff": -0.02501419763792112,
+          "macro_f1_ci95_low": -0.04201552715651768,
+          "macro_f1_ci95_high": -0.010306324284309021,
+          "majority_share_diff": 0.0,
+          "majority_share_ci95_low": -0.010000000000000009,
+          "majority_share_ci95_high": 0.010000000000000009,
+          "context": "german"
+        },
+        {
+          "contrast": "s2x - s2a",
+          "mode": "complete",
+          "n_pairs": 400,
+          "n_excluded_missing": 0,
+          "n_clusters": 400,
+          "majority_label": "anger",
+          "accuracy_diff": 0.14999999999999997,
+          "accuracy_ci95_low": 0.11499999999999999,
+          "accuracy_ci95_high": 0.18749999999999994,
+          "balanced_accuracy_diff": 0.1500075380672395,
+          "balanced_accuracy_ci95_low": 0.11547502716381727,
+          "balanced_accuracy_ci95_high": 0.18642715775870933,
+          "macro_f1_diff": 0.15000470420737505,
+          "macro_f1_ci95_low": 0.1153333368678786,
+          "macro_f1_ci95_high": 0.18681101907794181,
+          "majority_share_diff": 0.0,
+          "majority_share_ci95_low": -0.022499999999999992,
+          "majority_share_ci95_high": 0.022499999999999992,
+          "context": "spanish"
+        },
+        {
+          "contrast": "s2b - s2a",
+          "mode": "complete",
+          "n_pairs": 400,
+          "n_excluded_missing": 0,
+          "n_clusters": 400,
+          "majority_label": "anger",
+          "accuracy_diff": 0.04999999999999999,
+          "accuracy_ci95_low": 0.02999999999999997,
+          "accuracy_ci95_high": 0.07006249999999972,
+          "balanced_accuracy_diff": 0.049977385798281315,
+          "balanced_accuracy_ci95_low": 0.030226128072196434,
+          "balanced_accuracy_ci95_high": 0.07123660749712381,
+          "macro_f1_diff": 0.049976535640322006,
+          "macro_f1_ci95_low": 0.03017972704677347,
+          "macro_f1_ci95_high": 0.07103636502169629,
+          "majority_share_diff": 0.0025000000000000022,
+          "majority_share_ci95_low": -0.010000000000000009,
+          "majority_share_ci95_high": 0.015000000000000013,
+          "context": "spanish"
+        },
+        {
+          "contrast": "s2m - s2b",
+          "mode": "complete",
+          "n_pairs": 400,
+          "n_excluded_missing": 0,
+          "n_clusters": 400,
+          "majority_label": "anger",
+          "accuracy_diff": 0.025000000000000022,
+          "accuracy_ci95_low": 0.010000000000000009,
+          "accuracy_ci95_high": 0.04249999999999998,
+          "balanced_accuracy_diff": 0.025026383235338456,
+          "balanced_accuracy_ci95_low": 0.010332992206418054,
+          "balanced_accuracy_ci95_high": 0.041991631289418616,
+          "macro_f1_diff": 0.02502581646336549,
+          "macro_f1_ci95_low": 0.010383093648907857,
+          "macro_f1_ci95_high": 0.041567466897540296,
+          "majority_share_diff": -0.0025000000000000022,
+          "majority_share_ci95_low": -0.010062500000000005,
+          "majority_share_ci95_high": 0.0050000000000000044,
+          "context": "spanish"
+        },
+        {
+          "contrast": "s2h - s2xl",
+          "mode": "complete",
+          "n_pairs": 400,
+          "n_excluded_missing": 0,
+          "n_clusters": 400,
+          "majority_label": "anger",
+          "accuracy_diff": -0.125,
+          "accuracy_ci95_low": -0.15750000000000008,
+          "accuracy_ci95_high": -0.09499999999999997,
+          "balanced_accuracy_diff": -0.12505653550429674,
+          "balanced_accuracy_ci95_low": -0.15890066899683641,
+          "balanced_accuracy_ci95_high": -0.09427383536299333,
+          "macro_f1_diff": -0.1250423662049741,
+          "macro_f1_ci95_low": -0.1583210992661179,
+          "macro_f1_ci95_high": -0.09448346019513472,
+          "majority_share_diff": 0.0025000000000000022,
+          "majority_share_ci95_low": -0.017500000000000016,
+          "majority_share_ci95_high": 0.02250000000000002,
+          "context": "spanish"
+        }
+      ],
+      "interaction": [
+        {
+          "contrast": "(s2xl - s2l) - (s2x - s2b)",
+          "mode": "complete",
+          "n_pairs": 400,
+          "n_clusters": 400,
+          "accuracy_diff": 0.0,
+          "accuracy_ci95_low": -0.03249999999999992,
+          "accuracy_ci95_high": 0.03249999999999986,
+          "balanced_accuracy_diff": 0.0,
+          "balanced_accuracy_ci95_low": -0.031734640598082474,
+          "balanced_accuracy_ci95_high": 0.03168803684683245,
+          "macro_f1_diff": -1.0201895512207404e-05,
+          "macro_f1_ci95_low": -0.0315425218367071,
+          "macro_f1_ci95_high": 0.03163407504421881,
+          "context": "german"
+        },
+        {
+          "contrast": "(s2xl - s2l) - (s2x - s2b)",
+          "mode": "complete",
+          "n_pairs": 400,
+          "n_clusters": 400,
+          "accuracy_diff": 0.09999999999999998,
+          "accuracy_ci95_low": 0.05749999999999994,
+          "accuracy_ci95_high": 0.14250000000000002,
+          "balanced_accuracy_diff": 0.10003015226895828,
+          "balanced_accuracy_ci95_low": 0.05639766535880234,
+          "balanced_accuracy_ci95_high": 0.14343457055037692,
+          "macro_f1_diff": 0.10001796667154078,
+          "macro_f1_ci95_low": 0.056696592503803524,
+          "macro_f1_ci95_high": 0.14284059484986347,
+          "context": "spanish"
+        }
+      ],
+      "transitions": [
+        {
+          "context": "german",
+          "contrast": "s2x - s2b",
+          "n_pairs": 400,
+          "correct_to_correct": 200,
+          "gained": 40,
+          "lost": 0,
+          "wrong_to_other_wrong": 0,
+          "wrong_unchanged": 160,
+          "per_label": {
+            "anger": {
+              "in": 6,
+              "in_correct": 6,
+              "in_incorrect": 0,
+              "out": 7,
+              "out_was_correct": 0,
+              "out_was_incorrect": 7
+            },
+            "fear": {
+              "in": 6,
+              "in_correct": 6,
+              "in_incorrect": 0,
+              "out": 6,
+              "out_was_correct": 0,
+              "out_was_incorrect": 6
+            },
+            "sadness": {
+              "in": 7,
+              "in_correct": 7,
+              "in_incorrect": 0,
+              "out": 6,
+              "out_was_correct": 0,
+              "out_was_incorrect": 6
+            },
+            "joy": {
+              "in": 7,
+              "in_correct": 7,
+              "in_incorrect": 0,
+              "out": 7,
+              "out_was_correct": 0,
+              "out_was_incorrect": 7
+            },
+            "guilt": {
+              "in": 7,
+              "in_correct": 7,
+              "in_incorrect": 0,
+              "out": 7,
+              "out_was_correct": 0,
+              "out_was_incorrect": 7
+            },
+            "neutral": {
+              "in": 7,
+              "in_correct": 7,
+              "in_incorrect": 0,
+              "out": 7,
+              "out_was_correct": 0,
+              "out_was_incorrect": 7
+            },
+            "invalid": {
+              "in": 0,
+              "in_correct": 0,
+              "in_incorrect": 0,
+              "out": 0,
+              "out_was_correct": 0,
+              "out_was_incorrect": 0
+            }
+          },
+          "changed": 40
+        },
+        {
+          "context": "german",
+          "contrast": "s2l - s2b",
+          "n_pairs": 400,
+          "correct_to_correct": 200,
+          "gained": 20,
+          "lost": 0,
+          "wrong_to_other_wrong": 0,
+          "wrong_unchanged": 180,
+          "per_label": {
+            "anger": {
+              "in": 3,
+              "in_correct": 3,
+              "in_incorrect": 0,
+              "out": 3,
+              "out_was_correct": 0,
+              "out_was_incorrect": 3
+            },
+            "fear": {
+              "in": 3,
+              "in_correct": 3,
+              "in_incorrect": 0,
+              "out": 3,
+              "out_was_correct": 0,
+              "out_was_incorrect": 3
+            },
+            "sadness": {
+              "in": 4,
+              "in_correct": 4,
+              "in_incorrect": 0,
+              "out": 3,
+              "out_was_correct": 0,
+              "out_was_incorrect": 3
+            },
+            "joy": {
+              "in": 4,
+              "in_correct": 4,
+              "in_incorrect": 0,
+              "out": 4,
+              "out_was_correct": 0,
+              "out_was_incorrect": 4
+            },
+            "guilt": {
+              "in": 3,
+              "in_correct": 3,
+              "in_incorrect": 0,
+              "out": 4,
+              "out_was_correct": 0,
+              "out_was_incorrect": 4
+            },
+            "neutral": {
+              "in": 3,
+              "in_correct": 3,
+              "in_incorrect": 0,
+              "out": 3,
+              "out_was_correct": 0,
+              "out_was_incorrect": 3
+            },
+            "invalid": {
+              "in": 0,
+              "in_correct": 0,
+              "in_incorrect": 0,
+              "out": 0,
+              "out_was_correct": 0,
+              "out_was_incorrect": 0
+            }
+          },
+          "changed": 20
+        },
+        {
+          "context": "german",
+          "contrast": "s2xl - s2x",
+          "n_pairs": 400,
+          "correct_to_correct": 240,
+          "gained": 20,
+          "lost": 0,
+          "wrong_to_other_wrong": 0,
+          "wrong_unchanged": 140,
+          "per_label": {
+            "anger": {
+              "in": 4,
+              "in_correct": 4,
+              "in_incorrect": 0,
+              "out": 3,
+              "out_was_correct": 0,
+              "out_was_incorrect": 3
+            },
+            "fear": {
+              "in": 4,
+              "in_correct": 4,
+              "in_incorrect": 0,
+              "out": 4,
+              "out_was_correct": 0,
+              "out_was_incorrect": 4
+            },
+            "sadness": {
+              "in": 3,
+              "in_correct": 3,
+              "in_incorrect": 0,
+              "out": 4,
+              "out_was_correct": 0,
+              "out_was_incorrect": 4
+            },
+            "joy": {
+              "in": 3,
+              "in_correct": 3,
+              "in_incorrect": 0,
+              "out": 3,
+              "out_was_correct": 0,
+              "out_was_incorrect": 3
+            },
+            "guilt": {
+              "in": 3,
+              "in_correct": 3,
+              "in_incorrect": 0,
+              "out": 3,
+              "out_was_correct": 0,
+              "out_was_incorrect": 3
+            },
+            "neutral": {
+              "in": 3,
+              "in_correct": 3,
+              "in_incorrect": 0,
+              "out": 3,
+              "out_was_correct": 0,
+              "out_was_incorrect": 3
+            },
+            "invalid": {
+              "in": 0,
+              "in_correct": 0,
+              "in_incorrect": 0,
+              "out": 0,
+              "out_was_correct": 0,
+              "out_was_incorrect": 0
+            }
+          },
+          "changed": 20
+        },
+        {
+          "context": "german",
+          "contrast": "s2x - s2m",
+          "n_pairs": 400,
+          "correct_to_correct": 210,
+          "gained": 30,
+          "lost": 0,
+          "wrong_to_other_wrong": 0,
+          "wrong_unchanged": 160,
+          "per_label": {
+            "anger": {
+              "in": 5,
+              "in_correct": 5,
+              "in_incorrect": 0,
+              "out": 5,
+              "out_was_correct": 0,
+              "out_was_incorrect": 5
+            },
+            "fear": {
+              "in": 5,
+              "in_correct": 5,
+              "in_incorrect": 0,
+              "out": 5,
+              "out_was_correct": 0,
+              "out_was_incorrect": 5
+            },
+            "sadness": {
+              "in": 5,
+              "in_correct": 5,
+              "in_incorrect": 0,
+              "out": 5,
+              "out_was_correct": 0,
+              "out_was_incorrect": 5
+            },
+            "joy": {
+              "in": 5,
+              "in_correct": 5,
+              "in_incorrect": 0,
+              "out": 5,
+              "out_was_correct": 0,
+              "out_was_incorrect": 5
+            },
+            "guilt": {
+              "in": 5,
+              "in_correct": 5,
+              "in_incorrect": 0,
+              "out": 5,
+              "out_was_correct": 0,
+              "out_was_incorrect": 5
+            },
+            "neutral": {
+              "in": 5,
+              "in_correct": 5,
+              "in_incorrect": 0,
+              "out": 5,
+              "out_was_correct": 0,
+              "out_was_incorrect": 5
+            },
+            "invalid": {
+              "in": 0,
+              "in_correct": 0,
+              "in_incorrect": 0,
+              "out": 0,
+              "out_was_correct": 0,
+              "out_was_incorrect": 0
+            }
+          },
+          "changed": 30
+        },
+        {
+          "context": "german",
+          "contrast": "s2x - s2a",
+          "n_pairs": 400,
+          "correct_to_correct": 180,
+          "gained": 60,
+          "lost": 0,
+          "wrong_to_other_wrong": 0,
+          "wrong_unchanged": 160,
+          "per_label": {
+            "anger": {
+              "in": 10,
+              "in_correct": 10,
+              "in_incorrect": 0,
+              "out": 10,
+              "out_was_correct": 0,
+              "out_was_incorrect": 10
+            },
+            "fear": {
+              "in": 10,
+              "in_correct": 10,
+              "in_incorrect": 0,
+              "out": 10,
+              "out_was_correct": 0,
+              "out_was_incorrect": 10
+            },
+            "sadness": {
+              "in": 10,
+              "in_correct": 10,
+              "in_incorrect": 0,
+              "out": 10,
+              "out_was_correct": 0,
+              "out_was_incorrect": 10
+            },
+            "joy": {
+              "in": 10,
+              "in_correct": 10,
+              "in_incorrect": 0,
+              "out": 10,
+              "out_was_correct": 0,
+              "out_was_incorrect": 10
+            },
+            "guilt": {
+              "in": 10,
+              "in_correct": 10,
+              "in_incorrect": 0,
+              "out": 10,
+              "out_was_correct": 0,
+              "out_was_incorrect": 10
+            },
+            "neutral": {
+              "in": 10,
+              "in_correct": 10,
+              "in_incorrect": 0,
+              "out": 10,
+              "out_was_correct": 0,
+              "out_was_incorrect": 10
+            },
+            "invalid": {
+              "in": 0,
+              "in_correct": 0,
+              "in_incorrect": 0,
+              "out": 0,
+              "out_was_correct": 0,
+              "out_was_incorrect": 0
+            }
+          },
+          "changed": 60
+        },
+        {
+          "context": "german",
+          "contrast": "s2b - s2a",
+          "n_pairs": 400,
+          "correct_to_correct": 180,
+          "gained": 20,
+          "lost": 0,
+          "wrong_to_other_wrong": 0,
+          "wrong_unchanged": 200,
+          "per_label": {
+            "anger": {
+              "in": 4,
+              "in_correct": 4,
+              "in_incorrect": 0,
+              "out": 3,
+              "out_was_correct": 0,
+              "out_was_incorrect": 3
+            },
+            "fear": {
+              "in": 4,
+              "in_correct": 4,
+              "in_incorrect": 0,
+              "out": 4,
+              "out_was_correct": 0,
+              "out_was_incorrect": 4
+            },
+            "sadness": {
+              "in": 3,
+              "in_correct": 3,
+              "in_incorrect": 0,
+              "out": 4,
+              "out_was_correct": 0,
+              "out_was_incorrect": 4
+            },
+            "joy": {
+              "in": 3,
+              "in_correct": 3,
+              "in_incorrect": 0,
+              "out": 3,
+              "out_was_correct": 0,
+              "out_was_incorrect": 3
+            },
+            "guilt": {
+              "in": 3,
+              "in_correct": 3,
+              "in_incorrect": 0,
+              "out": 3,
+              "out_was_correct": 0,
+              "out_was_incorrect": 3
+            },
+            "neutral": {
+              "in": 3,
+              "in_correct": 3,
+              "in_incorrect": 0,
+              "out": 3,
+              "out_was_correct": 0,
+              "out_was_incorrect": 3
+            },
+            "invalid": {
+              "in": 0,
+              "in_correct": 0,
+              "in_incorrect": 0,
+              "out": 0,
+              "out_was_correct": 0,
+              "out_was_incorrect": 0
+            }
+          },
+          "changed": 20
+        },
+        {
+          "context": "german",
+          "contrast": "s2m - s2b",
+          "n_pairs": 400,
+          "correct_to_correct": 200,
+          "gained": 10,
+          "lost": 0,
+          "wrong_to_other_wrong": 0,
+          "wrong_unchanged": 190,
+          "per_label": {
+            "anger": {
+              "in": 1,
+              "in_correct": 1,
+              "in_incorrect": 0,
+              "out": 2,
+              "out_was_correct": 0,
+              "out_was_incorrect": 2
+            },
+            "fear": {
+              "in": 1,
+              "in_correct": 1,
+              "in_incorrect": 0,
+              "out": 1,
+              "out_was_correct": 0,
+              "out_was_incorrect": 1
+            },
+            "sadness": {
+              "in": 2,
+              "in_correct": 2,
+              "in_incorrect": 0,
+              "out": 1,
+              "out_was_correct": 0,
+              "out_was_incorrect": 1
+            },
+            "joy": {
+              "in": 2,
+              "in_correct": 2,
+              "in_incorrect": 0,
+              "out": 2,
+              "out_was_correct": 0,
+              "out_was_incorrect": 2
+            },
+            "guilt": {
+              "in": 2,
+              "in_correct": 2,
+              "in_incorrect": 0,
+              "out": 2,
+              "out_was_correct": 0,
+              "out_was_incorrect": 2
+            },
+            "neutral": {
+              "in": 2,
+              "in_correct": 2,
+              "in_incorrect": 0,
+              "out": 2,
+              "out_was_correct": 0,
+              "out_was_incorrect": 2
+            },
+            "invalid": {
+              "in": 0,
+              "in_correct": 0,
+              "in_incorrect": 0,
+              "out": 0,
+              "out_was_correct": 0,
+              "out_was_incorrect": 0
+            }
+          },
+          "changed": 10
+        },
+        {
+          "context": "german",
+          "contrast": "s2h - s2xl",
+          "n_pairs": 400,
+          "correct_to_correct": 250,
+          "gained": 0,
+          "lost": 10,
+          "wrong_to_other_wrong": 0,
+          "wrong_unchanged": 140,
+          "per_label": {
+            "anger": {
+              "in": 2,
+              "in_correct": 0,
+              "in_incorrect": 2,
+              "out": 2,
+              "out_was_correct": 2,
+              "out_was_incorrect": 0
+            },
+            "fear": {
+              "in": 2,
+              "in_correct": 0,
+              "in_incorrect": 2,
+              "out": 2,
+              "out_was_correct": 2,
+              "out_was_incorrect": 0
+            },
+            "sadness": {
+              "in": 2,
+              "in_correct": 0,
+              "in_incorrect": 2,
+              "out": 1,
+              "out_was_correct": 1,
+              "out_was_incorrect": 0
+            },
+            "joy": {
+              "in": 1,
+              "in_correct": 0,
+              "in_incorrect": 1,
+              "out": 1,
+              "out_was_correct": 1,
+              "out_was_incorrect": 0
+            },
+            "guilt": {
+              "in": 1,
+              "in_correct": 0,
+              "in_incorrect": 1,
+              "out": 2,
+              "out_was_correct": 2,
+              "out_was_incorrect": 0
+            },
+            "neutral": {
+              "in": 2,
+              "in_correct": 0,
+              "in_incorrect": 2,
+              "out": 2,
+              "out_was_correct": 2,
+              "out_was_incorrect": 0
+            },
+            "invalid": {
+              "in": 0,
+              "in_correct": 0,
+              "in_incorrect": 0,
+              "out": 0,
+              "out_was_correct": 0,
+              "out_was_incorrect": 0
+            }
+          },
+          "changed": 10
+        },
+        {
+          "context": "spanish",
+          "contrast": "s2x - s2b",
+          "n_pairs": 400,
+          "correct_to_correct": 200,
+          "gained": 40,
+          "lost": 0,
+          "wrong_to_other_wrong": 0,
+          "wrong_unchanged": 160,
+          "per_label": {
+            "anger": {
+              "in": 6,
+              "in_correct": 6,
+              "in_incorrect": 0,
+              "out": 7,
+              "out_was_correct": 0,
+              "out_was_incorrect": 7
+            },
+            "fear": {
+              "in": 6,
+              "in_correct": 6,
+              "in_incorrect": 0,
+              "out": 6,
+              "out_was_correct": 0,
+              "out_was_incorrect": 6
+            },
+            "sadness": {
+              "in": 7,
+              "in_correct": 7,
+              "in_incorrect": 0,
+              "out": 6,
+              "out_was_correct": 0,
+              "out_was_incorrect": 6
+            },
+            "joy": {
+              "in": 7,
+              "in_correct": 7,
+              "in_incorrect": 0,
+              "out": 7,
+              "out_was_correct": 0,
+              "out_was_incorrect": 7
+            },
+            "guilt": {
+              "in": 7,
+              "in_correct": 7,
+              "in_incorrect": 0,
+              "out": 7,
+              "out_was_correct": 0,
+              "out_was_incorrect": 7
+            },
+            "neutral": {
+              "in": 7,
+              "in_correct": 7,
+              "in_incorrect": 0,
+              "out": 7,
+              "out_was_correct": 0,
+              "out_was_incorrect": 7
+            },
+            "invalid": {
+              "in": 0,
+              "in_correct": 0,
+              "in_incorrect": 0,
+              "out": 0,
+              "out_was_correct": 0,
+              "out_was_incorrect": 0
+            }
+          },
+          "changed": 40
+        },
+        {
+          "context": "spanish",
+          "contrast": "s2l - s2b",
+          "n_pairs": 400,
+          "correct_to_correct": 200,
+          "gained": 20,
+          "lost": 0,
+          "wrong_to_other_wrong": 0,
+          "wrong_unchanged": 180,
+          "per_label": {
+            "anger": {
+              "in": 3,
+              "in_correct": 3,
+              "in_incorrect": 0,
+              "out": 3,
+              "out_was_correct": 0,
+              "out_was_incorrect": 3
+            },
+            "fear": {
+              "in": 3,
+              "in_correct": 3,
+              "in_incorrect": 0,
+              "out": 3,
+              "out_was_correct": 0,
+              "out_was_incorrect": 3
+            },
+            "sadness": {
+              "in": 4,
+              "in_correct": 4,
+              "in_incorrect": 0,
+              "out": 3,
+              "out_was_correct": 0,
+              "out_was_incorrect": 3
+            },
+            "joy": {
+              "in": 4,
+              "in_correct": 4,
+              "in_incorrect": 0,
+              "out": 4,
+              "out_was_correct": 0,
+              "out_was_incorrect": 4
+            },
+            "guilt": {
+              "in": 3,
+              "in_correct": 3,
+              "in_incorrect": 0,
+              "out": 4,
+              "out_was_correct": 0,
+              "out_was_incorrect": 4
+            },
+            "neutral": {
+              "in": 3,
+              "in_correct": 3,
+              "in_incorrect": 0,
+              "out": 3,
+              "out_was_correct": 0,
+              "out_was_incorrect": 3
+            },
+            "invalid": {
+              "in": 0,
+              "in_correct": 0,
+              "in_incorrect": 0,
+              "out": 0,
+              "out_was_correct": 0,
+              "out_was_incorrect": 0
+            }
+          },
+          "changed": 20
+        },
+        {
+          "context": "spanish",
+          "contrast": "s2xl - s2x",
+          "n_pairs": 400,
+          "correct_to_correct": 240,
+          "gained": 60,
+          "lost": 0,
+          "wrong_to_other_wrong": 0,
+          "wrong_unchanged": 100,
+          "per_label": {
+            "anger": {
+              "in": 10,
+              "in_correct": 10,
+              "in_incorrect": 0,
+              "out": 10,
+              "out_was_correct": 0,
+              "out_was_incorrect": 10
+            },
+            "fear": {
+              "in": 10,
+              "in_correct": 10,
+              "in_incorrect": 0,
+              "out": 10,
+              "out_was_correct": 0,
+              "out_was_incorrect": 10
+            },
+            "sadness": {
+              "in": 10,
+              "in_correct": 10,
+              "in_incorrect": 0,
+              "out": 10,
+              "out_was_correct": 0,
+              "out_was_incorrect": 10
+            },
+            "joy": {
+              "in": 10,
+              "in_correct": 10,
+              "in_incorrect": 0,
+              "out": 10,
+              "out_was_correct": 0,
+              "out_was_incorrect": 10
+            },
+            "guilt": {
+              "in": 10,
+              "in_correct": 10,
+              "in_incorrect": 0,
+              "out": 10,
+              "out_was_correct": 0,
+              "out_was_incorrect": 10
+            },
+            "neutral": {
+              "in": 10,
+              "in_correct": 10,
+              "in_incorrect": 0,
+              "out": 10,
+              "out_was_correct": 0,
+              "out_was_incorrect": 10
+            },
+            "invalid": {
+              "in": 0,
+              "in_correct": 0,
+              "in_incorrect": 0,
+              "out": 0,
+              "out_was_correct": 0,
+              "out_was_incorrect": 0
+            }
+          },
+          "changed": 60
+        },
+        {
+          "context": "spanish",
+          "contrast": "s2x - s2m",
+          "n_pairs": 400,
+          "correct_to_correct": 210,
+          "gained": 30,
+          "lost": 0,
+          "wrong_to_other_wrong": 0,
+          "wrong_unchanged": 160,
+          "per_label": {
+            "anger": {
+              "in": 5,
+              "in_correct": 5,
+              "in_incorrect": 0,
+              "out": 5,
+              "out_was_correct": 0,
+              "out_was_incorrect": 5
+            },
+            "fear": {
+              "in": 5,
+              "in_correct": 5,
+              "in_incorrect": 0,
+              "out": 5,
+              "out_was_correct": 0,
+              "out_was_incorrect": 5
+            },
+            "sadness": {
+              "in": 5,
+              "in_correct": 5,
+              "in_incorrect": 0,
+              "out": 5,
+              "out_was_correct": 0,
+              "out_was_incorrect": 5
+            },
+            "joy": {
+              "in": 5,
+              "in_correct": 5,
+              "in_incorrect": 0,
+              "out": 5,
+              "out_was_correct": 0,
+              "out_was_incorrect": 5
+            },
+            "guilt": {
+              "in": 5,
+              "in_correct": 5,
+              "in_incorrect": 0,
+              "out": 5,
+              "out_was_correct": 0,
+              "out_was_incorrect": 5
+            },
+            "neutral": {
+              "in": 5,
+              "in_correct": 5,
+              "in_incorrect": 0,
+              "out": 5,
+              "out_was_correct": 0,
+              "out_was_incorrect": 5
+            },
+            "invalid": {
+              "in": 0,
+              "in_correct": 0,
+              "in_incorrect": 0,
+              "out": 0,
+              "out_was_correct": 0,
+              "out_was_incorrect": 0
+            }
+          },
+          "changed": 30
+        },
+        {
+          "context": "spanish",
+          "contrast": "s2x - s2a",
+          "n_pairs": 400,
+          "correct_to_correct": 180,
+          "gained": 60,
+          "lost": 0,
+          "wrong_to_other_wrong": 0,
+          "wrong_unchanged": 160,
+          "per_label": {
+            "anger": {
+              "in": 10,
+              "in_correct": 10,
+              "in_incorrect": 0,
+              "out": 10,
+              "out_was_correct": 0,
+              "out_was_incorrect": 10
+            },
+            "fear": {
+              "in": 10,
+              "in_correct": 10,
+              "in_incorrect": 0,
+              "out": 10,
+              "out_was_correct": 0,
+              "out_was_incorrect": 10
+            },
+            "sadness": {
+              "in": 10,
+              "in_correct": 10,
+              "in_incorrect": 0,
+              "out": 10,
+              "out_was_correct": 0,
+              "out_was_incorrect": 10
+            },
+            "joy": {
+              "in": 10,
+              "in_correct": 10,
+              "in_incorrect": 0,
+              "out": 10,
+              "out_was_correct": 0,
+              "out_was_incorrect": 10
+            },
+            "guilt": {
+              "in": 10,
+              "in_correct": 10,
+              "in_incorrect": 0,
+              "out": 10,
+              "out_was_correct": 0,
+              "out_was_incorrect": 10
+            },
+            "neutral": {
+              "in": 10,
+              "in_correct": 10,
+              "in_incorrect": 0,
+              "out": 10,
+              "out_was_correct": 0,
+              "out_was_incorrect": 10
+            },
+            "invalid": {
+              "in": 0,
+              "in_correct": 0,
+              "in_incorrect": 0,
+              "out": 0,
+              "out_was_correct": 0,
+              "out_was_incorrect": 0
+            }
+          },
+          "changed": 60
+        },
+        {
+          "context": "spanish",
+          "contrast": "s2b - s2a",
+          "n_pairs": 400,
+          "correct_to_correct": 180,
+          "gained": 20,
+          "lost": 0,
+          "wrong_to_other_wrong": 0,
+          "wrong_unchanged": 200,
+          "per_label": {
+            "anger": {
+              "in": 4,
+              "in_correct": 4,
+              "in_incorrect": 0,
+              "out": 3,
+              "out_was_correct": 0,
+              "out_was_incorrect": 3
+            },
+            "fear": {
+              "in": 4,
+              "in_correct": 4,
+              "in_incorrect": 0,
+              "out": 4,
+              "out_was_correct": 0,
+              "out_was_incorrect": 4
+            },
+            "sadness": {
+              "in": 3,
+              "in_correct": 3,
+              "in_incorrect": 0,
+              "out": 4,
+              "out_was_correct": 0,
+              "out_was_incorrect": 4
+            },
+            "joy": {
+              "in": 3,
+              "in_correct": 3,
+              "in_incorrect": 0,
+              "out": 3,
+              "out_was_correct": 0,
+              "out_was_incorrect": 3
+            },
+            "guilt": {
+              "in": 3,
+              "in_correct": 3,
+              "in_incorrect": 0,
+              "out": 3,
+              "out_was_correct": 0,
+              "out_was_incorrect": 3
+            },
+            "neutral": {
+              "in": 3,
+              "in_correct": 3,
+              "in_incorrect": 0,
+              "out": 3,
+              "out_was_correct": 0,
+              "out_was_incorrect": 3
+            },
+            "invalid": {
+              "in": 0,
+              "in_correct": 0,
+              "in_incorrect": 0,
+              "out": 0,
+              "out_was_correct": 0,
+              "out_was_incorrect": 0
+            }
+          },
+          "changed": 20
+        },
+        {
+          "context": "spanish",
+          "contrast": "s2m - s2b",
+          "n_pairs": 400,
+          "correct_to_correct": 200,
+          "gained": 10,
+          "lost": 0,
+          "wrong_to_other_wrong": 0,
+          "wrong_unchanged": 190,
+          "per_label": {
+            "anger": {
+              "in": 1,
+              "in_correct": 1,
+              "in_incorrect": 0,
+              "out": 2,
+              "out_was_correct": 0,
+              "out_was_incorrect": 2
+            },
+            "fear": {
+              "in": 1,
+              "in_correct": 1,
+              "in_incorrect": 0,
+              "out": 1,
+              "out_was_correct": 0,
+              "out_was_incorrect": 1
+            },
+            "sadness": {
+              "in": 2,
+              "in_correct": 2,
+              "in_incorrect": 0,
+              "out": 1,
+              "out_was_correct": 0,
+              "out_was_incorrect": 1
+            },
+            "joy": {
+              "in": 2,
+              "in_correct": 2,
+              "in_incorrect": 0,
+              "out": 2,
+              "out_was_correct": 0,
+              "out_was_incorrect": 2
+            },
+            "guilt": {
+              "in": 2,
+              "in_correct": 2,
+              "in_incorrect": 0,
+              "out": 2,
+              "out_was_correct": 0,
+              "out_was_incorrect": 2
+            },
+            "neutral": {
+              "in": 2,
+              "in_correct": 2,
+              "in_incorrect": 0,
+              "out": 2,
+              "out_was_correct": 0,
+              "out_was_incorrect": 2
+            },
+            "invalid": {
+              "in": 0,
+              "in_correct": 0,
+              "in_incorrect": 0,
+              "out": 0,
+              "out_was_correct": 0,
+              "out_was_incorrect": 0
+            }
+          },
+          "changed": 10
+        },
+        {
+          "context": "spanish",
+          "contrast": "s2h - s2xl",
+          "n_pairs": 400,
+          "correct_to_correct": 250,
+          "gained": 0,
+          "lost": 50,
+          "wrong_to_other_wrong": 0,
+          "wrong_unchanged": 100,
+          "per_label": {
+            "anger": {
+              "in": 9,
+              "in_correct": 0,
+              "in_incorrect": 9,
+              "out": 8,
+              "out_was_correct": 8,
+              "out_was_incorrect": 0
+            },
+            "fear": {
+              "in": 8,
+              "in_correct": 0,
+              "in_incorrect": 8,
+              "out": 8,
+              "out_was_correct": 8,
+              "out_was_incorrect": 0
+            },
+            "sadness": {
+              "in": 8,
+              "in_correct": 0,
+              "in_incorrect": 8,
+              "out": 8,
+              "out_was_correct": 8,
+              "out_was_incorrect": 0
+            },
+            "joy": {
+              "in": 8,
+              "in_correct": 0,
+              "in_incorrect": 8,
+              "out": 8,
+              "out_was_correct": 8,
+              "out_was_incorrect": 0
+            },
+            "guilt": {
+              "in": 8,
+              "in_correct": 0,
+              "in_incorrect": 8,
+              "out": 9,
+              "out_was_correct": 9,
+              "out_was_incorrect": 0
+            },
+            "neutral": {
+              "in": 9,
+              "in_correct": 0,
+              "in_incorrect": 9,
+              "out": 9,
+              "out_was_correct": 9,
+              "out_was_incorrect": 0
+            },
+            "invalid": {
+              "in": 0,
+              "in_correct": 0,
+              "in_incorrect": 0,
+              "out": 0,
+              "out_was_correct": 0,
+              "out_was_incorrect": 0
+            }
+          },
+          "changed": 50
+        }
+      ],
+      "stability": [],
+      "drift": [],
+      "pooled_exploratory": [
+        {
+          "contrast": "s2x - s2b",
+          "mode": "complete",
+          "n_pairs": 800,
+          "n_excluded_missing": 0,
+          "n_clusters": 800,
+          "majority_label": "anger",
+          "accuracy_diff": 0.09999999999999998,
+          "accuracy_ci95_low": 0.07874999999999999,
+          "accuracy_ci95_high": 0.12,
+          "balanced_accuracy_diff": 0.10003015226895817,
+          "balanced_accuracy_ci95_low": 0.0780541386599225,
+          "balanced_accuracy_ci95_high": 0.12006558509844913,
+          "macro_f1_diff": 0.10002816856705304,
+          "macro_f1_ci95_low": 0.07792333169633085,
+          "macro_f1_ci95_high": 0.1201822086964466,
+          "majority_share_diff": -0.0025000000000000022,
+          "majority_share_ci95_low": -0.01378125000000001,
+          "majority_share_ci95_high": 0.010000000000000009,
+          "context": "pooled (exploratory): german, spanish"
+        },
+        {
+          "contrast": "s2l - s2b",
+          "mode": "complete",
+          "n_pairs": 800,
+          "n_excluded_missing": 0,
+          "n_clusters": 800,
+          "majority_label": "anger",
+          "accuracy_diff": 0.050000000000000044,
+          "accuracy_ci95_low": 0.03500000000000003,
+          "accuracy_ci95_high": 0.06500000000000006,
+          "balanced_accuracy_diff": 0.04997738579828137,
+          "balanced_accuracy_ci95_low": 0.035099696678110755,
+          "balanced_accuracy_ci95_high": 0.06507216819855091,
+          "macro_f1_diff": 0.049986737535834214,
+          "macro_f1_ci95_low": 0.035125853708641165,
+          "macro_f1_ci95_high": 0.06498718559229369,
+          "majority_share_diff": 0.0,
+          "majority_share_ci95_low": -0.00874999999999998,
+          "majority_share_ci95_high": 0.008750000000000008,
+          "context": "pooled (exploratory): german, spanish"
+        },
+        {
+          "contrast": "s2xl - s2x",
+          "mode": "complete",
+          "n_pairs": 800,
+          "n_excluded_missing": 0,
+          "n_clusters": 800,
+          "majority_label": "anger",
+          "accuracy_diff": 0.09999999999999998,
+          "accuracy_ci95_low": 0.07999999999999996,
+          "accuracy_ci95_high": 0.12125000000000008,
+          "balanced_accuracy_diff": 0.09999246193276046,
+          "balanced_accuracy_ci95_low": 0.07983685231041443,
+          "balanced_accuracy_ci95_high": 0.12168768530827025,
+          "macro_f1_diff": 0.0999920209332198,
+          "macro_f1_ci95_low": 0.07986691456961757,
+          "macro_f1_ci95_high": 0.12173202022754231,
+          "majority_share_diff": 0.0012500000000000011,
+          "majority_share_ci95_low": -0.01125000000000001,
+          "majority_share_ci95_high": 0.013749999999999984,
+          "context": "pooled (exploratory): german, spanish"
+        },
+        {
+          "contrast": "s2x - s2m",
+          "mode": "complete",
+          "n_pairs": 800,
+          "n_excluded_missing": 0,
+          "n_clusters": 800,
+          "majority_label": "anger",
+          "accuracy_diff": 0.07499999999999996,
+          "accuracy_ci95_low": 0.05624999999999991,
+          "accuracy_ci95_high": 0.09250000000000003,
+          "balanced_accuracy_diff": 0.07500376903361972,
+          "balanced_accuracy_ci95_low": 0.055845557719328476,
+          "balanced_accuracy_ci95_high": 0.09229047781645769,
+          "macro_f1_diff": 0.07500235210368755,
+          "macro_f1_ci95_low": 0.05589317343118925,
+          "macro_f1_ci95_high": 0.09238613577915736,
+          "majority_share_diff": 0.0,
+          "majority_share_ci95_low": -0.010000000000000009,
+          "majority_share_ci95_high": 0.010000000000000009,
+          "context": "pooled (exploratory): german, spanish"
+        },
+        {
+          "contrast": "s2x - s2a",
+          "mode": "complete",
+          "n_pairs": 800,
+          "n_excluded_missing": 0,
+          "n_clusters": 800,
+          "majority_label": "anger",
+          "accuracy_diff": 0.14999999999999997,
+          "accuracy_ci95_low": 0.125,
+          "accuracy_ci95_high": 0.17250000000000004,
+          "balanced_accuracy_diff": 0.1500075380672395,
+          "balanced_accuracy_ci95_low": 0.12484880889752671,
+          "balanced_accuracy_ci95_high": 0.17291180804543055,
+          "macro_f1_diff": 0.15000470420737505,
+          "macro_f1_ci95_low": 0.12459998943766021,
+          "macro_f1_ci95_high": 0.17311236847344097,
+          "majority_share_diff": 0.0,
+          "majority_share_ci95_low": -0.015000000000000013,
+          "majority_share_ci95_high": 0.015000000000000013,
+          "context": "pooled (exploratory): german, spanish"
+        },
+        {
+          "contrast": "s2b - s2a",
+          "mode": "complete",
+          "n_pairs": 800,
+          "n_excluded_missing": 0,
+          "n_clusters": 800,
+          "majority_label": "anger",
+          "accuracy_diff": 0.04999999999999999,
+          "accuracy_ci95_low": 0.03500000000000003,
+          "accuracy_ci95_high": 0.06625000000000003,
+          "balanced_accuracy_diff": 0.049977385798281315,
+          "balanced_accuracy_ci95_low": 0.0353705208233042,
+          "balanced_accuracy_ci95_high": 0.06663078964330975,
+          "macro_f1_diff": 0.049976535640322006,
+          "macro_f1_ci95_low": 0.03539631907198233,
+          "macro_f1_ci95_high": 0.06635590205522228,
+          "majority_share_diff": 0.0025000000000000022,
+          "majority_share_ci95_low": -0.0062500000000000056,
+          "majority_share_ci95_high": 0.01125000000000001,
+          "context": "pooled (exploratory): german, spanish"
+        },
+        {
+          "contrast": "s2m - s2b",
+          "mode": "complete",
+          "n_pairs": 800,
+          "n_excluded_missing": 0,
+          "n_clusters": 800,
+          "majority_label": "anger",
+          "accuracy_diff": 0.025000000000000022,
+          "accuracy_ci95_low": 0.014968749999999907,
+          "accuracy_ci95_high": 0.036250000000000004,
+          "balanced_accuracy_diff": 0.025026383235338456,
+          "balanced_accuracy_ci95_low": 0.014454450443448359,
+          "balanced_accuracy_ci95_high": 0.03670015427976489,
+          "macro_f1_diff": 0.02502581646336549,
+          "macro_f1_ci95_low": 0.014482282138802902,
+          "macro_f1_ci95_high": 0.03667101054625965,
+          "majority_share_diff": -0.0025000000000000022,
+          "majority_share_ci95_low": -0.008750000000000008,
+          "majority_share_ci95_high": 0.0037500000000000033,
+          "context": "pooled (exploratory): german, spanish"
+        },
+        {
+          "contrast": "s2h - s2xl",
+          "mode": "complete",
+          "n_pairs": 800,
+          "n_excluded_missing": 0,
+          "n_clusters": 800,
+          "majority_label": "anger",
+          "accuracy_diff": -0.07499999999999996,
+          "accuracy_ci95_low": -0.09375,
+          "accuracy_ci95_high": -0.05625000000000002,
+          "balanced_accuracy_diff": -0.07504145936981754,
+          "balanced_accuracy_ci95_low": -0.09373071801718152,
+          "balanced_accuracy_ci95_high": -0.057376847224483905,
+          "macro_f1_diff": -0.07502968293081891,
+          "macro_f1_ci95_low": -0.09368746196169729,
+          "macro_f1_ci95_high": -0.0573921917146396,
+          "majority_share_diff": 0.0012500000000000011,
+          "majority_share_ci95_low": -0.009999999999999981,
+          "majority_share_ci95_high": 0.012499999999999983,
+          "context": "pooled (exploratory): german, spanish"
+        }
+      ],
+      "missing_cells_over_threshold": [],
+      "run_id": "synthetic",
+      "model_id": "synthetic/model",
+      "continuity": false
+    }
+  ]
+}

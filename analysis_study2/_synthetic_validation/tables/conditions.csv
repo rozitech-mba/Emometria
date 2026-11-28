@@ -1,0 +1,15 @@
+n_items,n_missing,n_invalid,majority_label,accuracy,balanced_accuracy,macro_f1,majority_share,context,condition,replicate,run_id,model_id
+400,0,0,anger,0.45,0.450023,0.450014,0.165,german,s2a,1,synthetic,synthetic/model
+400,0,0,anger,0.5,0.5,0.499991,0.1675,german,s2b,1,synthetic,synthetic/model
+400,0,0,anger,0.6,0.60003,0.600019,0.165,german,s2x,1,synthetic,synthetic/model
+400,0,0,anger,0.55,0.549977,0.549977,0.1675,german,s2l,1,synthetic,synthetic/model
+400,0,0,anger,0.65,0.650008,0.649995,0.1675,german,s2xl,1,synthetic,synthetic/model
+400,0,0,anger,0.525,0.525026,0.525016,0.165,german,s2m,1,synthetic,synthetic/model
+400,0,0,anger,0.625,0.624981,0.624981,0.1675,german,s2h,1,synthetic,synthetic/model
+400,0,0,anger,0.45,0.450023,0.450014,0.165,spanish,s2a,1,synthetic,synthetic/model
+400,0,0,anger,0.5,0.5,0.499991,0.1675,spanish,s2b,1,synthetic,synthetic/model
+400,0,0,anger,0.6,0.60003,0.600019,0.165,spanish,s2x,1,synthetic,synthetic/model
+400,0,0,anger,0.55,0.549977,0.549977,0.1675,spanish,s2l,1,synthetic,synthetic/model
+400,0,0,anger,0.75,0.750038,0.750024,0.165,spanish,s2xl,1,synthetic,synthetic/model
+400,0,0,anger,0.525,0.525026,0.525016,0.165,spanish,s2m,1,synthetic,synthetic/model
+400,0,0,anger,0.625,0.624981,0.624981,0.1675,spanish,s2h,1,synthetic,synthetic/model

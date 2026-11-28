@@ -1,0 +1,9 @@
+contrast,mode,n_pairs,n_excluded_missing,n_clusters,majority_label,accuracy_diff,accuracy_ci95_low,accuracy_ci95_high,balanced_accuracy_diff,balanced_accuracy_ci95_low,balanced_accuracy_ci95_high,macro_f1_diff,macro_f1_ci95_low,macro_f1_ci95_high,majority_share_diff,majority_share_ci95_low,majority_share_ci95_high,context,run_id,model_id
+s2x - s2a,complete,400,0,400,anger,0.15,0.115,0.1875,0.150008,0.115475,0.186427,0.150005,0.115333,0.186811,0.0,-0.0225,0.0225,german,synthetic,synthetic/model
+s2b - s2a,complete,400,0,400,anger,0.05,0.03,0.070062,0.049977,0.030226,0.071237,0.049977,0.03018,0.071036,0.0025,-0.01,0.015,german,synthetic,synthetic/model
+s2m - s2b,complete,400,0,400,anger,0.025,0.01,0.0425,0.025026,0.010333,0.041992,0.025026,0.010383,0.041567,-0.0025,-0.010063,0.005,german,synthetic,synthetic/model
+s2h - s2xl,complete,400,0,400,anger,-0.025,-0.0425,-0.01,-0.025026,-0.042148,-0.0103,-0.025014,-0.042016,-0.010306,0.0,-0.01,0.01,german,synthetic,synthetic/model
+s2x - s2a,complete,400,0,400,anger,0.15,0.115,0.1875,0.150008,0.115475,0.186427,0.150005,0.115333,0.186811,0.0,-0.0225,0.0225,spanish,synthetic,synthetic/model
+s2b - s2a,complete,400,0,400,anger,0.05,0.03,0.070062,0.049977,0.030226,0.071237,0.049977,0.03018,0.071036,0.0025,-0.01,0.015,spanish,synthetic,synthetic/model
+s2m - s2b,complete,400,0,400,anger,0.025,0.01,0.0425,0.025026,0.010333,0.041992,0.025026,0.010383,0.041567,-0.0025,-0.010063,0.005,spanish,synthetic,synthetic/model
+s2h - s2xl,complete,400,0,400,anger,-0.125,-0.1575,-0.095,-0.125057,-0.158901,-0.094274,-0.125042,-0.158321,-0.094483,0.0025,-0.0175,0.0225,spanish,synthetic,synthetic/model

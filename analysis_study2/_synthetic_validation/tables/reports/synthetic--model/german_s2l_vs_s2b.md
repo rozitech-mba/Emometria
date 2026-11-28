@@ -1,0 +1,48 @@
+# s2l - s2b: synthetic/model, german
+
+Study SYNTHETIC-VALIDATION, run synthetic. Comparison type: primary. Replicate 1. Differences are s2l minus s2b in percentage points; items pairwise complete.
+
+## Prompts compared
+
+| condition | file | sha256 | words |
+|---|---|---|---|
+| s2l | n/a | n/a | n/a |
+| s2b | n/a | n/a | n/a |
+
+Data source: synthetic records built by study2_analysis.synthetic_cells (not CuLEmo data)
+
+## Metrics
+
+| condition | items | missing | invalid | accuracy | balanced accuracy | macro-F1 | majority-label share |
+|---|---|---|---|---|---|---|---|
+| s2l | 400 | 0 | 0 | 55.00 | 55.00 | 55.00 | 16.75 (anger) |
+| s2b | 400 | 0 | 0 | 50.00 | 50.00 | 50.00 | 16.75 (anger) |
+
+## Differences and uncertainty
+
+| metric | difference | 95% interval |
+|---|---|---|
+| accuracy | +5.00 | +3.00 to +7.25 |
+| balanced accuracy | +5.00 | +2.99 to +7.28 |
+| macro f1 | +5.00 | +3.00 to +7.25 |
+| majority share | +0.00 | -1.25 to +1.25 |
+
+Primary family: family-adjusted interval +2.50 to +8.00 (alpha 0.0125); cluster-swap p = 0.0005; Bonferroni-adjusted p = 0.0020.
+
+The 95 percent interval excludes zero.
+
+Pairs: 400 items in 400 scenario clusters; 0 items excluded because a response was missing.
+
+## Labels gained and lost
+
+Changed predictions: 20 (gained 20, lost 0, wrong to other wrong 0).
+
+| label | predictions into label | of which correct | out of label | of which were correct |
+|---|---|---|---|---|
+| anger | 3 | 3 | 3 | 0 |
+| fear | 3 | 3 | 3 | 0 |
+| sadness | 4 | 4 | 3 | 0 |
+| joy | 4 | 4 | 4 | 0 |
+| guilt | 3 | 3 | 4 | 0 |
+| neutral | 3 | 3 | 3 | 0 |
+
