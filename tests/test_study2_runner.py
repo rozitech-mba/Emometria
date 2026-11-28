@@ -24,7 +24,7 @@ LABELS = ["anger", "fear", "sadness", "joy", "guilt", "neutral"]
 # ---------------------------------------------------------------------------
 
 def make_args(tmp_path, prompts_dir, data_file, *extra, study="S2-TEST", run="run-test",
-              conditions=("s2a", "s2b", "s2x", "s2l", "s2xl", "s2h"), contexts=("german",)):
+              conditions=("s2a", "s2b", "s2x", "s2l", "s2xl", "s2m", "s2h"), contexts=("german",)):
     argv = ["--study-id", study, "--run-id", run, "--model", TEST_MODEL, "--provider", "openrouter",
             "--contexts", *contexts, "--conditions", *conditions, "--prompts-dir", str(prompts_dir),
             "--data-file", str(data_file), "--runs-root", str(tmp_path / "runs"), *extra]
@@ -346,7 +346,7 @@ def test_manifest_contents(tmp_path, synthetic_prompts, synthetic_data, live_env
                 "counts", "interleave", "budget_ceiling_usd", "running_cost_usd"):
         assert key in m, key
     assert m["invocations"][0]["code_revision"]
-    assert m["counts"]["items"] == 18 and m["counts"]["valid"] == 18
+    assert m["counts"]["items"] == 21 and m["counts"]["valid"] == 21
     assert m["data_files"]["german"]["sha256"] == guard.sha256_file(synthetic_data)
     assert m["prompt_files"]["german_s2x"]["sha256"] == guard.sha256_file(synthetic_prompts / "germany_s2x.txt")
     events = [json.loads(l)["event"] for l in (tmp_path / "runs/S2-TEST/run-test/events.jsonl").read_text().splitlines()]
@@ -358,10 +358,10 @@ def test_resume_positive(tmp_path, synthetic_prompts, synthetic_data, live_env):
     session = FakeSession()
     args = make_args(tmp_path, synthetic_prompts, synthetic_data, "--max-items", "10")
     assert run_live(args, live_env, session) == rs.EXIT_OK
-    assert len(session.calls) == 60
+    assert len(session.calls) == 70
     args = make_args(tmp_path, synthetic_prompts, synthetic_data)
     assert run_live(args, live_env, session) == rs.EXIT_OK
-    assert len(session.calls) == 360  # 60 items x 6 conditions, nothing repeated
+    assert len(session.calls) == 420  # 60 items x 7 conditions, nothing repeated
     recs = read_records(tmp_path, "S2-TEST", "run-test", "german", "s2l")
     assert [r["index"] for r in recs] == list(range(60))
     m = json.loads((tmp_path / "runs/S2-TEST/run-test/run_manifest.json").read_text())
@@ -474,13 +474,20 @@ def test_replicate_naming_and_restriction(tmp_path, synthetic_prompts, synthetic
     out = []
     args = make_args(tmp_path, synthetic_prompts, synthetic_data, "--replicate", "2")
     assert rs.run(args, out=out.append) == rs.EXIT_REFUSED
-    assert any("not run for s2a, s2h" in o for o in out)
+    assert any("not run for s2a, s2m, s2h" in o for o in out)
     args = make_args(tmp_path, synthetic_prompts, synthetic_data, "--replicate", "2", "--max-items", "2",
                      conditions=("s2b", "s2x", "s2l", "s2xl"))
     assert run_live(args, live_env, FakeSession()) == rs.EXIT_OK
     d = tmp_path / "runs/S2-TEST/run-test" / rs.model_subdir(TEST_MODEL)
     assert sorted(p.name for p in d.iterdir()) == [f"german_{c}_rep2.json" for c in ("s2b", "s2l", "s2x", "s2xl")]
     assert all(r["replicate"] == 2 for r in read_records(tmp_path, "S2-TEST", "run-test", "german", "s2x", rep=2))
+
+
+def test_replicate_2_refused_for_s2m(tmp_path, synthetic_prompts, synthetic_data):
+    out = []
+    args = make_args(tmp_path, synthetic_prompts, synthetic_data, "--replicate", "2", conditions=("s2b", "s2m"))
+    assert rs.run(args, out=out.append) == rs.EXIT_REFUSED
+    assert any("not run for s2m" in o for o in out)
 
 
 def test_usa_without_cue_files_is_refused_for_s2l(tmp_path, synthetic_prompts, synthetic_data):
@@ -499,10 +506,10 @@ def test_usa_skips_unbuilt_conditions_per_prompt_manifest(tmp_path, synthetic_pr
     args = make_args(tmp_path, synthetic_prompts, synthetic_data, "--max-items", "2",
                      contexts=("english", "german"))
     assert rs.run(args, out=out.append) == rs.EXIT_OK
-    assert any(o.startswith("english: s2l, s2xl, s2h not built") for o in out)
+    assert any(o.startswith("english: s2l, s2xl, s2m, s2h not built") for o in out)
     d = tmp_path / "runs/_dryrun/S2-TEST/run-test" / rs.model_subdir(TEST_MODEL)
     assert sorted(p.name for p in d.glob("english_*")) == [f"english_{c}_rep1.json" for c in ("s2a", "s2b", "s2x")]
-    assert len(list(d.glob("german_*"))) == 6
+    assert len(list(d.glob("german_*"))) == 7
 
 
 # ---------------------------------------------------------------------------

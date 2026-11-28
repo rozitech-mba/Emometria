@@ -14,9 +14,20 @@ RESEARCH_STUDY_ID = "S2-2026"
 
 # Condition codes (protocol Section 3.3). Order is the presentation order in
 # reports; the call order within an item is shuffled (interleaving).
-CONDITION_CODES = ("s2a", "s2b", "s2x", "s2l", "s2xl", "s2h")
+CONDITION_CODES = ("s2a", "s2b", "s2x", "s2l", "s2xl", "s2m", "s2h")
 REPLICATE_2_CODES = ("s2b", "s2x", "s2l", "s2xl")
-REPLICATE_1_ONLY_CODES = ("s2a", "s2h")
+REPLICATE_1_ONLY_CODES = ("s2a", "s2m", "s2h")
+
+# S2-M donor rotation (protocol 1.1 Section 3.3), fixed before any result is seen:
+# each cue context receives the approved cue-free content of the next one in the
+# order Germany, UAE, Ethiopia, India, Mexico, and Mexico receives the German content.
+S2M_DONOR = {
+    "german": "arabic",
+    "arabic": "amharic",
+    "amharic": "hindi",
+    "hindi": "spanish",
+    "spanish": "german",
+}
 
 # Culture keys in the manuscript's context order, with prompt prefixes and
 # sentence-id country codes.

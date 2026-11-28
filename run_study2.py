@@ -629,7 +629,7 @@ def run(args, *, client=None, sleep=time.sleep, env=None, out=print) -> int:
         bad = [c for c in codes if c in s2cfg.REPLICATE_1_ONLY_CODES]
         if bad:
             out(f"Refused: replicate {args.replicate} is not run for {', '.join(bad)} "
-                f"(protocol Section 3.7: s2a and s2h have replicate 1 only).")
+                f"(protocol Section 3.7: s2a, s2m and s2h have replicate 1 only).")
             return EXIT_REFUSED
 
     codes_for = {}

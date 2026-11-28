@@ -44,13 +44,15 @@ SYNTHETIC_PROMPTS = {
            "Freedonia shows 50% neutral labels.",
     "s2xl": "WRAPPER. When making your prediction, apply the following cultural knowledge:\n\n"
             "**Display rules.** Freedonians value calm.\n\nFreedonia shows 50% neutral labels.",
+    "s2m": "WRAPPER. When making your prediction, apply the following cultural knowledge:\n\n"
+           "**Display rules.** Ruritanians value candour.",
     "s2h": "ORIGINAL PROFILE TEXT, byte for byte.\n",
 }
 
 
 @pytest.fixture
 def synthetic_prompts(tmp_path):
-    """A prompts/study2-like folder with all six codes for german and three for english."""
+    """A prompts/study2-like folder with all seven codes for german and three for english."""
     d = tmp_path / "prompts_study2"
     d.mkdir()
     for code, text in SYNTHETIC_PROMPTS.items():
