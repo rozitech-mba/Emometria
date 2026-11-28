@@ -132,6 +132,15 @@ def style_axes(ax, grid_axis: str = "y"):
     ax.yaxis.label.set_color(T.MUTED)
 
 
+def axes_px(ax):
+    """Width and height of an axes in pixels at 96 dpi, from its position (no renderer, so deterministic)."""
+    root = ax.get_figure(root=True) if "root" in ax.get_figure.__code__.co_varnames else ax.figure
+    while hasattr(root, "figure") and root.figure is not root and root.figure is not None:
+        root = root.figure
+    pos = ax.get_position()
+    return max(1.0, pos.width * root.get_figwidth() * 96), max(1.0, pos.height * root.get_figheight() * 96)
+
+
 def rounded_bars(ax, bars, radius_px: float = 3.0, horizontal: bool = False):
     """Give bars rounded outer ends (tops, or right/left ends of horizontal bars); the base stays square.
 
@@ -139,9 +148,7 @@ def rounded_bars(ax, bars, radius_px: float = 3.0, horizontal: bool = False):
     looks the same on both axes.
     """
     from matplotlib.patches import Rectangle
-    ext = ax.get_window_extent()
-    w_px = max(1.0, ext.width)
-    h_px = max(1.0, ext.height)
+    w_px, h_px = axes_px(ax)
     x0, x1 = ax.get_xlim()
     y0, y1 = ax.get_ylim()
     dx = abs(x1 - x0) / w_px
@@ -204,7 +211,7 @@ def legend(ax_or_fig, handles=None, labels=None, loc="upper left", ncol=None, ou
     handles = _proxies(handles)
     if ncol is None and hasattr(ax_or_fig, "get_window_extent"):
         # As many columns as fit in the axes width, so the legend never squeezes the plot.
-        width = ax_or_fig.get_window_extent().width
+        width = axes_px(ax_or_fig)[0]
         entry = max(len(str(l)) for l in labels) * 5.6 + 26
         ncol = max(1, min(len(handles), int(width // entry)))
     args = {"frameon": False, "fontsize": 8.5, "labelcolor": T.TEXT, "ncol": ncol or min(len(handles), 6),
@@ -274,7 +281,8 @@ def pct_axis(ax, top=1.0):
 # ---------------------------------------------------------------------------
 # Export: PNG (300 dpi), SVG, PDF, with title, subtitle and source line inside
 # ---------------------------------------------------------------------------
-def export(draw, path, fmt: str, title: str, subtitle: str = "", source: str = "", width_px=900, height_px=420):
+def export(draw, path, fmt: str, title: str, subtitle: str = "", source: str = "", width_px=900, height_px=420,
+           png_dpi: int = 300):
     """Draw a chart into a fresh figure with its card title, subtitle and source line, and save it.
 
     The figure has three stacked sub-figures (title, chart, source line), so legends and
@@ -282,6 +290,7 @@ def export(draw, path, fmt: str, title: str, subtitle: str = "", source: str = "
     middle one. The output is deterministic for the same data (fixed SVG salt, no dates).
     """
     path = Path(path)
+    _fresh_text_metrics()
     head = 70 if subtitle else 46
     foot = 24
     total = head + height_px + foot
@@ -302,8 +311,44 @@ def export(draw, path, fmt: str, title: str, subtitle: str = "", source: str = "
         apply_fonts(fig)
         meta = {"png": {"Software": None}, "svg": {"Date": None, "Creator": None},
                 "pdf": {"CreationDate": None, "Creator": None, "Producer": None}}[fmt]
-        fig.savefig(path, format=fmt, dpi=300 if fmt == "png" else 96, metadata=meta)
+        fig.savefig(path, format=fmt, dpi=png_dpi if fmt == "png" else 96, metadata=meta)
+    if fmt == "svg":
+        _stable_svg_ids(path)
     return path
+
+
+def _stable_svg_ids(path: Path):
+    """matplotlib derives clip-path ids partly from object identity; number them in order instead."""
+    import re
+    text = Path(path).read_text(encoding="utf-8")
+    ids = []
+    for m in re.finditer(r'id="(p[0-9a-f]{10})"', text):
+        if m.group(1) not in ids:
+            ids.append(m.group(1))
+    for i, old in enumerate(ids, start=1):
+        text = text.replace(old, f"clip{i:04d}")
+    Path(path).write_text(text, encoding="utf-8")
+
+
+def _fresh_text_metrics():
+    """Make text measurement independent of earlier figures.
+
+    matplotlib caches text metrics per renderer in a WeakKeyDictionary; when an old
+    renderer is collected late and a new one is created at the same address, the new
+    figure can be laid out with stale metrics (of another dpi). Collecting garbage and
+    clearing the cache first makes every export depend on its own content only.
+    """
+    import gc
+    import matplotlib.text as mtext
+    gc.collect()
+    fn = getattr(mtext, "_get_text_metrics_function", None)
+    defaults = getattr(fn, "__defaults__", None) or ()
+    for d in defaults:
+        if hasattr(d, "clear"):
+            d.clear()
+    from matplotlib import font_manager as fm
+    if hasattr(fm, "_get_font") and hasattr(fm._get_font, "cache_clear"):
+        fm._get_font.cache_clear()   # font objects keep size state between figures
 
 
 def apply_fonts(fig):

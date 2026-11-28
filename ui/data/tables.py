@@ -131,6 +131,11 @@ def _normalise_zip(data: bytes, path: Path) -> Path:
             zi = zipfile.ZipInfo(info.filename, ZIP_TIME)
             zi.compress_type = zipfile.ZIP_DEFLATED
             zi.external_attr = 0o600 << 16
-            dst.writestr(zi, src.read(info.filename))
+            payload = src.read(info.filename)
+            if info.filename == "docProps/core.xml":
+                # openpyxl stamps the save time as "modified"; use the fixed time instead.
+                payload = re.sub(rb"(<dcterms:modified[^>]*>)[^<]*(</dcterms:modified>)",
+                                 rb"\g<1>" + FIXED_TIME.strftime("%Y-%m-%dT%H:%M:%SZ").encode() + rb"\g<2>", payload)
+            dst.writestr(zi, payload)
     Path(path).write_bytes(out.getvalue())
     return Path(path)

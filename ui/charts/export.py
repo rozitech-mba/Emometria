@@ -29,10 +29,10 @@ def file_stem(spec, data, model) -> str:
     return stem
 
 
-def save_chart(spec, data, model, path, fmt: str):
+def save_chart(spec, data, model, path, fmt: str, png_dpi: int = 300):
     """One chart as PNG (300 dpi), SVG or PDF, with its title, subtitle and source line inside."""
     return CS.export(lambda fig: spec.draw(fig, data, model), path, fmt, spec.title, subtitle_for(spec, data, model),
-                     data.source_line(), height_px=max(260, spec.height))
+                     data.source_line(), height_px=max(260, spec.height), png_dpi=png_dpi)
 
 
 def table_of(spec, data, model) -> Table:
@@ -65,7 +65,8 @@ def all_outputs(data, progress=None, fixed_date: str = None):
     return items
 
 
-def build_all(data, out_dir: Path, progress=None, formats=CHART_FORMATS, about_date: str = None):
+def build_all(data, out_dir: Path, progress=None, formats=CHART_FORMATS, about_date: str = None, prefix: str = "",
+              png_dpi: int = 300, write_workbook: bool = True):
     """Write every table (one workbook and CSV files) and every chart in the given formats into out_dir.
 
     Returns {"tables": [paths], "figures": [paths]}.
@@ -81,16 +82,19 @@ def build_all(data, out_dir: Path, progress=None, formats=CHART_FORMATS, about_d
             progress(f"Building tables and charts: {spec.title}", i, n)
         if spec.table is not None:
             t = table_of(spec, data, m)
+            if prefix:
+                t = Table(f"{prefix}_{t.name}", t.title, t.columns, t.rows)
             tables.append(t)
             TB.write_csv(t, out_dir / "tables" / "csv" / f"{t.name}.csv")
         if spec.draw is not None:
-            stem = file_stem(spec, data, m)
+            stem = (f"{prefix}_" if prefix else "") + file_stem(spec, data, m)
             for fmt in formats:
-                figures.append(save_chart(spec, data, m, out_dir / "figures" / f"{stem}.{fmt}", fmt))
+                figures.append(save_chart(spec, data, m, out_dir / "figures" / f"{stem}.{fmt}", fmt, png_dpi))
     about = about_sheet(data)
     if about_date is not None:
         about["Date"] = about_date
-    TB.write_xlsx(tables, out_dir / "tables" / "results.xlsx", about=about)
+    if write_workbook:
+        TB.write_xlsx(tables, out_dir / "tables" / "results.xlsx", about=about)
     if progress:
         progress("Building tables and charts", n, n)
     return {"tables": tables, "figures": figures}

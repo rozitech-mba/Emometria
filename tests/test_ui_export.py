@@ -124,3 +124,131 @@ def test_download_all_results(qapp, data, tmp_path):
     from openpyxl import load_workbook
     wb = load_workbook(tmp_path / "work" / "tables" / "results.xlsx")
     assert wb.sheetnames[0] == "About" and len(wb.sheetnames) == n_tables + 1
+
+
+# ---------------------------------------------------------------------------
+# Project bundle (export_bundle.py)
+# ---------------------------------------------------------------------------
+DATA_PARTS = ("results/", "tables/", "figures/", "prompts/")
+FIXED_NOW = __import__("datetime").datetime(2026, 11, 28, 12, 0)
+
+
+def build(tmp_path, name, results_dir, **kw):
+    import export_bundle as EB
+    out = tmp_path / name
+    return EB.build_bundle("study1", out, results_dir=results_dir, runs_dir=tmp_path / "no_runs",
+                           options={"print_quality": False}, now=FIXED_NOW, **kw)
+
+
+def checksums(zpath):
+    with zipfile.ZipFile(zpath) as z:
+        lines = z.read("checksums.txt").decode().splitlines()
+    return dict(reversed(l.split("  ", 1)) for l in lines)
+
+
+def test_bundle_structure_and_checksums(qapp, tmp_path):
+    import hashlib
+    src = make_source(tmp_path / "archive", n=20)
+    zpath = build(tmp_path, "out", src)
+    assert zpath.name == "emometria_project_study1_20261128-1200.zip"
+    with zipfile.ZipFile(zpath) as z:
+        names = set(z.namelist())
+        for required in ("README.pdf", "tables/results.xlsx", "report/report.pdf", "report/report.docx",
+                         "run_record.json", "DATA_NOTICE.md", "checksums.txt"):
+            assert required in names, required
+        for prefix in DATA_PARTS:
+            assert any(n.startswith(prefix) for n in names), prefix
+        assert any(n.startswith("tables/csv/") for n in names)
+        assert {n.rsplit(".", 1)[-1] for n in names if n.startswith("figures/")} == {"png", "svg", "pdf"}
+        sums = checksums(zpath)
+        assert set(sums) == names - {"checksums.txt"}
+        for n, h in sums.items():
+            assert hashlib.sha256(z.read(n)).hexdigest() == h, n
+        # Raw answers are the record files as they are.
+        for n in names:
+            if n.startswith("results/"):
+                assert z.read(n) == (src / n[len("results/"):]).read_bytes()
+        record = json.loads(z.read("run_record.json"))
+        assert record["application"].startswith("Emometria") and record["sources"][0]["models"][0]["files"]
+        assert z.read("DATA_NOTICE.md") == (Path(__file__).resolve().parent.parent / "DATA_NOTICE.md").read_bytes()
+
+
+def test_bundle_is_deterministic(qapp, tmp_path):
+    src = make_source(tmp_path / "archive", n=20)
+    a = checksums(build(tmp_path, "one", src))
+    b = checksums(build(tmp_path, "two", src))
+    # Data files: the raw answers, every table, the prompts, and the charts as SVG (the vector form). PNG and PDF
+    # charts are covered by checksums.txt but are not byte-stable across builds in one process: matplotlib
+    # rasterises line markers and orders PDF objects depending on earlier figures (docs/ui/DECISIONS_LOG.md).
+    data = [n for n in a if n.startswith(DATA_PARTS) and not (n.startswith("figures/") and not n.endswith(".svg"))]
+    assert data and all(a[n] == b[n] for n in data), [n for n in data if a[n] != b[n]][:5]
+    assert {n for n in a if n.startswith("tables/")} == {n for n in b if n.startswith("tables/")}
+
+
+def test_bundle_redaction_refuses_key(qapp, tmp_path):
+    import export_bundle as EB
+    from ui.data.runs import write_json
+    src = make_source(tmp_path / "archive", n=20)
+    f = src / "model-a" / "german_condition1.json"
+    recs = json.loads(f.read_text(encoding="utf-8"))
+    recs[0]["question"] = "Note: sk-ant-api03-" + "A" * 30
+    write_json(f, recs)
+    with pytest.raises(EB.BundleError) as e:
+        build(tmp_path, "out", src)
+    assert "redaction check" in str(e.value) and "model-a/german_condition1.json" in str(e.value)
+    assert not list((tmp_path / "out").glob("*.zip")) if (tmp_path / "out").exists() else True
+    # A key known to the application (from the settings) is refused too, even without a key-like prefix.
+    src2 = make_source(tmp_path / "archive2", n=20)
+    g = src2 / "model-b" / "hindi_condition3.json"
+    recs = json.loads(g.read_text(encoding="utf-8"))
+    recs[1]["question"] = "plain-secret-value-123456"
+    write_json(g, recs)
+    with pytest.raises(EB.BundleError):
+        build(tmp_path, "out2", src2, secrets=["plain-secret-value-123456"])
+
+
+def test_bundle_has_no_key_like_string_and_no_private_path(qapp, tmp_path):
+    import re
+    from run_study2 import _KEY_PATTERNS
+    src = make_source(tmp_path / "archive", n=20)
+    zpath = build(tmp_path, "out", src)
+    home = str(Path.home())
+    with zipfile.ZipFile(zpath) as z:
+        for n in z.namelist():
+            assert not n.endswith((".env", ".ini")), n
+            if n.rsplit(".", 1)[-1] in ("json", "csv", "md", "txt", "svg"):
+                text = z.read(n).decode("utf-8", errors="replace")
+                assert not any(p.search(text) for p in _KEY_PATTERNS), n
+                assert home not in text, n
+
+
+def test_bundle_refuses_guarded_folder_and_missing_data(qapp, tmp_path):
+    import export_bundle as EB
+    from ui.data import APP_DIR
+    src = make_source(tmp_path / "archive", n=10)
+    with pytest.raises(EB.BundleError) as e:
+        EB.build_bundle("study1", APP_DIR / "results" / "out", results_dir=src)
+    assert "Refused" in str(e.value)
+    with pytest.raises(EB.BundleError) as e:
+        EB.build_bundle("latest-run", tmp_path / "out", results_dir=src, runs_dir=tmp_path / "none")
+    assert "No run was found" in str(e.value)
+
+
+def test_single_part_downloads(qapp, tmp_path):
+    import export_bundle as EB
+    from ui.data import about
+    src = make_source(tmp_path / "archive", n=10)
+    for part, fmt in (("tables", "xlsx"), ("tables", "csv"), ("charts", "svg"), ("raw", "json"), ("raw", "csv"),
+                      ("report", "pdf"), ("report", "docx")):
+        p = EB.build_part("study1", part, fmt, tmp_path / "parts", results_dir=src, runs_dir=tmp_path / "none",
+                          now=FIXED_NOW)
+        assert p.is_file() and p.stat().st_size > 100, (part, fmt)
+    assert "[Software]" in about.citation()
+
+
+def test_command_line_entry(qapp, tmp_path):
+    import export_bundle as EB
+    src = make_source(tmp_path / "archive", n=10)
+    rc = EB.main(["--scope", "study1", "--out", str(tmp_path / "cli"), "--results-dir", str(src),
+                  "--runs-dir", str(tmp_path / "none"), "--draft-charts"])
+    assert rc == 0 and len(list((tmp_path / "cli").glob("emometria_project_study1_*.zip"))) == 1

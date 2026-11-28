@@ -1,0 +1,567 @@
+"""
+Emometria, the project bundle: everything about a study or a run in one zip file
+(docs/ui/UI_REDESIGN_SPEC.md Section 6.6).
+
+    python export_bundle.py --scope study1 --out ~/Desktop
+    python export_bundle.py --scope latest-run --out ~/Desktop --runs-dir runs
+    python export_bundle.py --scope all --out ~/Desktop --results-dir /path/to/results
+
+Inside the zip:
+
+    README.pdf            what is inside, how it was produced, how to cite
+    results/              raw model answers, the record files as they are
+    tables/results.xlsx   every table, one sheet each, first sheet "About"
+    tables/csv/           the same tables as CSV
+    figures/              every chart as PNG (300 dpi), SVG and PDF
+    report/report.pdf     findings, intervals and tests
+    report/report.docx    the same report as a Word file
+    prompts/              the prompts exactly as sent
+    run_record.json       models, decoding, dates, counts, cost where recorded, version, data hashes
+    DATA_NOTICE.md        the notice of the repository
+    checksums.txt         SHA-256 of every file in the zip
+
+Rules: no key, no settings store, no .env and no path outside the application
+folder ever enters the bundle; the repository's redaction check
+(run_study2.redact) runs over every text file before the zip is closed, and the
+build fails with a clear message when it finds anything. The same inputs give
+byte-identical tables and identical checksums for the data files (results/,
+tables/, figures/, prompts/). This module uses no Qt itself; the two PDF files
+are made with Qt (QTextDocument and QPdfWriter) through ui/pdf.py.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import sys
+import tempfile
+import zipfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+APP_DIR = Path(__file__).resolve().parent
+if str(APP_DIR) not in sys.path:
+    sys.path.insert(0, str(APP_DIR))
+
+from __about__ import APP_NAME, VERSION  # noqa: E402
+
+SCOPES = {
+    "study1": "Study 1 archive",
+    "latest-run": "The latest run",
+    "study2": "Study 2",
+    "all": "Everything in this workspace",
+}
+TEXT_SUFFIXES = {".json", ".csv", ".md", ".txt", ".svg", ".yaml", ".yml", ".html"}
+ZIP_TIME = (2026, 1, 1, 0, 0, 0)
+
+
+class BundleError(RuntimeError):
+    """The bundle was not written; the message says why and what to do."""
+
+
+def sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def bundle_name(scope: str, now: datetime = None) -> str:
+    now = now or datetime.now()
+    return f"emometria_project_{scope}_{now:%Y%m%d-%H%M}.zip"
+
+
+# ---------------------------------------------------------------------------
+# Sources
+# ---------------------------------------------------------------------------
+def collect_sources(scope: str, results_dir, runs_dir, app_dir: Path = APP_DIR) -> list:
+    """The results sources of a scope (ui.data.results source dicts), in a fixed order."""
+    from ui.data.results import sources
+    all_sources = sources(results_dir, runs_dir, app_dir)
+    archive = [s for s in all_sources if s["kind"] == "archive" and s["available"]]
+    runs = [s for s in all_sources if s["kind"] == "run"]
+    s2 = [s for s in all_sources if s["kind"] == "study2" and s["available"]]
+    if scope == "study1":
+        if not archive:
+            raise BundleError(f"No Study 1 results were found in {results_dir}. Nothing was written. Choose the "
+                              "archive folder (Setup, Advanced) and try again.")
+        return archive
+    if scope == "latest-run":
+        if not runs:
+            raise BundleError(f"No run was found in {runs_dir}. Nothing was written. Make a run first.")
+        return runs[:1]
+    if scope == "study2":
+        if not s2:
+            raise BundleError("The Study 2 analysis does not exist yet (analysis_study2/S2-2026/). Nothing was written.")
+        return s2
+    found = archive + runs + s2
+    if not found:
+        raise BundleError("There are no results in this workspace yet. Nothing was written.")
+    return found
+
+
+def _source_prefix(src, n_sources: int) -> str:
+    if n_sources == 1:
+        return ""
+    return {"archive": "study1", "study2": "study2"}.get(src["kind"], "run_" + "_".join(src["models"]))
+
+
+def _record_files(src) -> list:
+    """(absolute path, path inside results/) of every raw record file of a source."""
+    root = Path(src["root"])
+    out = []
+    if src["kind"] == "study2":
+        runs_root = APP_DIR / "study2_runs" / "S2-2026"
+        if runs_root.is_dir():
+            for f in sorted(runs_root.rglob("*.json")):
+                out.append((f, f"study2/{f.relative_to(runs_root).as_posix()}"))
+        for f in sorted(root.rglob("*")):
+            if f.is_file() and f.suffix in (".csv", ".json", ".md"):
+                out.append((f, f"study2_analysis/{f.relative_to(root).as_posix()}"))
+        return out
+    for m in src["models"]:
+        for f in sorted((root / m).glob("*_condition*.json")):
+            out.append((f, f"{m}/{f.name}"))
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Parts
+# ---------------------------------------------------------------------------
+def write_results(sources_, dest: Path, progress=None) -> list:
+    dest.mkdir(parents=True, exist_ok=True)
+    out = []
+    for src in sources_:
+        prefix = _source_prefix(src, len(sources_))
+        for f, rel in _record_files(src):
+            target = dest / (f"{prefix}/{rel}" if prefix else rel)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(f, target)        # the record files as they are, byte for byte
+            out.append(target)
+    return out
+
+
+def data_date(sources_) -> str:
+    """The date of the data (latest modification of a record file), so the tables do not change with the export day."""
+    latest = 0.0
+    for src in sources_:
+        for f, _ in _record_files(src):
+            latest = max(latest, f.stat().st_mtime)
+    return datetime.fromtimestamp(latest, tz=timezone.utc).strftime("%Y-%m-%d") if latest else ""
+
+
+def write_tables_and_figures(sources_, dest: Path, progress=None, print_quality=True, cache_dir=None):
+    from ui.charts.export import build_all
+    from ui.data import tables as TB
+    from ui.data.results import ResultsData
+    all_tables = []
+    datas = []
+    for src in sources_:
+        if src["kind"] == "study2":
+            continue
+        d = ResultsData(src, cache_dir)
+        datas.append(d)
+        res = build_all(d, dest, progress, prefix=_source_prefix(src, len(sources_)),
+                        png_dpi=300 if print_quality else 96, write_workbook=False)
+        all_tables += res["tables"]
+    for src in sources_:
+        if src["kind"] == "study2":
+            from ui.charts.study2 import specs
+            from ui.data.study2 import cue_dose, primary_contrasts
+            from ui.charts.study2 import Study2Source
+            s2 = Study2Source(src["root"])
+            (dest / "tables" / "csv").mkdir(parents=True, exist_ok=True)
+            for spec, model in specs(primary_contrasts(src["root"]), cue_dose()):
+                t = spec.table(s2, model)
+                all_tables.append(t)
+                TB.write_csv(t, dest / "tables" / "csv" / f"{t.name}.csv")
+                from ui import chart_style as CS
+                for fmt in ("png", "svg", "pdf"):
+                    CS.export(lambda fig, sp=spec, m=model: sp.draw(fig, s2, m), dest / "figures" / f"{spec.id}.{fmt}",
+                              fmt, spec.title, spec.subtitle, s2.source_line(), height_px=max(260, spec.height),
+                              png_dpi=300 if print_quality else 96)
+    about = {"Source": ", ".join(s["label"] for s in sources_), "Application": f"{APP_NAME} {VERSION}",
+             "Made with": "export_bundle.py", "Date": data_date(sources_)}
+    (dest / "tables").mkdir(parents=True, exist_ok=True)
+    TB.write_xlsx(all_tables, dest / "tables" / "results.xlsx", about=about)
+    return datas, all_tables
+
+
+def write_prompts(dest: Path, prompts_dir, include_study2: bool) -> list:
+    """The prompts exactly as sent: the Study 1 system prompts of the active set, the user-message
+    templates of C1 to C4, and (for Study 2) the built Study 2 prompts with their manifest."""
+    from run_experiment import CLASSIFICATION_INSTRUCTION, build_request
+    from ui.data.contexts import CONTEXTS
+    from ui.data.prompts import STUDY1_FILES
+    dest.mkdir(parents=True, exist_ok=True)
+    out = []
+    for name in STUDY1_FILES:
+        f = Path(prompts_dir) / name
+        if f.is_file():
+            shutil.copyfile(f, dest / name)
+            out.append(dest / name)
+    lines = ["User messages as sent by the Study 1 runner (run_experiment.build_request); <scenario> stands for the "
+             "scenario text.", "", f"Classification instruction:\n{CLASSIFICATION_INSTRUCTION}", ""]
+    for c in CONTEXTS:
+        for k in (1, 2):
+            req = build_request(k, c["key"], "<scenario>", c["country_in_prompt"], {})
+            lines += [f"C{k}, {c['country']}:", req["messages"][0]["content"], ""]
+    lines += ["C3 and C4 send the system prompt file of the context (<prefix>_uncited.txt, <prefix>_cited.txt) and "
+              "the C1 user message."]
+    (dest / "user_messages.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    out.append(dest / "user_messages.txt")
+    if include_study2:
+        s2 = APP_DIR / "prompts" / "study2"
+        (dest / "study2").mkdir(exist_ok=True)
+        for f in sorted(s2.glob("*_s2*.txt")) + [s2 / "PROMPT_MANIFEST.json"]:
+            if f.is_file():
+                shutil.copyfile(f, dest / "study2" / f.name)
+                out.append(dest / "study2" / f.name)
+    return out
+
+
+def run_record(sources_, results_dest: Path, include_cost: bool, prompts_dir) -> dict:
+    """Model identifiers, decoding settings, dates, counts, cost where recorded, version, data hashes."""
+    import config as cfg
+    from run_experiment import read_json
+    from study2_config import MODELS
+    record = {"application": f"{APP_NAME} {VERSION}", "made_with": "export_bundle.py",
+              "exported_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "sources": [], "prompts_folder": _rel(prompts_dir)}
+    for src in sources_:
+        entry = {"label": src["label"], "kind": src["kind"], "models": []}
+        if src["kind"] != "study2":
+            for m in src["models"]:
+                files, counts, tokens = [], {}, {"input": 0, "output": 0, "cache_write": 0, "cache_read": 0}
+                mtimes = []
+                for f, rel in _record_files({**src, "models": [m]}):
+                    recs = read_json(f)
+                    counts[f.name] = len(recs)
+                    mtimes.append(f.stat().st_mtime)
+                    for r in recs:
+                        u = r.get("usage") or {}
+                        tokens["input"] += u.get("input_tokens", 0) or 0
+                        tokens["output"] += u.get("output_tokens", 0) or 0
+                        tokens["cache_write"] += u.get("cache_creation_input_tokens", 0) or 0
+                        tokens["cache_read"] += u.get("cache_read_input_tokens", 0) or 0
+                    files.append({"file": rel, "records": len(recs), "sha256": sha256(f)})
+                model_id = m.replace("--", "/", 1)
+                info = {"folder": m, "model_id": model_id,
+                        "decoding": {"temperature": cfg.TEMPERATURE, "max_tokens": cfg.MAX_TOKENS,
+                                     "note": "Study 1 runner settings (config.py)"},
+                        "records": sum(counts.values()), "files": files}
+                if include_cost:
+                    info["dates"] = {"first_file_written_utc": _iso(min(mtimes)) if mtimes else None,
+                                     "last_file_written_utc": _iso(max(mtimes)) if mtimes else None}
+                    info["tokens"] = tokens
+                    info["cost_usd"] = None
+                    info["cost_note"] = ("not recorded: the record files hold token usage only (tokens above); a cost "
+                                         "from today's prices would be an estimate, so none is given")
+                entry["models"].append(info)
+        else:
+            entry["analysis_folder"] = _rel(src["root"])
+            entry["models"] = [{"model_id": k, "role": v["role"], "decoding": v["decoding"]} for k, v in MODELS.items()]
+        record["sources"].append(entry)
+    return record
+
+
+def _iso(ts):
+    return datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _rel(path) -> str:
+    """A path relative to the application folder; never an absolute path outside it."""
+    p = Path(path).resolve()
+    try:
+        return p.relative_to(APP_DIR.resolve()).as_posix()
+    except ValueError:
+        return Path(path).name + " (outside the application folder)"
+
+
+def report_doc(datas, sources_) -> list:
+    """Findings, intervals and tests for report.pdf and report.docx."""
+    from ui.charts import overview as OV
+    from ui.charts import statistics as ST
+    doc = [("h1", f"{APP_NAME}: findings, intervals and tests"),
+           ("p", f"{APP_NAME} {VERSION}. Sources: {', '.join(s['label'] for s in sources_)}. Every number below is "
+                 "computed from the record files in results/ by the modules named in each section.")]
+    for d in datas:
+        doc.append(("h2", d.source["label"]))
+        if d.is_study1():
+            doc += [("p", "Headline contrasts: tools/study1_reference.py (cluster bootstrap 10,000, cluster swap "
+                          "19,999, seed 42), as analysis_study2/STUDY1_REPRODUCTION.md."),
+                    ("table", OV.table_contrasts(d)), ("table", OV.table_germany(d))]
+        doc.append(("table", OV.table_numbers(d)))
+        for m in d.models:
+            s = d.stats(m)
+            if s.get("empty"):
+                continue
+            doc += [("h2", f"Statistical tests: {d.name(m)}"), ("table", ST.table_summary(d, m)),
+                    ("table", ST.table_tests(d, m))]
+    return doc
+
+
+def readme_doc(scope: str, sources_, options: dict) -> list:
+    from ui.data.about import benchmark_citation, citation
+    inside = [["README.pdf", "This file"], ["results/", "Raw model answers: the record files as they are"],
+              ["tables/results.xlsx", "Every table, one sheet each; the first sheet is About"],
+              ["tables/csv/", "The same tables as CSV"],
+              ["figures/", "Every chart as PNG (" + ("300" if options.get("print_quality", True) else "96") +
+               " dpi), SVG and PDF"],
+              ["report/report.pdf, report/report.docx", "Findings, intervals and tests"],
+              ["run_record.json", "Models, decoding, dates, counts, cost where recorded, version and data hashes"],
+              ["DATA_NOTICE.md", "Licence terms of the data"], ["checksums.txt", "SHA-256 of every file"]]
+    if options.get("include_prompts", True):
+        inside.insert(6, ["prompts/", "The prompts exactly as sent"])
+    from ui.data.tables import Table
+    return [("h1", f"{APP_NAME} project bundle"),
+            ("p", f"Scope: {SCOPES[scope]}" + ("" if [s["label"] for s in sources_] == [SCOPES[scope]] else
+                                                f" ({', '.join(s['label'] for s in sources_)})")
+                  + f". Made by {APP_NAME} {VERSION} (export_bundle.py)."),
+            ("h2", "What is inside"), ("table", Table("inside", "Inside", ["Path", "What"], inside)),
+            ("h2", "How it was produced"),
+            ("p", "The record files are copied unchanged. Tables and charts are computed from them by the analysis "
+                  "modules of the release (analyse_results.py, visualize_results.py, statistical_analysis.py, "
+                  "statistical_visualization.py, compare_models.py, tools/study1_reference.py); no number is typed "
+                  "in. Every file is listed with its SHA-256 in checksums.txt, so a reader can confirm that nothing "
+                  "was changed."),
+            ("h2", "How to cite"), ("p", citation()), ("p", "Cite the benchmark separately: " + benchmark_citation()),
+            ("p", "Scenario texts come from the CuLEmo dataset and keep their original terms (DATA_NOTICE.md).")]
+
+
+# ---------------------------------------------------------------------------
+# Checks
+# ---------------------------------------------------------------------------
+def redaction_problems(folder: Path, known_secrets=()) -> list:
+    """Files whose text the repository's redaction check (run_study2.redact) would change, or that hold a known
+    secret, a forbidden file name, or an absolute path outside the application folder."""
+    from run_study2 import redact
+    problems = []
+    home = str(Path.home())
+    app = str(APP_DIR.resolve())
+    for f in sorted(Path(folder).rglob("*")):
+        if not f.is_file():
+            continue
+        rel = f.relative_to(folder).as_posix()
+        if f.name in (".env", "settings.ini") or f.suffix in (".ini", ".plist"):
+            problems.append(f"{rel}: a settings or environment file must not be in the bundle")
+            continue
+        if f.suffix.lower() not in TEXT_SUFFIXES:
+            continue
+        text = f.read_text(encoding="utf-8", errors="replace")
+        if redact(text, known_secrets) != text:
+            problems.append(f"{rel}: contains a value that looks like an API key")
+        elif home and home in text:
+            problems.append(f"{rel}: contains a path in the user's home folder")
+        elif app in text:
+            problems.append(f"{rel}: contains an absolute path of the application folder")
+    return problems
+
+
+def known_secrets() -> list:
+    """Keys in the environment (and the settings store, when the interface passes it); used only for comparison."""
+    keys = [os.environ.get("ANTHROPIC_API_KEY", ""), os.environ.get("OPENROUTER_API_KEY", "")]
+    return [k for k in keys if k and len(k) >= 8]
+
+
+# ---------------------------------------------------------------------------
+# Build
+# ---------------------------------------------------------------------------
+def build_bundle(scope: str, out_dir, results_dir=None, runs_dir=None, prompts_dir=None, options: dict = None,
+                 progress=None, secrets=(), now: datetime = None, keep_folder=None) -> Path:
+    """Build the bundle zip in out_dir and return its path. Raises BundleError with a plain message."""
+    from study2_guard import ArchiveWriteRefused, refuse_protected_output
+    if scope not in SCOPES:
+        raise BundleError(f"Unknown scope {scope}; use one of {', '.join(SCOPES)}.")
+    options = {"print_quality": True, "include_prompts": True, "include_cost": True, **(options or {})}
+    results_dir = Path(results_dir or APP_DIR / "results")
+    runs_dir = Path(runs_dir or APP_DIR / "runs")
+    prompts_dir = Path(prompts_dir or APP_DIR / "prompts")
+    out_dir = Path(out_dir).expanduser()
+    try:
+        refuse_protected_output(out_dir)
+    except ArchiveWriteRefused as e:
+        raise BundleError(str(e)) from e
+    say = progress or (lambda *a, **k: None)
+    sources_ = collect_sources(scope, results_dir, runs_dir)
+    work = Path(keep_folder) if keep_folder else Path(tempfile.mkdtemp(prefix="emometria_bundle_"))
+    work.mkdir(parents=True, exist_ok=True)
+    try:
+        say("Copying the raw answers", 1, 8)
+        write_results(sources_, work / "results")
+        say("Building tables and charts", 2, 8)
+        datas, _ = write_tables_and_figures(sources_, work, progress, options["print_quality"],
+                                            cache_dir=work.parent / "emometria_cache")
+        if options["include_prompts"]:
+            say("Copying the prompts exactly as sent", 3, 8)
+            write_prompts(work / "prompts", prompts_dir, any(s["kind"] == "study2" for s in sources_))
+        say("Writing the run record", 4, 8)
+        (work / "run_record.json").write_text(json.dumps(run_record(sources_, work / "results",
+                                                                    options["include_cost"], prompts_dir),
+                                                         indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        shutil.copyfile(APP_DIR / "DATA_NOTICE.md", work / "DATA_NOTICE.md")
+        say("Writing the report (PDF and Word)", 5, 8)
+        from ui import reports as RP
+        from ui.pdf import html_to_pdf
+        (work / "report").mkdir(exist_ok=True)
+        doc = report_doc(datas, sources_)
+        html_to_pdf(RP.to_html(doc), work / "report" / "report.pdf", title=f"{APP_NAME} report")
+        RP.to_docx(doc, work / "report" / "report.docx")
+        say("Writing README.pdf", 6, 8)
+        html_to_pdf(RP.to_html(readme_doc(scope, sources_, options)), work / "README.pdf", title=f"{APP_NAME} README")
+        say("Checking every text file for keys and private paths", 7, 8)
+        problems = redaction_problems(work, list(secrets) + known_secrets())
+        if problems:
+            raise BundleError("The bundle was not written, because the redaction check found: "
+                              + "; ".join(problems[:10]) + ". Remove the value from the source file and try again.")
+        files = sorted(p for p in work.rglob("*") if p.is_file())
+        lines = [f"{sha256(p)}  {p.relative_to(work).as_posix()}" for p in files]
+        (work / "checksums.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        out_dir.mkdir(parents=True, exist_ok=True)
+        zpath = out_dir / bundle_name(scope, now)
+        say("Packing the zip file", 8, 8)
+        with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
+            for p in sorted(p for p in work.rglob("*") if p.is_file()):
+                zi = zipfile.ZipInfo(p.relative_to(work).as_posix(), ZIP_TIME)
+                zi.compress_type = zipfile.ZIP_DEFLATED
+                zi.external_attr = 0o644 << 16
+                z.writestr(zi, p.read_bytes())
+        return zpath
+    finally:
+        if not keep_folder:
+            shutil.rmtree(work, ignore_errors=True)
+
+
+# ---------------------------------------------------------------------------
+# One part only (Export screen, "Or take just one part")
+# ---------------------------------------------------------------------------
+PARTS = {("tables", "xlsx"), ("tables", "csv"), ("charts", "png"), ("charts", "svg"), ("charts", "pdf"),
+         ("raw", "json"), ("raw", "csv"), ("report", "pdf"), ("report", "docx")}
+
+
+def build_part(scope: str, part: str, fmt: str, out_dir, results_dir=None, runs_dir=None, progress=None,
+               now: datetime = None) -> Path:
+    """Write one part of the bundle (a single file, or a zip when the part has several files)."""
+    from study2_guard import ArchiveWriteRefused, refuse_protected_output
+    if (part, fmt) not in PARTS:
+        raise BundleError(f"Unknown part {part} in {fmt}.")
+    out_dir = Path(out_dir).expanduser()
+    try:
+        refuse_protected_output(out_dir)
+    except ArchiveWriteRefused as e:
+        raise BundleError(str(e)) from e
+    sources_ = collect_sources(scope, Path(results_dir or APP_DIR / "results"), Path(runs_dir or APP_DIR / "runs"))
+    stamp = f"{(now or datetime.now()):%Y%m%d-%H%M}"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    work = Path(tempfile.mkdtemp(prefix="emometria_part_"))
+    try:
+        if part == "tables":
+            write_tables_and_figures_tables_only(sources_, work, progress)
+            if fmt == "xlsx":
+                dest = out_dir / f"emometria_tables_{scope}_{stamp}.xlsx"
+                shutil.copyfile(work / "tables" / "results.xlsx", dest)
+                return dest
+            return _zip_folder(work / "tables" / "csv", out_dir / f"emometria_tables_csv_{scope}_{stamp}.zip")
+        if part == "charts":
+            from ui.charts.export import build_all
+            from ui.data.results import ResultsData
+            for src in sources_:
+                if src["kind"] != "study2":
+                    build_all(ResultsData(src), work, progress, formats=(fmt,),
+                              prefix=_source_prefix(src, len(sources_)), write_workbook=False)
+            return _zip_folder(work / "figures", out_dir / f"emometria_charts_{fmt}_{scope}_{stamp}.zip")
+        if part == "raw":
+            write_results(sources_, work / "results")
+            if fmt == "json":
+                return _zip_folder(work / "results", out_dir / f"emometria_raw_answers_{scope}_{stamp}.zip")
+            dest = out_dir / f"emometria_raw_answers_{scope}_{stamp}.csv"
+            _raw_csv(work / "results", dest)
+            return dest
+        datas, _ = write_tables_and_figures_tables_only(sources_, work, progress)
+        from ui import reports as RP
+        doc = report_doc(datas, sources_)
+        dest = out_dir / f"emometria_report_{scope}_{stamp}.{fmt}"
+        if fmt == "pdf":
+            from ui.pdf import html_to_pdf
+            html_to_pdf(RP.to_html(doc), dest, title=f"{APP_NAME} report")
+        else:
+            RP.to_docx(doc, dest)
+        return dest
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def write_tables_and_figures_tables_only(sources_, work, progress=None):
+    from ui.charts.export import build_all
+    from ui.data import tables as TB
+    from ui.data.results import ResultsData
+    datas, tables = [], []
+    for src in sources_:
+        if src["kind"] == "study2":
+            continue
+        d = ResultsData(src)
+        datas.append(d)
+        tables += build_all(d, work, progress, formats=(), prefix=_source_prefix(src, len(sources_)),
+                            write_workbook=False)["tables"]
+    TB.write_xlsx(tables, work / "tables" / "results.xlsx",
+                  about={"Source": ", ".join(s["label"] for s in sources_), "Application": f"{APP_NAME} {VERSION}",
+                         "Made with": "export_bundle.py", "Date": data_date(sources_)})
+    return datas, tables
+
+
+def _zip_folder(folder: Path, dest: Path) -> Path:
+    with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as z:
+        for p in sorted(p for p in Path(folder).rglob("*") if p.is_file()):
+            zi = zipfile.ZipInfo(p.relative_to(folder).as_posix(), ZIP_TIME)
+            zi.compress_type = zipfile.ZIP_DEFLATED
+            zi.external_attr = 0o644 << 16
+            z.writestr(zi, p.read_bytes())
+    return dest
+
+
+def _raw_csv(folder: Path, dest: Path):
+    import csv
+    cols = ["file", "index", "question", "gold_emotion", "gold_sentiment", "predicted_emotion", "valid", "correct",
+            "input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"]
+    with open(dest, "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh, lineterminator="\n")
+        w.writerow(cols)
+        for f in sorted(folder.rglob("*_condition*.json")):
+            for r in json.loads(f.read_text(encoding="utf-8")):
+                u = r.get("usage") or {}
+                w.writerow([f.relative_to(folder).as_posix(), r.get("index"), r.get("question"), r.get("gold_emotion"),
+                            r.get("gold_sentiment"), r.get("predicted_emotion"), r.get("valid"), r.get("correct"),
+                            u.get("input_tokens"), u.get("output_tokens"), u.get("cache_creation_input_tokens"),
+                            u.get("cache_read_input_tokens")])
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description="Emometria project bundle: one zip with everything about a study or run")
+    ap.add_argument("--scope", required=True, choices=list(SCOPES))
+    ap.add_argument("--out", required=True, help="folder for the zip file")
+    ap.add_argument("--results-dir", default=None, help="folder of the Study 1 archive (default results/)")
+    ap.add_argument("--runs-dir", default=None, help="folder of new runs (default runs/)")
+    ap.add_argument("--prompts-dir", default=None, help="prompts folder (default prompts/)")
+    ap.add_argument("--draft-charts", action="store_true", help="PNG at 96 dpi instead of 300 dpi")
+    ap.add_argument("--no-prompts", action="store_true", help="leave the prompts out")
+    ap.add_argument("--no-cost", action="store_true", help="leave cost and timing out of run_record.json")
+    args = ap.parse_args(argv)
+    print(f"{APP_NAME} {VERSION}: building the project bundle ({SCOPES[args.scope]})")
+    try:
+        path = build_bundle(args.scope, args.out, args.results_dir, args.runs_dir, args.prompts_dir,
+                            {"print_quality": not args.draft_charts, "include_prompts": not args.no_prompts,
+                             "include_cost": not args.no_cost},
+                            progress=lambda text, done=0, total=0: print(f"  {text}" + (f" ({done} of {total})" if total else "")))
+    except BundleError as e:
+        print(str(e))
+        return 2
+    print(f"Wrote {path}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

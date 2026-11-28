@@ -578,3 +578,34 @@ def test_study2_screen_missing_file_states(window, qapp, tmp_path):
     # Read only: no control on this screen starts or changes a run.
     from PySide6.QtWidgets import QPushButton
     assert not [b for b in page.findChildren(QPushButton) if any(w in b.text().lower() for w in ("run", "start"))]
+
+
+# ---------------------------------------------------------------------------
+# Export
+# ---------------------------------------------------------------------------
+def test_export_screen_builds_the_project_file(window, qapp, tmp_path):
+    from ui import settings as S
+    src = make_source(tmp_path / "archive_like", n=10)
+    S.set(S.RESULTS_DIR, str(src))
+    window.state.settings_changed.emit()
+    window.show_page("export")
+    page = window.pages["export"]
+    page.refresh()
+    assert page.scope.currentData() == "study1"
+    assert find(page, "export_filename").text().startswith("emometria_project_study1_")
+    shown = []
+    page.notify = shown.append
+    page.opt_quality.setChecked(False)
+    page.download_project(folder=str(tmp_path / "out"))
+    assert page.progress_dialog is not None
+    assert wait_until(qapp, lambda: bool(shown) or "not written" in page.task.text.text(), 300)
+    assert shown and shown[0].is_file() and shown[0].name.startswith("emometria_project_study1_")
+    assert "Saved" in page.task.text.text()
+    window.refresh_progress()
+    assert window.rail.buttons["export"].state == "done"
+    # A guarded folder is refused with the guard's message; nothing is written.
+    from ui.data import APP_DIR
+    shown.clear()
+    page.download_project(folder=str(APP_DIR / "results" / "x"))
+    assert wait_until(qapp, lambda: page.go.isEnabled(), 60)
+    assert "Refused" in page.task.text.text() and not shown
