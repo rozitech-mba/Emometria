@@ -1,0 +1,4 @@
+model,total_api_calls,successful,refusals,errors,retries,run_start,run_end,mean_latency_ms,platform_version,temperature,max_tokens
+Claude Opus 4.6,9600,9600,0,0,not_recorded,2026-05-22T17:51:39.294513+00:00,2026-05-22T21:12:06.069577+00:00,not_recorded,not_recorded,0,16
+Gemini 3 Flash Preview,9600,9600,0,0,not_recorded,2026-05-22T22:18:16.448576+00:00,2026-05-22T22:44:26.559243+00:00,not_recorded,not_recorded,0,16
+GPT-4o,9600,9571,0,29,not_recorded,2026-05-22T21:31:06.303454+00:00,2026-05-22T22:00:15.913244+00:00,not_recorded,not_recorded,0,16

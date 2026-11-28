@@ -1,0 +1,693 @@
+{
+  "aggregate": {
+    "n_items": 2400,
+    "accuracies": {
+      "No context": 0.4696,
+      "Country label": 0.4754,
+      "Rich prompt": 0.505,
+      "Rich + cited": 0.5075
+    },
+    "normality": {
+      "shapiro_stat": 0.6692,
+      "shapiro_p": 0.0,
+      "normal": false
+    },
+    "omnibus": {
+      "Q": 41.301,
+      "p": 0.0,
+      "df": 3,
+      "significant": true
+    },
+    "contrasts": [
+      {
+        "chi2": 0.5868,
+        "p": 0.443657,
+        "b_gains": 151,
+        "b_losses": 137,
+        "significant": false,
+        "method": "mcnemar_cc",
+        "label": "No context -> Country label",
+        "acc_from": 0.4696,
+        "acc_to": 0.4754,
+        "delta": 0.0058,
+        "cohens_h": 0.0117,
+        "ci_95": {
+          "diff": 0.0058,
+          "ci_low": -0.0079,
+          "ci_high": 0.0196,
+          "significant": false
+        },
+        "bonferroni": {
+          "p_original": 0.443657,
+          "p_corrected": 1.0,
+          "significant_corrected": false
+        }
+      },
+      {
+        "chi2": 14.4543,
+        "p": 0.000144,
+        "b_gains": 205,
+        "b_losses": 134,
+        "significant": true,
+        "method": "mcnemar_cc",
+        "label": "Country label -> Rich prompt",
+        "acc_from": 0.4754,
+        "acc_to": 0.505,
+        "delta": 0.0296,
+        "cohens_h": 0.0592,
+        "ci_95": {
+          "diff": 0.0296,
+          "ci_low": 0.015,
+          "ci_high": 0.0442,
+          "significant": true
+        },
+        "bonferroni": {
+          "p_original": 0.000144,
+          "p_corrected": 0.000432,
+          "significant_corrected": true
+        }
+      },
+      {
+        "chi2": 0.7353,
+        "p": 0.391173,
+        "b_gains": 20,
+        "b_losses": 14,
+        "significant": false,
+        "method": "mcnemar_cc",
+        "label": "Rich prompt -> Rich + cited",
+        "acc_from": 0.505,
+        "acc_to": 0.5075,
+        "delta": 0.0025,
+        "cohens_h": 0.005,
+        "ci_95": {
+          "diff": 0.0025,
+          "ci_low": -0.0021,
+          "ci_high": 0.0071,
+          "significant": false
+        },
+        "bonferroni": {
+          "p_original": 0.391173,
+          "p_corrected": 1.0,
+          "significant_corrected": false
+        }
+      }
+    ],
+    "trend": {
+      "L": 60344.0,
+      "z": 2.4324,
+      "p": 0.007499,
+      "significant": true,
+      "direction": "increasing"
+    }
+  },
+  "per_culture": {
+    "USA": {
+      "n_items": 400,
+      "accuracies": {
+        "No context": 0.53,
+        "Country label": 0.5725,
+        "Rich prompt": 0.5475,
+        "Rich + cited": 0.555
+      },
+      "omnibus": {
+        "Q": 7.45,
+        "p": 0.058857,
+        "df": 3,
+        "significant": false
+      },
+      "contrasts": [
+        {
+          "chi2": 6.9189,
+          "p": 0.008529,
+          "b_gains": 27,
+          "b_losses": 10,
+          "significant": true,
+          "method": "mcnemar_cc",
+          "label": "No context -> Country label",
+          "acc_from": 0.53,
+          "acc_to": 0.5725,
+          "delta": 0.0425,
+          "cohens_h": 0.0855,
+          "ci_95": {
+            "diff": 0.0425,
+            "ci_low": 0.0125,
+            "ci_high": 0.0725,
+            "significant": true
+          },
+          "bonferroni": {
+            "p_original": 0.008529,
+            "p_corrected": 0.025587,
+            "significant_corrected": true
+          }
+        },
+        {
+          "chi2": 2.025,
+          "p": 0.154729,
+          "b_gains": 15,
+          "b_losses": 25,
+          "significant": false,
+          "method": "mcnemar_cc",
+          "label": "Country label -> Rich prompt",
+          "acc_from": 0.5725,
+          "acc_to": 0.5475,
+          "delta": -0.025,
+          "cohens_h": -0.0504,
+          "ci_95": {
+            "diff": -0.025,
+            "ci_low": -0.055,
+            "ci_high": 0.005,
+            "significant": false
+          },
+          "bonferroni": {
+            "p_original": 0.154729,
+            "p_corrected": 0.464187,
+            "significant_corrected": false
+          }
+        },
+        {
+          "chi2": 3.0,
+          "p": 0.25,
+          "b_gains": 3,
+          "b_losses": 0,
+          "significant": false,
+          "method": "exact_binomial",
+          "label": "Rich prompt -> Rich + cited",
+          "acc_from": 0.5475,
+          "acc_to": 0.555,
+          "delta": 0.0075,
+          "cohens_h": 0.0151,
+          "ci_95": {
+            "diff": 0.0075,
+            "ci_low": 0.0,
+            "ci_high": 0.0175,
+            "significant": false
+          },
+          "bonferroni": {
+            "p_original": 0.25,
+            "p_corrected": 0.75,
+            "significant_corrected": false
+          }
+        }
+      ],
+      "trend": {
+        "L": 10020.0,
+        "z": 0.3464,
+        "p": 0.364517,
+        "significant": false,
+        "direction": "increasing"
+      }
+    },
+    "Germany": {
+      "n_items": 400,
+      "accuracies": {
+        "No context": 0.33,
+        "Country label": 0.385,
+        "Rich prompt": 0.5525,
+        "Rich + cited": 0.555
+      },
+      "omnibus": {
+        "Q": 194.5747,
+        "p": 0.0,
+        "df": 3,
+        "significant": true
+      },
+      "contrasts": [
+        {
+          "chi2": 15.75,
+          "p": 7.2e-05,
+          "b_gains": 25,
+          "b_losses": 3,
+          "significant": true,
+          "method": "mcnemar_cc",
+          "label": "No context -> Country label",
+          "acc_from": 0.33,
+          "acc_to": 0.385,
+          "delta": 0.055,
+          "cohens_h": 0.1148,
+          "ci_95": {
+            "diff": 0.055,
+            "ci_low": 0.03,
+            "ci_high": 0.08,
+            "significant": true
+          },
+          "bonferroni": {
+            "p_original": 7.2e-05,
+            "p_corrected": 0.000216,
+            "significant_corrected": true
+          }
+        },
+        {
+          "chi2": 55.1392,
+          "p": 0.0,
+          "b_gains": 73,
+          "b_losses": 6,
+          "significant": true,
+          "method": "mcnemar_cc",
+          "label": "Country label -> Rich prompt",
+          "acc_from": 0.385,
+          "acc_to": 0.5525,
+          "delta": 0.1675,
+          "cohens_h": 0.3373,
+          "ci_95": {
+            "diff": 0.1675,
+            "ci_low": 0.1275,
+            "ci_high": 0.2075,
+            "significant": true
+          },
+          "bonferroni": {
+            "p_original": 0.0,
+            "p_corrected": 0.0,
+            "significant_corrected": true
+          }
+        },
+        {
+          "chi2": 0.2,
+          "p": 1.0,
+          "b_gains": 3,
+          "b_losses": 2,
+          "significant": false,
+          "method": "exact_binomial",
+          "label": "Rich prompt -> Rich + cited",
+          "acc_from": 0.5525,
+          "acc_to": 0.555,
+          "delta": 0.0025,
+          "cohens_h": 0.005,
+          "ci_95": {
+            "diff": 0.0025,
+            "ci_low": -0.0075,
+            "ci_high": 0.015,
+            "significant": false
+          },
+          "bonferroni": {
+            "p_original": 1.0,
+            "p_corrected": 1.0,
+            "significant_corrected": false
+          }
+        }
+      ],
+      "trend": {
+        "L": 10337.0,
+        "z": 5.837,
+        "p": 0.0,
+        "significant": true,
+        "direction": "increasing"
+      }
+    },
+    "UAE": {
+      "n_items": 400,
+      "accuracies": {
+        "No context": 0.475,
+        "Country label": 0.455,
+        "Rich prompt": 0.52,
+        "Rich + cited": 0.525
+      },
+      "omnibus": {
+        "Q": 18.9775,
+        "p": 0.000276,
+        "df": 3,
+        "significant": true
+      },
+      "contrasts": [
+        {
+          "chi2": 0.7206,
+          "p": 0.395951,
+          "b_gains": 30,
+          "b_losses": 38,
+          "significant": false,
+          "method": "mcnemar_cc",
+          "label": "No context -> Country label",
+          "acc_from": 0.475,
+          "acc_to": 0.455,
+          "delta": -0.02,
+          "cohens_h": -0.0401,
+          "ci_95": {
+            "diff": -0.02,
+            "ci_low": -0.06,
+            "ci_high": 0.02,
+            "significant": false
+          },
+          "bonferroni": {
+            "p_original": 0.395951,
+            "p_corrected": 1.0,
+            "significant_corrected": false
+          }
+        },
+        {
+          "chi2": 11.5741,
+          "p": 0.000669,
+          "b_gains": 40,
+          "b_losses": 14,
+          "significant": true,
+          "method": "mcnemar_cc",
+          "label": "Country label -> Rich prompt",
+          "acc_from": 0.455,
+          "acc_to": 0.52,
+          "delta": 0.065,
+          "cohens_h": 0.1301,
+          "ci_95": {
+            "diff": 0.065,
+            "ci_low": 0.03,
+            "ci_high": 0.1,
+            "significant": true
+          },
+          "bonferroni": {
+            "p_original": 0.000669,
+            "p_corrected": 0.002007,
+            "significant_corrected": true
+          }
+        },
+        {
+          "chi2": 1.0,
+          "p": 0.625,
+          "b_gains": 3,
+          "b_losses": 1,
+          "significant": false,
+          "method": "exact_binomial",
+          "label": "Rich prompt -> Rich + cited",
+          "acc_from": 0.52,
+          "acc_to": 0.525,
+          "delta": 0.005,
+          "cohens_h": 0.01,
+          "ci_95": {
+            "diff": 0.005,
+            "ci_low": -0.005,
+            "ci_high": 0.015,
+            "significant": false
+          },
+          "bonferroni": {
+            "p_original": 0.625,
+            "p_corrected": 1.0,
+            "significant_corrected": false
+          }
+        }
+      ],
+      "trend": {
+        "L": 10086.0,
+        "z": 1.4896,
+        "p": 0.068169,
+        "significant": false,
+        "direction": "increasing"
+      }
+    },
+    "Ethiopia": {
+      "n_items": 400,
+      "accuracies": {
+        "No context": 0.5075,
+        "Country label": 0.5075,
+        "Rich prompt": 0.4825,
+        "Rich + cited": 0.4825
+      },
+      "omnibus": {
+        "Q": 2.5424,
+        "p": 0.467682,
+        "df": 3,
+        "significant": false
+      },
+      "contrasts": [
+        {
+          "chi2": 0.0147,
+          "p": 0.903479,
+          "b_gains": 34,
+          "b_losses": 34,
+          "significant": false,
+          "method": "mcnemar_cc",
+          "label": "No context -> Country label",
+          "acc_from": 0.5075,
+          "acc_to": 0.5075,
+          "delta": 0.0,
+          "cohens_h": 0.0,
+          "ci_95": {
+            "diff": 0.0,
+            "ci_low": -0.04,
+            "ci_high": 0.04,
+            "significant": false
+          },
+          "bonferroni": {
+            "p_original": 0.903479,
+            "p_corrected": 1.0,
+            "significant_corrected": false
+          }
+        },
+        {
+          "chi2": 0.9419,
+          "p": 0.3318,
+          "b_gains": 38,
+          "b_losses": 48,
+          "significant": false,
+          "method": "mcnemar_cc",
+          "label": "Country label -> Rich prompt",
+          "acc_from": 0.5075,
+          "acc_to": 0.4825,
+          "delta": -0.025,
+          "cohens_h": -0.05,
+          "ci_95": {
+            "diff": -0.025,
+            "ci_low": -0.07,
+            "ci_high": 0.0225,
+            "significant": false
+          },
+          "bonferroni": {
+            "p_original": 0.3318,
+            "p_corrected": 0.9954,
+            "significant_corrected": false
+          }
+        },
+        {
+          "chi2": 0.0,
+          "p": 1.0,
+          "b_gains": 2,
+          "b_losses": 2,
+          "significant": false,
+          "method": "exact_binomial",
+          "label": "Rich prompt -> Rich + cited",
+          "acc_from": 0.4825,
+          "acc_to": 0.4825,
+          "delta": 0.0,
+          "cohens_h": 0.0,
+          "ci_95": {
+            "diff": 0.0,
+            "ci_low": -0.01,
+            "ci_high": 0.01,
+            "significant": false
+          },
+          "bonferroni": {
+            "p_original": 1.0,
+            "p_corrected": 1.0,
+            "significant_corrected": false
+          }
+        }
+      ],
+      "trend": {
+        "L": 9960.0,
+        "z": -0.6928,
+        "p": 0.755789,
+        "significant": false,
+        "direction": "decreasing"
+      }
+    },
+    "India": {
+      "n_items": 400,
+      "accuracies": {
+        "No context": 0.38,
+        "Country label": 0.385,
+        "Rich prompt": 0.3925,
+        "Rich + cited": 0.3925
+      },
+      "omnibus": {
+        "Q": 0.9558,
+        "p": 0.811957,
+        "df": 3,
+        "significant": false
+      },
+      "contrasts": [
+        {
+          "chi2": 0.0263,
+          "p": 0.871131,
+          "b_gains": 20,
+          "b_losses": 18,
+          "significant": false,
+          "method": "mcnemar_cc",
+          "label": "No context -> Country label",
+          "acc_from": 0.38,
+          "acc_to": 0.385,
+          "delta": 0.005,
+          "cohens_h": 0.0103,
+          "ci_95": {
+            "diff": 0.005,
+            "ci_low": -0.025,
+            "ci_high": 0.035,
+            "significant": false
+          },
+          "bonferroni": {
+            "p_original": 0.871131,
+            "p_corrected": 1.0,
+            "significant_corrected": false
+          }
+        },
+        {
+          "chi2": 0.1081,
+          "p": 0.742308,
+          "b_gains": 20,
+          "b_losses": 17,
+          "significant": false,
+          "method": "mcnemar_cc",
+          "label": "Country label -> Rich prompt",
+          "acc_from": 0.385,
+          "acc_to": 0.3925,
+          "delta": 0.0075,
+          "cohens_h": 0.0154,
+          "ci_95": {
+            "diff": 0.0075,
+            "ci_low": -0.0225,
+            "ci_high": 0.0375,
+            "significant": false
+          },
+          "bonferroni": {
+            "p_original": 0.742308,
+            "p_corrected": 1.0,
+            "significant_corrected": false
+          }
+        },
+        {
+          "chi2": 0.0,
+          "p": 1.0,
+          "b_gains": 3,
+          "b_losses": 3,
+          "significant": false,
+          "method": "exact_binomial",
+          "label": "Rich prompt -> Rich + cited",
+          "acc_from": 0.3925,
+          "acc_to": 0.3925,
+          "delta": 0.0,
+          "cohens_h": 0.0,
+          "ci_95": {
+            "diff": 0.0,
+            "ci_low": -0.0125,
+            "ci_high": 0.0125,
+            "significant": false
+          },
+          "bonferroni": {
+            "p_original": 1.0,
+            "p_corrected": 1.0,
+            "significant_corrected": false
+          }
+        }
+      ],
+      "trend": {
+        "L": 10018.0,
+        "z": 0.3118,
+        "p": 0.377608,
+        "significant": false,
+        "direction": "increasing"
+      }
+    },
+    "Mexico": {
+      "n_items": 400,
+      "accuracies": {
+        "No context": 0.595,
+        "Country label": 0.5475,
+        "Rich prompt": 0.535,
+        "Rich + cited": 0.535
+      },
+      "omnibus": {
+        "Q": 18.6813,
+        "p": 0.000318,
+        "df": 3,
+        "significant": true
+      },
+      "contrasts": [
+        {
+          "chi2": 6.6122,
+          "p": 0.010128,
+          "b_gains": 15,
+          "b_losses": 34,
+          "significant": true,
+          "method": "mcnemar_cc",
+          "label": "No context -> Country label",
+          "acc_from": 0.595,
+          "acc_to": 0.5475,
+          "delta": -0.0475,
+          "cohens_h": -0.096,
+          "ci_95": {
+            "diff": -0.0475,
+            "ci_low": -0.0825,
+            "ci_high": -0.015,
+            "significant": true
+          },
+          "bonferroni": {
+            "p_original": 0.010128,
+            "p_corrected": 0.030384,
+            "significant_corrected": true
+          }
+        },
+        {
+          "chi2": 0.3721,
+          "p": 0.541866,
+          "b_gains": 19,
+          "b_losses": 24,
+          "significant": false,
+          "method": "mcnemar_cc",
+          "label": "Country label -> Rich prompt",
+          "acc_from": 0.5475,
+          "acc_to": 0.535,
+          "delta": -0.0125,
+          "cohens_h": -0.0251,
+          "ci_95": {
+            "diff": -0.0125,
+            "ci_low": -0.045,
+            "ci_high": 0.02,
+            "significant": false
+          },
+          "bonferroni": {
+            "p_original": 0.541866,
+            "p_corrected": 1.0,
+            "significant_corrected": false
+          }
+        },
+        {
+          "chi2": 0.0,
+          "p": 1.0,
+          "b_gains": 6,
+          "b_losses": 6,
+          "significant": false,
+          "method": "exact_binomial",
+          "label": "Rich prompt -> Rich + cited",
+          "acc_from": 0.535,
+          "acc_to": 0.535,
+          "delta": 0.0,
+          "cohens_h": 0.0,
+          "ci_95": {
+            "diff": 0.0,
+            "ci_low": -0.0175,
+            "ci_high": 0.0175,
+            "significant": false
+          },
+          "bonferroni": {
+            "p_original": 1.0,
+            "p_corrected": 1.0,
+            "significant_corrected": false
+          }
+        }
+      ],
+      "trend": {
+        "L": 9923.0,
+        "z": -1.3337,
+        "p": 0.908845,
+        "significant": false,
+        "direction": "decreasing"
+      }
+    }
+  },
+  "summary": {
+    "omnibus_significant": true,
+    "trend_significant": true,
+    "contrasts_significant": {
+      "No context -> Country label": false,
+      "Country label -> Rich prompt": true,
+      "Rich prompt -> Rich + cited": false
+    },
+    "cultures_with_significant_trend": [
+      "Germany"
+    ]
+  }
+}

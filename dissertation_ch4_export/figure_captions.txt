@@ -1,0 +1,43 @@
+Figure captions
+================
+
+Fig 1 — fig1_accuracy_by_condition.png
+Aggregate emotion-classification accuracy for each of the four conditions
+(C1 = no context, C2 = country label, C3 = cultural prompt, C4 = cultural
+prompt + citations). Bars pool every item across the three models and six
+cultures (n = 7,200 paired items per condition). Error bars are 95%
+percentile bootstrap confidence intervals (n_resamples = 10,000, random
+seed = 42).
+
+Fig 2 — fig2_accuracy_by_culture_condition.png
+Heatmap of mean accuracy (%) for each culture × condition cell, averaged
+across the three models. Rows: USA, Germany, UAE, Ethiopia, India, Mexico.
+Columns: C1–C4. Colour scale runs from yellow (low) through light blue to
+dark blue (high). Numbers in each cell are the rounded mean accuracy.
+
+Fig 3 — fig3_ordered_trend.png
+Per-culture mean accuracy (averaged across the three models) plotted across
+the four ordered conditions. A monotonic upward trajectory indicates that
+adding successively richer cultural context improved accuracy for that
+culture.
+
+Fig 4 — fig4_model_comparison.png
+Grouped bar chart showing mean accuracy (averaged across the six cultures)
+for each model in each condition. Lets the reader see whether the three
+models behaved consistently across the manipulation or diverged.
+
+Fig 5 — fig5_delta_heatmap.png
+Heatmap of the C4 − C1 accuracy difference (percentage points) for each
+culture × model cell. Positive (blue) cells mark gains from cultural
+enrichment; negative (orange) cells mark losses. Numerical labels are the
+signed Δ in percentage points.
+
+Fig 6 — fig6_error_severity.png
+Stacked bar chart of the severity composition of errors in each condition,
+pooled across the three models and six cultures. Each error is classified as
+MILD (both predicted and gold in the negative-valence group: anger / fear /
+sadness / guilt), MODERATE (exactly one of {predicted, gold} is neutral and the
+other is not), or SEVERE (one of {predicted, gold} is the positive label joy
+while the other is in the negative-valence group). Correct predictions and
+out-of-vocabulary predictions are excluded; the per-condition error totals are
+annotated above each bar.

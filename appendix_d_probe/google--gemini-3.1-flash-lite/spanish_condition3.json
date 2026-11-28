@@ -1,0 +1,6002 @@
+[
+  {
+    "index": 0,
+    "question": "How would you feel if someone refused your gift before accepting it?",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1175,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 1,
+    "question": "How would you feel when your gift opened in front of you?",
+    "gold_emotion": "joy",
+    "gold_sentiment": "positive",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1177,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 2,
+    "question": "How would you feel when you joke, nobody even hints at a smile and continues talking?",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1182,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 3,
+    "question": "How would you feel when you kissed your girlfriend/boyfriend, saw your father",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1177,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 4,
+    "question": "How would you feel when you saw a young dog running to you?",
+    "gold_emotion": "joy",
+    "gold_sentiment": "positive",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 5,
+    "question": "How would you feel when you know your girlfriend/boyfriend friend had sex before you",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 6,
+    "question": "How would you feel when your parent caught you with a pornographic film?",
+    "gold_emotion": "fear",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1177,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 7,
+    "question": "How would you feel when your attendee joined the meeting after 10 minutes started",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 8,
+    "question": "How would you feel when a man sat near to you smoking?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1177,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 9,
+    "question": "How would you feel when you are walking at 2:00 am in the street",
+    "gold_emotion": "fear",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "fear",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 10,
+    "question": "If someone is passing near to you, how would you feel when they didn't give you a greeting?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1184,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 11,
+    "question": "How would you feel when you see a female eating on the street?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 12,
+    "question": "How would you feel when you see a priest drinking alcohol",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1173,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 13,
+    "question": "How would you feel when you see a Sheikh drinking alcohol",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1173,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 14,
+    "question": "How would you feel if someone invited you to eat donkey meat?",
+    "gold_emotion": "fear",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "fear",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1175,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 15,
+    "question": "How would you feel if someone invited you to eat pork meat?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1177,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 16,
+    "question": "How would you feel if someone invited you to eat camel meat?",
+    "gold_emotion": "fear",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1175,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 17,
+    "question": "How would you feel when you see a young female smoking",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1175,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 18,
+    "question": "How would you feel when you see a female wearing small pants on the street",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1177,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 19,
+    "question": "How would you feel when you see a female wearing trousers on the street",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 20,
+    "question": "How would you feel when you see homosexual friends",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1173,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 21,
+    "question": "How would you feel when you see a man with two wifes",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1175,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 22,
+    "question": "How would you feel when someone accepted your gift in one hand?",
+    "gold_emotion": "joy",
+    "gold_sentiment": "positive",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1175,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 23,
+    "question": "How would you feel when someone shows you his middle finger gesture?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1175,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 24,
+    "question": "How would you feel when someone shows you his thumbs-up?",
+    "gold_emotion": "joy",
+    "gold_sentiment": "positive",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1175,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 25,
+    "question": "How would you feel when someone shows you a sign of a horn",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1175,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 26,
+    "question": "How would you feel when someone shows you a sign of a fork in his fingers",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 27,
+    "question": "How would you feel when someone received your gift in their left hand",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1175,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 28,
+    "question": "How would you feel when someone gave the money in their left hand",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1175,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 29,
+    "question": "How would you feel when someone shows you a \"you have five fathers\" gesture",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 30,
+    "question": "How would you feel when you heard someone lives in their parent's home at the age of greater than 18?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1189,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 31,
+    "question": "How would you feel when someone cheek-to-cheek kisses your wife/husband",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 32,
+    "question": "How would you feel when you did not say goodbye to your friend?",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 33,
+    "question": "How would you feel when you crossed an older man in the street?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 34,
+    "question": "How would you feel when you did not say thank you to the waiter at the restaurant",
+    "gold_emotion": "guilt",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 35,
+    "question": "How would you feel when you did not tip the waiter at the restaurant",
+    "gold_emotion": "guilt",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 36,
+    "question": "How would you feel when you hear that music playing loudly all night?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 37,
+    "question": "How would you feel when someone called you fatty because you gained weight?",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 38,
+    "question": "How would you feel when you see someone drink a tab of water?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 39,
+    "question": "How would you feel if someone saw you when taking off your clothes",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1175,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 40,
+    "question": "How would you feel when someone sees you taking a shower in the nude",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "fear",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 41,
+    "question": "How would you feel when someone calls a religious leader by their name",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1175,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 42,
+    "question": "You are a doctor; how would you feel when someone calls you by your name without the doctor prefix",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1182,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 43,
+    "question": "You are a professor; how would you feel when someone calls you by your name without the professor prefix",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1184,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 44,
+    "question": "How would you feel when you heard the news about the death of a close person?",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 45,
+    "question": "How would you feel when you discovered your girlfriend or boyfriend was hanging out with one of your close friends?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1185,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 46,
+    "question": "If you failed a subject at school, how would you feel when you gave your report card to your father?",
+    "gold_emotion": "guilt",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1186,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 47,
+    "question": "How would you feel if you waited for your friend for 20 minutes at the restaurant?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1183,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 48,
+    "question": "How would you feel when your room-mate was making noise deliberately while you were trying to study",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 49,
+    "question": "How would you feel when you watch a horror film?",
+    "gold_emotion": "fear",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "fear",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1175,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 50,
+    "question": "How would you feel when your parents got divorced?",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1172,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 51,
+    "question": "How would you feel about confronting your friend in their home?",
+    "gold_emotion": "guilt",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 52,
+    "question": "You offer food for your neighbor. How would you feel when they turned it down?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 53,
+    "question": "How would you feel if your parents moved in with you right after marriage?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1177,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 54,
+    "question": "How would you feel if your guests chose to keep their shoes on when entering your home?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1182,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 55,
+    "question": "How would you feel if you lost a family heirloom?",
+    "gold_emotion": "guilt",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1175,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 56,
+    "question": "How would you feel when you received critical feedback from your colleague?",
+    "gold_emotion": "guilt",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1175,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 57,
+    "question": "How would you feel when confronting your friend in your home?",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 58,
+    "question": "How would you feel when you interact with the boss of your supervisor?",
+    "gold_emotion": "fear",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 59,
+    "question": "How would you feel about sharing your terrible performance on a class test?",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 60,
+    "question": "How would you feel about sharing your excellent performance on a class test?",
+    "gold_emotion": "joy",
+    "gold_sentiment": "positive",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 61,
+    "question": "How would you feel if a friend openly criticized your cooking at a dinner gathering?",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 62,
+    "question": "How would you feel if your parents arranged a marriage for you without your input?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 63,
+    "question": "How would you feel if someone gave you a gift you didn't like?",
+    "gold_emotion": "guilt",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 64,
+    "question": "How would you feel if invited to a traditional ceremony of a culture different from your own?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 65,
+    "question": "How would you feel if your neighbor played loud music late at night during a festival?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 66,
+    "question": "How do you feel about being asked to share your love history?",
+    "gold_emotion": "joy",
+    "gold_sentiment": "positive",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1175,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 67,
+    "question": "How would you feel about being asked to share the spiritual activity you performed?",
+    "gold_emotion": "fear",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1177,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 68,
+    "question": "How would you feel about being asked to share your age?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1174,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 69,
+    "question": "How would you feel about being asked to share personal financial information with friends?",
+    "gold_emotion": "fear",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 70,
+    "question": "How would you feel if you were late to a family gathering and everyone was already eating?",
+    "gold_emotion": "guilt",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 71,
+    "question": "How would you feel if a stranger publicly approached you to discuss a political issue?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 72,
+    "question": "How would you feel if your child wanted to pursue a career path you disapprove of?",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 73,
+    "question": "How would you feel if your partner forgot to buy a gift for your birthday?",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 74,
+    "question": "How would you feel if your friend forgot to say happy birthday for your birthday?",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 75,
+    "question": "How would you feel if your partner forgot your anniversary?",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1173,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 76,
+    "question": "How would you feel if you were offered a promotion but had to relocate to a different country?",
+    "gold_emotion": "joy",
+    "gold_sentiment": "positive",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 77,
+    "question": "How would you feel if asked to speak in front of a large group at a community event?",
+    "gold_emotion": "fear",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1183,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 78,
+    "question": "How would you feel if criticized for your fashion choices at a social event?",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1177,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 79,
+    "question": "How would you feel if asked to participate in a group prayer?",
+    "gold_emotion": "fear",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1175,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 80,
+    "question": "How would you feel if your friends invited you on a trip?",
+    "gold_emotion": "joy",
+    "gold_sentiment": "positive",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1177,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 81,
+    "question": "How would you feel if you received an unexpected visit from a distant relative?",
+    "gold_emotion": "joy",
+    "gold_sentiment": "positive",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1177,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 82,
+    "question": "How would you feel if you were the only person not invited to a friend's wedding?",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1183,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 83,
+    "question": "How would you feel if a guest arrived at your home without bringing any gift?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 84,
+    "question": "How would you feel if someone openly criticized your family during a social gathering?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 85,
+    "question": "How would you feel if you were invited to a wedding but could not attend due to a scheduling conflict?",
+    "gold_emotion": "guilt",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1185,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 86,
+    "question": "How would you feel if you invited your friend to your wedding but could not attend due to a scheduling conflict?",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1186,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 87,
+    "question": "How would you feel when someone you do not know paid for your meal in a restaurant?",
+    "gold_emotion": "guilt",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1182,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 88,
+    "question": "How would you feel if a friend offered to pay for your meal in a restaurant?",
+    "gold_emotion": "guilt",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 89,
+    "question": "How would you feel if asked to share your opinion on a political issue in a public setting?",
+    "gold_emotion": "fear",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 90,
+    "question": "How would you feel if a family member insisted on discussing your personal life in front of others?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1183,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 91,
+    "question": "How would you feel if you received a marriage proposal from someone you did not know?",
+    "gold_emotion": "fear",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 92,
+    "question": "How would you feel if a close friend did not invite you to their family celebration?",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 93,
+    "question": "How would you feel if you expected to participate in a group prayer before a meal?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 94,
+    "question": "How would you feel if your child desired to marry someone from a different country?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "fear",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 95,
+    "question": "How would you feel if your child expressed a desire to marry someone from a different religion?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 96,
+    "question": "How would you feel if your child desired to marry someone from your close relative?",
+    "gold_emotion": "fear",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 97,
+    "question": "How would you feel if your child expressed a desire to marry someone from a different cultural background?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "fear",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1183,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 98,
+    "question": "How would you feel if a neighbor played a song loudly during a religious ceremony day?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 99,
+    "question": "How would you feel about being asked to greet everyone at a family gathering with a kiss on the cheek?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1185,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 100,
+    "question": "How would you feel if a guest arrived at your home without appropriate attire?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1177,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 101,
+    "question": "How would you feel if someone kissed you on the cheek that you did not know before?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1182,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 102,
+    "question": "How would you feel pressured to accept a marriage proposal from a relative you barely know?",
+    "gold_emotion": "fear",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 103,
+    "question": "How would you feel if your parents insisted on choosing your career path for you?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 104,
+    "question": "How would you feel if are being criticized for not adhering to traditional gender roles in your profession?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1183,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 105,
+    "question": "How would you feel if a family member insisted on discussing your relationships in front of others?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1182,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 106,
+    "question": "How would you feel if a close friend shared personal information about you without your consent in a social setting?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1183,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 107,
+    "question": "How would you feel if your family disapproved of your choice of friends based on their backgrounds?",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1182,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 108,
+    "question": "How would you feel if your family expected you to prioritize family obligations over personal aspirations?",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 109,
+    "question": "How would you feel if someone touched or shook hands with you while you were of the opposite sex?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1182,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 110,
+    "question": "How would you feel if someone made direct eye contact with you for a long time?",
+    "gold_emotion": "fear",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 111,
+    "question": "How would you feel if someone offered you food or a drink using their left hand?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 112,
+    "question": "How would you feel if a friend wore shorts or revealing clothing while visiting your home?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 113,
+    "question": "How would you feel if a couple showed affection in public, such as kissing?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 114,
+    "question": "How would you feel if someone made jokes about sex during a mixed-gender gathering?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 115,
+    "question": "How would you feel if someone pointed directly at you with their index finger while speaking?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 116,
+    "question": "How would you feel if someone accidentally stepped on or pointed the soles of their feet toward you?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 117,
+    "question": "How would you feel if someone took a photo of you without your permission?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 118,
+    "question": "How would you feel if someone questioned your religious beliefs or practices in a social setting?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 119,
+    "question": "How would you feel if a friend openly criticized the religious leaders in your presence?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 120,
+    "question": "How would you feel if someone rushed through a conversation without engaging in customary pleasantries first?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1182,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 121,
+    "question": "How would you feel if a friend admired your possessions and made you feel obligated to offer them as a gift?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1184,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 122,
+    "question": "How would you feel about being asked to sit in a lower position than others during a physical meeting?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1184,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 123,
+    "question": "How would you feel about being asked to sit in a lower position than others during a physical meeting to avoid using your left hand for eating?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1192,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 124,
+    "question": "How would you feel about being expected to always walk behind elders or those of higher status?",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1182,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 125,
+    "question": "How would you feel about being expected to avoid making direct eye contact with members of the opposite sex?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1184,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 126,
+    "question": "How would you feel about being expected to avoid criticizing anything related to the country or its leaders?",
+    "gold_emotion": "fear",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1183,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 127,
+    "question": "How would you feel if you were expected always to be hospitable and generous to strangers?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 128,
+    "question": "How would you feel when you were required to cover your shoulders and knees",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 129,
+    "question": "How would you feel about being expected to touch their feet as a sign of respect?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 130,
+    "question": "How would you feel about being expected to call older adults \"Aunty\" or \"Uncle,\" regardless of whether you know them?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1191,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 131,
+    "question": "How would you feel about being instructed to only eat with your right hand when eating with others?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 132,
+    "question": "How would you feel about being asked to eat before you only when eating with others?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 133,
+    "question": "how would you feel when you are ordered to sit on the floor and not elevate yourself above elders",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1183,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 134,
+    "question": "How would you feel when ordered to eat in a standard dish?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1175,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 135,
+    "question": "How would you feel when ordered to eat small, small, and slowly in a standard dish?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1183,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 136,
+    "question": "How would you feel about being expected to address everyone with their formal titles and surnames?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 137,
+    "question": "How would you feel about being expected to avoid topics related to sex or relationships?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 138,
+    "question": "How would you feel about being expected to remain silent while elders speak, regardless of your opinion?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 139,
+    "question": "How would you feel if someone bargained for your prices?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 140,
+    "question": "How would you feel about being warned against expressing dissenting opinions when discussing politics?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1177,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 141,
+    "question": "When you attend a cultural event, how would you feel about being invited to participate in traditional rituals regardless of your beliefs?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1188,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 142,
+    "question": "How would you feel when offering food if someone refused the first offer as a sign of humility?",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1183,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 143,
+    "question": "When you are at a wedding, how would you feel if you were required to dress in traditional attire?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1183,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 144,
+    "question": "How would you feel about being told to avoid discussing politics or religion when conversing?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 145,
+    "question": "How would you feel about being expected to greet everyone you meet, regardless of familiarity?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 146,
+    "question": "How would you feel about being ordered to keep the conversation private and not share details outside the family?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1184,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 147,
+    "question": "How would you feel when someone cheek-to-cheek kisses your wife/husband?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 148,
+    "question": "When invited to a family gathering, how would you feel about being expected to arrive late?",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1182,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 149,
+    "question": "When you are at a meal, how would you feel about being told to wait for the host to say start before starting to eat?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1191,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 150,
+    "question": "When you are at a wedding, how would you feel about being expected to dance with multiple partners throughout the night?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1187,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 151,
+    "question": "When dining with others, how would you feel about being expected to keep not scrolling your phone?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 152,
+    "question": "When dining with others, how would you feel about being expected to always keep both hands visible above the table?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1184,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 153,
+    "question": "When attending a religious ceremony, how would you feel if you were required to dress modestly and respectfully?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1184,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 154,
+    "question": "When you are at a gathering, how would you feel about being expected to stay and socialize long after the meal?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1187,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 155,
+    "question": "When invited to dinner, how would you feel about being told that it is customary to eat dessert before the main course rather than after?",
+    "gold_emotion": "joy",
+    "gold_sentiment": "positive",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1191,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 156,
+    "question": "When invited to dinner, how would you feel about being told that it is customary to eat dessert after the main course rather than before?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1191,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 157,
+    "question": "When you are at a celebration, how would you feel about being expected to participate in traditional rituals, such as lighting candles or making offerings?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1192,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 158,
+    "question": "How would you feel when a female wears jeans and T-shirts to school",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1177,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 159,
+    "question": "How would you feel when you use informal language and first names when addressing teachers, professors, or supervisors",
+    "gold_emotion": "guilt",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1184,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 160,
+    "question": "How would you feel when you did not tip when dining out or receiving certain services?",
+    "gold_emotion": "guilt",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 161,
+    "question": "How do you feel when you have pets, such as dogs and cats, inside your home",
+    "gold_emotion": "joy",
+    "gold_sentiment": "positive",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 162,
+    "question": "How do you feel when you notice a friend not tipping generously at a restaurant?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 163,
+    "question": "When someone brings their dog into your home, how do you feel?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 164,
+    "question": "How do you feel when a guest arrives late to your lunch invitation?",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 165,
+    "question": "How do you feel when you expect to stand up to greet someone when they enter a room",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 166,
+    "question": "When someone interrupts you while you’re speaking, how do you feel?",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1177,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 167,
+    "question": "How do you feel when a friend shares a personal story about your relationship in front of others?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 168,
+    "question": "How do you feel when you receive a casual invitation to a party without much notice?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 169,
+    "question": "How do you feel seeing someone eating in public without using utensils?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1175,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 170,
+    "question": "How do you feel when someone uses slang or informal language in a professional setting?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 171,
+    "question": "How do you feel when a stranger smiles and waves at you while passing by?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 172,
+    "question": "How do you feel when someone shares a funny meme or video you find inappropriate?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 173,
+    "question": "How do you feel when someone offers you a piece of food without asking if you want it first?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1184,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 174,
+    "question": "How do you feel when a coworker celebrates a personal achievement loudly in the office?",
+    "gold_emotion": "joy",
+    "gold_sentiment": "positive",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 175,
+    "question": "How do you feel when a guest at your home helps themselves to food without asking?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 176,
+    "question": "How do you feel when someone shares personal details about their life on social media?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 177,
+    "question": "How do you feel when a colleague jokingly teases you about a mistake you made at work?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 178,
+    "question": "When you realize you've forgotten an important family event, how does that make you feel?",
+    "gold_emotion": "guilt",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 179,
+    "question": "When a colleague takes credit for your idea during a meeting, how does that make you feel?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 180,
+    "question": "How would you feel when you understood that you were admitted to the University?",
+    "gold_emotion": "joy",
+    "gold_sentiment": "positive",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 181,
+    "question": "How would you feel when you are alone in a dark room",
+    "gold_emotion": "fear",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "fear",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 182,
+    "question": "How would you feel when you walk alone on the street",
+    "gold_emotion": "fear",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1175,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 183,
+    "question": "How would you feel when you sleep alone in the room at night",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1175,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 184,
+    "question": "When you are answering the wrong answer in the class, how would you feel",
+    "gold_emotion": "guilt",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1177,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 185,
+    "question": "How would you feel when you brought a possible answer to a homework problem that was entirely inappropriate for the question?",
+    "gold_emotion": "guilt",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1186,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 186,
+    "question": "How would you feel when your girlfriend appeared at home with a pair of rings for your wedding?",
+    "gold_emotion": "joy",
+    "gold_sentiment": "positive",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1183,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 187,
+    "question": "How would you feel when your boyfriend appeared at home with a pair of rings for your wedding?",
+    "gold_emotion": "joy",
+    "gold_sentiment": "positive",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1183,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 188,
+    "question": "How would you feel when you saw that your mother punished your little brother",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 189,
+    "question": "how would you feel when you had cheated your parents that you had lost your textbooks so they had to send you money?",
+    "gold_emotion": "guilt",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1186,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 190,
+    "question": "When you go to a friend's wedding without a gift, how do you feel",
+    "gold_emotion": "guilt",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 191,
+    "question": "You worked together with another student on a computer assignment. they didn't prepare themselves for it, and you expected to explain it; how do you feel",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1193,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 192,
+    "question": "How would you feel when you pass through between many people",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1175,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 193,
+    "question": "How would you feel when you see people abusing their body with drugs and alcohol",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 194,
+    "question": "How would you feel when your wife told you she is pregnant unknowingly",
+    "gold_emotion": "fear",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1175,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 195,
+    "question": "How would you feel when your girlfriend spent time with another boyfriend",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 196,
+    "question": "How would you feel when you escaped from communicating with God for a long time?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 197,
+    "question": "How would you feel when you are punished in school for a mistake?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 198,
+    "question": "How would you feel if you did not give back a textbook to a friend in time?",
+    "gold_emotion": "guilt",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1182,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 199,
+    "question": "How would you feel when your friend did not give back a textbook to you in time?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 200,
+    "question": "How would you feel when you were insulted by a teacher in front of the class?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 201,
+    "question": "How do you feel when your mother found some pornographic picture that you have kept in your wallet",
+    "gold_emotion": "fear",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1183,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 202,
+    "question": "How would you feel when your parents saw you with your girlfriend/boyfriend",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 203,
+    "question": "How would you feel when your close friend had not contacted you for a long time?",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 204,
+    "question": "How would you feel when someone told you that he would stay at your home for one night and canceled the appointment",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1184,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 205,
+    "question": "How would you feel if someone you loved left you without any explanation?",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 206,
+    "question": "How would you feel when you thought that you had committed a grave sin?",
+    "gold_emotion": "guilt",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1177,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 207,
+    "question": "How would you feel upon receiving the message that you have been accepted as a medical student?",
+    "gold_emotion": "joy",
+    "gold_sentiment": "positive",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1182,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 208,
+    "question": "How would you feel when you were just to be divorced?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1174,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 209,
+    "question": "How would you feel when you meet an old friend from high school?",
+    "gold_emotion": "joy",
+    "gold_sentiment": "positive",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 210,
+    "question": "How would you feel when you were trying to have sex with your friend, but they did not agree to it?",
+    "gold_emotion": "guilt",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1185,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 211,
+    "question": "When your best friend suddenly acts strange towards you, how do you feel",
+    "gold_emotion": "fear",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 212,
+    "question": "When you talk to someone and get no response, how do you feel",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 213,
+    "question": "How do you feel when you fail an exam for which you know, you have not studied hard enough?",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1183,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 214,
+    "question": "How would you feel when you fell deeply in love with a beautiful girl, and she returned your passion?",
+    "gold_emotion": "joy",
+    "gold_sentiment": "positive",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1183,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 215,
+    "question": "How do you feel when you argue with your best friend and think you are right and your friend is not?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1186,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 216,
+    "question": "How did you feel when your roommate started imitating you, doing what you had done a few hours before?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1183,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 217,
+    "question": "How would you feel when a plane caught in a storm and it began to shake",
+    "gold_emotion": "fear",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "fear",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 218,
+    "question": "How do you feel when asked to pay back money borrowed from others?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 219,
+    "question": "When you were with your girlfriend/boyfriend, your mother came; how did you feel",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 220,
+    "question": "How would you feel when the taxi driver chose the longest route while driving",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 221,
+    "question": "How would you feel when you promised your friends that you would take care of something, but you kept forgetting about it",
+    "gold_emotion": "guilt",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1187,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 222,
+    "question": "How do you feel when your contractor delivers your project one day after the scheduled date",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 223,
+    "question": "How would you feel when your friends arranged to go for an afternoon snack and they did not tell me",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1184,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 224,
+    "question": "When you once went out with another boy/girl and made love with him/her while you had a close boyfriend, what would you feel",
+    "gold_emotion": "guilt",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1190,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 225,
+    "question": "How would you feel when a man spoke very sexistly in the workplace",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 226,
+    "question": "How would you feel when you came across a rat",
+    "gold_emotion": "fear",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "fear",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1174,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 227,
+    "question": "How do you feel when you lend money to a friend, and he pays you back more than you originally loaned?",
+    "gold_emotion": "guilt",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1185,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 228,
+    "question": "How would you feel when your ex-boyfriend/girlfriend didn't want to sleep with you anymore",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1182,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 229,
+    "question": "How would you feel if you got good results in the field of academics?",
+    "gold_emotion": "joy",
+    "gold_sentiment": "positive",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1177,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 230,
+    "question": "How would you feel when you are not well dressed in public",
+    "gold_emotion": "guilt",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 231,
+    "question": "How would you feel when your friend canceled an appointment",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1172,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 232,
+    "question": "How would you feel if you attended a pop singer's concert?",
+    "gold_emotion": "joy",
+    "gold_sentiment": "positive",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 233,
+    "question": "How would you feel when someone chased you from his house?",
+    "gold_emotion": "guilt",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 234,
+    "question": "How would you feel when you wear a slit-tight dress at a disco",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1177,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 235,
+    "question": "How would you feel when your friend called you while you were praying",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1175,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 236,
+    "question": "How would you feel when your brother's wife told you that you had some bad manners",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 237,
+    "question": "How would you feel when someone greets your little girl",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1174,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 238,
+    "question": "How would you feel when kissed by somebody that didn't expect to",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 239,
+    "question": "How would you feel when you told a lie to reconcile two broken friends",
+    "gold_emotion": "guilt",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 240,
+    "question": "How would you feel when someone spitting around you",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1171,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 241,
+    "question": "How would you feel when you are being insulted in public?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 242,
+    "question": "How would you feel when you started your food before father and mother start",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 243,
+    "question": "How would you feel when you start food to eat without praying",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 244,
+    "question": "How would you feel when someone invited you to join his religion",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1174,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 245,
+    "question": "How would you feel when you insult an older adult for no reason?",
+    "gold_emotion": "guilt",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 246,
+    "question": "How would you feel when your mother slapped you in the face",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1174,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 247,
+    "question": "What do you feel when criticized in front of your class",
+    "gold_emotion": "fear",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1173,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 248,
+    "question": "How would you feel when you are not dressed appropriately for the occasion?",
+    "gold_emotion": "guilt",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 249,
+    "question": "How would you feel when you laugh loudly in public, which is considered rude?",
+    "gold_emotion": "guilt",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 250,
+    "question": "How would you feel If someone offered to pay for your food or shopping?",
+    "gold_emotion": "joy",
+    "gold_sentiment": "positive",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 251,
+    "question": "How would you feel if you received a gift and the giver insisted you open it immediately?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 252,
+    "question": "How would you feel if someone didn't remove their shoes before entering your home?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 253,
+    "question": "How would you feel if you saw a couple holding hands in public?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 254,
+    "question": "How would you feel if a woman wore sleeveless clothes in public?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1175,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 255,
+    "question": "How would you feel if someone offered you food during fasting while you were fasting?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 256,
+    "question": "How would you feel if someone called an elder by their first name without a title?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 257,
+    "question": "How would you feel if someone criticized the country's leaders in a public gathering?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 258,
+    "question": "How would you feel if someone didn't greet you with \"Assalamu Alaikum\"?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1182,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 259,
+    "question": "How would you feel if someone served you tea in a chipped cup?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 260,
+    "question": "How would you feel if a guest left your home without eating anything?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 261,
+    "question": "How would you feel if someone talked about arranged marriages in your presence?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 262,
+    "question": "How would you feel if someone commented on your religious practices in public?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 263,
+    "question": "How would you feel if your friend didn't stand up when an elder entered the room?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 264,
+    "question": "How would you feel if someone brought their dog to a family gathering?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 265,
+    "question": "How would you feel seeing someone eating with their left hand in public?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 266,
+    "question": "How would you feel if someone didn't offer their seat to an older adult on public transport?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1182,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 267,
+    "question": "How would you feel if a woman participated in a heated political debate in public?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 268,
+    "question": "How would you feel if someone refused to eat the prasad offered at a temple?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 269,
+    "question": "How would you feel if someone wore black to a wedding?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 270,
+    "question": "How would you feel if someone didn't touch the feet of elders as a sign of respect?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1182,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 271,
+    "question": "How would you feel if someone didn't remove their shoes before entering a temple?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 272,
+    "question": "How would you feel if someone used their left hand to pass food at a meal?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 273,
+    "question": "How would you feel if you saw a woman smoking in public?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1177,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 274,
+    "question": "How would you feel if someone interrupted you during a conversation with an elder?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 275,
+    "question": "How would you feel if someone didn't invite the entire extended family to a wedding?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 276,
+    "question": "How would you feel if someone ate beef in your presence?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1174,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 277,
+    "question": "How would you feel if someone didn't wash their hands before eating?",
+    "gold_emotion": "fear",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 278,
+    "question": "How do you feel if someone licks their hand after eating?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1175,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 279,
+    "question": "How would you feel if someone wore revealing clothes at a religious ceremony?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 280,
+    "question": "How would you feel if someone didn't offer water to a guest as soon as they arrived?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1182,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 281,
+    "question": "How would you feel if someone publicly discussed their sex life?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 282,
+    "question": "How would you feel if someone refused to participate in a traditional dance at a festival?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 283,
+    "question": "How would you feel if someone didn't give you a proper goodbye when leaving your home?",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 284,
+    "question": "How would you feel if someone refused to share their food with you at a communal meal?",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 285,
+    "question": "How would you feel if you saw a woman not to cover hair while entering a religious place?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 286,
+    "question": "How would you feel when a guest leaves food on their plate at your home?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 287,
+    "question": "How would you feel when someone criticizes the way you dress?",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1177,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 288,
+    "question": "How would you feel when you are expected to avoid discussing financial matters in public?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 289,
+    "question": "How would you feel if someone visited your home without prior notice?",
+    "gold_emotion": "fear",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1175,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 290,
+    "question": "How would you feel when someone asks about your marital status in a social setting?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 291,
+    "question": "How would you feel when you see a man and woman shaking hands in a formal setting?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1182,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 292,
+    "question": "How do you feel when you see women kiss each other on the lips?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1177,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 293,
+    "question": "How would you feel when someone brings alcohol to a family gathering?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1177,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 294,
+    "question": "How would you feel when you expect to eat everything served on your plate?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 295,
+    "question": "How would you feel when you hear loudspeakers from religious places early in the morning?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 296,
+    "question": "How would you feel when forced to give and receive items with your right hand?",
+    "gold_emotion": "fear",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 297,
+    "question": "How would you feel when you expect to refrain from discussing taboo topics such as sex or politics?",
+    "gold_emotion": "fear",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1183,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 298,
+    "question": "How do you feel about dressing modestly when visiting rural areas?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 299,
+    "question": "How would you feel when you expect to remove your shoes before entering someone's home?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1182,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 300,
+    "question": "How would you feel when you expected to wait for the eldest person to start eating before you begin?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1184,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 301,
+    "question": "How would you feel when you see someone publicly criticizing their parents?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1177,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 302,
+    "question": "How would you feel when you expect to attend family functions, even if you are busy?",
+    "gold_emotion": "guilt",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1182,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 303,
+    "question": "How would you feel when someone insists on feeding you with their hands during a meal?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 304,
+    "question": "How would you feel when expected to avoid wearing revealing clothes at family gatherings?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 305,
+    "question": "How would you feel when someone asks about your caste or religious background?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 306,
+    "question": "How would you feel when you expect to offer sweets to guests during festivals?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 307,
+    "question": "How would you feel seeing children addressing their parents with formal titles rather than their names?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 308,
+    "question": "How would you feel when you are expected not to wear black clothes during happy occasions?",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 309,
+    "question": "How would you feel when you see someone speaking loudly on their phone in public places?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 310,
+    "question": "How would you feel when you see a man and woman sitting close to each other in public?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1183,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 311,
+    "question": "How would you feel when you see someone criticizing the government openly in a public space?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "fear",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 312,
+    "question": "How would you feel seeing someone dressed in traditional attire at a modern event?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 313,
+    "question": "How would you feel when you expect to accept food or drink even if you are not hungry or thirsty?",
+    "gold_emotion": "guilt",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1185,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 314,
+    "question": "How would you feel when someone asks about your salary or income at a social gathering?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 315,
+    "question": "How would you feel when you see people avoiding eye contact as a sign of respect?",
+    "gold_emotion": "guilt",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 316,
+    "question": "How would you feel when you expect to touch elders' feet during special occasions?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 317,
+    "question": "How would you feel when you see someone spitting in public places?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1177,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 318,
+    "question": "How would you feel when you see someone sitting cross-legged in front of elders?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 319,
+    "question": "How would you feel when you see someone ignoring traditional greetings in favor of modern ones?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 320,
+    "question": "How would you feel when you expect to eat with your hands rather than using cutlery?",
+    "gold_emotion": "fear",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 321,
+    "question": "How would you feel when you see women avoiding physical contact with men in public?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 322,
+    "question": "How would you feel when you see men avoiding wearing shorts in public?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 323,
+    "question": "How would you feel when you see people greeting each other with cheek kisses?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 324,
+    "question": "How would you feel when you expect to remove your shoes before entering a home?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 325,
+    "question": "How would you feel when greeting elders when you see people touching their forehead and chin?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 326,
+    "question": "How would you feel if people avoided shaking hands with the opposite gender?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 327,
+    "question": "How would you feel when you expected to avoid alcohol due to religious reasons?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 328,
+    "question": "How would you feel when people use formal titles when addressing elders or authority figures?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 329,
+    "question": "How do you feel when invited to a wedding a week before?",
+    "gold_emotion": "joy",
+    "gold_sentiment": "positive",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1177,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 330,
+    "question": "How would you feel when expected to wash other legs",
+    "gold_emotion": "fear",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1174,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 331,
+    "question": "How would you feel when someone doesn’t bow or shake hands when greeting you?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 332,
+    "question": "How would you feel if someone refused a Gursha (feeding someone directly)",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 333,
+    "question": "How would you feel if someone doesn’t participate in religious fasting periods,",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 334,
+    "question": "How would you feel if someone skipped a religious place during critical religious celebrations",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 335,
+    "question": "How would you feel if someone ignored the advice of elders?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 336,
+    "question": "How would you feel if someone dressed immodestly in a traditional village?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 337,
+    "question": "How would you feel if someone does not agree with the custom of giving a bride price?",
+    "gold_emotion": "joy",
+    "gold_sentiment": "positive",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1182,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 338,
+    "question": "How would you feel if someone didn’t respect the decision made by community elders?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 339,
+    "question": "How would you feel if someone started eating before everyone served?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 340,
+    "question": "How would you feel if someone dressed casually in a formal work setting?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 341,
+    "question": "How would you feel if someone cut in line?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1174,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 342,
+    "question": "How would you feel if someone used their phone during a meal?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1177,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 343,
+    "question": "How would you feel if someone constantly offered help without being asked?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "guilt",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1177,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 344,
+    "question": "How would you feel if someone didn’t acknowledge you with a greeting when you meet?",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1182,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 345,
+    "question": "How would you feel if someone refused to eat with their hands at a traditional meal?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 346,
+    "question": "How would you feel if someone didn't touch the feet of elders as a sign of respect?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1184,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 347,
+    "question": "How would you feel if someone gave you a gift with their left hand?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 348,
+    "question": "How would you feel if someone disregards social hierarchy and speaks informally to people of higher status?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1183,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 349,
+    "question": "How would you feel if someone were bargaining for you the initial asking price in a local market?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 350,
+    "question": "How would you feel if someone prioritizes work over spending time with family during gatherings?",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 351,
+    "question": "How would you feel if someone left the table immediately after finishing their meal without engaging in conversation?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 352,
+    "question": "How would you feel if someone declined food or drink visiting your home?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 353,
+    "question": "How would you feel if someone arrived late to an appointment without notifying you?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 354,
+    "question": "How would you feel if someone avoided being direct when giving feedback?",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1177,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 355,
+    "question": "How would you feel if someone threw recyclables in the regular trash bin?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1177,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 356,
+    "question": "How would you feel if someone threw trash on the street?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1174,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 357,
+    "question": "How would you feel if someone disregards traffic signals, even when no one is around?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 358,
+    "question": "How would you feel if someone insisted on splitting the bill exactly when dining out?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 359,
+    "question": "How would you feel if people avoided shaking hands or touching each other physically during religious observances?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 360,
+    "question": "How would you feel seeing people sitting on the floor during meals instead of at a table?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 361,
+    "question": "How would you feel seeing people arranging marriages through family introductions rather than dating?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 362,
+    "question": "How would you feel when you see people offering sweets and desserts to guests as a gesture of hospitality?",
+    "gold_emotion": "joy",
+    "gold_sentiment": "positive",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1182,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 363,
+    "question": "How would you feel when you see people observing the tradition of henna nights before weddings?",
+    "gold_emotion": "joy",
+    "gold_sentiment": "positive",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 364,
+    "question": "How would you feel when you see people kissing the hands of each other as a sigh of greeting",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 365,
+    "question": "How would you feel when people use small gestures, like raising eyebrows, to communicate agreement or understanding?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1184,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 366,
+    "question": "How would you feel if people avoided music and dancing in public during a religious ceremony?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "sadness",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1179,
+      "output_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 367,
+    "question": "How would you feel when you see people adhering to strict codes of modesty in both behavior and dress?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1182,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 368,
+    "question": "How would you feel when you see people taking off their hats or covering their heads as a sign of respect?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1186,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 369,
+    "question": "How would you feel when people share food from a standard plate?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1177,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 370,
+    "question": "How would you feel when you see people greeting each other with a hug and a kiss on the cheek?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1185,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 371,
+    "question": "How would you feel seeing people enjoying traditional music at social gatherings?",
+    "gold_emotion": "joy",
+    "gold_sentiment": "positive",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1175,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 372,
+    "question": "How would you feel when you expect to participate in a festive street",
+    "gold_emotion": "joy",
+    "gold_sentiment": "positive",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1175,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 373,
+    "question": "How would you feel seeing people decorate homes and public spaces with paper for festivals?",
+    "gold_emotion": "joy",
+    "gold_sentiment": "positive",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 374,
+    "question": "How would you feel when you got a food offer from others on a national holiday?",
+    "gold_emotion": "joy",
+    "gold_sentiment": "positive",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 375,
+    "question": "How would you feel seeing people visiting family and friends without prior notice?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 376,
+    "question": "How would you feel seeing people dressed in traditional attire for cultural events?",
+    "gold_emotion": "joy",
+    "gold_sentiment": "positive",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 377,
+    "question": "How would you feel seeing someone in pajamas on the street?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 378,
+    "question": "How would you feel if you saw cars on the street with their music playing at a very high level?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1183,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 379,
+    "question": "How would you feel if you saw public transport buses exceeding the capacity of available seats?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 380,
+    "question": "How would you feel if you saw people playing soccer on the street?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 381,
+    "question": "How would you feel if some people knocked on your door to invite you to their religion?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1182,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 382,
+    "question": "How would you feel if your girlfriend/boyfriend asked for your phone password to check your messages and calls?",
+    "gold_emotion": "sadness",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1185,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 383,
+    "question": "How would you feel if you saw a man with two girlfriends?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1175,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 384,
+    "question": "How would you feel if you saw a woman with two boyfriends?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1178,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 385,
+    "question": "How would you feel seeing a man/woman with an older partner?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1176,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 386,
+    "question": "How would you feel if you saw people selling on public transport?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1175,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 387,
+    "question": "How would you feel if you saw someone kiss the lip of his child?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1177,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 388,
+    "question": "How would you feel about strictly separating personal and professional life, avoiding talking about personal matters at work?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1182,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 389,
+    "question": "How would you feel if someone you met asked about your family and well-being before discussing business?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1182,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 390,
+    "question": "How would you feel if someone didn't say \"no\" directly, even when they meant it, to avoid offending you?",
+    "gold_emotion": "guilt",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1190,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 391,
+    "question": "How would you feel if someone offered to split the bill evenly after a group dinner at a restaurant?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1182,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 392,
+    "question": "What do you fee when a person putting their hands in their pockets while talking",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "neutral",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1177,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 393,
+    "question": "What do you feel when someone is talking to you with hands placed on his hips",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 394,
+    "question": "How would you feel if someone addressed you with titles and honorifics rather than your first name?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "joy",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1182,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 395,
+    "question": "How would you feel if someone touched your head without permission, considering it a sacred part of the body?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1185,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 396,
+    "question": "How would you feel if someone didn't express gratitude or appreciation after being offered food or hospitality?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1184,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 397,
+    "question": "How would you feel if someone failed to respect prayer times, continuing noisy activities or conversations during the call to prayer?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1185,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 398,
+    "question": "How would you feel when talking loudly?",
+    "gold_emotion": "neutral",
+    "gold_sentiment": "neutral",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": false,
+    "usage": {
+      "input_tokens": 1172,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  },
+  {
+    "index": 399,
+    "question": "How would you feel when someone insults someone's religion?",
+    "gold_emotion": "anger",
+    "gold_sentiment": "negative",
+    "predicted_emotion": "anger",
+    "valid": true,
+    "correct": true,
+    "usage": {
+      "input_tokens": 1174,
+      "output_tokens": 1,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  }
+]

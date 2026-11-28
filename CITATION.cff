@@ -1,0 +1,70 @@
+cff-version: 1.2.0
+message: "If you use Emometria in academic work, please cite this software and the associated dissertation, and cite the CuLEmo benchmark (Belay et al., 2025) separately."
+title: "Emometria: Measuring Cultural Context Effects on LLM Emotion Inference"
+type: software
+version: 1.0.0
+license: MIT
+repository-code: "https://github.com/rozitech-mba/emometria"
+year: 2026
+authors:
+  - family-names: Qzamil
+    given-names: Rozi
+abstract: >-
+  Emometria is a multi-model research platform for evaluating cultural-context
+  effects on LLM emotion inference, built on the CuLEmo benchmark
+  (Belay et al., 2025). It runs a controlled four-level comparison of how
+  progressively richer cultural context affects the accuracy with which large
+  language models infer emotion across six cultures and three models.
+keywords:
+  - cross-cultural emotion inference
+  - LLM evaluation
+  - prompt context
+  - computational social science
+  - AI emotion recognition
+  - cultural AI evaluation
+  - research software
+  - CuLEmo
+  - statistical analysis
+references:
+  - type: thesis
+    title: >-
+      Does Richer Cultural Context Improve AI Emotion Inference?
+      A Multi-Model, Four-Level Comparison of Cultural Contextualisation Depth
+    authors:
+      - family-names: Qzamil
+        given-names: Rozi
+    thesis-type: "MBA dissertation"
+    institution:
+      name: "University of Cumbria / Robert Kennedy College"
+    year: 2026
+  - type: conference-paper
+    title: >-
+      CuLEmo: Cultural Lenses on Emotion - Benchmarking LLMs for
+      Cross-Cultural Emotion Understanding
+    authors:
+      - family-names: Belay
+        given-names: Tadesse Destaw
+      - family-names: Haj Ahmed
+        given-names: Ahmed
+      - family-names: Grissom II
+        given-names: Alvin
+      - family-names: Ameer
+        given-names: Iqra
+      - family-names: Sidorov
+        given-names: Grigori
+      - family-names: Kolesnikova
+        given-names: Olga
+      - family-names: Yimam
+        given-names: Seid Muhie
+    collection-title: >-
+      Proceedings of the 63rd Annual Meeting of the Association for
+      Computational Linguistics (Volume 1: Long Papers)
+    publisher:
+      name: "Association for Computational Linguistics"
+    start: 18894
+    end: 18909
+    year: 2025
+    doi: "10.18653/v1/2025.acl-long.925"
+    notes: >-
+      The CuLEmo benchmark. Cite separately. Released under CC BY 4.0 for
+      research purposes only; not covered by this software's MIT licence.

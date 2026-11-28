@@ -1,0 +1,41 @@
+# Byte-compiled / cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Environments and secrets
+.env
+.venv/
+venv/
+
+# OS
+.DS_Store
+
+# Test and type-checker caches
+.pytest_cache/
+.mypy_cache/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Transient run output
+logs/
+tmp/
+
+# Packaging
+*.egg-info/
+build/
+dist/
+
+# Study 1 archive placed by the PI (kept out of git; identity fixed by study1_manifest.json)
+results/
+results.zip
+
+# Study 2 raw run data and release bundles (never committed)
+study2_runs/
+release_artifacts/*.zip
+
+# NOTE: research artefacts that are intentionally part of this release are NOT
+# ignored. The following directories are tracked on purpose:
+#   dissertation_ch4_export/   primary_run_data/   appendix_d_probe/
+#   prompts/                   data/

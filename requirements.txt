@@ -1,0 +1,8 @@
+anthropic
+requests
+certifi
+python-dotenv
+PySide6
+numpy
+scipy
+matplotlib

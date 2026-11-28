@@ -1,0 +1,5 @@
+condition,n_total,n_correct,accuracy,accuracy_by_model_mean
+C1,7200,3767,52.3,52.3
+C2,7200,3721,51.7,51.7
+C3,7200,3872,53.8,53.8
+C4,7200,3848,53.4,53.4

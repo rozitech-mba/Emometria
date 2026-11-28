@@ -1,0 +1,273 @@
+# Emometria
+
+**Measuring cultural context effects on LLM emotion inference**
+
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Research Software](https://img.shields.io/badge/research-software-lightgrey)](#)
+[![Status: Initial Research Release v1.0.0](https://img.shields.io/badge/status-initial%20research%20release%20v1.0.0-orange)](#)
+
+Emometria is a multi-model research platform for evaluating cultural-context effects on LLM emotion inference, built on the CuLEmo benchmark (Belay et al., 2025). It was built to run one experiment: a controlled, four-level comparison of how progressively richer cultural context affects the accuracy with which large language models infer the emotion a person from a given culture would feel in a described situation.
+
+This repository is the public research release accompanying the MBA dissertation cited below. It is a research artefact, not a general-purpose library or product.
+
+## Name meaning
+
+Emometria — from "emotion" and the Greek *-metria* ("measurement") — reflecting the platform's purpose: the systematic measurement of emotion inference across cultural contexts.
+
+## Research question
+
+> Does richer cultural context improve AI emotion inference?
+
+The experiment isolates a single manipulation — the depth of cultural contextualisation supplied to a model — and measures its effect on emotion-classification accuracy across six cultures and three models, holding the underlying items and decoding parameters fixed.
+
+## What the platform does
+
+- Presents each benchmark item to a model under four context conditions of increasing cultural richness.
+- Routes requests to three models across two providers through a single, provider-agnostic execution path.
+- Records every per-item prediction, with checkpointing and a validation layer, to a reproducible on-disk structure.
+- Computes descriptive and inferential statistics over the collected predictions.
+- Renders the figures and tables that support the dissertation's Chapter 4.
+
+## Experimental design overview
+
+| Axis | Levels |
+| --- | --- |
+| Cultures (6) | USA, Germany, UAE, Ethiopia, India, Mexico |
+| Context conditions (4) | C1 No Context · C2 Country Label · C3 Cultural Prompt · C4 Cited Cultural Prompt |
+| Models (3) | Claude Opus 4.6, GPT-4o, Gemini 3 Flash Preview |
+| Items per culture | 400 (CuLEmo benchmark, Belay et al., 2025) |
+
+The four conditions are:
+
+- **C1 — No Context:** bare classification with no cultural information.
+- **C2 — Country Label:** the CuLEmo-style framing "You live in {country}".
+- **C3 — Cultural Prompt:** a culturally enriched system prompt (no citations).
+- **C4 — Cited Cultural Prompt:** the same enriched prompt with inline academic citations.
+
+Total classifications:
+
+```
+4 conditions × 6 cultures × 3 models × 400 items = 28,800 classifications
+```
+
+Decoding parameters are held fixed across all providers: `temperature = 0`, `max_tokens = 16`.
+
+## Architecture pipeline
+
+```mermaid
+flowchart LR
+    A[CuLEmo Benchmark] --> B[Six Cultural Contexts]
+    B --> C[Four Context Conditions C1-C4]
+    C --> D[Three LLMs]
+    D --> E[Validation & Checkpointing]
+    E --> F[Statistical Analysis]
+    F --> G[Measured Accuracy Outputs]
+```
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the module inventory, storage model, and design rationale.
+
+## Repository structure
+
+```
+emometria/
+├── __about__.py                  Platform identity (name, version, author) — single source of truth
+├── config.py                     Operational configuration (model, endpoints, decoding, pricing)
+├── app.py                        PySide6 desktop GUI — the authoritative execution path
+├── run_experiment.py             CLI runner — equivalent alternative execution path
+├── analyse_results.py            Summary statistics and per-culture breakdowns
+├── statistical_analysis.py       Inferential statistics (omnibus, contrasts, trend, effect sizes)
+├── statistical_visualization.py  Figures derived from the inferential statistics
+├── visualize_results.py          Descriptive figures (accuracy, confusion, severity)
+├── compare_models.py             Cross-model comparison statistics and figures
+├── build_dissertation_export.py  Builds the consolidated Chapter 4 export package
+├── build_severity_analysis.py    Error-severity breakdown for Chapter 4
+├── generate_dummy_results.py     Synthetic results for testing the analysis path (no API calls)
+├── requirements.txt              Python dependencies
+│
+├── data/                         CuLEmo benchmark items (English), 400 per culture (six files)
+├── prompts/                      Cultural system prompts — cited and uncited variants per culture
+│
+├── dissertation_ch4_export/      Authoritative consolidated numbers, tables, and figures
+├── primary_run_data/             Detailed records from the primary runs (see folder README)
+│   ├── claude-opus-4-6/          Claude Opus 4.6 raw per-item classifications
+│   └── dissertation_results/     Per-model derived figures and statistical reports
+├── appendix_d_probe/             Exploratory next-generation-model probe (Appendix D, non-inferential)
+│
+└── docs/                         Architecture, experimental design, results overview, checklists
+```
+
+The folder `data/` files are named by source language (`english_eng.json`, `german_eng.json`, and so on); each maps to one culture (USA, Germany, UAE, Ethiopia, India, Mexico). The mapping is defined in [run_experiment.py](run_experiment.py).
+
+## Quick start
+
+The full experiment makes 28,800 model calls and costs roughly **USD 47** in API fees. Do not run it casually. To confirm your environment works, run a single smoke-test classification instead:
+
+```bash
+python run_experiment.py \
+  --data-dir ./data \
+  --prompts-dir ./prompts \
+  --output-dir ./smoke_test \
+  --culture german \
+  --condition 3 \
+  --max-items 1
+```
+
+This sends one item to Claude Opus 4.6 under condition C3 and writes the result to `./smoke_test/`. It requires a valid `ANTHROPIC_API_KEY` (see Configuration). Use `--dry-run` to exercise the pipeline without making any API call.
+
+## Installation
+
+Requires Python 3.10 or newer.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+The desktop GUI depends on PySide6 (Qt for Python), which is installed by the command above.
+
+## Configuration and API key setup
+
+Emometria reads provider credentials from environment variables. Copy the example file and fill in your keys:
+
+```bash
+cp .env.example .env
+```
+
+```
+ANTHROPIC_API_KEY=your_anthropic_api_key_here
+OPENROUTER_API_KEY=your_openrouter_api_key_here
+```
+
+- **Claude Opus 4.6** is called through the native Anthropic SDK and uses `ANTHROPIC_API_KEY`.
+- **GPT-4o** and **Gemini 3 Flash Preview** are both accessed through OpenRouter and use a single `OPENROUTER_API_KEY`.
+
+The CLI runner also accepts `--api-key` directly. The desktop GUI stores keys via Qt `QSettings`, in the operating system's standard settings location **outside this repository** — keys are never written into the project tree. See [SECURITY.md](SECURITY.md).
+
+## How to run or inspect the project
+
+There are two equivalent execution paths that share the same core classification logic and produce identically index-ordered output:
+
+- **Desktop GUI (authoritative):**
+  ```bash
+  python app.py
+  ```
+  Configure the provider, model, and API key in the interface, then run conditions and cultures interactively. This is the authoritative execution path.
+
+- **CLI runner (equivalent alternative):**
+  ```bash
+  python run_experiment.py --data-dir ./data --prompts-dir ./prompts --output-dir ./results --culture german --condition 3
+  ```
+
+To inspect the project without running any model calls, browse the included artefacts in `dissertation_ch4_export/` and `primary_run_data/` (see below), or generate synthetic results for testing the analysis scripts:
+
+```bash
+python generate_dummy_results.py
+```
+
+## Reproducing available analyses
+
+The included artefacts can be inspected directly, and several analyses can be regenerated from the data in this repository. Full reproducibility is **not** claimed — the original GPT-4o and Gemini raw per-item outputs are not in the release. See [REPRODUCIBILITY.md](REPRODUCIBILITY.md) for exactly what can and cannot be reproduced.
+
+## Included artefacts — and what is not included
+
+Included:
+
+- **`dissertation_ch4_export/`** — the authoritative consolidated numbers: accuracy tables, effect sizes, statistical tests, error-severity tables, six figures, and a factual `analysis_summary.md`.
+- **`primary_run_data/claude-opus-4-6/`** — the original Claude Opus 4.6 primary run, raw per-item classifications (6 cultures × 4 conditions = 24 files).
+- **`primary_run_data/dissertation_results/`** — rendered figures and per-model statistical reports for all three original models, plus cross-model comparison figures.
+- **`appendix_d_probe/`** — the exploratory, non-inferential probe on next-generation models reported in Appendix D (raw per-item classifications). This is not the primary experiment.
+- **`data/`** and **`prompts/`** — the benchmark items and the cultural system prompts.
+
+Not included (stated for transparency):
+
+- The original **GPT-4o** and **Gemini 3 Flash Preview** raw per-item outputs are **not** in the release. Only their derived figures and statistical reports survive, under `primary_run_data/dissertation_results/`. The authoritative consolidated numbers for all three models are in `dissertation_ch4_export/`.
+
+## Data provenance and CuLEmo attribution
+
+Emometria uses the **CuLEmo benchmark (Belay et al., 2025)**. CuLEmo is a third-party benchmark and must be cited separately; Emometria does not claim ownership of it. Any included dataset-derived files are provided for research transparency only. See [DATA_NOTICE.md](DATA_NOTICE.md) for the attribution, citation placeholder, and the separation between platform code and benchmark data.
+
+## Outputs and figures
+
+The analysis pipeline produces, per model and in aggregate: grouped accuracy charts, marginal-gain heatmaps, ordered-trend plots, per-condition confusion matrices, forest plots of planned contrasts, effect-size charts, and error-severity compositions. The six consolidated Chapter 4 figures are in `dissertation_ch4_export/figures/`, with captions in `dissertation_ch4_export/figure_captions.txt`.
+
+## Statistical analysis summary
+
+The inferential framework comprises:
+
+- **Cochran's Q** — omnibus test across the four conditions.
+- **McNemar with Bonferroni correction** — pairwise adjacent-condition contrasts.
+- **Page's L** — ordered-trend test across C1→C4.
+- **Cohen's h** — effect size for accuracy differences.
+- **Paired-bootstrap confidence intervals** — 10,000 resamples, random seed 42.
+
+The dissertation provides the justification for, and interpretation of, these tests. This repository reports the numbers; it does not reproduce the dissertation's argument. See [docs/RESULTS_OVERVIEW.md](docs/RESULTS_OVERVIEW.md).
+
+## Limitations
+
+- Results are specific to the CuLEmo items, the six cultures, the four conditions, and the three models studied; they do not generalise to other benchmarks, cultures, or models without further work.
+- The aggregate effect of added cultural context is small and non-monotonic, not a uniform improvement.
+- Model outputs may drift as providers update models; exact reproduction depends on the availability of identical model snapshots.
+- The original raw per-item outputs for two of the three models are not included (see above).
+- Per-call latency, retry counts, and wall-clock timestamps were not persisted by the data-collection run and cannot be recovered.
+
+## Ethical and academic use
+
+Emometria supports transparent research and reproducibility. It measures emotion-inference accuracy on a fixed benchmark; it makes no claim about cultural universality, about how people from any culture "really" feel, or about the superiority of any model. Cultural prompts encode documented cultural dimensions for an experimental manipulation and should not be read as definitive cultural descriptions. If you use this work, cite both Emometria and the CuLEmo benchmark (Belay et al., 2025).
+
+## Keywords
+
+cross-cultural emotion inference · LLM evaluation · prompt context · computational social science · AI emotion recognition · cultural AI evaluation · research software · CuLEmo · statistical analysis
+
+## Citation
+
+If you use Emometria in academic work, please cite the software (see [CITATION.cff](CITATION.cff)), the associated dissertation, and the CuLEmo benchmark (Belay et al., 2025) separately.
+
+Dissertation BibTeX:
+
+```bibtex
+@mastersthesis{qzamil2026emometria,
+  author = {Qzamil, Rozi},
+  title  = {Does Richer Cultural Context Improve AI Emotion Inference?
+            A Multi-Model, Four-Level Comparison of Cultural
+            Contextualisation Depth},
+  school = {University of Cumbria / Robert Kennedy College},
+  year   = {2026},
+  type   = {MBA dissertation}
+}
+```
+
+CuLEmo benchmark (cite separately):
+
+```bibtex
+@inproceedings{belay2025culemo,
+  author    = {Belay, Tadesse Destaw and Ahmed, Ahmed Haj and
+               Grissom II, Alvin and Ameer, Iqra and Sidorov, Grigori and
+               Kolesnikova, Olga and Yimam, Seid Muhie},
+  title     = {{CuLEmo}: Cultural Lenses on Emotion --- Benchmarking {LLMs}
+               for Cross-Cultural Emotion Understanding},
+  booktitle = {Proceedings of the 63rd Annual Meeting of the Association
+               for Computational Linguistics (Volume 1: Long Papers)},
+  pages     = {18894--18909},
+  year      = {2025},
+  address   = {Vienna, Austria},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/2025.acl-long.925}
+}
+```
+
+See [DATA_NOTICE.md](DATA_NOTICE.md) for the CuLEmo licence terms (CC BY 4.0, research purposes only).
+
+## License
+
+Emometria's code is released under the MIT License — see [LICENSE](LICENSE). Any included CuLEmo-derived data remains under its original terms; see [DATA_NOTICE.md](DATA_NOTICE.md).
+
+## Authorship and acknowledgement
+
+This platform was conceived, designed, architected, implemented, and operated by Rozi Qzamil, in support of the MBA dissertation cited above. Development used contemporary AI-assisted software-engineering tools (e.g., Claude Code within VS Code) consistent with current professional engineering practice; all research design, methodological decisions, statistical analysis, and interpretation are the author's own.
+
+---
+
+**Maintainer:** Rozi Qzamil
+**Repository:** https://github.com/rozitech-mba/emometria

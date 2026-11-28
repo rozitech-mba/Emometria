@@ -1,0 +1,40 @@
+
+======================================================================
+EXPERIMENT RESULTS SUMMARY
+======================================================================
+
+Overall accuracy and macro-F1 by condition:
+------------------------------------------------------------
+  No context                   acc=55.9%  F1=0.477  ######################
+  Country label                acc=57.0%  F1=0.475  ######################
+  Rich prompt (uncited)        acc=58.5%  F1=0.485  #######################
+  Rich prompt (cited)          acc=58.0%  F1=0.480  #######################
+
+Marginal gains by culture:
+----------------------------------------------------------------------
+  Culture        -> Country    -> Rich   -> Cited
+  -------------- ---------- ---------- ----------
+  Ethiopia           +0.0pp     +3.2pp     -1.5pp
+  UAE                +1.2pp     -0.7pp     -0.8pp
+  USA                +1.8pp     -3.5pp     -0.7pp
+  Germany            +4.2pp    +22.8pp     +0.5pp
+  India              +0.0pp     -1.5pp     -0.8pp
+  Mexico             -1.0pp    -10.8pp     -0.2pp
+
+Accuracy by culture x condition:
+--------------------------------------------------------------------------------------------------------
+  Culture                    No context          Country label  Rich prompt (uncited)    Rich prompt (cited)
+  -------------- ---------------------- ---------------------- ---------------------- ----------------------
+  Ethiopia                        55.5%                  55.5%                  58.8%                  57.2%
+  UAE                             59.2%                  60.5%                  59.8%                  59.0%
+  USA                             62.7%                  64.5%                  61.0%                  60.2%
+  Germany                         52.0%                  56.2%                  79.0%                  79.5%
+  India                           41.0%                  41.0%                  39.5%                  38.8%
+  Mexico                          65.0%                  64.0%                  53.2%                  53.0%
+
+Error severity by condition (mild = same sentiment, severe = crossed sentiment):
+----------------------------------------------------------------------
+  No context                   mild=173 (17%)  severe=873 (83%)  total_errors=1046
+  Country label                mild=155 (15%)  severe=870 (85%)  total_errors=1025
+  Rich prompt (uncited)        mild=177 (18%)  severe=815 (82%)  total_errors=992
+  Rich prompt (cited)          mild=181 (18%)  severe=822 (82%)  total_errors=1003

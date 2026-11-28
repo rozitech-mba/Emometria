@@ -1,0 +1,73 @@
+model,culture,condition,n_errors,n_mild,n_moderate,n_severe,n_invalid,pct_mild,pct_moderate,pct_severe
+Claude Opus 4.6,USA,C1,188,33,131,24,0,17.6,69.7,12.8
+Claude Opus 4.6,USA,C2,171,28,121,22,0,16.4,70.8,12.9
+Claude Opus 4.6,USA,C3,181,29,128,24,0,16.0,70.7,13.3
+Claude Opus 4.6,USA,C4,178,30,124,24,0,16.9,69.7,13.5
+Claude Opus 4.6,Germany,C1,268,8,253,7,0,3.0,94.4,2.6
+Claude Opus 4.6,Germany,C2,246,7,232,7,0,2.8,94.3,2.8
+Claude Opus 4.6,Germany,C3,179,4,172,3,0,2.2,96.1,1.7
+Claude Opus 4.6,Germany,C4,178,4,171,3,0,2.2,96.1,1.7
+Claude Opus 4.6,UAE,C1,210,26,167,17,0,12.4,79.5,8.1
+Claude Opus 4.6,UAE,C2,218,30,169,19,0,13.8,77.5,8.7
+Claude Opus 4.6,UAE,C3,192,24,151,17,0,12.5,78.6,8.9
+Claude Opus 4.6,UAE,C4,190,23,148,19,0,12.1,77.9,10.0
+Claude Opus 4.6,Ethiopia,C1,197,40,143,14,0,20.3,72.6,7.1
+Claude Opus 4.6,Ethiopia,C2,197,51,135,11,0,25.9,68.5,5.6
+Claude Opus 4.6,Ethiopia,C3,207,49,147,11,0,23.7,71.0,5.3
+Claude Opus 4.6,Ethiopia,C4,207,49,147,11,0,23.7,71.0,5.3
+Claude Opus 4.6,India,C1,248,78,129,41,0,31.5,52.0,16.5
+Claude Opus 4.6,India,C2,246,84,115,47,0,34.1,46.7,19.1
+Claude Opus 4.6,India,C3,243,91,108,44,0,37.4,44.4,18.1
+Claude Opus 4.6,India,C4,243,90,109,44,0,37.0,44.9,18.1
+Claude Opus 4.6,Mexico,C1,162,35,116,11,0,21.6,71.6,6.8
+Claude Opus 4.6,Mexico,C2,181,33,119,29,0,18.2,65.7,16.0
+Claude Opus 4.6,Mexico,C3,186,32,127,27,0,17.2,68.3,14.5
+Claude Opus 4.6,Mexico,C4,186,30,130,26,0,16.1,69.9,14.0
+Gemini 3 Flash Preview,USA,C1,150,19,120,11,0,12.7,80.0,7.3
+Gemini 3 Flash Preview,USA,C2,145,19,115,11,0,13.1,79.3,7.6
+Gemini 3 Flash Preview,USA,C3,172,29,124,19,0,16.9,72.1,11.0
+Gemini 3 Flash Preview,USA,C4,180,31,128,21,0,17.2,71.1,11.7
+Gemini 3 Flash Preview,Germany,C1,193,6,184,3,0,3.1,95.3,1.6
+Gemini 3 Flash Preview,Germany,C2,203,7,191,5,0,3.4,94.1,2.5
+Gemini 3 Flash Preview,Germany,C3,128,4,122,2,0,3.1,95.3,1.6
+Gemini 3 Flash Preview,Germany,C4,130,4,124,2,0,3.1,95.4,1.5
+Gemini 3 Flash Preview,UAE,C1,180,24,142,14,0,13.3,78.9,7.8
+Gemini 3 Flash Preview,UAE,C2,207,30,156,21,0,14.5,75.4,10.1
+Gemini 3 Flash Preview,UAE,C3,195,20,163,12,0,10.3,83.6,6.2
+Gemini 3 Flash Preview,UAE,C4,195,19,164,12,0,9.7,84.1,6.2
+Gemini 3 Flash Preview,Ethiopia,C1,188,31,145,12,0,16.5,77.1,6.4
+Gemini 3 Flash Preview,Ethiopia,C2,216,43,161,12,0,19.9,74.5,5.6
+Gemini 3 Flash Preview,Ethiopia,C3,199,46,142,11,0,23.1,71.4,5.5
+Gemini 3 Flash Preview,Ethiopia,C4,199,45,145,9,0,22.6,72.9,4.5
+Gemini 3 Flash Preview,India,C1,237,48,162,27,0,20.3,68.4,11.4
+Gemini 3 Flash Preview,India,C2,243,58,146,39,0,23.9,60.1,16.0
+Gemini 3 Flash Preview,India,C3,252,101,105,46,0,40.1,41.7,18.3
+Gemini 3 Flash Preview,India,C4,252,101,107,44,0,40.1,42.5,17.5
+Gemini 3 Flash Preview,Mexico,C1,154,27,118,9,0,17.5,76.6,5.8
+Gemini 3 Flash Preview,Mexico,C2,173,25,119,29,0,14.5,68.8,16.8
+Gemini 3 Flash Preview,Mexico,C3,199,31,137,31,0,15.6,68.8,15.6
+Gemini 3 Flash Preview,Mexico,C4,205,36,137,32,0,17.6,66.8,15.6
+GPT-4o,USA,C1,146,21,109,16,3,14.4,74.7,11.0
+GPT-4o,USA,C2,141,20,108,13,1,14.2,76.6,9.2
+GPT-4o,USA,C3,156,25,112,19,0,16.0,71.8,12.2
+GPT-4o,USA,C4,157,25,114,18,2,15.9,72.6,11.5
+GPT-4o,Germany,C1,190,7,178,5,2,3.7,93.7,2.6
+GPT-4o,Germany,C2,172,5,164,3,3,2.9,95.3,1.7
+GPT-4o,Germany,C3,84,1,83,0,0,1.2,98.8,0.0
+GPT-4o,Germany,C4,82,2,79,1,0,2.4,96.3,1.2
+GPT-4o,UAE,C1,161,26,125,10,2,16.1,77.6,6.2
+GPT-4o,UAE,C2,157,19,131,7,1,12.1,83.4,4.5
+GPT-4o,UAE,C3,161,14,141,6,0,8.7,87.6,3.7
+GPT-4o,UAE,C4,164,16,140,8,0,9.8,85.4,4.9
+GPT-4o,Ethiopia,C1,176,33,133,10,2,18.8,75.6,5.7
+GPT-4o,Ethiopia,C2,177,33,136,8,1,18.6,76.8,4.5
+GPT-4o,Ethiopia,C3,164,39,121,4,1,23.8,73.8,2.4
+GPT-4o,Ethiopia,C4,171,42,125,4,0,24.6,73.1,2.3
+GPT-4o,India,C1,235,58,149,28,1,24.7,63.4,11.9
+GPT-4o,India,C2,235,51,158,26,1,21.7,67.2,11.1
+GPT-4o,India,C3,241,68,149,24,1,28.2,61.8,10.0
+GPT-4o,India,C4,245,70,151,24,0,28.6,61.6,9.8
+GPT-4o,Mexico,C1,138,28,105,5,2,20.3,76.1,3.6
+GPT-4o,Mexico,C2,143,27,110,6,1,18.9,76.9,4.2
+GPT-4o,Mexico,C3,186,30,143,13,1,16.1,76.9,7.0
+GPT-4o,Mexico,C4,184,26,145,13,4,14.1,78.8,7.1

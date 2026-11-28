@@ -1,0 +1,91 @@
+
+======================================================================
+AGGREGATE ANALYSIS (all cultures pooled)
+======================================================================
+
+  Accuracies: {'No context': 0.5408, 'Country label': 0.5054, 'Rich prompt': 0.5229, 'Rich + cited': 0.5162}
+
+  Normality (Shapiro-Wilk): W=0.8228, p=0.0, normal=no
+
+  Omnibus test (Cochran's Q): Q=14.8984, df=3, p=0.001906, significant=yes
+
+  Planned contrasts (McNemar's test):
+    No context -> Country label: d=-3.5%, X2=19.122, p=1.2e-05, h=-0.0709, CI=[-0.0508, -0.0196], sig=yes
+    Country label -> Rich prompt: d=+1.8%, X2=2.9491, p=0.085924, h=0.035, CI=[-0.0017, +0.0371], sig=no
+    Rich prompt -> Rich + cited: d=-0.7%, X2=2.4457, p=0.117851, h=-0.0133, CI=[-0.0146, +0.0012], sig=no
+
+  Bonferroni-corrected p-values: [3.6e-05, 0.257772, 0.353553]
+
+  Trend analysis (Page's L): L=59865.0, z=-0.9546, p=0.830109, direction=decreasing, significant=no
+
+======================================================================
+PER-CULTURE ANALYSES
+======================================================================
+
+  --- USA ---
+    Accuracies: {'No context': 0.625, 'Country label': 0.6375, 'Rich prompt': 0.57, 'Rich + cited': 0.55}
+    Cochran's Q: Q=23.6345, p=3e-05, sig=yes
+    No context -> Country label: d=+1.2%, p=0.521839, h=0.0259, sig=no
+    Country label -> Rich prompt: d=-6.8%, p=0.007016, h=-0.1381, sig=yes
+    Rich prompt -> Rich + cited: d=-2.0%, p=0.076813, h=-0.0403, sig=no
+    Trend: z=-2.0265, p=0.978643, direction=decreasing, sig=no
+
+  --- Germany ---
+    Accuracies: {'No context': 0.5175, 'Country label': 0.4925, 'Rich prompt': 0.68, 'Rich + cited': 0.675}
+    Cochran's Q: Q=117.8694, p=0.0, sig=yes
+    No context -> Country label: d=-2.5%, p=0.193931, h=-0.05, sig=no
+    Country label -> Rich prompt: d=+18.8%, p=0.0, h=0.3833, sig=yes
+    Rich prompt -> Rich + cited: d=-0.5%, p=0.6875, h=-0.0107, sig=no
+    Trend: z=4.5726, p=2e-06, direction=increasing, sig=yes
+
+  --- UAE ---
+    Accuracies: {'No context': 0.55, 'Country label': 0.4825, 'Rich prompt': 0.5125, 'Rich + cited': 0.5125}
+    Cochran's Q: Q=8.3829, p=0.038728, sig=yes
+    No context -> Country label: d=-6.8%, p=0.003866, h=-0.1352, sig=yes
+    Country label -> Rich prompt: d=+3.0%, p=0.240955, h=0.06, sig=no
+    Rich prompt -> Rich + cited: d=+0.0%, p=1.0, h=0.0, sig=no
+    Trend: z=-0.5716, p=0.716196, direction=decreasing, sig=no
+
+  --- Ethiopia ---
+    Accuracies: {'No context': 0.53, 'Country label': 0.46, 'Rich prompt': 0.5025, 'Rich + cited': 0.5025}
+    Cochran's Q: Q=6.0911, p=0.107259, sig=no
+    No context -> Country label: d=-7.0%, p=0.005857, h=-0.1401, sig=yes
+    Country label -> Rich prompt: d=+4.2%, p=0.189935, h=0.0851, sig=no
+    Rich prompt -> Rich + cited: d=+0.0%, p=1.0, h=0.0, sig=no
+    Trend: z=-0.2771, p=0.609159, direction=decreasing, sig=no
+
+  --- India ---
+    Accuracies: {'No context': 0.4075, 'Country label': 0.3925, 'Rich prompt': 0.37, 'Rich + cited': 0.37}
+    Cochran's Q: Q=4.9592, p=0.17481, sig=no
+    No context -> Country label: d=-1.5%, p=0.429195, h=-0.0306, sig=no
+    Country label -> Rich prompt: d=-2.2%, p=0.355611, h=-0.0463, sig=no
+    Rich prompt -> Rich + cited: d=+0.0%, p=1.0, h=0.0, sig=no
+    Trend: z=-0.9353, p=0.825185, direction=decreasing, sig=no
+
+  --- Mexico ---
+    Accuracies: {'No context': 0.615, 'Country label': 0.5675, 'Rich prompt': 0.5025, 'Rich + cited': 0.4875}
+    Cochran's Q: Q=45.9431, p=0.0, sig=yes
+    No context -> Country label: d=-4.8%, p=0.025574, h=-0.0967, sig=yes
+    Country label -> Rich prompt: d=-6.5%, p=0.002089, h=-0.1304, sig=yes
+    Rich prompt -> Rich + cited: d=-1.5%, p=0.286279, h=-0.03, sig=no
+    Trend: z=-3.1004, p=0.999034, direction=decreasing, sig=no
+
+======================================================================
+SUMMARY
+======================================================================
+
+  Omnibus effect: SIGNIFICANT (Q=14.8984, p=0.001906)
+  Monotonic trend: NOT SIGNIFICANT (z=-0.9546, p=0.830109)
+
+  Contrast summary (Bonferroni-corrected):
+    No context -> Country label: d=-3.5%, p_corr=3.6e-05, h=-0.0709, [-0.0508, -0.0196] ***
+    Country label -> Rich prompt: d=+1.8%, p_corr=0.257772, h=0.035, [-0.0017, +0.0371] ns
+    Rich prompt -> Rich + cited: d=-0.7%, p_corr=0.353553, h=-0.0133, [-0.0146, +0.0012] ns
+
+  Cultures with significant monotonic trend:
+    - USA (z=-2.0265, p=0.978643)
+    + Germany (z=4.5726, p=2e-06)
+    - UAE (z=-0.5716, p=0.716196)
+    - Ethiopia (z=-0.2771, p=0.609159)
+    - India (z=-0.9353, p=0.825185)
+    - Mexico (z=-3.1004, p=0.999034)

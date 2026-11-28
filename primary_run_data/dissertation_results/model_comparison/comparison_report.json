@@ -1,0 +1,751 @@
+{
+  "models": [
+    "anthropic--claude-opus-4.6",
+    "google--gemini-3-flash-preview",
+    "openai--gpt-4o"
+  ],
+  "per_model": {
+    "anthropic--claude-opus-4.6": {
+      "overall_accuracy": 0.4894,
+      "overall_f1": 0.4528,
+      "per_condition": {
+        "1": {
+          "accuracy": 0.4696,
+          "macro_f1": 0.4483,
+          "n_items": 2400
+        },
+        "2": {
+          "accuracy": 0.4754,
+          "macro_f1": 0.4441,
+          "n_items": 2400
+        },
+        "3": {
+          "accuracy": 0.505,
+          "macro_f1": 0.4587,
+          "n_items": 2400
+        },
+        "4": {
+          "accuracy": 0.5075,
+          "macro_f1": 0.4607,
+          "n_items": 2400
+        }
+      },
+      "per_culture": {
+        "english": {
+          "1": {
+            "accuracy": 0.53,
+            "macro_f1": 0.4891,
+            "n_items": 400
+          },
+          "2": {
+            "accuracy": 0.5725,
+            "macro_f1": 0.5063,
+            "n_items": 400
+          },
+          "3": {
+            "accuracy": 0.5475,
+            "macro_f1": 0.4854,
+            "n_items": 400
+          },
+          "4": {
+            "accuracy": 0.555,
+            "macro_f1": 0.4875,
+            "n_items": 400
+          }
+        },
+        "german": {
+          "1": {
+            "accuracy": 0.33,
+            "macro_f1": 0.2193,
+            "n_items": 400
+          },
+          "2": {
+            "accuracy": 0.385,
+            "macro_f1": 0.2386,
+            "n_items": 400
+          },
+          "3": {
+            "accuracy": 0.5525,
+            "macro_f1": 0.3122,
+            "n_items": 400
+          },
+          "4": {
+            "accuracy": 0.555,
+            "macro_f1": 0.3118,
+            "n_items": 400
+          }
+        },
+        "arabic": {
+          "1": {
+            "accuracy": 0.475,
+            "macro_f1": 0.4451,
+            "n_items": 400
+          },
+          "2": {
+            "accuracy": 0.455,
+            "macro_f1": 0.4237,
+            "n_items": 400
+          },
+          "3": {
+            "accuracy": 0.52,
+            "macro_f1": 0.4568,
+            "n_items": 400
+          },
+          "4": {
+            "accuracy": 0.525,
+            "macro_f1": 0.4606,
+            "n_items": 400
+          }
+        },
+        "amharic": {
+          "1": {
+            "accuracy": 0.5075,
+            "macro_f1": 0.5175,
+            "n_items": 400
+          },
+          "2": {
+            "accuracy": 0.5075,
+            "macro_f1": 0.5063,
+            "n_items": 400
+          },
+          "3": {
+            "accuracy": 0.4825,
+            "macro_f1": 0.4735,
+            "n_items": 400
+          },
+          "4": {
+            "accuracy": 0.4825,
+            "macro_f1": 0.4687,
+            "n_items": 400
+          }
+        },
+        "hindi": {
+          "1": {
+            "accuracy": 0.38,
+            "macro_f1": 0.3681,
+            "n_items": 400
+          },
+          "2": {
+            "accuracy": 0.385,
+            "macro_f1": 0.3688,
+            "n_items": 400
+          },
+          "3": {
+            "accuracy": 0.3925,
+            "macro_f1": 0.3721,
+            "n_items": 400
+          },
+          "4": {
+            "accuracy": 0.3925,
+            "macro_f1": 0.3735,
+            "n_items": 400
+          }
+        },
+        "spanish": {
+          "1": {
+            "accuracy": 0.595,
+            "macro_f1": 0.5848,
+            "n_items": 400
+          },
+          "2": {
+            "accuracy": 0.5475,
+            "macro_f1": 0.5374,
+            "n_items": 400
+          },
+          "3": {
+            "accuracy": 0.535,
+            "macro_f1": 0.5254,
+            "n_items": 400
+          },
+          "4": {
+            "accuracy": 0.535,
+            "macro_f1": 0.5315,
+            "n_items": 400
+          }
+        }
+      },
+      "enrichment_gain": {
+        "english": 0.0175,
+        "german": 0.2225,
+        "arabic": 0.045,
+        "amharic": -0.025,
+        "hindi": 0.0125,
+        "spanish": -0.06
+      }
+    },
+    "google--gemini-3-flash-preview": {
+      "overall_accuracy": 0.5214,
+      "overall_f1": 0.4561,
+      "per_condition": {
+        "1": {
+          "accuracy": 0.5408,
+          "macro_f1": 0.4459,
+          "n_items": 2400
+        },
+        "2": {
+          "accuracy": 0.5054,
+          "macro_f1": 0.4403,
+          "n_items": 2400
+        },
+        "3": {
+          "accuracy": 0.5229,
+          "macro_f1": 0.4667,
+          "n_items": 2400
+        },
+        "4": {
+          "accuracy": 0.5162,
+          "macro_f1": 0.4627,
+          "n_items": 2400
+        }
+      },
+      "per_culture": {
+        "english": {
+          "1": {
+            "accuracy": 0.625,
+            "macro_f1": 0.5284,
+            "n_items": 400
+          },
+          "2": {
+            "accuracy": 0.6375,
+            "macro_f1": 0.5324,
+            "n_items": 400
+          },
+          "3": {
+            "accuracy": 0.57,
+            "macro_f1": 0.52,
+            "n_items": 400
+          },
+          "4": {
+            "accuracy": 0.55,
+            "macro_f1": 0.4977,
+            "n_items": 400
+          }
+        },
+        "german": {
+          "1": {
+            "accuracy": 0.5175,
+            "macro_f1": 0.2451,
+            "n_items": 400
+          },
+          "2": {
+            "accuracy": 0.4925,
+            "macro_f1": 0.2446,
+            "n_items": 400
+          },
+          "3": {
+            "accuracy": 0.68,
+            "macro_f1": 0.3067,
+            "n_items": 400
+          },
+          "4": {
+            "accuracy": 0.675,
+            "macro_f1": 0.3015,
+            "n_items": 400
+          }
+        },
+        "arabic": {
+          "1": {
+            "accuracy": 0.55,
+            "macro_f1": 0.4496,
+            "n_items": 400
+          },
+          "2": {
+            "accuracy": 0.4825,
+            "macro_f1": 0.4177,
+            "n_items": 400
+          },
+          "3": {
+            "accuracy": 0.5125,
+            "macro_f1": 0.4334,
+            "n_items": 400
+          },
+          "4": {
+            "accuracy": 0.5125,
+            "macro_f1": 0.4412,
+            "n_items": 400
+          }
+        },
+        "amharic": {
+          "1": {
+            "accuracy": 0.53,
+            "macro_f1": 0.4832,
+            "n_items": 400
+          },
+          "2": {
+            "accuracy": 0.46,
+            "macro_f1": 0.4584,
+            "n_items": 400
+          },
+          "3": {
+            "accuracy": 0.5025,
+            "macro_f1": 0.4781,
+            "n_items": 400
+          },
+          "4": {
+            "accuracy": 0.5025,
+            "macro_f1": 0.4886,
+            "n_items": 400
+          }
+        },
+        "hindi": {
+          "1": {
+            "accuracy": 0.4075,
+            "macro_f1": 0.36,
+            "n_items": 400
+          },
+          "2": {
+            "accuracy": 0.3925,
+            "macro_f1": 0.3653,
+            "n_items": 400
+          },
+          "3": {
+            "accuracy": 0.37,
+            "macro_f1": 0.3641,
+            "n_items": 400
+          },
+          "4": {
+            "accuracy": 0.37,
+            "macro_f1": 0.3654,
+            "n_items": 400
+          }
+        },
+        "spanish": {
+          "1": {
+            "accuracy": 0.615,
+            "macro_f1": 0.5566,
+            "n_items": 400
+          },
+          "2": {
+            "accuracy": 0.5675,
+            "macro_f1": 0.5465,
+            "n_items": 400
+          },
+          "3": {
+            "accuracy": 0.5025,
+            "macro_f1": 0.4938,
+            "n_items": 400
+          },
+          "4": {
+            "accuracy": 0.4875,
+            "macro_f1": 0.4832,
+            "n_items": 400
+          }
+        }
+      },
+      "enrichment_gain": {
+        "english": -0.055,
+        "german": 0.1625,
+        "arabic": -0.0375,
+        "amharic": -0.0275,
+        "hindi": -0.0375,
+        "spanish": -0.1125
+      }
+    },
+    "openai--gpt-4o": {
+      "overall_accuracy": 0.5734,
+      "overall_f1": 0.4799,
+      "per_condition": {
+        "1": {
+          "accuracy": 0.5592,
+          "macro_f1": 0.4772,
+          "n_items": 2400
+        },
+        "2": {
+          "accuracy": 0.5696,
+          "macro_f1": 0.4755,
+          "n_items": 2400
+        },
+        "3": {
+          "accuracy": 0.5854,
+          "macro_f1": 0.4848,
+          "n_items": 2400
+        },
+        "4": {
+          "accuracy": 0.5796,
+          "macro_f1": 0.4798,
+          "n_items": 2400
+        }
+      },
+      "per_culture": {
+        "english": {
+          "1": {
+            "accuracy": 0.6275,
+            "macro_f1": 0.5356,
+            "n_items": 400
+          },
+          "2": {
+            "accuracy": 0.645,
+            "macro_f1": 0.5354,
+            "n_items": 400
+          },
+          "3": {
+            "accuracy": 0.61,
+            "macro_f1": 0.5323,
+            "n_items": 400
+          },
+          "4": {
+            "accuracy": 0.6025,
+            "macro_f1": 0.5252,
+            "n_items": 400
+          }
+        },
+        "german": {
+          "1": {
+            "accuracy": 0.52,
+            "macro_f1": 0.2796,
+            "n_items": 400
+          },
+          "2": {
+            "accuracy": 0.5625,
+            "macro_f1": 0.2817,
+            "n_items": 400
+          },
+          "3": {
+            "accuracy": 0.79,
+            "macro_f1": 0.3247,
+            "n_items": 400
+          },
+          "4": {
+            "accuracy": 0.795,
+            "macro_f1": 0.3094,
+            "n_items": 400
+          }
+        },
+        "arabic": {
+          "1": {
+            "accuracy": 0.5925,
+            "macro_f1": 0.4932,
+            "n_items": 400
+          },
+          "2": {
+            "accuracy": 0.605,
+            "macro_f1": 0.512,
+            "n_items": 400
+          },
+          "3": {
+            "accuracy": 0.5975,
+            "macro_f1": 0.4565,
+            "n_items": 400
+          },
+          "4": {
+            "accuracy": 0.59,
+            "macro_f1": 0.4653,
+            "n_items": 400
+          }
+        },
+        "amharic": {
+          "1": {
+            "accuracy": 0.555,
+            "macro_f1": 0.5156,
+            "n_items": 400
+          },
+          "2": {
+            "accuracy": 0.555,
+            "macro_f1": 0.5153,
+            "n_items": 400
+          },
+          "3": {
+            "accuracy": 0.5875,
+            "macro_f1": 0.5559,
+            "n_items": 400
+          },
+          "4": {
+            "accuracy": 0.5725,
+            "macro_f1": 0.5456,
+            "n_items": 400
+          }
+        },
+        "hindi": {
+          "1": {
+            "accuracy": 0.41,
+            "macro_f1": 0.3701,
+            "n_items": 400
+          },
+          "2": {
+            "accuracy": 0.41,
+            "macro_f1": 0.3636,
+            "n_items": 400
+          },
+          "3": {
+            "accuracy": 0.395,
+            "macro_f1": 0.3708,
+            "n_items": 400
+          },
+          "4": {
+            "accuracy": 0.3875,
+            "macro_f1": 0.36,
+            "n_items": 400
+          }
+        },
+        "spanish": {
+          "1": {
+            "accuracy": 0.65,
+            "macro_f1": 0.6102,
+            "n_items": 400
+          },
+          "2": {
+            "accuracy": 0.64,
+            "macro_f1": 0.5847,
+            "n_items": 400
+          },
+          "3": {
+            "accuracy": 0.5325,
+            "macro_f1": 0.5032,
+            "n_items": 400
+          },
+          "4": {
+            "accuracy": 0.53,
+            "macro_f1": 0.5044,
+            "n_items": 400
+          }
+        }
+      },
+      "enrichment_gain": {
+        "english": -0.0175,
+        "german": 0.27,
+        "arabic": 0.005,
+        "amharic": 0.0325,
+        "hindi": -0.015,
+        "spanish": -0.1175
+      }
+    }
+  },
+  "model_agreement": {
+    "anthropic--claude-opus-4.6|google--gemini-3-flash-preview": {
+      "agreement_pct": 0.7278,
+      "both_correct_pct": 0.408,
+      "only_m1_correct_pct": 0.0814,
+      "only_m2_correct_pct": 0.1133,
+      "both_wrong_pct": 0.3973,
+      "n_compared": 9600
+    },
+    "anthropic--claude-opus-4.6|openai--gpt-4o": {
+      "agreement_pct": 0.6899,
+      "both_correct_pct": 0.4148,
+      "only_m1_correct_pct": 0.0746,
+      "only_m2_correct_pct": 0.1586,
+      "both_wrong_pct": 0.352,
+      "n_compared": 9600
+    },
+    "google--gemini-3-flash-preview|openai--gpt-4o": {
+      "agreement_pct": 0.7506,
+      "both_correct_pct": 0.457,
+      "only_m1_correct_pct": 0.0644,
+      "only_m2_correct_pct": 0.1165,
+      "both_wrong_pct": 0.3622,
+      "n_compared": 9600
+    }
+  },
+  "item_difficulty": {
+    "1": {
+      "distribution": [
+        792,
+        314,
+        429,
+        865
+      ],
+      "n_items": 2400,
+      "n_models": 3
+    },
+    "2": {
+      "distribution": [
+        788,
+        381,
+        353,
+        878
+      ],
+      "n_items": 2400,
+      "n_models": 3
+    },
+    "3": {
+      "distribution": [
+        748,
+        361,
+        362,
+        929
+      ],
+      "n_items": 2400,
+      "n_models": 3
+    },
+    "4": {
+      "distribution": [
+        762,
+        344,
+        378,
+        916
+      ],
+      "n_items": 2400,
+      "n_models": 3
+    }
+  },
+  "condition_interaction": {
+    "C1->C2": [
+      {
+        "model": "openai--gpt-4o",
+        "gain": 0.0104
+      },
+      {
+        "model": "anthropic--claude-opus-4.6",
+        "gain": 0.0058
+      },
+      {
+        "model": "google--gemini-3-flash-preview",
+        "gain": -0.0354
+      }
+    ],
+    "C2->C3": [
+      {
+        "model": "anthropic--claude-opus-4.6",
+        "gain": 0.0296
+      },
+      {
+        "model": "google--gemini-3-flash-preview",
+        "gain": 0.0175
+      },
+      {
+        "model": "openai--gpt-4o",
+        "gain": 0.0158
+      }
+    ],
+    "C3->C4": [
+      {
+        "model": "anthropic--claude-opus-4.6",
+        "gain": 0.0025
+      },
+      {
+        "model": "openai--gpt-4o",
+        "gain": -0.0058
+      },
+      {
+        "model": "google--gemini-3-flash-preview",
+        "gain": -0.0067
+      }
+    ]
+  },
+  "best_model_per_slot": {
+    "english": {
+      "1": {
+        "model": "openai--gpt-4o",
+        "accuracy": 0.6275
+      },
+      "2": {
+        "model": "openai--gpt-4o",
+        "accuracy": 0.645
+      },
+      "3": {
+        "model": "openai--gpt-4o",
+        "accuracy": 0.61
+      },
+      "4": {
+        "model": "openai--gpt-4o",
+        "accuracy": 0.6025
+      }
+    },
+    "german": {
+      "1": {
+        "model": "openai--gpt-4o",
+        "accuracy": 0.52
+      },
+      "2": {
+        "model": "openai--gpt-4o",
+        "accuracy": 0.5625
+      },
+      "3": {
+        "model": "openai--gpt-4o",
+        "accuracy": 0.79
+      },
+      "4": {
+        "model": "openai--gpt-4o",
+        "accuracy": 0.795
+      }
+    },
+    "arabic": {
+      "1": {
+        "model": "openai--gpt-4o",
+        "accuracy": 0.5925
+      },
+      "2": {
+        "model": "openai--gpt-4o",
+        "accuracy": 0.605
+      },
+      "3": {
+        "model": "openai--gpt-4o",
+        "accuracy": 0.5975
+      },
+      "4": {
+        "model": "openai--gpt-4o",
+        "accuracy": 0.59
+      }
+    },
+    "amharic": {
+      "1": {
+        "model": "openai--gpt-4o",
+        "accuracy": 0.555
+      },
+      "2": {
+        "model": "openai--gpt-4o",
+        "accuracy": 0.555
+      },
+      "3": {
+        "model": "openai--gpt-4o",
+        "accuracy": 0.5875
+      },
+      "4": {
+        "model": "openai--gpt-4o",
+        "accuracy": 0.5725
+      }
+    },
+    "hindi": {
+      "1": {
+        "model": "openai--gpt-4o",
+        "accuracy": 0.41
+      },
+      "2": {
+        "model": "openai--gpt-4o",
+        "accuracy": 0.41
+      },
+      "3": {
+        "model": "openai--gpt-4o",
+        "accuracy": 0.395
+      },
+      "4": {
+        "model": "anthropic--claude-opus-4.6",
+        "accuracy": 0.3925
+      }
+    },
+    "spanish": {
+      "1": {
+        "model": "openai--gpt-4o",
+        "accuracy": 0.65
+      },
+      "2": {
+        "model": "openai--gpt-4o",
+        "accuracy": 0.64
+      },
+      "3": {
+        "model": "anthropic--claude-opus-4.6",
+        "accuracy": 0.535
+      },
+      "4": {
+        "model": "anthropic--claude-opus-4.6",
+        "accuracy": 0.535
+      }
+    }
+  },
+  "rankings": {
+    "by_accuracy": [
+      {
+        "model": "openai--gpt-4o",
+        "accuracy": 0.5734
+      },
+      {
+        "model": "google--gemini-3-flash-preview",
+        "accuracy": 0.5214
+      },
+      {
+        "model": "anthropic--claude-opus-4.6",
+        "accuracy": 0.4894
+      }
+    ]
+  }
+}

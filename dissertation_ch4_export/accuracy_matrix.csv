@@ -1,0 +1,73 @@
+model,culture,condition,n_items,n_correct,accuracy
+Claude Opus 4.6,USA,C1,400,212,53.0
+Claude Opus 4.6,USA,C2,400,229,57.2
+Claude Opus 4.6,USA,C3,400,219,54.8
+Claude Opus 4.6,USA,C4,400,222,55.5
+Claude Opus 4.6,Germany,C1,400,132,33.0
+Claude Opus 4.6,Germany,C2,400,154,38.5
+Claude Opus 4.6,Germany,C3,400,221,55.2
+Claude Opus 4.6,Germany,C4,400,222,55.5
+Claude Opus 4.6,UAE,C1,400,190,47.5
+Claude Opus 4.6,UAE,C2,400,182,45.5
+Claude Opus 4.6,UAE,C3,400,208,52.0
+Claude Opus 4.6,UAE,C4,400,210,52.5
+Claude Opus 4.6,Ethiopia,C1,400,203,50.7
+Claude Opus 4.6,Ethiopia,C2,400,203,50.7
+Claude Opus 4.6,Ethiopia,C3,400,193,48.2
+Claude Opus 4.6,Ethiopia,C4,400,193,48.2
+Claude Opus 4.6,India,C1,400,152,38.0
+Claude Opus 4.6,India,C2,400,154,38.5
+Claude Opus 4.6,India,C3,400,157,39.2
+Claude Opus 4.6,India,C4,400,157,39.2
+Claude Opus 4.6,Mexico,C1,400,238,59.5
+Claude Opus 4.6,Mexico,C2,400,219,54.8
+Claude Opus 4.6,Mexico,C3,400,214,53.5
+Claude Opus 4.6,Mexico,C4,400,214,53.5
+Gemini 3 Flash Preview,USA,C1,400,250,62.5
+Gemini 3 Flash Preview,USA,C2,400,255,63.7
+Gemini 3 Flash Preview,USA,C3,400,228,57.0
+Gemini 3 Flash Preview,USA,C4,400,220,55.0
+Gemini 3 Flash Preview,Germany,C1,400,207,51.7
+Gemini 3 Flash Preview,Germany,C2,400,197,49.2
+Gemini 3 Flash Preview,Germany,C3,400,272,68.0
+Gemini 3 Flash Preview,Germany,C4,400,270,67.5
+Gemini 3 Flash Preview,UAE,C1,400,220,55.0
+Gemini 3 Flash Preview,UAE,C2,400,193,48.2
+Gemini 3 Flash Preview,UAE,C3,400,205,51.2
+Gemini 3 Flash Preview,UAE,C4,400,205,51.2
+Gemini 3 Flash Preview,Ethiopia,C1,400,212,53.0
+Gemini 3 Flash Preview,Ethiopia,C2,400,184,46.0
+Gemini 3 Flash Preview,Ethiopia,C3,400,201,50.2
+Gemini 3 Flash Preview,Ethiopia,C4,400,201,50.2
+Gemini 3 Flash Preview,India,C1,400,163,40.8
+Gemini 3 Flash Preview,India,C2,400,157,39.2
+Gemini 3 Flash Preview,India,C3,400,148,37.0
+Gemini 3 Flash Preview,India,C4,400,148,37.0
+Gemini 3 Flash Preview,Mexico,C1,400,246,61.5
+Gemini 3 Flash Preview,Mexico,C2,400,227,56.8
+Gemini 3 Flash Preview,Mexico,C3,400,201,50.2
+Gemini 3 Flash Preview,Mexico,C4,400,195,48.8
+GPT-4o,USA,C1,400,251,62.7
+GPT-4o,USA,C2,400,258,64.5
+GPT-4o,USA,C3,400,244,61.0
+GPT-4o,USA,C4,400,241,60.2
+GPT-4o,Germany,C1,400,208,52.0
+GPT-4o,Germany,C2,400,225,56.2
+GPT-4o,Germany,C3,400,316,79.0
+GPT-4o,Germany,C4,400,318,79.5
+GPT-4o,UAE,C1,400,237,59.2
+GPT-4o,UAE,C2,400,242,60.5
+GPT-4o,UAE,C3,400,239,59.8
+GPT-4o,UAE,C4,400,236,59.0
+GPT-4o,Ethiopia,C1,400,222,55.5
+GPT-4o,Ethiopia,C2,400,222,55.5
+GPT-4o,Ethiopia,C3,400,235,58.8
+GPT-4o,Ethiopia,C4,400,229,57.2
+GPT-4o,India,C1,400,164,41.0
+GPT-4o,India,C2,400,164,41.0
+GPT-4o,India,C3,400,158,39.5
+GPT-4o,India,C4,400,155,38.8
+GPT-4o,Mexico,C1,400,260,65.0
+GPT-4o,Mexico,C2,400,256,64.0
+GPT-4o,Mexico,C3,400,213,53.2
+GPT-4o,Mexico,C4,400,212,53.0
