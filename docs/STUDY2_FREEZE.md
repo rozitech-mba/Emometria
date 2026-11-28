@@ -1,19 +1,40 @@
-# Study 2 freeze (Emometria 1.1.0-rc2)
+# Study 2 freeze (Emometria 1.1.0-rc3)
 
-Code tag: v1.1.0-rc2
+Code tag: v1.1.0-rc3
 
-Freeze date: 28 November 2026 (v1.1.0-rc1); updated the same day for v1.1.0-rc2 after an operational defect in the pilot cost rule (docs/DEVIATIONS.md). Protocol version 1.2. Package version 1.1.0-rc2. The tag `v1.1.0-rc2` points at the commit that updates this file; the code it freezes is commit `fce666297d2a8d774b3ae41e32d124a4d50b8039` (the freeze commit is its child and changes only documentation and the version string). v1.1.0-rc1 froze commit `c1548ad4af2289db713a977046606413ee193592`; the only code difference is the pilot cost rule in run_study2.py. Prompts, decoding, models, prices and every hash below are unchanged from rc1. The runner refuses live runs of S2-PILOT and S2-2026 unless the tag is in the current history and no code, prompt, data or requirements file differs from the tag.
+**Gemini 4 Neon runs at reasoning effort low with the output limit raised to 512 tokens (replacement rule 1, last branch): reasoning cannot be disabled on Gemini 4, and neither Neon nor its reserve Hydrogen passed the zero-reasoning test.**
+
+Freeze date: 28 November 2026. Protocol version 1.2. Package version 1.1.0-rc3. The tag `v1.1.0-rc3` points at the commit that updates this file; the code it freezes is commit `512ad94e218319e695ec37ee3aff321c5e03f5dd` (the freeze commit is its child and changes only documentation and the version string). The runner refuses live runs of S2-PILOT and S2-2026 unless the tag is in the current history and no code, prompt, data or requirements file differs from the tag.
+
+## Release history before registration
+
+| tag | code commit | change |
+|---|---|---|
+| v1.1.0-rc1 | `c1548ad4af2289db713a977046606413ee193592` | first freeze, six models |
+| v1.1.0-rc2 | `fce666297d2a8d774b3ae41e32d124a4d50b8039` | pilot cost rule compares the mean cost per call (operational defect; docs/DEVIATIONS.md) |
+| v1.1.0-rc3 | `512ad94e218319e695ec37ee3aff321c5e03f5dd` | the rules below applied to the pilot results: Neon decoding set, two models dropped |
+
+Prompts, prices of the remaining models, analysis and every hash in the tables below are unchanged from rc1 unless the table shows otherwise.
+
+## Outcome of the replacement and drop rules (pilot, 28 November 2026)
+
+| model | outcome | evidence |
+|---|---|---|
+| google/gemini-4-neon | kept as confirmatory at reasoning effort low, output limit 512 (rule 1, last branch) | effort none: HTTP 400 "Reasoning is mandatory for this endpoint and cannot be disabled."; Google documents low, medium, high, xhigh for Gemini 4 ("minimal" not supported); output-limit probe (tools/output_limit_probe.py, 4 pilot scenarios x s2a and s2xl): 64 gave 0 of 8 labels, 128 gave 2 of 8, 256 gave 7 of 8, 512 gave 8 of 8 (reasoning 88 to 446 tokens) |
+| google/gemini-4-hydrogen | dropped as reserve (failed rule 1) | effort none: the same HTTP 400 |
+| openai/gpt-6.2-sol | dropped, not replaced (rule 2; protocol 1.2 Section 3.5) | effort none: the same HTTP 400; it cannot run without hidden reasoning |
+| claude-sonnet-5-5 | kept as generalisation | 140 of 140 valid; 4 to 5 output tokens per call (no reasoning billed) |
+| claude-sonnet-4-6 | confirmatory, reachable | 140 of 140 valid |
+| anthropic/claude-opus-4.6 | continuity, reachable | 140 of 140 valid; 0 reasoning tokens |
 
 ## Models, roles and decoding
 
 | model | provider path | role | temperature | max_tokens | other body fields | API version header | prices in / out / cache write / cache read (USD per 1M) | estimated cost per pilot call (USD) |
 |---|---|---|---|---|---|---|---|---|
 | `claude-sonnet-4-6` | anthropic | confirmatory | 0 | 16 | `{}` | 2023-06-01 | 3.0 / 15.0 / 3.75 / 0.3 | 0.002262 |
-| `google/gemini-4-neon` | openrouter | confirmatory | 0 | 16 | `{"reasoning": {"effort": "none"}, "usage": {"include": true}}` | n/a (OpenRouter) | 3.0 / 15.0 / 0.0833 / 0.15 | 0.002824 |
-| `google/gemini-4-hydrogen` | openrouter | confirmatory (reserve for google/gemini-4-neon) | 0 | 16 | `{"reasoning": {"effort": "none"}, "usage": {"include": true}}` | n/a (OpenRouter) | 1.5 / 7.5 / 0.0833 / 0.075 | 0.001412 |
+| `google/gemini-4-neon` | openrouter | confirmatory | 0 | 512 | `{"reasoning": {"effort": "low"}, "usage": {"include": true}}` | n/a (OpenRouter) | 3.0 / 15.0 / 0.0833 / 0.15 | 0.004758 |
 | `anthropic/claude-opus-4.6` | openrouter | continuity | 0 | 16 | `{"usage": {"include": true}}` | n/a (OpenRouter) | 5.0 / 25.0 / 6.25 / 0.5 | 0.004706 |
 | `claude-sonnet-5-5` | anthropic | generalisation | provider default (not sent) | 16 | `{"thinking": {"type": "between_tools"}}` | pinned SDK default (anthropic 2.14.0 sends 2026-10-21) | 2.0 / 10.0 / 2.5 / 0.1 | 0.002277 |
-| `openai/gpt-6.2-sol` | openrouter | generalisation | provider default (not sent) | 16 | `{"reasoning": {"effort": "none"}, "usage": {"include": true}}` | n/a (OpenRouter) | 2.0 / 10.0 / 2.5 / 0.1 | 0.001882 |
 
 Every Anthropic SDK request with a system prompt marks it `cache_control: ephemeral`, as in Study 1. The user message is the Study 1 condition 3 message. Sampling fields travel through the SDK's extra_body, so the JSON body sent equals the body recorded.
 
