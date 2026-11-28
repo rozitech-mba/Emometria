@@ -2,6 +2,10 @@
 
 All notable changes to Emometria are documented in this file.
 
+## 1.1.0-rc2 (28 November 2026)
+
+- Operational defect fixed after the first pilot calls: the pilot cost rule now compares the mean cost per call (over the calls answered, once a full interleaved item has been issued) with 1.5 times the estimate, instead of a single call; a cache write had paused the pilot. Recorded in docs/DEVIATIONS.md. No prompt, decoding, model or analysis change.
+
 ## 1.1.0-rc1 (Study 2 freeze, 28 November 2026)
 
 Frozen for Study 2 against protocol version 1.2 (docs/STUDY2_FREEZE.md).

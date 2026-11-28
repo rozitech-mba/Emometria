@@ -1,8 +1,8 @@
-# Study 2 freeze (Emometria 1.1.0-rc1)
+# Study 2 freeze (Emometria 1.1.0-rc2)
 
-Code tag: v1.1.0-rc1
+Code tag: v1.1.0-rc2
 
-Freeze date: 28 November 2026. Protocol version 1.2. Package version 1.1.0-rc1. The tag `v1.1.0-rc1` points at the commit that adds this file; the code it freezes is commit `c1548ad4af2289db713a977046606413ee193592` (the freeze commit is its child and changes only documentation and the version string). The runner refuses live runs of S2-PILOT and S2-2026 unless the tag is in the current history and no code, prompt, data or requirements file differs from the tag.
+Freeze date: 28 November 2026 (v1.1.0-rc1); updated the same day for v1.1.0-rc2 after an operational defect in the pilot cost rule (docs/DEVIATIONS.md). Protocol version 1.2. Package version 1.1.0-rc2. The tag `v1.1.0-rc2` points at the commit that updates this file; the code it freezes is commit `fce666297d2a8d774b3ae41e32d124a4d50b8039` (the freeze commit is its child and changes only documentation and the version string). v1.1.0-rc1 froze commit `c1548ad4af2289db713a977046606413ee193592`; the only code difference is the pilot cost rule in run_study2.py. Prompts, decoding, models, prices and every hash below are unchanged from rc1. The runner refuses live runs of S2-PILOT and S2-2026 unless the tag is in the current history and no code, prompt, data or requirements file differs from the tag.
 
 ## Models, roles and decoding
 
