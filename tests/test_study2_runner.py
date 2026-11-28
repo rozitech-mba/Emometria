@@ -779,3 +779,17 @@ def test_pilot_cost_rule_pauses_when_the_mean_is_too_high(tmp_path, synthetic_pr
     events = [json.loads(l) for l in (tmp_path / "runs/S2-PILOT/run-test/events.jsonl").read_text().splitlines()]
     assert any(e["event"] == "pause" and e["reason"] == "pilot_cost_per_call" and "mean cost" in e["message"]
                for e in events)
+
+
+def test_pilot_summary_cost_split():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("pilot_summary", REPO_ROOT / "tools/pilot_summary.py")
+    ps = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ps)
+    prices = {"input": 3.0, "output": 15.0, "cache_write": 3.75, "cache_read": 0.3}
+    inp, out = ps.split_cost({"input_tokens": 100, "output_tokens": 4, "cache_creation_input_tokens": 1000,
+                              "cache_read_input_tokens": 0}, "anthropic", prices)
+    assert inp == pytest.approx((100 * 3 + 1000 * 3.75) / 1e6) and out == pytest.approx(4 * 15 / 1e6)
+    inp, out = ps.split_cost({"input_tokens": 1100, "output_tokens": 200, "cache_read_input_tokens": 1000},
+                             "openrouter", prices)
+    assert inp == pytest.approx((100 * 3 + 1000 * 0.3) / 1e6) and out == pytest.approx(200 * 15 / 1e6)
