@@ -1,6 +1,6 @@
 # Study 2b state
 
-Work package: docs/STUDY2B_MISSION.md (version 1, 28 November 2026). Protocol: docs/STUDY2B_PROTOCOL.md version 1.0, sha256 `83eb8d240eb18d6f2389e35c3c7de553f8c0d597ec49d7134f1b8259cf0d7700` (verified against the launch prompt on 2026-11-28T16:47Z; match).
+Work package: docs/STUDY2B_MISSION.md (version 1, 28 November 2026). Protocol: docs/STUDY2B_PROTOCOL.md version 1.1, sha256 `f308e2ef41b77c34be35f7a12f774cd593e0984cb436937e73a9148b4a870876` (PI decision at Checkpoint B1; replaces version 1.0, `83eb8d24...0d7700`, verified at launch, piloted, not registered).
 
 ## Paths
 
@@ -27,4 +27,7 @@ Work package: docs/STUDY2B_MISSION.md (version 1, 28 November 2026). Protocol: d
 | 4 Build (models, configuration, identity check, tests, freeze) | done; tag v1.1.0-s2b1 = commit faa249ccfc51a386559872e6c840f0adfee46896, tree fe5c48d285f118fa29932a65abe05938f3e15005 |
 | 5 Pilot | done 2026-11-28: three first choices kept, output limit 2048 frozen for each, 1.3355 USD |
 | 6 Registration packet, Checkpoint B1 | done; stopped at Checkpoint B1 (docs/CHECKPOINT_B1_REPORT.md) |
-| 7, 8 | not started; need the PI's reply (OSF URL, DOI, ceilings) |
+| 4 again (protocol 1.1) | twelve entries, arms, sizes of arm High, reasoning contrast, freeze, tag v1.1.0-s2b2 |
+| 5 again (protocol 1.1) | pilot under v1.1.0-s2b2, at most 40 USD in total |
+| 6 again | registration packet rewritten; Checkpoint B1 second issue |
+| 7, 8 | not started; need the PI's reply (size of arm High, ceilings, OSF URL and DOI) |

@@ -1,53 +1,50 @@
-# Study 2b models (protocol Section 3.1)
+# Study 2b models and reasoning arms (protocol 1.1, Sections 3.1 and 3.2)
 
-Version for tag v1.1.0-s2b1, 28 November 2026. Selection rule (protocol 3.1): per provider family, the most capable generally available text model on the model listing of 28 November 2026, not marked preview, beta or experimental, reachable on an existing code path, with one replacement fixed before the pilot. A first choice is replaced only under the pilot rule of protocol 3.4. There is no continuity model.
+Version for tag v1.1.0-s2b2, 28 November 2026. Selection rule (protocol 3.1): per provider family, the most capable generally available text model on the model listing of 28 November 2026, not marked preview, beta or experimental, reachable on an existing code path; the replacement is the next model below the first choice under the same rule. A variant that serves the same underlying model under another reasoning mode is not a separate model and is not used. A first choice is replaced only under the pilot rule of protocol 3.4; no third model is tried. There is no continuity model.
 
 ## Result
 
-| family | first choice | replacement | provider path | how it was fixed |
-|---|---|---|---|---|
-| Anthropic | `claude-opus-5-5` | `claude-opus-5` | anthropic (Claude API, existing SDK path) | named in the protocol table |
-| OpenAI | `openai/gpt-6.2-astra` | `openai/gpt-6.2-sol` | openrouter | protocol table: "`openai/gpt-6.2-sol` unless the snapshot shows a higher generally available tier"; it does (below) |
-| Google | `google/gemini-4-argon` | `google/gemini-4-carbon` | openrouter | named in the protocol table |
+| family | first choice | replacement | provider path |
+|---|---|---|---|
+| Anthropic | `claude-fable-5-2` | `claude-opus-5-5` | Anthropic API (the existing SDK path of run_study2.py) |
+| OpenAI | `openai/gpt-6.2-astra` | `openai/gpt-6.2-sol` | OpenRouter |
+| Google | `google/gemini-4-carbon` | `google/gemini-4-argon` | OpenRouter |
 
-All six carry the role `confirmatory` in `study2_config.STUDY2B_MODELS`, so the unchanged analysis computes the primary family (four contrasts, Bonferroni, per cue context) for each of them.
+Each model runs in two arms (protocol 3.2): **Low**, the smallest reasoning level the provider documents for the model, and **High**, the level named `high`. The twelve entries (model x arm) are `study2_config.STUDY2B_ENTRIES`, keyed `<model>@<arm>`; all carry the role `confirmatory`, so the unchanged analysis computes the primary family per model and per arm (one run id per model and arm).
 
 ## Evidence
 
-Sources: (1) `docs/gate_b/openrouter_models_2026-11-28.json`, the Study 2 snapshot (15 of the 476 listed models; unchanged). (2) `docs/gate_b/openrouter_models_2026-11-28_s2b_extract.json`: the same public endpoint read again on 28 November 2026 at 16:53Z (476 models listed; sha256 of the full response recorded in the file), extract of every GPT-6.x, Gemini 4, Claude Opus 5.x and Claude Fable entry. (3) Claude API model reference (Anthropic, cached 3 November 2026, the source already used for the Study 2 Anthropic prices). (4) OpenAI API docs, "latest model" guide (`developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra`) and model page `gpt-6.2-astra`, read 28 November 2026. (5) Google AI Studio "latest model" page (`aistudio.google.com/docs/latest-model`) and the Vertex AI thinking guide, read 28 November 2026.
+Sources: (1) `docs/gate_b/openrouter_models_2026-11-28.json`, the Study 2 snapshot (unchanged). (2) `docs/gate_b/openrouter_models_2026-11-28_s2b_extract.json`, the full public listing of the same day (476 models, read 16:53Z), extract of every GPT-6.x, Gemini 4, Claude Opus 5.x and Claude Fable entry. (3) Claude API model reference (Anthropic, cached 3 November 2026). (4) OpenAI API docs, "latest model" guide for gpt-6.2-astra and the model pages of gpt-6.2-astra and gpt-6-astra (read 28 November 2026). (5) Google AI Studio "latest model" page and the Vertex AI thinking guide (read 28 November 2026).
 
-### OpenAI: why gpt-6.2-astra and not gpt-6.2-sol
+- **Anthropic.** `claude-fable-5-2` (OpenRouter `anthropic/claude-fable-5.2`, created 2026-11-09): Anthropic calls it its "most capable widely released model", OpenRouter "Anthropic's most capable model for the most demanding technical work". Not marked preview. Claude Mythos 5.2 is restricted to verified organizations and is not generally available. Replacement: `claude-opus-5-5`, "the current Opus", described by Anthropic as the most capable model below the Fable line.
+- **OpenAI.** The stored snapshot's `openai/gpt-6.2-sol` entry says Sol is "positioned below the flagship GPT-6.2 Astra in the GPT-6.2 series"; the listing contains `openai/gpt-6.2-astra` ("the flagship model in the GPT-6.2 series"), created 2026-11-17, not marked preview. OpenAI's guide names Astra "for the most demanding tasks" and Sol "for complex work at lower cost". `openai/gpt-6.2-astra-pro` is "the same underlying model as GPT-6.2 Astra, served with `reasoning.mode` set to `pro`", a reasoning-mode variant, not used. Replacement: `openai/gpt-6.2-sol`.
+- **Google.** Google's current model page describes Gemini 4 Carbon as "Our strongest reasoning model for agentic coding, multimodal precision, and scientific and security reasoning"; OpenRouter `google/gemini-4-carbon` ("a frontier Gemini 4 model"), created 2026-11-10, not marked preview. Replacement: `google/gemini-4-argon` (OpenRouter "Google's flagship reasoning model", created 2026-10-13; earlier versions of Google's page called it "our latest, most capable model"), the next model below Carbon.
 
-- The stored snapshot's own `openai/gpt-6.2-sol` entry describes Sol as "positioned below the flagship GPT-6.2 Astra in the GPT-6.2 series". The full listing of the same day contains `openai/gpt-6.2-astra` ("the flagship model in the GPT-6.2 series from OpenAI, built for the hardest projects"), created 2026-11-17, not marked preview, beta or experimental, priced 8 / 40 USD per 1M input / output tokens. OpenAI's guide names Astra "for the most demanding tasks" and Sol "for complex work at lower cost".
-- `openai/gpt-6.2-astra-pro` is not a separate model: OpenRouter describes it as "the same underlying model as GPT-6.2 Astra, served with `reasoning.mode` set to `pro`". It is not a higher tier, so it is not the first choice.
-- Replacement, "the next tier below it": `openai/gpt-6.2-sol` (the guide names only Astra and Sol in the 6.2 series).
-- General availability: OpenRouter lists Astra without a preview, beta or experimental mark (the protocol's criterion). OpenAI's model page names Google Cloud access as "Private preview"; it gives no preview mark for the OpenAI API itself.
+## Reasoning levels, request fields and limits, per model and arm
 
-### Anthropic: claude-opus-5-5 (protocol table), with one point for the PI
+`high` is documented under that name by all three providers (protocol 3.2). Every output limit below counts reasoning tokens; the limit is one value per model, the same in both arms, set by the pilot (docs/STUDY2B_FREEZE.md).
 
-- `claude-opus-5-5` is the current Opus, "successor to Claude Opus 5" (model reference; OpenRouter: "Anthropic's flagship model for demanding reasoning, coding, and long-horizon agentic work, succeeding Claude Opus 5"). Generally available on the Claude API, not marked preview. Replacement `claude-opus-5` (the previous Opus, still served).
-- **Point for the PI.** The same listing and the model reference contain `claude-fable-5-2` (OpenRouter `anthropic/claude-fable-5.2`, created 2026-11-09, 8 / 40 USD), which Anthropic calls its "most capable widely released model" and OpenRouter "Anthropic's most capable model". It is not marked preview; it requires 30-day data retention (not available under zero data retention). Under the general sentence of protocol 3.1 it would rank above Opus 5.5. The protocol table names `claude-opus-5-5` explicitly and has no "unless" clause for this family, so the table is applied as written. Changing the Anthropic model needs a new protocol version before registration (protocol Section 5).
-
-### Google: gemini-4-argon (protocol table), with one point for the PI
-
-- OpenRouter: `google/gemini-4-argon`, "Google's flagship reasoning model", created 2026-10-13; `google/gemini-4-carbon`, "a frontier Gemini 4 model from Google for coding, agentic and complex reasoning work", created 2026-11-10; same prices (2 / 10 USD). Neither is marked preview.
-- **Point for the PI.** Google's current "latest model" page (read 28 November 2026) describes Gemini 4 Carbon as "Our strongest reasoning model for agentic coding, multimodal precision, and scientific and security reasoning" and no longer lists Argon; earlier versions of the same page (search index) called Argon "our latest, most capable model". The protocol table names Argon first and Carbon as replacement, so the table is applied as written.
-
-## Decoding (protocol Section 3.2)
-
-| model | path | reasoning levels documented | smallest, used | thinking or reasoning can be disabled | temperature together with reasoning | sent | output limit counts reasoning | prices in / out / cache write / cache read (USD per 1M) |
+| model | levels documented | arm Low: fields sent | arm High: fields sent | `high` under that name | temperature with reasoning at both levels | sampling sent | output limit counts reasoning | prices in / out / cache write / cache read (USD per 1M) |
 |---|---|---|---|---|---|---|---|---|
-| `claude-opus-5-5` | anthropic | effort low, medium (default), high, xhigh, max; adaptive thinking | low | no: `{type: disabled}` and `budget_tokens` return HTTP 400 at every effort | no: sampling parameters return HTTP 400 (and API version 2026-10-21 rejects them on every model) | `thinking: {type: adaptive}`, `output_config: {effort: low}`, no sampling field | yes: `max_tokens` caps thinking plus text; thinking tokens billed as output, reported in `usage.output_tokens_details.thinking_tokens` | 4.00 / 20.00 / 5.00 / 0.20 |
-| `claude-opus-5` | anthropic | effort low to max (default high); adaptive thinking on by default | low | yes, at effort high or below (`{type: disabled}`); not used, see decisions log | no: HTTP 400 | as Opus 5.5 | yes | 5.00 / 25.00 / 6.25 / 0.50 |
-| `openai/gpt-6.2-astra` | openrouter | reasoning effort; `none` is rejected by the API; the guide says to use `low` where `none` or `minimal` was used | low | no (`none` rejected; Study 2 pilot: gpt-6.2-sol returned HTTP 400 "Reasoning is mandatory for this endpoint") | no: temperature not a supported parameter; OpenAI says to omit temperature and top_p | `reasoning: {effort: low}`, no sampling field | yes (completion tokens include reasoning tokens) | 8.00 / 40.00 / 10.00 / 0.40 |
-| `openai/gpt-6.2-sol` | openrouter | as Astra | low | no | no | as Astra | yes | 2.00 / 10.00 / 2.50 / 0.10 |
-| `google/gemini-4-argon` | openrouter | thinking level low, medium (default), high; minimal not supported on Gemini 4 | low | not documented (Gemini 4 Neon and Hydrogen: HTTP 400 "Reasoning is mandatory" in Study 2) | yes: temperature is a supported parameter; Gemini 4 Neon ran with temperature 0 and reasoning low through the same path in Study 2 | `temperature: 0`, `reasoning: {effort: low}` | yes (Study 2 probe: limits below 256 returned no label) | 2.00 / 10.00 / 0.1875 / 0.10 |
-| `google/gemini-4-carbon` | openrouter | low, medium (default), high | low | not documented | yes (supported parameter) | as Argon | yes | 2.00 / 10.00 / 0.1875 / 0.10 |
+| `claude-fable-5-2` | effort low, medium, high (default), xhigh, max; thinking always on | `thinking: {type: adaptive}`, `output_config: {effort: low}` | `thinking: {type: adaptive}`, `output_config: {effort: high}` | yes | no: sampling parameters return HTTP 400 on this model (and on API version 2026-10-21 on every model) | none | yes: `max_tokens` caps thinking plus text; thinking billed as output, reported in `usage.output_tokens_details.thinking_tokens` | 8.00 / 40.00 / 10.00 / 0.20 |
+| `claude-opus-5-5` | effort low, medium (default), high, xhigh, max; thinking cannot be disabled | as Fable, effort low | as Fable, effort high | yes | no: HTTP 400 | none | yes | 4.00 / 20.00 / 5.00 / 0.20 |
+| `openai/gpt-6.2-astra` | reasoning effort low, medium, high, xhigh, max (the GPT-6 Astra model page; effort `none` is rejected, and the 6.2 guide says to use `low` where `none` or `minimal` was used) | `reasoning: {effort: low}` | `reasoning: {effort: high}` | yes | no: temperature is not a supported parameter; OpenAI says to omit temperature and top_p | none | yes (completion tokens include reasoning tokens) | 8.00 / 40.00 / 10.00 / 0.40 |
+| `openai/gpt-6.2-sol` | as Astra | `reasoning: {effort: low}` | `reasoning: {effort: high}` | yes | no | none | yes | 2.00 / 10.00 / 2.50 / 0.10 |
+| `google/gemini-4-carbon` | thinking level low, medium (default), high; minimal not supported on Gemini 4 | `temperature: 0`, `reasoning: {effort: low}` | `temperature: 0`, `reasoning: {effort: high}` | yes | yes: temperature is a supported parameter of the model; accepted together with reasoning low on Gemini 4 Argon and Neon through the same path (version 1.0 pilot; Study 2); confirmed for both levels by the pilot | `temperature: 0` | yes (Gemini counts thinking against the output limit) | 2.00 / 10.00 / 0.1875 / 0.10 |
+| `google/gemini-4-argon` | low, medium (default), high | as Carbon, effort low | as Carbon, effort high | yes | yes (as Carbon) | `temperature: 0` | yes | 2.00 / 10.00 / 0.1875 / 0.10 |
 
-OpenRouter prices are the listing's per-token prices times 10^6 (`input_cache_write`, `input_cache_read`); Anthropic cache write is 1.25 x input (5-minute TTL), cache read as listed in the model reference. The output limit is not part of the table: it is set per model by the pilot rule (2048, doubled while any call uses more than half of it, up to 8192) and frozen in docs/STUDY2B_FREEZE.md.
+OpenRouter bodies also carry `usage: {include: true}` (usage accounting, as in Study 2). OpenRouter prices are the listing's per-token prices x 10^6; Anthropic cache write is 1.25 x input (5-minute TTL), cache read as in the model reference.
 
-No server-side refusal fallback is sent to the Anthropic models: a fallback would answer with another model inside the same call. A reply with finish reason `refusal` stays as parsed (invalid), and a returned model string that differs from the requested one pauses every Study 2b run (mission boundary 6).
+## claude-fable-5-2: provider path and data retention
 
-## Estimated cost before the pilot
+- Path: the Anthropic API through the pinned SDK (anthropic 2.14.0), the same code path as the Study 2 Anthropic models; API version as the SDK sends it (2026-10-21).
+- Data retention: Claude Fable 5.2 requires 30-day data retention. It is not available under zero data retention unless Anthropic has expressly authorized it; a request from an organization whose retention configuration does not meet the requirement returns HTTP 400 `invalid_request_error`. If the account cannot reach the model, the pilot records it as not reached and the replacement rule applies.
+- The raw chain of thought is never returned (thinking display is "omitted" by default); only the billed thinking tokens are recorded.
 
-Built prompts, characters / 4 (offline dry runs, `study2_runs/_dryrun/S2B-PILOT/` and `.../S2B-2026/`): 931 estimated input tokens per pilot call (140 calls), 975 per research call (14,816,588 for the 15,200 calls of replicate 1). Output, including reasoning, is unknown before the pilot; at an assumed 300 output tokens per call one pilot pass costs about 0.7 USD (Argon), 1.4 USD (Opus 5.5, before caching) and 2.7 USD (Astra). The pilot measures the cost; the CP B1 cost table uses measured usage only.
+## Refusals
+
+No server-side refusal fallback is sent to any Anthropic model (a fallback would answer with another model inside the same call). A reply with finish reason `refusal` stays as parsed (invalid). A returned model string that differs from the requested one pauses every Study 2b run (mission boundary 6).
+
+## Version 1.0 (superseded, not registered)
+
+Protocol 1.0 named `claude-opus-5-5`, `openai/gpt-6.2-astra` and `google/gemini-4-argon` at the smallest reasoning level only; its pilot is kept under `study2_runs/S2B-PILOT/run-20261128-s2b1-*` (tag v1.1.0-s2b1) and is reported in docs/CHECKPOINT_B1_REPORT.md. Protocol 1.1 Section 0 gives the two reasons for the change.

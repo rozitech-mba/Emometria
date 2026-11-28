@@ -129,84 +129,97 @@ TOTAL_CEILING_USD = 400.0
 PILOT_CEILING_USD = 5.0
 
 # ---------------------------------------------------------------------------
-# Study 2b (docs/STUDY2B_PROTOCOL.md version 1.0; docs/STUDY2B_MODELS.md). Every Study 2 entry above is
-# unchanged; the Study 2b models live in their own table and are used only by the Study 2b study ids.
-# All six carry the role "confirmatory", which makes the unchanged analysis compute the primary family
-# for them. The output limit is not in the table: the runner takes it from --output-limit (one rung of
-# STUDY2B_OUTPUT_LIMITS in the pilot; the limit frozen per model in docs/STUDY2B_FREEZE.md in the research
-# run). "estimated_cost_per_call_usd" is None, so the Study 2 pilot cost rule does not apply to Study 2b
-# (its pilot stop rules are 3 consecutive transport failures and the spend limit).
+# Study 2b (docs/STUDY2B_PROTOCOL.md version 1.1; docs/STUDY2B_MODELS.md). Every Study 2 entry above is
+# unchanged; the Study 2b entries live in their own table and are used only by the Study 2b study ids.
+# One entry per model and reasoning arm (protocol 3.2), keyed "<provider model id>@<arm>"; the runner
+# selects it with --model and --arm. Every entry has the role "confirmatory", which makes the unchanged
+# analysis compute the primary family for each run (one run id per model and arm). The output limit is
+# not in the table: the runner takes it from --output-limit (a rung of STUDY2B_OUTPUT_LIMITS in the pilot;
+# the limit frozen per model in docs/STUDY2B_FREEZE.md in the research run). The size of arm High is
+# chosen at run time with --arm-high-size (one of STUDY2B_ARM_HIGH_SIZES) and recorded in the manifest.
+# "estimated_cost_per_call_usd" is None, so the Study 2 pilot cost rule does not apply to Study 2b.
 # ---------------------------------------------------------------------------
 STUDY2B_IDS = ("S2B-PILOT", "S2B-2026")
 STUDY2B_PILOT_ID = "S2B-PILOT"
 STUDY2B_RESEARCH_ID = "S2B-2026"
 STUDY2B_FREEZE_FILE = "docs/STUDY2B_FREEZE.md"
 STUDY2B_TAG_PATTERN = r"v1\.1\.0-s2b[1-9][0-9]*"
-# Protocol Section 3.4: start at 2048; double while any pilot call uses more than half of the limit; up to 8192.
-STUDY2B_OUTPUT_LIMITS = (2048, 4096, 8192)
-STUDY2B_STOP_FINISH_REASONS = ("stop", "end_turn")  # finish reason "stop" (OpenRouter) and its Anthropic spelling
-STUDY2B_PILOT_SPEND_LIMIT_USD = 8.0
+# Protocol 3.4: arm High first from 2048; a pass stops at the first call that uses more than half of the
+# limit, which is then doubled; one limit per model, the same in both arms.
+STUDY2B_OUTPUT_LIMITS = (2048, 4096, 8192, 16384)
+STUDY2B_STOP_FINISH_REASONS = ("stop", "end_turn")  # the normal finish reason (OpenRouter; Anthropic spelling)
+STUDY2B_PILOT_SPEND_LIMIT_USD = 40.0  # protocol 3.4, including the 1.34 USD of the version 1.0 pilot
+STUDY2B_REQUEST_TIMEOUT_S = 600  # OpenRouter read timeout for Study 2b (high reasoning; Study 2 keeps 120 s)
 
-STUDY2B_MODELS: dict = {
+STUDY2B_ARMS = ("low", "high")
+STUDY2B_REASONING_LEVEL = {"low": "low", "high": "high"}  # smallest documented level; the level named "high"
+STUDY2B_CUE_CONTEXTS = ("german", "arabic", "amharic", "hindi", "spanish")
+STUDY2B_PRIMARY_CODES = ("s2b", "s2x", "s2l", "s2xl", "s2m")
+# Sizes of arm High (protocol 3.2): calls per model. Arm Low always runs "full".
+STUDY2B_ARM_HIGH_SIZES = {
+    "full": "replicate 1 of every condition and replicate 2 of s2b, s2x, s2l, s2xl in the cue contexts (23,200)",
+    "rep1": "replicate 1 of every condition (15,200)",
+    "primary": "replicate 1 of s2b, s2x, s2l, s2xl, s2m in the five cue contexts (10,000)",
+}
+
+_S2B_MODELS = {
+    "claude-fable-5-2": {
+        "provider": "anthropic", "family": "Anthropic", "choice": "first", "temperature": None,
+        "prices_usd_per_m": {"input": 8.00, "output": 40.00, "cache_write": 10.00, "cache_read": 0.20},
+        "price_source": ANTHROPIC_PRICES,
+        "notes": "thinking always on (disabled and budget_tokens return HTTP 400); effort low to max; sampling "
+                 "parameters rejected, none sent; needs 30-day data retention (not under zero data retention)",
+    },
     "claude-opus-5-5": {
-        "provider": "anthropic", "role": "confirmatory", "family": "Anthropic", "choice": "first",
-        "decoding": {"temperature": None,
-                     "extra": {"thinking": {"type": "adaptive"}, "output_config": {"effort": "low"}}},
+        "provider": "anthropic", "family": "Anthropic", "choice": "replacement", "replaces": "claude-fable-5-2",
+        "temperature": None,
         "prices_usd_per_m": {"input": 4.00, "output": 20.00, "cache_write": 5.00, "cache_read": 0.20},
         "price_source": ANTHROPIC_PRICES,
-        "notes": "thinking cannot be disabled (disabled and budget_tokens are HTTP 400); smallest documented effort "
-                 "'low'; sampling parameters are rejected, so none is sent; API version as the pinned SDK sends it "
-                 "(2026-10-21); max_tokens caps thinking plus text; thinking tokens from usage.output_tokens_details",
-        "estimated_cost_per_call_usd": None, "budget_ceiling_usd": None,
-    },
-    "claude-opus-5": {
-        "provider": "anthropic", "role": "confirmatory", "family": "Anthropic", "choice": "replacement",
-        "replaces": "claude-opus-5-5",
-        "decoding": {"temperature": None,
-                     "extra": {"thinking": {"type": "adaptive"}, "output_config": {"effort": "low"}}},
-        "prices_usd_per_m": {"input": 5.00, "output": 25.00, "cache_write": 6.25, "cache_read": 0.50},
-        "price_source": ANTHROPIC_PRICES,
-        "notes": "replacement for claude-opus-5-5; adaptive thinking at the smallest documented effort 'low' "
-                 "(thinking is on by default; the reasoning regime of Study 2b is kept); sampling rejected, none sent",
-        "estimated_cost_per_call_usd": None, "budget_ceiling_usd": None,
+        "notes": "thinking cannot be disabled; effort low to max (default medium); sampling rejected, none sent",
     },
     "openai/gpt-6.2-astra": {
-        "provider": "openrouter", "role": "confirmatory", "family": "OpenAI", "choice": "first",
-        "decoding": {"temperature": None, "extra": {"reasoning": {"effort": "low"}}},
+        "provider": "openrouter", "family": "OpenAI", "choice": "first", "temperature": None,
         "prices_usd_per_m": {"input": 8.00, "output": 40.00, "cache_write": 10.00, "cache_read": 0.40},
         "price_source": OPENROUTER_PRICES,
-        "notes": "flagship of the GPT-6.2 series (higher tier than gpt-6.2-sol, protocol Section 3.1); reasoning "
-                 "effort 'none' is rejected and OpenAI documents 'low' as the smallest level; temperature not "
-                 "supported, so none is sent; max_tokens counts reasoning tokens",
-        "estimated_cost_per_call_usd": None, "budget_ceiling_usd": None,
+        "notes": "flagship of the GPT-6.2 series; effort none rejected, smallest level low; temperature not supported",
     },
     "openai/gpt-6.2-sol": {
-        "provider": "openrouter", "role": "confirmatory", "family": "OpenAI", "choice": "replacement",
-        "replaces": "openai/gpt-6.2-astra",
-        "decoding": {"temperature": None, "extra": {"reasoning": {"effort": "low"}}},
+        "provider": "openrouter", "family": "OpenAI", "choice": "replacement", "replaces": "openai/gpt-6.2-astra",
+        "temperature": None,
         "prices_usd_per_m": {"input": 2.00, "output": 10.00, "cache_write": 2.50, "cache_read": 0.10},
         "price_source": OPENROUTER_PRICES,
-        "notes": "replacement: the next tier below gpt-6.2-astra; reasoning effort 'low' (smallest accepted); "
-                 "temperature not supported, none sent",
-        "estimated_cost_per_call_usd": None, "budget_ceiling_usd": None,
-    },
-    "google/gemini-4-argon": {
-        "provider": "openrouter", "role": "confirmatory", "family": "Google", "choice": "first",
-        "decoding": {"temperature": 0, "extra": {"reasoning": {"effort": "low"}}},
-        "prices_usd_per_m": {"input": 2.00, "output": 10.00, "cache_write": 0.1875, "cache_read": 0.10},
-        "price_source": OPENROUTER_PRICES,
-        "notes": "thinking level 'low' (Google documents low, medium, high for Gemini 4 Argon; minimal not supported); "
-                 "temperature 0 accepted together with reasoning (supported parameter; Gemini 4 Neon ran so in "
-                 "Study 2); max_tokens counts thinking tokens",
-        "estimated_cost_per_call_usd": None, "budget_ceiling_usd": None,
+        "notes": "next tier below gpt-6.2-astra; smallest level low; temperature not supported",
     },
     "google/gemini-4-carbon": {
-        "provider": "openrouter", "role": "confirmatory", "family": "Google", "choice": "replacement",
-        "replaces": "google/gemini-4-argon",
-        "decoding": {"temperature": 0, "extra": {"reasoning": {"effort": "low"}}},
+        "provider": "openrouter", "family": "Google", "choice": "first", "temperature": 0,
         "prices_usd_per_m": {"input": 2.00, "output": 10.00, "cache_write": 0.1875, "cache_read": 0.10},
         "price_source": OPENROUTER_PRICES,
-        "notes": "replacement for gemini-4-argon; thinking level 'low' (documented low, medium, high); temperature 0",
-        "estimated_cost_per_call_usd": None, "budget_ceiling_usd": None,
+        "notes": "thinking levels low, medium (default), high; minimal not supported; temperature a supported parameter",
+    },
+    "google/gemini-4-argon": {
+        "provider": "openrouter", "family": "Google", "choice": "replacement", "replaces": "google/gemini-4-carbon",
+        "temperature": 0,
+        "prices_usd_per_m": {"input": 2.00, "output": 10.00, "cache_write": 0.1875, "cache_read": 0.10},
+        "price_source": OPENROUTER_PRICES,
+        "notes": "thinking levels low, medium (default), high; temperature 0 accepted with reasoning low (v1.0 pilot)",
     },
 }
+
+
+def _s2b_reasoning(provider: str, level: str) -> dict:
+    if provider == "anthropic":
+        return {"thinking": {"type": "adaptive"}, "output_config": {"effort": level}}
+    return {"reasoning": {"effort": level}}
+
+
+STUDY2B_ENTRIES: dict = {
+    f"{model}@{arm}": {
+        **{k: v for k, v in m.items() if k != "temperature"},
+        "model": model, "arm": arm, "role": "confirmatory",
+        "decoding": {"temperature": m["temperature"],
+                     "extra": _s2b_reasoning(m["provider"], STUDY2B_REASONING_LEVEL[arm])},
+        "estimated_cost_per_call_usd": None, "budget_ceiling_usd": None,
+    }
+    for model, m in _S2B_MODELS.items() for arm in STUDY2B_ARMS
+}
+STUDY2B_MODEL_IDS = tuple(_S2B_MODELS)

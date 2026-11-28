@@ -431,11 +431,12 @@ def live_problems(args, repo_root: Path = REPO_ROOT, freeze_file: Path = FREEZE_
                 if changed:
                     problems.append(f"Code, prompt, data or requirements files differ from the freeze tag {tag}: "
                                     + ", ".join(changed))
-    model_cfg = s2b.models_for(args.study_id).get(args.model)
+    model_cfg = s2b.model_config(args.study_id, args.model, getattr(args, "arm", None))
     if model_cfg is None:
         problems.append(f"Model {args.model} is not in study2_config.MODELS (filled at Checkpoint 1)."
                         if not s2b.is_study2b(args.study_id) else
-                        f"Model {args.model} is not in study2_config.STUDY2B_MODELS.")
+                        f"Model {args.model} with arm {getattr(args, 'arm', None)} is not in "
+                        f"study2_config.STUDY2B_ENTRIES.")
     elif model_cfg.get("provider") != args.provider:
         problems.append(f"Model {args.model} is configured for provider "
                         f"{model_cfg.get('provider')}, not {args.provider}.")
@@ -446,6 +447,8 @@ def live_problems(args, repo_root: Path = REPO_ROOT, freeze_file: Path = FREEZE_
         problems.append("Live mode needs --budget-ceiling <usd> (the PI's ceiling).")
     problems += s2b.output_limit_problems(args.study_id, args.model, getattr(args, "output_limit", None),
                                           freeze_file_2b)
+    problems += s2b.arm_problems(args.study_id, getattr(args, "arm", None), getattr(args, "arm_high_size", None),
+                                 args.replicate, args.contexts, args.conditions)
     return problems
 
 
@@ -606,7 +609,10 @@ def verify_resume(state: RunState, args, ctx, data_hashes: dict, prompt_hashes: 
                              f"Nothing was changed. Use a new --run-id or restore the manifest.")
         return
     checks = [("study_id", args.study_id), ("model_id", args.model), ("provider", args.provider),
-              ("decoding", ctx["decoding"]), ("dry_run", mode == "offline")]
+              ("decoding", ctx["decoding"]), ("dry_run", mode == "offline"),
+              ("arm", getattr(args, "arm", None)),
+              ("arm_high_size", s2b.size_recorded(args.study_id, getattr(args, "arm", None),
+                                                  getattr(args, "arm_high_size", None)))]
     for field, value in checks:
         if m.get(field) != value:
             raise RunRefused(f"Resume refused: {field} in the manifest is {m.get(field)!r}, this "
@@ -715,13 +721,13 @@ def run(args, *, client=None, sleep=time.sleep, env=None, out=print) -> int:
             return EXIT_REFUSED
         key_var = "OPENROUTER_API_KEY" if args.provider == "openrouter" else "ANTHROPIC_API_KEY"
         secrets = (env.get(key_var),)
-        model_cfg = s2b.models_for(args.study_id)[args.model]
+        model_cfg = s2b.model_config(args.study_id, args.model, args.arm)
         decoding = s2b.decoding_for(args.study_id, model_cfg, args.output_limit)
         prices = model_cfg.get("prices_usd_per_m") or {}
         if client is None:
             client = providers.make_client(args.provider, env.get(key_var))
     else:
-        model_cfg = s2b.models_for(args.study_id).get(args.model) or {}
+        model_cfg = s2b.model_config(args.study_id, args.model, args.arm) or {}
         decoding = (s2b.decoding_for(args.study_id, model_cfg, args.output_limit or s2cfg.STUDY2B_OUTPUT_LIMITS[0])
                     if s2b.is_study2b(args.study_id) and model_cfg else
                     model_cfg.get("decoding") or {"temperature": 0, "max_tokens": 16, "extra": {}})
@@ -765,6 +771,8 @@ def run(args, *, client=None, sleep=time.sleep, env=None, out=print) -> int:
             "prices_usd_per_m": prices, "package_version": package_version(),
             "python_version": platform.python_version(),
             "role": model_cfg.get("role"),
+            **({"arm": args.arm, "arm_high_size": s2b.size_recorded(args.study_id, args.arm, args.arm_high_size)}
+               if s2b.is_study2b(args.study_id) else {}),
             "user_message_template": "CLASSIFICATION_INSTRUCTION + blank line + question (Study 1 C3)",
             "classification_instruction_sha256": sha256_text(CLASSIFICATION_INSTRUCTION),
             "parser_version": PARSER_VERSION,
@@ -839,7 +847,8 @@ def run(args, *, client=None, sleep=time.sleep, env=None, out=print) -> int:
         try:
             resp = providers.call(args.provider, client, body, sleep=sleep,
                                   max_attempts=s2cfg.MAX_ATTEMPTS,
-                                  headers=providers.request_headers(args.provider, decoding))
+                                  headers=providers.request_headers(args.provider, decoding),
+                                  timeout=s2b.request_timeout(args.study_id))
         except providers.TransportFailure as f:
             for ev in f.retry_events:
                 state.event("retry", context=culture, condition=code, index=index, **ev)
@@ -873,6 +882,11 @@ def run(args, *, client=None, sleep=time.sleep, env=None, out=print) -> int:
                           f"The provider answered with model {rec['provider_model_string']!r}, "
                           f"not {args.model!r}. Paused. This is a stop rule; the PI decides "
                           f"whether to resume.", culture, records_by_code, paths)
+        if s2b.pilot_half_limit(args.study_id, rec, decoding):
+            pause("pilot_half_limit",
+                  f"Call {culture} {code} item {rec['index']} used {rec['usage'].get('output_tokens')} output tokens, "
+                  f"more than half of the limit {decoding['max_tokens']}. Pass stopped (protocol 3.4): double the "
+                  f"limit and repeat the pass under a new run id.", culture, records_by_code, paths)
         if args.budget_ceiling and total_cost() >= s2cfg.PAUSE_COST_FRACTION * args.budget_ceiling:
             pause("budget",
                   f"Running cost {total_cost():.2f} USD reached 90 percent of the ceiling "
@@ -1036,6 +1050,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--confirm-study", default=None)
     p.add_argument("--budget-ceiling", type=float, default=None, help="USD, pilot and research together")
     p.add_argument("--max-items", type=int, default=None)
+    p.add_argument("--arm", choices=list(s2cfg.STUDY2B_ARMS), default=None,
+                   help="Study 2b only: reasoning arm (protocol 3.2)")
+    p.add_argument("--arm-high-size", choices=list(s2cfg.STUDY2B_ARM_HIGH_SIZES), default=None,
+                   help="Study 2b arm High of S2B-2026 only: the size the PI set (recorded in the manifest)")
     p.add_argument("--output-limit", type=int, default=None,
                    help="Study 2b only: output limit in tokens (pilot ladder 2048, 4096, 8192; research: the frozen limit)")
     p.add_argument("--results-dir", default=str(REPO_ROOT / "results"),

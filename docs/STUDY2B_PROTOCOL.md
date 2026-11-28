@@ -1,14 +1,23 @@
-# Study 2b Protocol, version 1.0
+# Study 2b Protocol, version 1.1
 
-**Extension of Study 2 to the flagship reasoning models of three provider families**
+**Extension of Study 2 to the flagship model of three provider families, at two reasoning levels**
 
 Principal investigator: Rozi Qzamil. Platform: Emometria. Date: 28 November 2026.
 
 Study 2b extends Study 2 (OSF registration DOI 10.17605/OSF.IO/HETK3; protocol version 1.2, sha256 `96b95800f4a455c69d219f308626365ea881c262bc601071ded35c21b654e9df`). It is a separate study with its own registration, made before any of its data exist. Everything that this file does not state is exactly as in the Study 2 protocol.
 
+## 0. Version history
+
+Version 1.0 (sha256 `83eb8d240eb18d6f2389e35c3c7de553f8c0d597ec49d7134f1b8259cf0d7700`) was piloted on 28 November 2026 on synthetic scenarios and was not registered. That pilot showed two things, and version 1.1 answers both before registration:
+
+1. The table of version 1.0 named `claude-opus-5-5` and `google/gemini-4-argon`, while the selection rule of the same section asks for the most capable generally available model of each family. On the listing of 28 November 2026 the providers describe `claude-fable-5-2` and `google/gemini-4-carbon` as more capable. Version 1.1 applies the rule to all three families (Section 3.1).
+2. At the smallest documented reasoning level, two of the three piloted models billed no reasoning tokens on any call. A study of flagship models at that level alone would say nothing about their answers when they reason. Version 1.1 adds a second reasoning arm on the same models (Section 3.2) and a registered contrast between the two arms (Section 3.3).
+
+The pilot of version 1.0 used synthetic scenarios only. Its records are kept, are ineligible for analysis, and were not used to choose wording.
+
 ## 1. Why this extension
 
-Study 2 registers temperature 0 as the decoding of its primary family. The pilot of Study 2 showed that the newest models of all three provider families cannot run without reasoning, and two of the families no longer accept a temperature setting. Under the rules fixed before that pilot, Study 2 therefore contains no OpenAI model and no model of the highest tier. Study 2b asks the same four questions on the most capable generally available model of each family, in the only regime those models offer.
+Study 2 registers temperature 0 as the decoding of its primary family. The pilot of Study 2 showed that the newest models of all three provider families cannot run without reasoning, and two of the families no longer accept a temperature setting. Under the rules fixed before that pilot, Study 2 therefore contains no OpenAI model and no model of the highest tier. Study 2b asks the four questions of Study 2 on the most capable generally available model of each family, and adds a fifth: within one model, does a high reasoning level change what the cultural content and the label cues do?
 
 ## 2. What is identical to Study 2
 
@@ -18,29 +27,55 @@ Benchmark items and gold labels (CuLEmo as archived for Study 1, 400 English row
 
 ### 3.1 Models
 
-Three models, one per provider family: the family's most capable generally available text model on the model listing of 28 November 2026 (the snapshot already stored under `docs/gate_b/`), not marked preview, beta or experimental, reachable on an existing code path. First choices and, fixed now, one replacement each:
+Three models, one per provider family: the family's most capable generally available text model on the model listing of 28 November 2026, not marked preview, beta or experimental, reachable on an existing code path. The evidence for each choice is recorded in `docs/STUDY2B_MODELS.md`. First choices and, fixed now, one replacement each, which is the next model below the first choice under the same rule:
 
 | family | first choice | replacement |
 |---|---|---|
-| Anthropic | `claude-opus-5-5` | `claude-opus-5` |
-| OpenAI | the most capable generally available OpenAI text model in the snapshot (`openai/gpt-6.2-sol` unless the snapshot shows a higher generally available tier) | the next tier below it |
-| Google | `google/gemini-4-argon` | `google/gemini-4-carbon` |
+| Anthropic | `claude-fable-5-2` | `claude-opus-5-5` |
+| OpenAI | `openai/gpt-6.2-astra` | `openai/gpt-6.2-sol` |
+| Google | `google/gemini-4-carbon` | `google/gemini-4-argon` |
 
-A first choice is replaced only under the pilot rule of Section 3.4. A family whose first choice and replacement both fail is reported as absent; no third model is tried. There is no continuity model in Study 2b.
+A variant that serves the same underlying model under another reasoning mode is not a separate model and is not used. A first choice is replaced only under the pilot rule of Section 3.4. No third model is tried in any family. There is no continuity model in Study 2b.
 
-### 3.2 Decoding
+### 3.2 Decoding: two reasoning arms
 
-Reasoning runs at the smallest level the provider documents for the model. Sampling: temperature 0 where the provider accepts it together with reasoning; otherwise the provider default, with no sampling parameter sent. One output limit per model, set by the rule of Section 3.4, identical across conditions and never changed during a run. Reasoning tokens billed are recorded per call. The three models are not presented as identically configured; the decoding table of the freeze file states each one.
+Each model runs in two arms.
+
+| arm | reasoning level |
+|---|---|
+| Low | the smallest reasoning level the provider documents for the model |
+| High | the level named `high`, the highest level that all three providers document under one name |
+
+Everything else is the same in the two arms of a model. Sampling: temperature 0 where the provider accepts it together with reasoning at both levels; otherwise the provider default, with no sampling parameter sent. Output limit: one value per model, the same in both arms, set by the rule of Section 3.4 and never changed during a run. Reasoning tokens billed are recorded per call. The three models are not presented as identically configured; the decoding table of the freeze file states each one.
+
+Size. Arm Low runs the full design: replicate 1 of every condition and replicate 2 as in Study 2 (23,200 calls per model). Arm High runs the same full design. Before registration, and on the ground of the measured pilot cost only, the PI may limit arm High, for all three models alike, to one of two smaller sizes: replicate 1 of every condition (15,200 calls per model), or replicate 1 of the five conditions of the primary family in the five cue contexts (S2-B, S2-X, S2-L, S2-XL, S2-M; 10,000 calls per model). The registration text states the size that was fixed. Arm Low is never reduced.
 
 ### 3.3 Inference
 
-Study 2b has its own confirmatory family: per cue context (Germany, UAE, Ethiopia, India, Mexico) and per model, replicate 1, accuracy, two-sided, Bonferroni over the same four contrasts (S2-X minus S2-B; S2-L minus S2-B; S2-XL minus S2-X; S2-X minus S2-M). Because decoding is not deterministic in this study, the agreement between replicates 1 and 2 is reported before any contrast. All secondary estimands of Study 2 apply, except the drift comparison with archived records, which has no counterpart here.
+Confirmatory families. Per cue context (Germany, UAE, Ethiopia, India, Mexico), per model and per arm: replicate 1, accuracy, two-sided, Bonferroni over the same four contrasts as Study 2 (S2-X minus S2-B; S2-L minus S2-B; S2-XL minus S2-X; S2-X minus S2-M). The two arms of a model are separate families, as the models of Study 2 are. All secondary estimands of Study 2 apply within each arm as far as the size of the arm contains their conditions, except the drift comparison with archived records, which has no counterpart here.
 
-Comparisons between the models of Study 2 and those of Study 2b are descriptive. A difference between the two sets cannot be attributed to reasoning, because model generation, provider, sampling and output limit differ as well.
+Replicate agreement. Wherever decoding is not deterministic, the agreement between replicates 1 and 2 is reported before any contrast, per model and per arm. If arm High is limited to replicate 1, this is stated and no agreement figure is given for it.
+
+Reasoning contrast (registered, secondary; intervals, no p-values). Per model and per cue context, replicate 1:
+
+1. for each of the four contrasts, its value in arm High minus its value in arm Low;
+2. for each condition present in both arms, accuracy in arm High minus accuracy in arm Low, with balanced accuracy, macro-F1 and the share of neutral predictions.
+
+Intervals: percentile cluster bootstrap, 10,000 resamples, seed 42, through the functions of `tools/study1_reference.py`, with all cells of a scenario cluster kept together across conditions and arms. The mean reasoning tokens billed per call in each arm is reported next to every reasoning contrast, and the replicate agreement within each arm is reported next to it as the scale of run-to-run variation. For a model whose arm High bills no more reasoning tokens per call than its arm Low, the reasoning contrast is reported and marked as uninformative about reasoning.
+
+What can be attributed. Within one model the two arms differ in the reasoning level alone, so a difference between them is a difference due to that setting. A difference between models, or between the models of Study 2 and those of Study 2b, is descriptive: model generation, provider, sampling and output limit differ as well.
 
 ### 3.4 Pilot and its rules (fixed before the pilot)
 
-Synthetic scenarios only (the Study 2 pilot set, 20 scenarios, context Germany, all seven conditions, replicate 1, interleaved), per model. The pilot starts with an output limit of 2048 tokens. If any pilot call uses more than half of the limit, the limit is doubled and the pilot of that model is repeated; the limit is frozen at the first value for which every call ends with finish reason stop and uses at most half of the limit, up to 8192. A model is replaced (Section 3.1) if it cannot be reached, if it returns more than 5 percent invalid replies at the frozen limit, or if it does not satisfy the limit rule at 8192. Pilot records are ineligible for analysis and are not used to choose wording.
+Synthetic scenarios only (the Study 2 pilot set, 20 scenarios, context Germany, all seven conditions, replicate 1, interleaved), per model and per arm.
+
+Output limit. Arm High is piloted first, starting at 2048 tokens. If a call uses more than half of the limit, the pass is stopped, the limit is doubled and the pass is repeated, on the ladder 2048, 4096, 8192, 16384. The limit of the model is the first value at which every arm High call ends with a normal finish reason and uses at most half of the limit. Arm Low is then piloted at that limit and must meet the same rule.
+
+A model passes the pilot if, in both arms at its limit, it is reached, returns the requested model identifier, meets the limit rule, and returns at most 5 percent invalid replies.
+
+Replacement. A first choice that does not pass is replaced by the replacement of its family, which is piloted in both arms under the same rules. If the replacement does not pass either, the family runs arm Low alone, with the first choice if it met the rules in arm Low, otherwise with the replacement if it met them in arm Low; otherwise the family is reported as absent.
+
+Pilot records are ineligible for analysis and are not used to choose wording. The pilot may spend at most 40 USD in total, including the 1.34 USD spent under version 1.0.
 
 ### 3.5 Timing and foreknowledge
 
@@ -48,16 +83,16 @@ Study 2b is registered while the data collection of Study 2 is in progress. No o
 
 ### 3.6 Code, data and budget
 
-Code: branch `study2b` created from tag `v1.1.0-rc5`, in its own working folder. The only changes are the model entries and what their decoding requires; every changed line is listed in the Study 2b freeze file, and prompts, analysis and resampling code are verified identical to `v1.1.0-rc5` by hash. Frozen as tag `v1.1.0-s2b1` before the pilot report. Data: `study2_runs/S2B-PILOT/` and `study2_runs/S2B-2026/`. Analysis outputs: `analysis_study2/S2B-2026/`.
+Code: branch `study2b` created from tag `v1.1.0-rc5`, in its own working folder. The changes are the model entries, what their decoding requires, and one added analysis file for the reasoning contrast; every changed line is listed in the Study 2b freeze file, and prompts, the Study 2 analysis and the resampling code are verified identical to `v1.1.0-rc5` by hash. Frozen as tag `v1.1.0-s2b2` before the pilot report. Data: `study2_runs/S2B-PILOT/` and `study2_runs/S2B-2026/`. Analysis outputs: `analysis_study2/S2B-2026/`.
 
-Budget: the pilot may spend at most 8 USD. Ceilings per model are set by the PI after the pilot, from measured cost, and each run pauses at 90 percent of its ceiling.
+Budget: ceilings per model and per arm are set by the PI after the pilot, from measured cost, and each run pauses at 90 percent of its ceiling.
 
-Volume: 15,200 calls in replicate 1 and 8,000 in replicate 2 per model; 69,600 calls for three models.
+Volume: arm Low, 23,200 calls per model, 69,600 for three models. Arm High at full size, the same again; 139,200 calls in total. At the smaller sizes of arm High the total is 115,200 or 99,600.
 
 ## 4. Competing scenarios
 
-The six scenarios of Study 2 protocol Section 4.6, with the patterns that would support each, apply per model. In addition, descriptively: whether the pattern found for a model of Study 2b resembles the pattern of the models of Study 2.
+The six scenarios of Study 2 protocol Section 4.6, with the patterns that would support each, apply per model and per arm. For the reasoning contrast no direction is expected: a high reasoning level may strengthen, weaken or leave unchanged the effect of content and of cues, and each outcome is reported as found. In addition, descriptively: whether the pattern found for a model of Study 2b resembles the pattern of the models of Study 2.
 
 ## 5. Change rules
 
-A change to this design before registration produces a new version of this file with a new hash. After registration any change is a deviation, recorded with its date and reason and reported next to the results it could affect. No model is added after registration.
+A change to this design before registration produces a new version of this file with a new hash. After registration any change is a deviation, recorded with its date and reason and reported next to the results it could affect. No model and no arm is added after registration.

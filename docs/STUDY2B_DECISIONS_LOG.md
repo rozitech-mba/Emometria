@@ -19,3 +19,16 @@ One line per choice the mission or the protocol leaves open (mission, first para
 - 2026-11-28, 5: pilot order Argon, Opus 5.5, Astra (cheapest first), one run id per model and limit (`run-20261128-s2b1-<model>-L<limit>`).
 - 2026-11-28, 5: "uses more than half of the limit" is read on the billed output tokens of the call (reasoning included), since the limit caps exactly those on every path used.
 - 2026-11-28, 6.3: expected cost per model = projection of measured pilot usage to the 23,200 research cells (input cost scaled by the estimated input tokens of each cell); no retry margin is added; proposed ceiling = expected x 1.3 as the mission says.
+
+## Protocol 1.1 (PI decision at Checkpoint B1, 28 November 2026)
+
+- 2026-11-28, 1.1: the file with sha256 f308e2ef...a870876 was found as `emometria-release/STUDY2B_PROTOCOL_v1.1.md` (the main repository's root, not the parent folder itself); copied to docs/STUDY2B_PROTOCOL.md; the original stays in place.
+- 2026-11-28, 1.1 3b: twelve entries `STUDY2B_ENTRIES["<model>@<arm>"]` replace the six of version 1.0; the runner selects one with `--model` and `--arm`; the records keep the provider model id as `model_id`, and the arm is in the run manifest. One run id per model and arm, so the unchanged analysis (grouped by run id and model) computes each arm's primary family.
+- 2026-11-28, 1.1 3b: the size of arm High is a runner flag `--arm-high-size full|rep1|primary` for arm High of S2B-2026 (supplied like `--budget-ceiling`), checked against the replicate, contexts and conditions of the command, written into the manifest and verified on resume; arm Low records `full` and refuses the flag.
+- 2026-11-28, 1.1 3.4: the pilot pass stops at the first call over half the limit through a runner pause (reason `pilot_half_limit`) in S2B-PILOT only; the next rung runs under a new run id.
+- 2026-11-28, 1.1 3.4: OpenRouter read timeout 600 s for the Study 2b ids (high reasoning up to 16384 output tokens can exceed Study 2's 120 s, and a client timeout must not count as "not reached"); Study 2 keeps 120 s.
+- 2026-11-28, 1.1 3c: the reasoning contrast uses complete rows over all cells of the estimand (four cells for a contrast, two for a condition), the same rule as the primary estimates; the uninformative marking compares the mean reasoning tokens per call of each arm over the replicate 1 records of the five cue contexts.
+- 2026-11-28, 1.1 3c: replicate agreement next to the reasoning contrast = mean item agreement over the factorial conditions with replicate 2 in that context and arm.
+- 2026-11-28, 1.1 4: pilot ceiling `--budget-ceiling 43.8` (pause at 39.42 USD of shared S2B-PILOT spend, which includes the 1.3355 USD of version 1.0); order Carbon, Astra, Fable (cheapest first), arm High then arm Low per model; run ids `run-20261128-s2b2-<model>-<arm>-L<limit>`.
+- 2026-11-28, 1.1 3a: `high` is taken as documented under that name for all six models (Anthropic effort, OpenAI reasoning effort, Google thinking level); Google temperature 0 is kept in both arms, and its acceptance at level high is confirmed by the pilot.
+- 2026-11-28, 1.1 5d: commit 1c3a588 added no documentation file; it modified docs/DECISIONS_LOG.md and docs/MISSION_STATE.md. Only the lines that commit added were read (git show of the commit), as the note the Study 2 agent committed.
