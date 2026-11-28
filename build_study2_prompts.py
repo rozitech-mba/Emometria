@@ -38,14 +38,13 @@ from pathlib import Path
 
 import yaml
 
-from prompt_audit import CUE_TAGS, RULES, final_units, split_units
+from prompt_audit import CUE_CANDIDATE_THRESHOLD, CUE_TAGS, RULES, final_units, split_units, tag_unit
 from study2_config import S2M_DONOR
 
 REPO_ROOT = Path(__file__).resolve().parent
 PROMPTS_DIR = REPO_ROOT / "prompts"
 STUDY2_DIR = PROMPTS_DIR / "study2"
 BUILDER_VERSION = "study2-builder-1"
-SLOT_CODES = ("s2x", "s2l", "s2xl", "s2m")
 
 
 class BuildRefused(RuntimeError):
@@ -125,7 +124,9 @@ class ContextParts:
         opening = self.opening_for(code)
         blocks.append(_join(opening))
         ids += [u["id"] for u in opening]
-        slot = code in SLOT_CODES
+        # Bridges only where at least one slot is actually filled (protocol 1.2 Section 3.1), decided
+        # from the slot contents, not from the condition code.
+        slot = bool(content) or bool(cues)
         if slot and self.bridge_open:
             blocks.append(_join(self.bridge_open))
             ids += [u["id"] for u in self.bridge_open]
@@ -150,8 +151,8 @@ def _check_out_dir(out_dir: Path, provisional: bool):
     study2 = STUDY2_DIR.resolve()
     if out == prompts or (prompts in out.parents and not (out == study2 or study2 in out.parents)):
         raise BuildRefused(f"Refused: {out} would write among the Study 1 prompt files.")
-    if provisional and (out == study2):
-        raise BuildRefused("Refused: provisional prompts are never written to prompts/study2/.")
+    if provisional and (out == study2 or study2 in out.parents):
+        raise BuildRefused("Refused: provisional prompts are never written to prompts/study2/ or below it.")
     return out
 
 
@@ -247,12 +248,98 @@ def build(decisions_path: Path, out_dir: Path, provisional: bool = False,
             diffs += [l.rstrip("\n") for l in difflib.unified_diff(original, built, "C3 (uncited)", "s2xl",
                                                                    lineterm="", n=0)]
             diffs += ["```", ""]
+    for name in ("BOUNDARY_SENTENCES.md", "CUE_DOSE.md"):
+        ref = out / name
+        manifest.setdefault("records", {})[name] = (
+            {"file": name, "sha256": sha256_bytes(ref.read_bytes())} if ref.is_file() else {"file": name, "sha256": None})
+    audit_lines, stops = post_build_audit(manifest, parts)
+    log += ["", "## Post-build audit (s2a, s2b, s2x, s2m)", "",
+            "A detector hit is acceptable only inside a unit approved as content (protocol 1.2 Section 3.2; "
+            "CP1 reply Section 3). Hits:", ""] + ([f"- {x}" for x in audit_lines] or ["- none"])
+    if stops:
+        log += ["", "STOP: detector hits outside units approved as content:"] + [f"- {x}" for x in stops]
+    manifest["post_build_audit"] = {"acceptable_hits": audit_lines, "stops": stops}
     (out / "PROMPT_MANIFEST.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
                                               encoding="utf-8")
     (out / "build_log.md").write_text("\n".join(log) + "\n", encoding="utf-8")
     (out / "XL_vs_C3_diff.md").write_text("\n".join(diffs) + "\n", encoding="utf-8")
+    if stops:
+        status_code = 3
     manifest["_status_code"] = status_code
     return manifest
+
+
+AUDITED_CODES = ("s2a", "s2b", "s2x", "s2m")
+
+
+def post_build_audit(manifest: dict, parts: dict):
+    """Run the detector on every unit of every built s2a, s2b, s2x and s2m file.
+
+    Returns (acceptable hits inside units approved as content, hits anywhere else). The second
+    list must be empty; otherwise the build stops (exit code 3)."""
+    acceptable, stops = [], []
+    for culture, entry in manifest["contexts"].items():
+        p = parts.get(culture)
+        if p is None:
+            continue
+        for code in AUDITED_CODES:
+            f = entry["files"].get(code)
+            if not f:
+                continue
+            source = parts[entry["s2m_donor"]] if code == "s2m" else p
+            units = {u["id"]: u for u in p.opening_for(code) + p.bridge_open + p.bridge_close + p.closing}
+            units.update({u["id"]: u for u in source.content})
+            for uid in f["sentence_ids"]:
+                u = units[uid]
+                hit = tag_unit({"text": u["text"], "kind": u.get("kind", "sentence"), "paragraph": -1})
+                if not ((hit["auto_tag"] in CUE_TAGS or hit["auto_tag"] == "mixed")
+                        and hit["auto_confidence"] >= CUE_CANDIDATE_THRESHOLD):
+                    continue
+                line = f"{f['file']}: {uid} ({hit['auto_tag']}, {hit['auto_reason']})"
+                (acceptable if u["tag"] == "content" else stops).append(line)
+    return acceptable, stops
+
+
+def cue_dose(decisions_path: Path, token_counter=None, source_root: Path = REPO_ROOT) -> str:
+    """CUE_DOSE.md: per context, cue units per class and the token length of the cues slot.
+
+    token_counter(text) -> int, or None for the characters / 4 estimate only."""
+    decisions = yaml.safe_load(Path(decisions_path).read_text(encoding="utf-8"))
+    lines = ["# Cue dose per context", "",
+             "Number of cue units per class and length of the cues slot (the cue sentences joined as in s2l and "
+             "s2xl), from the approved decisions file (protocol 1.2 Section 4.4; CP1 reply Section 3). Shown next "
+             "to every contrast that involves cues.", "",
+             f"decisions.yaml sha256 `{sha256_bytes(Path(decisions_path).read_bytes())}`. Token lengths: characters "
+             "/ 4 (estimate) and, where given, Anthropic count_tokens for claude-sonnet-4-6 (the count of the slot "
+             "text as a user message minus the count of a one-word message, plus one).", "",
+             "| context | cue units | numeric | directive | benchmark reference | unit ids | words | tokens (chars / 4) "
+             "| tokens (count_tokens) |", "|---|---|---|---|---|---|---|---|---|"]
+    for culture, ctx in decisions["contexts"].items():
+        p = ContextParts(culture, ctx, source_root)
+        text = " ".join(u["text"] for u in p.cues)
+        n = {t: sum(1 for u in p.cues if u["tag"] == t) for t in CUE_TAGS}
+        counted = token_counter(text) if (token_counter and text) else None
+        lines.append(f"| {culture} | {len(p.cues)} | {n['cues/numeric']} | {n['cues/directive']} | "
+                     f"{n['cues/benchmark_reference']} | {', '.join(u['id'] for u in p.cues) or 'none'} | "
+                     f"{len(text.split())} | {-(-len(text) // 4)} | {counted if counted is not None else 'n/a'} |")
+    return "\n".join(lines) + "\n"
+
+
+def anthropic_slot_counter(model: str = "claude-sonnet-4-6"):
+    """Token counter on Anthropic's free count_tokens endpoint; the key stays inside the SDK client."""
+    import os
+    from dotenv import load_dotenv
+    import anthropic
+    load_dotenv(REPO_ROOT / ".env")
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        return None
+    client = anthropic.Anthropic()
+
+    def count(text: str) -> int:
+        full = client.messages.count_tokens(model=model, messages=[{"role": "user", "content": text}])
+        base = client.messages.count_tokens(model=model, messages=[{"role": "user", "content": "x"}])
+        return full.input_tokens - base.input_tokens + 1
+    return count
 
 
 def main(argv=None) -> int:
@@ -261,7 +348,14 @@ def main(argv=None) -> int:
     ap.add_argument("--out-dir", default=None)
     ap.add_argument("--provisional", action="store_true")
     ap.add_argument("--source-root", default=str(REPO_ROOT))
+    ap.add_argument("--cue-dose", action="store_true",
+                    help="write prompts/study2/CUE_DOSE.md (uses Anthropic's free token counter if a key is in .env)")
     args = ap.parse_args(argv)
+    if args.cue_dose:
+        text = cue_dose(Path(args.decisions), anthropic_slot_counter(), Path(args.source_root))
+        (STUDY2_DIR / "CUE_DOSE.md").write_text(text, encoding="utf-8")
+        print("Wrote prompts/study2/CUE_DOSE.md")
+        return 0
     out_dir = Path(args.out_dir) if args.out_dir else STUDY2_DIR
     if args.provisional and not args.out_dir:
         print("Refused: --provisional needs --out-dir outside prompts/study2/.")
@@ -271,6 +365,10 @@ def main(argv=None) -> int:
     except BuildRefused as e:
         print(str(e))
         return 2
+    if m["post_build_audit"]["stops"]:
+        print("STOP: detector hits outside units approved as content (see build_log.md):")
+        for x in m["post_build_audit"]["stops"]:
+            print(f"  {x}")
     for culture, e in m["contexts"].items():
         print(f"{culture}: {', '.join(e['built_conditions']) or 'nothing built'}"
               + (f" (not built: {', '.join(e['not_built'])})" if e["not_built"] else ""))

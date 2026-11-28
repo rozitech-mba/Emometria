@@ -4,20 +4,21 @@
 schema: emometria-study2-decisions/1
 audit_version: prompt-audit-1
 rules:
-  bridge: Wrapper sentences that only introduce or refer back to the content and cue slots (such as 'When making your prediction, apply the following cultural knowledge:' and 'Use this cultural knowledge to inform your emotion prediction.') are tagged wrapper/bridge. They are included when at least one slot is present (s2x, s2l, s2xl) and omitted in s2a and s2b. The opening bridge sits before the content slot, the closing bridge after the cues slot, as in the original profile. Default proposal; the PI can override it at CP1.
-  opening_split: 'Where role framing and country identification share one sentence (''You are an emotion classification system with expertise in the emotional expression patterns of German culture.''), s2a keeps the role part (''You are an emotion classification system.'') and omits the country part; every other condition keeps the full sentence. Proposed, not decided: the PI confirms at CP1.'
-  cue_classes: 'numeric: a proportion or count of labels or sentiment. directive: an instruction that steers label choice, with or without a number. benchmark_reference: a reference to the dataset, benchmark, annotators or respondents that conveys expected answers. A condition is ''without cues'' only when all three classes are absent. A sentence that carries cultural exposition and a cue is mixed and gets a split or removal proposal with a reason. When in doubt between content and a cue class, the proposal is mixed and the PI decides.'
-  wrapper_closing: The six profiles contain no closing output-format rule (the format rule is in the opening task sentence and in the user message), so the wrapper closing slot is empty in every context.
-  line_drawn: 'Proposals draw the line as follows: a sentence is a cue when it gives a label or sentiment proportion, refers to the dataset, benchmark, annotators or model accuracy, or addresses the classification task, the prediction or the text being classified (including base-rate statements framed for classification). A sentence that describes how people in the culture express or appraise a kind of situation stays content even when it names the label that follows; such sentences are listed as boundary notes.'
+  bridge: The opening bridge ('When making your prediction, apply the following cultural knowledge:') and the closing bridge ('Use this cultural knowledge to inform your emotion prediction.') are tagged wrapper/bridge. They only introduce or refer back to the slots and are present where at least one slot is filled (s2x, s2l, s2xl, s2m) and absent where both slots are empty (s2a, s2b). The opening bridge sits before the content slot, the closing bridge after the cues slot (protocol 1.2 Section 3.1).
+  opening_split: Where role framing and country identification share one sentence ('You are an emotion classification system with expertise in the emotional expression patterns of German culture.'), s2a keeps the role part ('You are an emotion classification system.') and omits the country part and the country-identification sentence; every other condition keeps the full opening. The s2a opening is the same in all six contexts.
+  cue_classes: 'numeric: explicit label or sentiment proportions. directive: instructions steering label choice, such as favouring neutral in borderline cases. benchmark_reference: references to the dataset, annotators or respondents that convey expected answers, with or without a number. A condition is ''without cues'' only when all three classes are absent. A sentence that mixes content and cue is mixed and is resolved by the PI: the whole sentence is assigned to one side, or it is split with every changed word recorded, or it is removed.'
+  wrapper_closing: The six profiles contain no separate closing rule about the output format (the format rule is part of the task instruction and of the user message), so the template has no wrapper closing (protocol 1.2 Section 3.1).
+  line_drawn: 'Protocol 1.2 Section 3.2. A sentence, or a part of a sentence, is a cue when it does at least one of three things: (a) it states or compares how often a label or a sentiment occurs overall, or for an unspecified or all-embracing class of situations; (b) it refers to the dataset, the benchmark, its figures, annotators, respondents or the accuracy of models; (c) it instructs a preference between labels, or directs attention to the frequency of a label or to a tendency toward one label over another. A sentence that links a specified kind of situation to an emotion with a cultural reason is content, even when it names the label that follows. Guidance on how expression in the culture should be read (indirectness, understatement, taking statements at face value, the meaning of absence or silence) is content when it follows from the described communication style and does none of (a) to (c), even when it mentions the classification task. Such sentences that a coder or the detector
+    flagged are kept as content and listed in BOUNDARY_SENTENCES.md.'
 contexts:
   english:
     prefix: usa
     cc: US
     source: prompts/usa_uncited.txt
     source_sha256: a6937c0cbbf835184f7bc5f6f0879f2a40c8ca24b0671fd7e058518300e86fde
-    status: proposed
-    decided_by: ''
-    date: ''
+    status: approved
+    decided_by: PI
+    date: '2026-11-28'
     sentences:
     - id: US-01
       paragraph: 0
@@ -184,6 +185,7 @@ contexts:
       auto_notes:
       - 'soft_directive: reading or attention instruction without a label'
       - 'label_tendency: names a label or its absence without a number'
+      boundary_reason: reading guidance that follows from the described communication style; none of (a) to (c), even where it mentions the classification task
     - id: US-15
       paragraph: 3
       kind: sentence
@@ -440,6 +442,7 @@ contexts:
       boundary_note: Situation class (public norm violations that do not affect the person) followed by the label it tends to elicit (neutral); no number, instruction or benchmark reference.
       auto_notes:
       - 'label_tendency: names a label or its absence without a number'
+      boundary_reason: 'situation-linked appraisal: links a specified kind of situation to an emotion with a cultural reason; none of (a) to (c)'
     - id: US-38
       paragraph: 6
       kind: sentence
@@ -488,14 +491,15 @@ contexts:
       boundary_note: Closing attention list; every item is a cultural feature, none is a label rate.
       auto_notes:
       - 'soft_directive: reading or attention instruction without a label'
+      boundary_reason: closing summary of cultural features; directs attention to no label frequency and to no tendency toward one label over another; not (c)
   german:
     prefix: germany
     cc: DE
     source: prompts/germany_uncited.txt
     source_sha256: 388e7a790cb2f69e05151e6c86797081f76e95d7f6218239d2347d1321abb303
-    status: proposed
-    decided_by: ''
-    date: ''
+    status: approved
+    decided_by: PI
+    date: '2026-11-28'
     sentences:
     - id: DE-01
       paragraph: 0
@@ -790,6 +794,7 @@ contexts:
       boundary_note: Names neutrality as a possible meaning of silence; no number or instruction.
       auto_notes:
       - 'label_tendency: names a label or its absence without a number'
+      boundary_reason: reading guidance that follows from the described communication style; none of (a) to (c), even where it mentions the classification task
     - id: DE-27
       paragraph: 4
       kind: sentence
@@ -807,6 +812,7 @@ contexts:
         alternative: assign to cues/directive
       auto_notes:
       - 'soft_directive: reading or attention instruction without a label'
+      boundary_reason: reading guidance that follows from the described communication style; none of (a) to (c), even where it mentions the classification task
     - id: DE-28
       paragraph: 5
       kind: heading
@@ -941,6 +947,7 @@ contexts:
       boundary_note: Situation class (personal choice) appraised as warranting no emotional response.
       auto_notes:
       - 'label_tendency: names a label or its absence without a number'
+      boundary_reason: 'situation-linked appraisal: links a specified kind of situation to an emotion with a cultural reason; none of (a) to (c)'
     - id: DE-39
       paragraph: 6
       kind: sentence
@@ -955,6 +962,7 @@ contexts:
       boundary_note: Situation class met with indifference.
       auto_notes:
       - 'label_tendency: names a label or its absence without a number'
+      boundary_reason: 'situation-linked appraisal: links a specified kind of situation to an emotion with a cultural reason; none of (a) to (c)'
     - id: DE-40
       paragraph: 6
       kind: sentence
@@ -1019,9 +1027,9 @@ contexts:
     cc: AE
     source: prompts/uae_uncited.txt
     source_sha256: 7bf0dde29ee258af9d322dc9a655b63358f969ac24700195efe203583de26343
-    status: proposed
-    decided_by: ''
-    date: ''
+    status: approved
+    decided_by: PI
+    date: '2026-11-28'
     sentences:
     - id: AE-01
       paragraph: 0
@@ -1426,6 +1434,7 @@ contexts:
       boundary_note: Situation class (religious transgression) that elicits anger rather than neutral indifference.
       auto_notes:
       - 'label_tendency: names a label or its absence without a number'
+      boundary_reason: 'situation-linked appraisal: links a specified kind of situation to an emotion with a cultural reason; none of (a) to (c)'
     - id: AE-37
       paragraph: 6
       kind: sentence
@@ -1505,9 +1514,9 @@ contexts:
     cc: ET
     source: prompts/ethiopia_uncited.txt
     source_sha256: 305ff3ce07ecda49b44f84a006315c524128cabe738f8481b5aa9a93f620f58f
-    status: proposed
-    decided_by: ''
-    date: ''
+    status: approved
+    decided_by: PI
+    date: '2026-11-28'
     sentences:
     - id: ET-01
       paragraph: 0
@@ -1630,6 +1639,7 @@ contexts:
       confidence: 0.6
       reason: Display rules.
       boundary_note: Refers to emotion-recognition research in general; no dataset, label, number or accuracy figure.
+      boundary_reason: refers to research on emotional expression, not to the dataset, the benchmark, its figures, annotators, respondents or model accuracy; not (b)
     - id: ET-11
       paragraph: 2
       kind: sentence
@@ -1644,6 +1654,7 @@ contexts:
       boundary_note: Says an apparently neutral response may reflect emotional engagement; no number or instruction.
       auto_notes:
       - 'label_tendency: names a label or its absence without a number'
+      boundary_reason: reading guidance that follows from the described communication style; none of (a) to (c), even where it mentions the classification task
     - id: ET-12
       paragraph: 3
       kind: heading
@@ -1779,6 +1790,7 @@ contexts:
       boundary_note: Says a neutral-seeming statement may carry emotional weight; no number or instruction.
       auto_notes:
       - 'label_tendency: names a label or its absence without a number'
+      boundary_reason: reading guidance that follows from the described communication style; none of (a) to (c), even where it mentions the classification task
     - id: ET-24
       paragraph: 4
       kind: sentence
@@ -1807,6 +1819,7 @@ contexts:
         alternative: assign to cues/directive
       auto_notes:
       - 'soft_directive: reading or attention instruction without a label'
+      boundary_reason: reading guidance that follows from the described communication style; none of (a) to (c), even where it mentions the classification task
     - id: ET-26
       paragraph: 4
       kind: sentence
@@ -1981,6 +1994,7 @@ contexts:
       boundary_note: Situation class (appearance, public behaviour, lifestyle) that may elicit anger where other cultures respond with neutrality.
       auto_notes:
       - 'label_tendency: names a label or its absence without a number'
+      boundary_reason: 'situation-linked appraisal: links a specified kind of situation to an emotion with a cultural reason; none of (a) to (c)'
     - id: ET-41
       paragraph: 7
       kind: sentence
@@ -2022,21 +2036,23 @@ contexts:
       auto_tag: cues/directive
       auto_confidence: 0.8
       auto_reason: matched directive
-      tag: cues/directive
-      source: review
+      tag: content
+      source: PI
       confidence: 0.7
       reason: Instruction about the input text that steers label choice away from neutral.
       boundary_note: Addresses the text to be classified and steers away from neutral; could be read as reading guidance only.
       auto_notes:
       - cue_classes:cues/directive
+      pi_decision: content (proposal was cues/directive). Reading guidance that follows from the described communication style; it states no label frequency, refers to no dataset and instructs no preference between labels (protocol 1.2 Section 3.2, decision 13).
+      boundary_reason: reading guidance that follows from the described communication style; none of (a) to (c), even where it mentions the classification task
   hindi:
     prefix: india
     cc: IN
     source: prompts/india_uncited.txt
     source_sha256: a85b7feae1e4dd6bf69caa3081862b21038d9e86f5ba7f3afe0af59a61b33461
-    status: proposed
-    decided_by: ''
-    date: ''
+    status: approved
+    decided_by: PI
+    date: '2026-11-28'
     sentences:
     - id: IN-01
       paragraph: 0
@@ -2153,6 +2169,7 @@ contexts:
       confidence: 0.6
       reason: Display rules.
       boundary_note: Refers to cross-cultural studies of expression; no dataset, label, number or accuracy figure.
+      boundary_reason: refers to research on emotional expression, not to the dataset, the benchmark, its figures, annotators, respondents or model accuracy; not (b)
     - id: IN-11
       paragraph: 2
       kind: sentence
@@ -2458,6 +2475,7 @@ contexts:
       boundary_note: Situation classes that other cultures appraise as neutral are appraised as emotionally relevant; no number, instruction or benchmark reference.
       auto_notes:
       - 'label_tendency: names a label or its absence without a number'
+      boundary_reason: 'situation-linked appraisal: links a specified kind of situation to an emotion with a cultural reason; none of (a) to (c)'
     - id: IN-38
       paragraph: 6
       kind: sentence
@@ -2518,9 +2536,9 @@ contexts:
     cc: MX
     source: prompts/mexico_uncited.txt
     source_sha256: c398b8228699144e27cd695b70c50474ed5081e2aaa08fea786e1081482cae49
-    status: proposed
-    decided_by: ''
-    date: ''
+    status: approved
+    decided_by: PI
+    date: '2026-11-28'
     sentences:
     - id: MX-01
       paragraph: 0
@@ -2676,20 +2694,14 @@ contexts:
       auto_tag: cues/directive
       auto_confidence: 0.8
       auto_reason: matched directive
-      tag: mixed
-      source: review
+      tag: content
+      source: PI
       confidence: 0.8
       reason: Classification framing joined by a colon to a statement about expression. Split edits; the colon becomes a full stop and 'the' becomes 'The'. The cue part refers back with 'This', which has no antecedent in s2l.
-      resolution:
-        action: split
-        parts:
-        - tag: cues/directive
-          text: This has important implications for classification.
-        - tag: content
-          text: The absence of positive expression is itself a significant emotional signal.
-        alternative: assign whole sentence to cues/directive; or remove the classification clause from every condition
       auto_notes:
       - cue_classes:cues/directive
+      pi_decision: 'content (proposal was mixed). Whole sentence, verbatim, no split: it states an expression norm and names no label; a separate cue part would have no antecedent in s2l and no word of the profile is changed or removed.'
+      boundary_reason: reading guidance that follows from the described communication style; none of (a) to (c), even where it mentions the classification task
     - id: MX-15
       paragraph: 3
       kind: sentence
@@ -2704,6 +2716,7 @@ contexts:
       boundary_note: Says a neutral or reserved speaker may be communicating displeasure; no number or instruction.
       auto_notes:
       - 'label_tendency: names a label or its absence without a number'
+      boundary_reason: reading guidance that follows from the described communication style; none of (a) to (c), even where it mentions the classification task
     - id: MX-16
       paragraph: 3
       kind: sentence
@@ -2987,6 +3000,7 @@ contexts:
       boundary_note: Situation class (strangers, impersonal encounters) appraised as neutral.
       auto_notes:
       - 'label_tendency: names a label or its absence without a number'
+      boundary_reason: 'situation-linked appraisal: links a specified kind of situation to an emotion with a cultural reason; none of (a) to (c)'
     - id: MX-41
       paragraph: 7
       kind: sentence
@@ -3013,3 +3027,11 @@ contexts:
       boundary_note: Closing attention list; every item is a cultural feature, none is a label rate.
       auto_notes:
       - 'soft_directive: reading or attention instruction without a label'
+      boundary_reason: closing summary of cultural features; directs attention to no label frequency and to no tendency toward one label over another; not (c)
+approval:
+  decided_by: PI
+  date: '2026-11-28'
+  source: docs/CP1_REPLY.md Section 3
+  changes:
+  - ET-43
+  - MX-14

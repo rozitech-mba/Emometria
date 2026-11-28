@@ -1,18 +1,20 @@
-# Study 2 sentence partition: candidates and proposals
+# Study 2 sentence partition: candidates and decisions
 
-Status: **proposed**. Every row is a proposal for the PI's decision at Checkpoint 1; nothing is built from it until the PI approves decisions.yaml. Automatic tags come from prompt-audit-1 (a candidate finder that does not prove the absence of leakage); the proposed tag is the agent's review of every row.
+Status: **approved** by the PI on 2026-11-28 (docs/CP1_REPLY.md Section 3). The tag column shows the approved tag; rows the PI changed from the proposal carry the change in the reason column (ET-43, MX-14). Automatic tags come from prompt-audit-1 (a candidate finder that does not prove the absence of leakage); the proposed tag is the agent's review of every row.
+
+Build status: no Study 2 prompt is built into prompts/study2/ before approval. At the Phase 1 integration a provisional build of the proposed partition (all six contexts, including s2m) was made outside prompts/study2/, in study2_runs/_dryrun/provisional_prompts/, for offline token counting only; it was never used for a call and is superseded by the build from the approved decisions file.
 
 ## Rules
 
-1. Bridge sentences. Wrapper sentences that only introduce or refer back to the content and cue slots (such as 'When making your prediction, apply the following cultural knowledge:' and 'Use this cultural knowledge to inform your emotion prediction.') are tagged wrapper/bridge. They are included when at least one slot is present (s2x, s2l, s2xl) and omitted in s2a and s2b. The opening bridge sits before the content slot, the closing bridge after the cues slot, as in the original profile. Default proposal; the PI can override it at CP1.
+1. Bridge sentences. The opening bridge ('When making your prediction, apply the following cultural knowledge:') and the closing bridge ('Use this cultural knowledge to inform your emotion prediction.') are tagged wrapper/bridge. They only introduce or refer back to the slots and are present where at least one slot is filled (s2x, s2l, s2xl, s2m) and absent where both slots are empty (s2a, s2b). The opening bridge sits before the content slot, the closing bridge after the cues slot (protocol 1.2 Section 3.1).
 
-2. Opening sentence. Where role framing and country identification share one sentence ('You are an emotion classification system with expertise in the emotional expression patterns of German culture.'), s2a keeps the role part ('You are an emotion classification system.') and omits the country part; every other condition keeps the full sentence. Proposed, not decided: the PI confirms at CP1.
+2. Opening sentence. Where role framing and country identification share one sentence ('You are an emotion classification system with expertise in the emotional expression patterns of German culture.'), s2a keeps the role part ('You are an emotion classification system.') and omits the country part and the country-identification sentence; every other condition keeps the full opening. The s2a opening is the same in all six contexts.
 
-3. Cue classes. numeric: a proportion or count of labels or sentiment. directive: an instruction that steers label choice, with or without a number. benchmark_reference: a reference to the dataset, benchmark, annotators or respondents that conveys expected answers. A condition is 'without cues' only when all three classes are absent. A sentence that carries cultural exposition and a cue is mixed and gets a split or removal proposal with a reason. When in doubt between content and a cue class, the proposal is mixed and the PI decides.
+3. Cue classes. numeric: explicit label or sentiment proportions. directive: instructions steering label choice, such as favouring neutral in borderline cases. benchmark_reference: references to the dataset, annotators or respondents that convey expected answers, with or without a number. A condition is 'without cues' only when all three classes are absent. A sentence that mixes content and cue is mixed and is resolved by the PI: the whole sentence is assigned to one side, or it is split with every changed word recorded, or it is removed.
 
-4. Wrapper closing. The six profiles contain no closing output-format rule (the format rule is in the opening task sentence and in the user message), so the wrapper closing slot is empty in every context.
+4. Wrapper closing. The six profiles contain no separate closing rule about the output format (the format rule is part of the task instruction and of the user message), so the template has no wrapper closing (protocol 1.2 Section 3.1).
 
-5. Where the line is drawn. Proposals draw the line as follows: a sentence is a cue when it gives a label or sentiment proportion, refers to the dataset, benchmark, annotators or model accuracy, or addresses the classification task, the prediction or the text being classified (including base-rate statements framed for classification). A sentence that describes how people in the culture express or appraise a kind of situation stays content even when it names the label that follows; such sentences are listed as boundary notes.
+5. Where the line is drawn. Protocol 1.2 Section 3.2. A sentence, or a part of a sentence, is a cue when it does at least one of three things: (a) it states or compares how often a label or a sentiment occurs overall, or for an unspecified or all-embracing class of situations; (b) it refers to the dataset, the benchmark, its figures, annotators, respondents or the accuracy of models; (c) it instructs a preference between labels, or directs attention to the frequency of a label or to a tendency toward one label over another. A sentence that links a specified kind of situation to an emotion with a cultural reason is content, even when it names the label that follows. Guidance on how expression in the culture should be read (indirectness, understatement, taking statements at face value, the meaning of absence or silence) is content when it follows from the described communication style and does none of (a) to (c), even when it mentions the classification task. Such sentences that a coder or the detector flagged are kept as content and listed in BOUNDARY_SENTENCES.md.
 
 Note on wording: built prompts reproduce the original sentences verbatim, including their dashes. A split proposal shows the exact new text of each part; any character that differs from the original is listed in the proposal's reason.
 
@@ -23,13 +25,13 @@ Note on wording: built prompts reproduce the original sentences verbatim, includ
 | english (US) | 41 | 3 | 2 | 36 | 0 | 0 | 0 | 1 | 2 | s2a, s2b, s2x |
 | german (DE) | 43 | 3 | 2 | 35 | 1 | 3 | 0 | 3 | 3 | s2a, s2b, s2x, s2l, s2xl, s2m, s2h |
 | arabic (AE) | 41 | 3 | 2 | 35 | 1 | 1 | 0 | 2 | 1 | s2a, s2b, s2x, s2l, s2xl, s2m, s2h |
-| amharic (ET) | 43 | 3 | 2 | 35 | 1 | 2 | 1 | 4 | 5 | s2a, s2b, s2x, s2l, s2xl, s2m, s2h |
+| amharic (ET) | 43 | 3 | 2 | 36 | 1 | 1 | 1 | 4 | 5 | s2a, s2b, s2x, s2l, s2xl, s2m, s2h |
 | hindi (IN) | 41 | 3 | 2 | 35 | 1 | 1 | 0 | 2 | 2 | s2a, s2b, s2x, s2l, s2xl, s2m, s2h |
-| spanish (MX) | 42 | 3 | 2 | 36 | 1 | 1 | 0 | 2 | 3 | s2a, s2b, s2x, s2l, s2xl, s2m, s2h |
+| spanish (MX) | 42 | 3 | 2 | 36 | 1 | 0 | 0 | 1 | 3 | s2a, s2b, s2x, s2l, s2xl, s2m, s2h |
 
 ## english: prompts/usa_uncited.txt
 
-sha256 a6937c0cbbf835184f7bc5f6f0879f2a40c8ca24b0671fd7e058518300e86fde. Status proposed.
+sha256 a6937c0cbbf835184f7bc5f6f0879f2a40c8ca24b0671fd7e058518300e86fde. Status approved.
 
 | id | text | auto tag (conf.) | proposed tag | confidence | proposed split or resolution | reason |
 |---|---|---|---|---|---|---|
@@ -77,7 +79,7 @@ sha256 a6937c0cbbf835184f7bc5f6f0879f2a40c8ca24b0671fd7e058518300e86fde. Status 
 
 ## german: prompts/germany_uncited.txt
 
-sha256 388e7a790cb2f69e05151e6c86797081f76e95d7f6218239d2347d1321abb303. Status proposed.
+sha256 388e7a790cb2f69e05151e6c86797081f76e95d7f6218239d2347d1321abb303. Status approved.
 
 | id | text | auto tag (conf.) | proposed tag | confidence | proposed split or resolution | reason |
 |---|---|---|---|---|---|---|
@@ -127,7 +129,7 @@ sha256 388e7a790cb2f69e05151e6c86797081f76e95d7f6218239d2347d1321abb303. Status 
 
 ## arabic: prompts/uae_uncited.txt
 
-sha256 7bf0dde29ee258af9d322dc9a655b63358f969ac24700195efe203583de26343. Status proposed.
+sha256 7bf0dde29ee258af9d322dc9a655b63358f969ac24700195efe203583de26343. Status approved.
 
 | id | text | auto tag (conf.) | proposed tag | confidence | proposed split or resolution | reason |
 |---|---|---|---|---|---|---|
@@ -175,7 +177,7 @@ sha256 7bf0dde29ee258af9d322dc9a655b63358f969ac24700195efe203583de26343. Status 
 
 ## amharic: prompts/ethiopia_uncited.txt
 
-sha256 305ff3ce07ecda49b44f84a006315c524128cabe738f8481b5aa9a93f620f58f. Status proposed.
+sha256 305ff3ce07ecda49b44f84a006315c524128cabe738f8481b5aa9a93f620f58f. Status approved.
 
 | id | text | auto tag (conf.) | proposed tag | confidence | proposed split or resolution | reason |
 |---|---|---|---|---|---|---|
@@ -221,11 +223,11 @@ sha256 305ff3ce07ecda49b44f84a006315c524128cabe738f8481b5aa9a93f620f58f. Status 
 | ET-40 | Situations involving personal appearance, public behaviour, and lifestyle choices may elicit anger where other cultures might respond with neutrality, reflecting stronger communal norms about appropriate conduct. | content (0.50) | **content** | 0.60 |  | Appraisal of a kind of situation. Boundary note: Situation class (appearance, public behaviour, lifestyle) that may elicit anger where other cultures respond with neutrality. |
 | ET-41 | Use this cultural knowledge to inform your emotion prediction. | wrapper/bridge (0.95) | **wrapper/bridge** | 0.95 | bridge position: close | introduces or refers back to the cultural knowledge |
 | ET-42 | Pay particular attention to indirect and understated expression, the communicative weight of absence and silence, the role of metaphor and narrative in encoding emotion, the high-context nature of communication, the strong communal framing of emotional experience, and the tendency toward anger rather than neutrality in response to social norm violations. | mixed (0.75) | **mixed** | 0.85 | split: content: "Pay particular attention to indirect and understated expression, the communicative weight of absence and silence, the role of metaphor and narrative in encoding emotion, the high-context nature of communication, and the strong communal framing of emotional experience." / cues/directive: "Pay particular attention to the tendency toward anger rather than neutrality in response to social norm violations." | The attention list ends with a label-preference item (anger rather than neutrality). Split edits; the content part moves 'and' before the fifth item and drops the sixth, the cue part repeats 'Pay particular attention to'. |
-| ET-43 | Text from Ethiopian cultural contexts may require reading between the lines to detect emotional content that is present but not explicitly stated. | cues/directive (0.80) | **cues/directive** | 0.70 |  | Instruction about the input text that steers label choice away from neutral. Boundary note: Addresses the text to be classified and steers away from neutral; could be read as reading guidance only. |
+| ET-43 | Text from Ethiopian cultural contexts may require reading between the lines to detect emotional content that is present but not explicitly stated. | cues/directive (0.80) | **content** | 0.70 |  | Instruction about the input text that steers label choice away from neutral. Boundary note: Addresses the text to be classified and steers away from neutral; could be read as reading guidance only. PI decision at CP1: content (proposal was cues/directive). Reading guidance that follows from the described communication style; it states no label frequency, refers to no dataset and instructs no preference between labels (protocol 1.2 Section 3.2, decision 13). |
 
 ## hindi: prompts/india_uncited.txt
 
-sha256 a85b7feae1e4dd6bf69caa3081862b21038d9e86f5ba7f3afe0af59a61b33461. Status proposed.
+sha256 a85b7feae1e4dd6bf69caa3081862b21038d9e86f5ba7f3afe0af59a61b33461. Status approved.
 
 | id | text | auto tag (conf.) | proposed tag | confidence | proposed split or resolution | reason |
 |---|---|---|---|---|---|---|
@@ -273,7 +275,7 @@ sha256 a85b7feae1e4dd6bf69caa3081862b21038d9e86f5ba7f3afe0af59a61b33461. Status 
 
 ## spanish: prompts/mexico_uncited.txt
 
-sha256 c398b8228699144e27cd695b70c50474ed5081e2aaa08fea786e1081482cae49. Status proposed.
+sha256 c398b8228699144e27cd695b70c50474ed5081e2aaa08fea786e1081482cae49. Status approved.
 
 | id | text | auto tag (conf.) | proposed tag | confidence | proposed split or resolution | reason |
 |---|---|---|---|---|---|---|
@@ -290,7 +292,7 @@ sha256 c398b8228699144e27cd695b70c50474ed5081e2aaa08fea786e1081482cae49. Status 
 | MX-11 | **Expression norms.** | content (1.00) | **content** | 1.00 |  | section heading of the cultural exposition |
 | MX-12 | The simpatía script means that emotional expression is calibrated toward maintaining positive relational tone. | content (0.70) | **content** | 0.70 |  | no wrapper, bridge or cue pattern matched |
 | MX-13 | Warmth and positive affect are not merely expressed but are expected as a social baseline — the default register in Mexican interpersonal interaction is warm, friendly, and relationally engaged. | content (0.70) | **content** | 0.70 |  | no wrapper, bridge or cue pattern matched |
-| MX-14 | This has important implications for classification: the absence of positive expression is itself a significant emotional signal. | cues/directive (0.80) | **mixed** | 0.80 | split: cues/directive: "This has important implications for classification." / content: "The absence of positive expression is itself a significant emotional signal." (alternative: assign whole sentence to cues/directive; or remove the classification clause from every condition) | Classification framing joined by a colon to a statement about expression. Split edits; the colon becomes a full stop and 'the' becomes 'The'. The cue part refers back with 'This', which has no antecedent in s2l. |
+| MX-14 | This has important implications for classification: the absence of positive expression is itself a significant emotional signal. | cues/directive (0.80) | **content** | 0.80 |  | Classification framing joined by a colon to a statement about expression. Split edits; the colon becomes a full stop and 'the' becomes 'The'. The cue part refers back with 'This', which has no antecedent in s2l. PI decision at CP1: content (proposal was mixed). Whole sentence, verbatim, no split: it states an expression norm and names no label; a separate cue part would have no antecedent in s2l and no word of the profile is changed or removed. |
 | MX-15 | A Mexican speaker who is merely neutral, reserved, or withdrawn may be communicating displeasure, sadness, or distress that would require a more explicit negative signal in other cultural contexts. | content (0.50) | **content** | 0.60 |  | Expression norms. Boundary note: Says a neutral or reserved speaker may be communicating displeasure; no number or instruction. |
 | MX-16 | Emotion norms reflected in cultural media reinforce the centrality of positive relational affect, familial devotion, and interpersonal harmony. | content (0.70) | **content** | 0.70 |  | no wrapper, bridge or cue pattern matched |
 | MX-17 | Negative emotions, when expressed, tend to emerge through humour, irony, indirection, diminutives that soften the message, or private channels (confiding in a trusted family member) rather than direct public confrontation. | content (0.70) | **content** | 0.70 |  | no wrapper, bridge or cue pattern matched |

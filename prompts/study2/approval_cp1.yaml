@@ -1,0 +1,35 @@
+# The PI's Checkpoint 1 decisions on the partition (docs/CP1_REPLY.md Section 3, sha256 a74a92db...008191ff).
+# Applied by: python prompt_audit.py --approve prompts/study2/approval_cp1.yaml
+# Every row not listed under changes keeps its proposed tag ("approved as proposed").
+decided_by: PI
+date: "2026-11-28"
+source: docs/CP1_REPLY.md Section 3
+changes:
+  ET-43:
+    tag: content
+    reason: "Reading guidance that follows from the described communication style; it states no label frequency, refers to no dataset and instructs no preference between labels (protocol 1.2 Section 3.2, decision 13)."
+  MX-14:
+    tag: content
+    reason: "Whole sentence, verbatim, no split: it states an expression norm and names no label; a separate cue part would have no antecedent in s2l and no word of the profile is changed or removed."
+# Reason category per boundary sentence (prompt_audit.BOUNDARY_REASONS).
+boundary_reasons:
+  US-14: reading
+  US-37: situation
+  US-41: summary
+  DE-26: reading
+  DE-27: reading
+  DE-38: situation
+  DE-39: situation
+  AE-36: situation
+  ET-10: research
+  ET-11: reading
+  ET-23: reading
+  ET-25: reading
+  ET-40: situation
+  ET-43: reading
+  IN-10: research
+  IN-37: situation
+  MX-14: reading
+  MX-15: reading
+  MX-40: situation
+  MX-42: summary

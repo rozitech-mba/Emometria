@@ -281,33 +281,40 @@ def write_sentences(path: Path = STUDY2_DIR / "SENTENCES.json") -> Path:
 # ---------------------------------------------------------------------------
 
 RULES = {
-    "bridge": ("Wrapper sentences that only introduce or refer back to the content and cue slots "
-               "(such as 'When making your prediction, apply the following cultural knowledge:' and "
-               "'Use this cultural knowledge to inform your emotion prediction.') are tagged wrapper/bridge. "
-               "They are included when at least one slot is present (s2x, s2l, s2xl) and omitted in s2a "
-               "and s2b. The opening bridge sits before the content slot, the closing bridge after the "
-               "cues slot, as in the original profile. Default proposal; the PI can override it at CP1."),
+    # Rule texts follow protocol version 1.2 Sections 3.1 and 3.2 (CP1); the version 1.1 wording of the
+    # proposal is superseded (DECISIONS_LOG.md).
+    "bridge": ("The opening bridge ('When making your prediction, apply the following cultural knowledge:') "
+               "and the closing bridge ('Use this cultural knowledge to inform your emotion prediction.') are "
+               "tagged wrapper/bridge. They only introduce or refer back to the slots and are present where at "
+               "least one slot is filled (s2x, s2l, s2xl, s2m) and absent where both slots are empty (s2a, s2b). "
+               "The opening bridge sits before the content slot, the closing bridge after the cues slot "
+               "(protocol 1.2 Section 3.1)."),
     "opening_split": ("Where role framing and country identification share one sentence ('You are an "
                       "emotion classification system with expertise in the emotional expression patterns "
                       "of German culture.'), s2a keeps the role part ('You are an emotion classification "
-                      "system.') and omits the country part; every other condition keeps the full sentence. "
-                      "Proposed, not decided: the PI confirms at CP1."),
-    "cue_classes": ("numeric: a proportion or count of labels or sentiment. directive: an instruction "
-                    "that steers label choice, with or without a number. benchmark_reference: a reference "
-                    "to the dataset, benchmark, annotators or respondents that conveys expected answers. "
-                    "A condition is 'without cues' only when all three classes are absent. A sentence that "
-                    "carries cultural exposition and a cue is mixed and gets a split or removal proposal "
-                    "with a reason. When in doubt between content and a cue class, the proposal is mixed "
-                    "and the PI decides."),
-    "wrapper_closing": ("The six profiles contain no closing output-format rule (the format rule is in the "
-                        "opening task sentence and in the user message), so the wrapper closing slot is "
-                        "empty in every context."),
-    "line_drawn": ("Proposals draw the line as follows: a sentence is a cue when it gives a label or "
-                   "sentiment proportion, refers to the dataset, benchmark, annotators or model accuracy, "
-                   "or addresses the classification task, the prediction or the text being classified "
-                   "(including base-rate statements framed for classification). A sentence that describes "
-                   "how people in the culture express or appraise a kind of situation stays content even "
-                   "when it names the label that follows; such sentences are listed as boundary notes."),
+                      "system.') and omits the country part and the country-identification sentence; every "
+                      "other condition keeps the full opening. The s2a opening is the same in all six contexts."),
+    "cue_classes": ("numeric: explicit label or sentiment proportions. directive: instructions steering label "
+                    "choice, such as favouring neutral in borderline cases. benchmark_reference: references to "
+                    "the dataset, annotators or respondents that convey expected answers, with or without a "
+                    "number. A condition is 'without cues' only when all three classes are absent. A sentence "
+                    "that mixes content and cue is mixed and is resolved by the PI: the whole sentence is "
+                    "assigned to one side, or it is split with every changed word recorded, or it is removed."),
+    "wrapper_closing": ("The six profiles contain no separate closing rule about the output format (the format "
+                        "rule is part of the task instruction and of the user message), so the template has no "
+                        "wrapper closing (protocol 1.2 Section 3.1)."),
+    "line_drawn": ("Protocol 1.2 Section 3.2. A sentence, or a part of a sentence, is a cue when it does at least "
+                   "one of three things: (a) it states or compares how often a label or a sentiment occurs "
+                   "overall, or for an unspecified or all-embracing class of situations; (b) it refers to the "
+                   "dataset, the benchmark, its figures, annotators, respondents or the accuracy of models; (c) it "
+                   "instructs a preference between labels, or directs attention to the frequency of a label or "
+                   "to a tendency toward one label over another. A sentence that links a specified kind of "
+                   "situation to an emotion with a cultural reason is content, even when it names the label that "
+                   "follows. Guidance on how expression in the culture should be read (indirectness, "
+                   "understatement, taking statements at face value, the meaning of absence or silence) is "
+                   "content when it follows from the described communication style and does none of (a) to (c), "
+                   "even when it mentions the classification task. Such sentences that a coder or the detector "
+                   "flagged are kept as content and listed in BOUNDARY_SENTENCES.md."),
 }
 
 
@@ -389,11 +396,22 @@ def cue_package(rows: list) -> list:
 
 def candidates_report(decisions: dict) -> str:
     rules = decisions["rules"]
-    lines = ["# Study 2 sentence partition: candidates and proposals", "",
-             "Status: **proposed**. Every row is a proposal for the PI's decision at Checkpoint 1; "
-             "nothing is built from it until the PI approves decisions.yaml. Automatic tags come from "
+    approval = decisions.get("approval")
+    if approval:
+        status = (f"Status: **approved** by the {approval['decided_by']} on {approval['date']} "
+                  f"({approval['source']}). The tag column shows the approved tag; rows the PI changed from the "
+                  f"proposal carry the change in the reason column ({', '.join(approval['changes'])}).")
+    else:
+        status = "Status: **proposed**. Every row is a proposal for the PI's decision at Checkpoint 1."
+    lines = ["# Study 2 sentence partition: candidates and decisions", "",
+             status + " Automatic tags come from "
              f"{AUDIT_VERSION} (a candidate finder that does not prove the absence of leakage); the "
              "proposed tag is the agent's review of every row.", "",
+             "Build status: no Study 2 prompt is built into prompts/study2/ before approval. At the Phase 1 "
+             "integration a provisional build of the proposed partition (all six contexts, including s2m) was "
+             "made outside prompts/study2/, in study2_runs/_dryrun/provisional_prompts/, for offline token "
+             "counting only; it was never used for a call and is superseded by the build from the approved "
+             "decisions file.", "",
              "## Rules", "",
              f"1. Bridge sentences. {rules['bridge']}", "",
              f"2. Opening sentence. {rules['opening_split']}", "",
@@ -441,10 +459,97 @@ def candidates_report(decisions: dict) -> str:
                 if res.get("alternative"):
                     prop += f" (alternative: {res['alternative']})"
             reason = r["reason"] + (f" Boundary note: {r['boundary_note']}" if r.get("boundary_note") else "")
+            if r.get("pi_decision"):
+                reason += f" PI decision at CP1: {r['pi_decision']}"
             body.append(f"| {r['id']} | {md_cell(r['text'])} | {r['auto_tag']} ({r['auto_confidence']:.2f}) | "
                         f"**{r['tag']}** | {r['confidence']:.2f} | {md_cell(prop)} | {md_cell(reason)} |")
         body.append("")
     return "\n".join(lines + summary + [""] + body)
+
+
+BOUNDARY_REASONS = {
+    "situation": ("situation-linked appraisal: links a specified kind of situation to an emotion with a cultural "
+                  "reason; none of (a) to (c)"),
+    "reading": ("reading guidance that follows from the described communication style; none of (a) to (c), even "
+                "where it mentions the classification task"),
+    "research": ("refers to research on emotional expression, not to the dataset, the benchmark, its figures, "
+                 "annotators, respondents or model accuracy; not (b)"),
+    "summary": ("closing summary of cultural features; directs attention to no label frequency and to no "
+                "tendency toward one label over another; not (c)"),
+}
+
+
+def approve(decisions: dict, approval: dict) -> dict:
+    """Apply the PI's decisions: changed rows, status approved, decided_by, date, boundary reasons."""
+    import copy
+    out = copy.deepcopy(decisions)
+    changes = approval.get("changes") or {}
+    reasons = approval.get("boundary_reasons") or {}
+    seen = set()
+    for culture, ctx in out["contexts"].items():
+        for r in ctx["sentences"]:
+            ch = changes.get(r["id"])
+            if ch:
+                seen.add(r["id"])
+                r["pi_decision"] = f"{ch['tag']} (proposal was {r['tag']}). {ch['reason']}"
+                r["tag"] = ch["tag"]
+                r.pop("resolution", None)
+                r["source"] = "PI"
+            if r["id"] in reasons:
+                r["boundary_reason"] = BOUNDARY_REASONS[reasons[r["id"]]]
+        ctx["status"] = "approved"
+        ctx["decided_by"] = approval["decided_by"]
+        ctx["date"] = approval["date"]
+    missing = set(changes) - seen
+    if missing:
+        raise ValueError(f"approval names unknown units: {sorted(missing)}")
+    out["approval"] = {"decided_by": approval["decided_by"], "date": approval["date"],
+                       "source": approval["source"], "changes": sorted(changes)}
+    return out
+
+
+def boundary_rows(decisions: dict, agreement_notes: dict = None) -> list:
+    """Units approved as content that the detector flagged, that were proposed as mixed, that carry a
+    boundary note, or that a blind coder coded as cue (agreement_notes: id -> note)."""
+    agreement_notes = agreement_notes or {}
+    rows = []
+    for culture, ctx in decisions["contexts"].items():
+        for r in ctx["sentences"]:
+            if r["kind"] != "sentence" or r["tag"] != "content" and not (
+                    r["tag"] == "mixed" and (r.get("resolution") or {}).get("tag") == "content"):
+                continue
+            flags = []
+            if r["auto_tag"] != "content":
+                flags.append(f"detector: {r['auto_tag']}")
+            notes = [n.split(":")[0] for n in r.get("auto_notes", []) if n.startswith(("soft", "label"))]
+            if notes:
+                flags.append("detector note: " + ", ".join(notes))
+            if r.get("pi_decision") or (r.get("resolution") and r["tag"] == "mixed"):
+                flags.append("proposed as mixed" if r["tag"] == "mixed" else "proposal: cue; PI: content")
+            if r.get("boundary_note"):
+                flags.append("boundary note")
+            if r["id"] in agreement_notes:
+                flags.append(agreement_notes[r["id"]])
+            if flags:
+                rows.append({"id": r["id"], "context": culture, "text": r["text"], "flags": flags,
+                             "reason": r.get("boundary_reason")})
+    return rows
+
+
+def boundary_markdown(decisions: dict, agreement_notes: dict = None) -> str:
+    rows = boundary_rows(decisions, agreement_notes)
+    lines = ["# Boundary sentences", "",
+             "Units approved as content although the detector flagged them, they were proposed as mixed, they "
+             "carry a boundary note, or a blind coder coded them as cue (protocol 1.2 Section 3.2; CP1 reply "
+             "Sections 3 and 4). Each is content under the rule of Section 3.2 for the reason given, so that a "
+             "reader can judge the line.", "",
+             "| id | text | why flagged | why content under Section 3.2 |", "|---|---|---|---|"]
+    for r in rows:
+        if not r["reason"]:
+            raise ValueError(f"{r['id']} is a boundary sentence without a recorded reason")
+        lines.append(f"| {r['id']} | {md_cell(r['text'])} | {md_cell('; '.join(r['flags']))} | {r['reason']} |")
+    lines += ["", f"{len(rows)} units."]
+    return "\n".join(lines) + "\n"
 
 
 def write_decisions(decisions: dict, path: Path):
@@ -478,6 +583,9 @@ def main(argv=None) -> int:
     ap.add_argument("--all", action="store_true", help="audit the six uncited profiles")
     ap.add_argument("--propose", action="store_true", help="write decisions.yaml and CANDIDATES_REPORT.md")
     ap.add_argument("--review", default=str(STUDY2_DIR / "review.yaml"))
+    ap.add_argument("--boundary", action="store_true", help="write prompts/study2/BOUNDARY_SENTENCES.md")
+    ap.add_argument("--approve", default=None, metavar="APPROVAL_YAML",
+                    help="apply the PI's approval record to the proposal and write the approved decisions.yaml")
     ap.add_argument("--check-built", default=None, metavar="DIR")
     ap.add_argument("--file", default=None)
     ap.add_argument("--cc", default="XX")
@@ -496,6 +604,25 @@ def main(argv=None) -> int:
             return 1
         print(f"No cue candidate in the built s2a, s2b and s2x files of {args.check_built} "
               f"(threshold {CUE_CANDIDATE_THRESHOLD}; not a proof of absence).")
+        return 0
+    if args.boundary:
+        import yaml
+        decisions = yaml.safe_load((STUDY2_DIR / "decisions.yaml").read_text(encoding="utf-8"))
+        notes = {}
+        notes_path = REPO_ROOT / "docs" / "review" / "agreement_boundary_notes.json"
+        if notes_path.is_file():
+            notes = json.loads(notes_path.read_text(encoding="utf-8"))
+        (STUDY2_DIR / "BOUNDARY_SENTENCES.md").write_text(boundary_markdown(decisions, notes), encoding="utf-8")
+        print("Wrote prompts/study2/BOUNDARY_SENTENCES.md")
+        return 0
+    if args.approve:
+        import yaml
+        audits = run_all()
+        decisions = approve(propose(audits, load_review(Path(args.review))),
+                            yaml.safe_load(Path(args.approve).read_text(encoding="utf-8")))
+        write_decisions(decisions, STUDY2_DIR / "decisions.yaml")
+        (STUDY2_DIR / "CANDIDATES_REPORT.md").write_text(candidates_report(decisions), encoding="utf-8")
+        print("Wrote prompts/study2/decisions.yaml (status: approved) and CANDIDATES_REPORT.md.")
         return 0
     if args.sentences or args.propose:
         print(f"Wrote {write_sentences()} (unit list only, no tags).")
