@@ -561,12 +561,14 @@ def test_every_tab_builds_from_a_fixture_source(window, qapp, tmp_path):
 # ---------------------------------------------------------------------------
 def test_study2_screen_missing_file_states(window, qapp, tmp_path):
     page = window.pages["study2"]
-    page.root = tmp_path
+    empty = tmp_path / "empty_app"
+    empty.mkdir()
+    page.root = empty
     page.refresh()
     assert find(page, "study2_tile_1_value").text() == "docs/STUDY2_FREEZE.md is missing"
     assert find(page, "study2_tile_2_value").text() == "docs/STUDY2_PREREGISTRATION.md is missing"
     assert find(page, "study2_tile_3_value").text() == "Not started"
-    assert not list(tmp_path.iterdir())          # nothing was created
+    assert not list(empty.iterdir())             # nothing was created
     page.root = None
     page.refresh()
     assert find(page, "study2_tile_1_value").text().startswith("v1.1.0")
@@ -574,6 +576,5 @@ def test_study2_screen_missing_file_states(window, qapp, tmp_path):
     assert "84,800 calls, not started" == find(page, "study2_tile_3_value").text()
     assert window.state.study2_state["state"] == "frozen"
     # Read only: no control on this screen starts or changes a run.
-    texts = [b.text().lower() for b in page.findChildren(type(page.findChild(QWidget, "study2_tile_1")))]
     from PySide6.QtWidgets import QPushButton
     assert not [b for b in page.findChildren(QPushButton) if any(w in b.text().lower() for w in ("run", "start"))]
