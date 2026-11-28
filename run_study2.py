@@ -782,7 +782,8 @@ def run(args, *, client=None, sleep=time.sleep, env=None, out=print) -> int:
                                dry_run=True, token_estimate=est)
         try:
             resp = providers.call(args.provider, client, body, sleep=sleep,
-                                  max_attempts=s2cfg.MAX_ATTEMPTS)
+                                  max_attempts=s2cfg.MAX_ATTEMPTS,
+                                  headers=providers.request_headers(args.provider, decoding))
         except providers.TransportFailure as f:
             for ev in f.retry_events:
                 state.event("retry", context=culture, condition=code, index=index, **ev)

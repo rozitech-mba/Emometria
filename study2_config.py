@@ -66,7 +66,8 @@ CHARS_PER_TOKEN_ESTIMATE = 4
 # Per-model table, keyed by the provider model id. Filled at Checkpoint 1.
 # Schema of one entry:
 #   "provider": "anthropic" | "openrouter",
-#   "decoding": {"temperature": 0, "max_tokens": <int>, "extra": {<provider fields>}},
+#   "decoding": {"temperature": 0, "max_tokens": <int>, "extra": {<provider body fields>},
+#                "anthropic_version": "2023-06-01"},   # optional, Anthropic only; temperature None omits it
 #   "prices_usd_per_m": {"input": f, "output": f, "cache_write": f, "cache_read": f},
 #   "estimated_cost_per_call_usd": f or None,   # from the CP1 cost table, for the pilot stop rule
 #   "role": "primary" | "continuity",

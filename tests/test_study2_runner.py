@@ -650,6 +650,28 @@ def test_token_count_uses_exact_request(synthetic_prompts):
     assert seen[0]["messages"][0]["content"].startswith(run_experiment.CLASSIFICATION_INSTRUCTION)
 
 
+def test_anthropic_sampling_and_version_travel_without_sdk_keywords():
+    """anthropic 2.x has no temperature keyword: it must go through extra_body, the version via headers."""
+    seen = {}
+    block = SimpleNamespace(type="text", text="joy")
+    usage = SimpleNamespace(input_tokens=1, output_tokens=1, cache_creation_input_tokens=0, cache_read_input_tokens=0)
+    resp = SimpleNamespace(content=[block], usage=usage, model="m", id="i", stop_reason="end_turn")
+    client = SimpleNamespace(messages=SimpleNamespace(create=lambda **kw: seen.update(kw) or resp))
+    decoding = {"temperature": 0, "max_tokens": 16, "anthropic_version": "2023-06-01"}
+    body = providers.build_request_body("anthropic", "m", "SYS", "U", decoding)
+    assert body["temperature"] == 0 and "anthropic_version" not in body
+    providers.call("anthropic", client, body, headers=providers.request_headers("anthropic", decoding))
+    assert "temperature" not in seen and seen["extra_body"] == {"temperature": 0}
+    assert seen["extra_headers"] == {"anthropic-version": "2023-06-01"}
+    import inspect
+    import anthropic
+    params = inspect.signature(anthropic.Anthropic(api_key="x").messages.create).parameters
+    assert all(k in params for k in seen)  # every keyword we pass exists in the installed SDK
+    nodefault = providers.build_request_body("anthropic", "m", "SYS", "U", {"temperature": None, "max_tokens": 16})
+    assert "temperature" not in nodefault
+    assert providers.request_headers("openrouter", decoding) == {}
+
+
 def test_record_cost():
     prices = {"input": 5.0, "output": 25.0, "cache_write": 6.25, "cache_read": 0.5}
     a = rs.record_cost({"input_tokens": 100, "output_tokens": 2, "cache_creation_input_tokens": 1000,

@@ -74,30 +74,49 @@ def build_request_body(provider: str, model: str, system: Optional[str], user_me
     """The exact JSON body sent to the provider (no credentials; those travel in headers)."""
     extra = dict(decoding.get("extra") or {})
     messages = [{"role": "user", "content": user_message}]
+    sampling = {} if decoding.get("temperature") is None else {"temperature": decoding["temperature"]}
     if provider == "openrouter":
         oai_messages = []
         if system:
             oai_messages.append({"role": "system", "content": system})
         oai_messages.extend(messages)
-        body = {
-            "model": model,
-            "messages": oai_messages,
-            "max_tokens": decoding["max_tokens"],
-            "temperature": decoding["temperature"],
-        }
+        body = {"model": model, "messages": oai_messages, "max_tokens": decoding["max_tokens"], **sampling}
         body.update(extra)
         return body
-    body = {
-        "model": model,
-        "max_tokens": decoding["max_tokens"],
-        "temperature": decoding["temperature"],
-        "messages": messages,
-    }
+    body = {"model": model, "max_tokens": decoding["max_tokens"], **sampling, "messages": messages}
     if system:
         # Same cache mechanism as Study 1 for every condition with a system prompt.
         body["system"] = [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}]
     body.update(extra)
     return body
+
+
+SAMPLING_FIELDS = ("temperature", "top_p", "top_k")
+
+
+def request_headers(provider: str, decoding: dict) -> dict:
+    """Per-model API-version override (Anthropic only), e.g. {"anthropic-version": "2023-06-01"}.
+
+    The installed SDK (anthropic 2.x) sends anthropic-version 2026-10-21, under which any
+    temperature field is rejected; a model frozen with temperature 0 needs the older version.
+    """
+    version = decoding.get("anthropic_version")
+    return {"anthropic-version": version} if provider == "anthropic" and version else {}
+
+
+def anthropic_sdk_kwargs(body: dict, headers: dict = None) -> dict:
+    """Map the JSON body to SDK keyword arguments without changing what is sent.
+
+    anthropic 1.x and later take no temperature, top_p or top_k keyword; they travel in
+    extra_body, which the SDK merges into the same JSON body.
+    """
+    kwargs = {k: v for k, v in body.items() if k not in SAMPLING_FIELDS}
+    extra = {k: body[k] for k in SAMPLING_FIELDS if k in body}
+    if extra:
+        kwargs["extra_body"] = extra
+    if headers:
+        kwargs["extra_headers"] = dict(headers)
+    return kwargs
 
 
 def _wait_rate_limit(attempt: int) -> int:
@@ -109,21 +128,21 @@ def _wait_error(attempt: int) -> int:
 
 
 def call(provider: str, client, body: dict, sleep=time.sleep, clock=time.monotonic,
-         max_attempts: int = 3) -> ProviderResponse:
+         max_attempts: int = 3, headers: dict = None) -> ProviderResponse:
     """Send one request with the Study 1 retry policy; raise TransportFailure at the end."""
     if provider == "openrouter":
         return _call_openrouter(client, body, sleep, clock, max_attempts)
-    return _call_anthropic(client, body, sleep, clock, max_attempts)
+    return _call_anthropic(client, body, sleep, clock, max_attempts, headers)
 
 
-def _call_anthropic(client, body, sleep, clock, max_attempts):
+def _call_anthropic(client, body, sleep, clock, max_attempts, headers=None):
     import anthropic
     events = []
     last_class, last_msg = "unknown", ""
     for attempt in range(max_attempts):
         t0 = clock()
         try:
-            resp = client.messages.create(**body)
+            resp = client.messages.create(**anthropic_sdk_kwargs(body, headers))
         except anthropic.RateLimitError as e:
             last_class, last_msg = "rate_limit_429", str(e)[:300]
             wait = _wait_rate_limit(attempt)
