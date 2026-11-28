@@ -2,6 +2,16 @@
 
 All notable changes to Emometria are documented in this file.
 
+## 1.1.0-rc1 (Study 2 freeze, 28 November 2026)
+
+Frozen for Study 2 against protocol version 1.2 (docs/STUDY2_FREEZE.md).
+
+- Partition approved by the PI (prompts/study2/decisions.yaml); 38 prompts built; post-build audit; boundary sentences and cue dose recorded; agreement of two blind codings reported (docs/review/PARTITION_AGREEMENT.md, tools/partition_agreement.py).
+- Model set with roles: confirmatory (claude-sonnet-4-6, google/gemini-4-neon with google/gemini-4-hydrogen as reserve), continuity (anthropic/claude-opus-4.6), generalisation (claude-sonnet-5-5, openai/gpt-6.2-sol); two decoding regimes (temperature 0; provider default).
+- Analysis: the 17 findings of the CP1 review fixed (expected item set and missing gate, six-class divisors, neutral share, identity checks, empty contrasts, stability intervals, interaction breakdown, truthful resampling counts, archive-side refusals); roles and the primary-family scope of protocol 1.2; scenario table; exact Study 1 reproduction check.
+- Runner: per-model budget ceilings (pilot ceiling shared), resume pass recorded per cell, role in the manifest, OpenRouter usage accounting, freeze check by tag ancestry and unchanged code.
+- Pinned dependencies (requirements.txt) and the full environment (requirements.lock).
+
 ## 1.1.0-dev (Study 2 build, not released)
 
 Study 2 component separation (docs/STUDY2_PROTOCOL.md, version 1.1). Nothing in Study 1, its data or its reported numbers changes.

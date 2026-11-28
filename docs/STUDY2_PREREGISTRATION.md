@@ -1,6 +1,6 @@
-# Study 2 pre-registration (draft for OSF)
+# Study 2 pre-registration (text for OSF)
 
-Status: DRAFT, written in Phase 1 from docs/STUDY2_PROTOCOL.md version 1.1 (sha256 `83d9b674ce745c453986450cfb1dd0dce1c76183989f591d743323c8f8360957`). Placeholders in double braces are filled at the freeze (CP1) and after registration (CP2). Registered in the name of the principal investigator, Rozi Qzamil.
+Written from docs/STUDY2_PROTOCOL.md version 1.2 (sha256 `96b95800f4a455c69d219f308626365ea881c262bc601071ded35c21b654e9df`) and docs/STUDY2_FREEZE.md. Registered in the name of the principal investigator, Rozi Qzamil. Placeholders in double braces are filled after the freeze tag (commit hash) and after registration (URL, DOI, timestamp).
 
 ## 1. Title
 
@@ -10,16 +10,24 @@ Component separation of cultural exposition and label cues in cultural prompts f
 
 Study 1 (Emometria 1.0.0; 6 contexts x 4 conditions x 3 models x 400 CuLEmo rows) found that adding a culturally enriched system prompt (C3) to a country label (C2) changed accuracy, but the C2 to C3 step changed cultural content, numerical label information, directives, length and message role at once. Study 2 separates these components under one fixed wrapper and one fixed message role.
 
-Research question, stated positively: when cultural exposition and label cues are added separately and together, under one fixed wrapper and one fixed message role, what changes in the predictions and in the metrics, and does the pattern depend on the model?
+Research question: when cultural exposition and label cues are added separately and together, under one fixed wrapper and one fixed message role, what changes in the predictions and in the metrics, and does the pattern depend on the model?
 
 Study 2 is a separate, fresh experiment. Every confirmatory contrast is computed among conditions run together within Study 2. The Study 1 archive is used only for a descriptive drift comparison.
 
 ## 3. Disclosures
 
 - The Study 1 results are known to the investigator (manuscript version 2.9, 23 October 2026), including the per-context results for Germany and Mexico.
-- An operational pilot was run before this registration on 20 synthetic scenarios (not CuLEmo rows), context Germany, all conditions, both models, to test request construction, parsing, provenance, retries and cost. Pilot records are ineligible for analysis and were not used to choose wording. Pilot report: docs/CHECKPOINT_2_REPORT.md at commit {{PILOT_COMMIT}}.
-- The sentence partition was proposed by an automatic detector and the development agent, coded independently and blind by {{N_CODERS}} further coders, and decided by the investigator. Agreement with the approved partition (percent agreement and Cohen's kappa at the level wrapper, content, cue), quoted from docs/review/{{AGREEMENT_REPORT}}: {{AGREEMENT_FIGURES_VERBATIM}}.
-- `audit_recovered.py`, the script that produced the manuscript's Study 1 numbers, was not available when Study 2 was built. Inference uses {{RESAMPLING_IMPLEMENTATION}} (sha256 {{RESAMPLING_SHA256}}), whose reproduction of the published Study 1 numbers is reported in analysis_study2/STUDY1_REPRODUCTION.md; accepted by the investigator at CP1 with the tolerance {{REPRODUCTION_TOLERANCE}}.
+- An operational pilot was run before this registration on 20 synthetic scenarios (not CuLEmo rows), context Germany, all conditions, six models, to test request construction, parsing, provenance, retries, reasoning-token behaviour and cost. Pilot records are ineligible for analysis and were not used to choose wording. Pilot report: docs/CHECKPOINT_2_REPORT.md.
+- The sentence partition was proposed by an automatic detector and the development agent and decided by the investigator at Checkpoint 1 (two units changed from the proposal). Two blind codings were made before the decision: one by a model-assisted advisor on its own segmentation of 221 units, before any proposal existed; one by Codex from the unit list, under the definitions of protocol version 1.1. The line of protocol Section 3.2 was fixed afterwards, at Checkpoint 1. Agreement at the level wrapper, content, cue on the 221 sentence units, quoted from docs/review/PARTITION_AGREEMENT.md:
+
+| pair | units compared | percent agreement | Cohen's kappa |
+|---|---|---|---|
+| advisor vs approved | 221 | 100.0 | 1.000 |
+| Codex vs approved | 221 | 100.0 | 1.000 |
+| advisor vs Codex | 221 | 100.0 | 1.000 |
+| automatic proposal vs approved | 221 | 99.1 | 0.973 |
+
+- The script that produced the manuscript's Study 1 intervals (`audit_recovered.py`) was not preserved. Inference uses `tools/study1_reference.py` (sha256 `804abb4bc38b762b589e551ee6b87590f70f0c4b4e109a5393b3abe856fd1308`), which follows the method as the manuscript describes it. On the Study 1 archive it reproduces every published point estimate and count exactly, the published interval bounds to within 0.11 percentage points, and the pooled permutation p-value as 0.0050 against the published 0.0040 (analysis_study2/STUDY1_REPRODUCTION.md). No seed was searched. Study 2 uses this implementation only.
 
 ## 4. Hypotheses (competing scenarios)
 
@@ -38,69 +46,74 @@ A non-significant contrast is never reported as evidence of no effect.
 
 ## 5. Design plan
 
-Study type: experiment with large language models; within-item design (every item is presented under every condition).
+Study type: experiment with large language models; within-item design (every item is presented under every condition of its context).
 
-Blinding: not applicable to model responses; the analysis code and its tests are frozen at tag {{CODE_TAG}} before the first research call.
-
-Conditions (protocol Section 3.3): each context has one fixed template, slot order wrapper opening, bridge (open), content, cues, bridge (close), wrapper closing, all in the system message. The user message is identical in every condition and identical to Study 1 condition 3.
+Conditions (protocol Section 3.3). Each context has one template, slot order: wrapper opening, opening bridge, content, cues, closing bridge, all in the system message; the bridges are present only where a slot is filled. The user message is identical in every condition and identical to Study 1 condition 3.
 
 | id | code | content |
 |---|---|---|
 | S2-A | s2a | wrapper without country identification (anchor) |
 | S2-B | s2b | wrapper with country identification (matched base) |
-| S2-X | s2x | wrapper, bridge, cultural content without cues |
-| S2-L | s2l | wrapper, bridge, label cues without content |
-| S2-XL | s2xl | wrapper, bridge, content and cues |
-| S2-M | s2m | wrapper and bridge of the target context, content of another context under the fixed rotation (Germany receives the UAE content, the UAE the Ethiopian, Ethiopia the Indian, India the Mexican, Mexico the German); five cue contexts only |
+| S2-X | s2x | wrapper, bridges, cultural content without cues |
+| S2-L | s2l | wrapper, bridges, label cues without content |
+| S2-XL | s2xl | wrapper, bridges, content and cues |
+| S2-M | s2m | the target context's wrapper and bridges with another context's approved content, verbatim, under the fixed rotation (Germany receives the UAE content, the UAE the Ethiopian, Ethiopia the Indian, India the Mexican, Mexico the German); five cue contexts only |
 | S2-H | s2h | the Study 1 condition 3 system prompt, unmodified |
 
-Prompt files and hashes: prompts/study2/PROMPT_MANIFEST.json (sha256 {{PROMPT_MANIFEST_SHA256}}), decisions file prompts/study2/decisions.yaml (sha256 {{DECISIONS_SHA256}}). Per-file hashes: {{PROMPT_HASH_TABLE}}.
+Prompt files: built from prompts/study2/decisions.yaml (sha256 `81ea91e0d5501e3ddb0d93dce437a0f82305fce4788716b95f8b67084d1762f8`); manifest prompts/study2/PROMPT_MANIFEST.json (sha256 `cfdedbe534fd5de0706b80ec3648fb1ad08253002a3dc03ef56ad02caeeafe7e`); the sha256 of each of the 38 files is listed in docs/STUDY2_FREEZE.md. Cue dose per context: prompts/study2/CUE_DOSE.md. Boundary sentences: prompts/study2/BOUNDARY_SENTENCES.md.
 
-Contexts: Germany, UAE, Ethiopia, India, Mexico (all seven conditions); the USA runs S2-A, S2-B and S2-X only if its approved partition contains no cue sentence ({{USA_SCOPE}}).
+Contexts: Germany, UAE, Ethiopia, India, Mexico (all seven conditions); the USA runs S2-A, S2-B and S2-X only, because its approved partition contains no cue sentence.
 
-Models: {{MODEL_1_ID}} via {{MODEL_1_PATH}} and {{MODEL_2_ID}} via {{MODEL_2_PATH}}, from two provider families, frozen on {{FREEZE_DATE}}. Continuity run: {{CONTINUITY_DECISION}} ({{CONTINUITY_MODEL_ID}}).
+Models, roles and decoding (protocol Sections 3.5 and 3.6; frozen 28 November 2026):
 
-Decoding: temperature 0 and one output limit per model, identical across conditions, never changed during a run: {{DECODING_TABLE}}.
+| role | model | path | sampling | output limit | reasoning | API version |
+|---|---|---|---|---|---|---|
+| confirmatory | claude-sonnet-4-6 | Anthropic API | temperature 0 | 16 | thinking parameter omitted | 2023-06-01 |
+| confirmatory | {{GEMINI_CONFIRMATORY}} | OpenRouter | temperature 0 | {{GEMINI_LIMIT}} | {{GEMINI_REASONING}} | |
+| continuity | anthropic/claude-opus-4.6 | OpenRouter | temperature 0 | 16 | not sent | |
+| generalisation | {{GENERALISATION_MODELS_AFTER_PILOT}} | | provider default, no sampling parameter sent | 16 | switched off by the documented setting | |
 
-Replicates: replicate 1 of every condition is the primary data. Replicate 2 of S2-B, S2-X, S2-L and S2-XL in the five cue contexts feeds the stability analysis only. Replicates are never pooled as additional items.
+Two decoding regimes, and why. Temperature 0 is the registered decoding of the primary family: it keeps decoding deterministic and links Study 2 to Study 1 like for like. On 28 November 2026 the newest models of two provider families no longer accept a temperature setting (Anthropic models from Claude 4.7 on; every current OpenAI text model on the provider path used here). They run as generalisation models at the provider default, with no sampling parameter sent, and are reported as secondary; they never enter the primary family, so two decoding regimes are never mixed in one inferential family. The continuity model is the Study 1 model of the manuscript's Claude copy, with the Study 1 decoding.
 
-Execution: calls are interleaved by item; for each item, all conditions are issued in an order shuffled with a seed derived from sha256 of `study_id|model_id|context|replicate`, recorded in the run manifest.
+Replicates: replicate 1 of every condition is the primary data. Replicate 2 of S2-B, S2-X, S2-L and S2-XL in the five cue contexts feeds the stability analysis only (confirmatory and generalisation models). Replicates are never pooled as additional items. The continuity model runs replicate 1 only.
+
+Execution: calls are interleaved by item; for each item, all conditions are issued in an order shuffled with a seed derived from sha256 of `study_id|model_id|context|replicate`, recorded in the run manifest. Stage 1: the confirmatory pair; stage 2, after stage 1: the continuity and generalisation models.
 
 ## 6. Sampling plan
 
-Existing data: the CuLEmo benchmark items (Belay et al., 2025) as archived for Study 1, 400 English rows per context, identity fixed by study1_manifest.json (sha256 {{STUDY1_MANIFEST_SHA256}}). Model responses do not exist before the research run.
+Existing data: the CuLEmo benchmark items (Belay et al., 2025) as archived for Study 1, 400 English rows per context, identity fixed by study1_manifest.json. Model responses do not exist before the research run.
 
-Volume per model: replicate 1 = 5 x 7 x 400 + 3 x 400 = 15,200 calls; replicate 2 = 5 x 4 x 400 = 8,000 calls; continuity run 15,200 calls if included.
+Volume: 15,200 calls in replicate 1 and 8,000 in replicate 2 per confirmatory or generalisation model; 15,200 calls for the continuity model.
 
-Sample size rationale: fixed by the benchmark (400 rows per context). The sensitivity analysis (analysis_study2/SENSITIVITY.md) reports the smallest paired differences detectable with 80 percent power at alpha 0.05 / 4 under stated discordance scenarios: {{SENSITIVITY_SUMMARY}}.
+Sample size rationale: fixed by the benchmark (400 rows per context). The sensitivity analysis (analysis_study2/SENSITIVITY.md) shows that per cell the design detects paired accuracy differences of about 5.3 to 9.1 percentage points with 80 percent power at alpha 0.05 / 4, for discordance between 0.10 and 0.30.
 
-Stopping rule: every cell is run to completion once. No cell is re-run to rescue a result. Runs pause (and resume through the manifest-verified path only) on 5 consecutive transport failures, more than 10 percent invalid responses in the first 50 items of a cell, running cost at 90 percent of the ceiling ({{BUDGET_CEILING}} USD), or a provider model string that differs from the requested identifier. A cell that cannot be completed is reported as incomplete.
+Stopping rule: every cell is run to completion once; no cell is re-run to rescue a result. Runs pause, and resume only through the manifest-verified path, on 5 consecutive transport failures, more than 10 percent invalid responses in the first 50 items of a cell, running cost at 90 percent of the model's ceiling, or a provider model string that differs from the requested identifier. Budget: 400 USD in total; per-model ceilings {{PER_MODEL_CEILINGS}}. A cell that cannot be completed is reported as incomplete.
 
 ## 7. Variables
 
-Manipulated: the condition (seven levels), within each context and model.
+Manipulated: the condition, within each context and model.
 
-Measured: the predicted label (the Study 1 normalisation of the raw response: lower case, strip, strip punctuation from both ends, first word), validity (one of anger, fear, sadness, joy, guilt, neutral), correctness against the gold label. Provenance per call: redacted request, raw response text, provider identifiers, usage, timestamps, retries, decoding, prompt and code hashes.
+Measured: the predicted label (the Study 1 normalisation of the raw response: lower case, strip, strip punctuation from both ends, first word), validity (one of anger, fear, sadness, joy, guilt, neutral), correctness against the gold label; reasoning tokens billed per call. Provenance per call: redacted request, raw response text, provider identifiers, usage, timestamps, retries, decoding, prompt and code hashes.
 
-Indices: accuracy; balanced accuracy and macro-F1 over the six fixed labels; share of predictions equal to the context's majority gold label; precision and recall per label; confusion tables; transitions between conditions (gains, losses, label changes).
+Indices: accuracy; balanced accuracy and macro-F1 over the six fixed labels, dividing by six in every sample and bootstrap draw (a label without gold support contributes 0); the share of neutral predictions (neutral is the majority gold label in every context); precision and recall per label; confusion tables; transitions between conditions.
 
 ## 8. Analysis plan
 
 Unit: the scenario cluster (exact question string after trimming outer whitespace); all conditions, models and replicates of a cluster stay together.
 
-Primary confirmatory family, per context and per model, replicate 1, accuracy, two-sided, Bonferroni over four contrasts: S2-X minus S2-B; S2-L minus S2-B; S2-XL minus S2-X; S2-X minus S2-M. Inference: percentile cluster bootstrap (10,000 resamples, seed 42) for intervals, reported at 95 percent and at the family-adjusted level, and cluster-swap permutation (19,999 assignments, plus-one correction) for p-values.
+Primary confirmatory family, per cue context (Germany, UAE, Ethiopia, India, Mexico) and per confirmatory model, replicate 1, accuracy, two-sided, Bonferroni over four contrasts: S2-X minus S2-B; S2-L minus S2-B; S2-XL minus S2-X; S2-X minus S2-M. Inference: percentile cluster bootstrap (10,000 resamples, seed 42) for intervals, reported at 95 percent and at the family-adjusted level, and cluster-swap permutation (19,999 assignments, plus-one correction) for p-values, implemented in tools/study1_reference.py.
 
-Secondary estimands (cluster-bootstrap intervals, no p-values): the interaction (S2-XL minus S2-L) minus (S2-X minus S2-B) with all four conditions kept together per cluster; anchors S2-X minus S2-A and S2-B minus S2-A; S2-M minus S2-B; balanced accuracy, macro-F1, majority-label share and transitions for every contrast; stability between replicates (item agreement, accuracy spread); wrapper rebuild S2-H minus S2-XL; drift of S2-H against the archived Study 1 condition 3 for the same model string (descriptive). Results pooled across contexts are exploratory.
+Secondary estimands (cluster-bootstrap intervals, no p-values): the interaction (S2-XL minus S2-L) minus (S2-X minus S2-B) with all four conditions kept together per cluster; anchors S2-X minus S2-A and S2-B minus S2-A; S2-M minus S2-B; balanced accuracy, macro-F1, neutral share and transitions for every contrast; stability between replicates (item agreement, accuracy spread); wrapper rebuild S2-H minus S2-XL; drift of S2-H against the archived Study 1 condition 3 (descriptive; for the continuity model the direct comparison with its own archived records); the USA content check (S2-X minus S2-B and the anchors); the four primary contrasts and every estimand above on the generalisation and continuity models, in their own tables (for generalisation models the replicate agreement is reported first); the cue dose next to every contrast that involves cues. Results pooled across contexts are exploratory.
 
 Inference criteria: an interval that excludes zero is reported as such; for the primary family the Bonferroni-adjusted p-value and the family-adjusted interval are reported next to the unadjusted ones.
 
 Data exclusion: none. Invalid outputs count as incorrect and as false negatives of the gold class; they are never dropped or re-run. Pilot, dry-run and synthetic records are refused by the analysis code.
 
-Missing data: transport failures are retried (three attempts, then one end-of-cell pass with the same settings). Primary estimates use items with a recorded response in every condition of the contrast; a sensitivity line counts missing as incorrect; the missing count is reported per cell. A cell with more than 4 missing items is completed for those items through the resume path before analysis, within the ceiling.
+Missing data: transport failures are retried (three attempts, then one end-of-cell pass with the same settings). The expected items of a cell are its 400 archived rows; missing is counted against them. Primary estimates use items with a recorded response in every condition of the contrast; a sensitivity line counts missing as incorrect. A cell with more than 4 missing items is completed for those items through the resume path before analysis, within the ceiling, and the analysis refuses it until that pass is recorded.
 
 ## 9. Deviations and versions
 
-Code identity: Emometria {{VERSION}} at tag {{CODE_TAG}}, commit {{COMMIT_HASH}}. Any code change after the freeze produces a new release candidate with its own hash; affected cells are re-run in full and the change is recorded in docs/DEVIATIONS.md with its timestamp and reason. Prompt wording does not change after the freeze. Results are reported whatever they show.
+Code identity: Emometria 1.1.0-rc1 at tag v1.1.0-rc1, commit {{COMMIT_HASH}}. Any code change after the freeze produces a new release candidate with its own hash; affected cells are re-run in full and the change is recorded in docs/DEVIATIONS.md with its timestamp and reason. Prompt wording does not change after the freeze. Results are reported whatever they show.
 
 ## 10. What Study 2 will not claim
 
