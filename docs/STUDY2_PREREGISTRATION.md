@@ -113,7 +113,7 @@ Missing data: transport failures are retried (three attempts, then one end-of-ce
 
 ## 9. Deviations and versions
 
-Code identity: Emometria 1.1.0-rc1 at tag v1.1.0-rc1, commit `b99cc7ec4b898e682be0933334ea8dee153e6c38`. Any code change after the freeze produces a new release candidate with its own hash; affected cells are re-run in full and the change is recorded in docs/DEVIATIONS.md with its timestamp and reason. Prompt wording does not change after the freeze. Results are reported whatever they show.
+Code identity: Emometria 1.1.0-rc2 at tag v1.1.0-rc2, commit `b0910233d668f2d2cce4fbd9062e1d6b558f3a3f` (1.1.0-rc1, commit `b99cc7ec4b898e682be0933334ea8dee153e6c38`, differed only in the pilot cost rule; docs/DEVIATIONS.md). Any code change after the freeze produces a new release candidate with its own hash; affected cells are re-run in full and the change is recorded in docs/DEVIATIONS.md with its timestamp and reason. Prompt wording does not change after the freeze. Results are reported whatever they show.
 
 ## 10. What Study 2 will not claim
 
