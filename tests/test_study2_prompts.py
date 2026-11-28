@@ -360,3 +360,45 @@ def test_pilot_set():
     culemo = {r["text_eng"].strip() for f in ("english", "german", "arabic", "amharic", "hindi", "spanish")
               for r in json.loads((REPO_ROOT / f"data/{f}_eng.json").read_text(encoding="utf-8"))}
     assert not culemo & {r["text_eng"] for r in rows}
+
+
+# ---------------------------------------------------------------------------
+# Partition agreement (tools/partition_agreement.py)
+# ---------------------------------------------------------------------------
+
+def _agreement():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("partition_agreement", REPO_ROOT / "tools/partition_agreement.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_agreement_kappa_hand_computed():
+    pa_mod = _agreement()
+    pairs = [("content", "content")] * 6 + [("cue", "cue")] * 2 + [("cue", "content"), ("wrapper", "wrapper")]
+    # po = 0.9; marginals: content 0.6/0.7, cue 0.3/0.2, wrapper 0.1/0.1; pe = 0.42 + 0.06 + 0.01 = 0.49
+    assert pa_mod.kappa(pairs) == pytest.approx((0.9 - 0.49) / (1 - 0.49))
+    assert pa_mod.level("mixed") == "cue" and pa_mod.level("wrapper/format") == "wrapper"
+    split = {"tag": "mixed", "resolution": {"action": "split", "parts": [{"tag": "content", "text": "a"},
+                                                                       {"tag": "cues/directive", "text": "b"}]}}
+    assert pa_mod.approved_level(split) == "cue"
+
+
+def test_agreement_maps_a_different_segmentation():
+    pa_mod = _agreement()
+    units = [{"id": "DE-01", "text": "First sentence."}, {"id": "DE-02", "text": "Second  sentence here."}]
+    advisor = [{"id": "DE-01", "context": "DE", "text": "First sentence. Second sentence here."}]
+    assert pa_mod.map_advisor(units, advisor) == {"DE-01": "DE-01", "DE-02": "DE-01"}
+    # A unit spanning two advisor units takes the one with the larger overlap.
+    advisor = [{"id": "A", "context": "DE", "text": "First"}, {"id": "B", "context": "DE", "text": "sentence. More"}]
+    assert pa_mod.map_advisor([{"id": "DE-01", "text": "First sentence."}], advisor) == {"DE-01": "B"}
+
+
+def test_agreement_report_is_current():
+    pa_mod = _agreement()
+    res = pa_mod.compute(pa_mod.load())
+    assert res["units"] == 221 and len(res["headings"]) == 30 and res["codex_format_equals_headings"]
+    assert (REPO_ROOT / "docs/review/PARTITION_AGREEMENT.md").read_text(encoding="utf-8") == pa_mod.markdown(res)
+    assert not [d for d in res["disagreements"] if d["coder"] == "codex" and d["coder_level"] == "cue"
+                and d["approved"] == "content"]
