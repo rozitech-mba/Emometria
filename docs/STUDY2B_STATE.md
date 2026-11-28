@@ -27,7 +27,7 @@ Work package: docs/STUDY2B_MISSION.md (version 1, 28 November 2026). Protocol: d
 | 4 Build (models, configuration, identity check, tests, freeze) | done; tag v1.1.0-s2b1 = commit faa249ccfc51a386559872e6c840f0adfee46896, tree fe5c48d285f118fa29932a65abe05938f3e15005 |
 | 5 Pilot | done 2026-11-28: three first choices kept, output limit 2048 frozen for each, 1.3355 USD |
 | 6 Registration packet, Checkpoint B1 | done; stopped at Checkpoint B1 (docs/CHECKPOINT_B1_REPORT.md) |
-| 4 again (protocol 1.1) | twelve entries, arms, sizes of arm High, reasoning contrast, freeze, tag v1.1.0-s2b2 |
-| 5 again (protocol 1.1) | pilot under v1.1.0-s2b2, at most 40 USD in total |
-| 6 again | registration packet rewritten; Checkpoint B1 second issue |
+| 4 again (protocol 1.1) | done; tag v1.1.0-s2b2 = commit 9a9638af81853aef81cf112571e2cf1e3ca54867, tree 59383ab5a496aaff6babaceb2ed619670bc8a572 |
+| 5 again (protocol 1.1) | done: claude-fable-5-2 2048, openai/gpt-6.2-astra 2048, google/gemini-4-argon 8192 (Carbon replaced); 5.7487 USD in total |
+| 6 again | done; stopped at Checkpoint B1, second issue |
 | 7, 8 | not started; need the PI's reply (size of arm High, ceilings, OSF URL and DOI) |

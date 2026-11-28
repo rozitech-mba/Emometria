@@ -1,103 +1,152 @@
-# Checkpoint B1 report (Study 2b)
+# Checkpoint B1 report, second issue (Study 2b, protocol 1.1)
 
-**All three first choices were kept at an output limit of 2048 tokens: claude-opus-5-5, openai/gpt-6.2-astra and google/gemini-4-argon. Each returned 140 of 140 valid replies in the pilot, with finish reason stop on every call; no limit was doubled and no replacement was used. The OpenAI first choice is gpt-6.2-astra, not gpt-6.2-sol: the protocol's own clause selects it (Section 1). At effort low, Argon and Astra billed no reasoning tokens at all.**
+**Models of the research run: claude-fable-5-2 (output limit 2048), openai/gpt-6.2-astra (2048) and google/gemini-4-argon (8192), each in arm Low and arm High. Gemini 4 Carbon was replaced by Argon because it did not meet the limit rule in arm High at 16384: the same pilot call used the whole limit and ended on it at every rung. Every arm Low call of all three models billed 0 reasoning tokens. In arm High, Argon reasoned on every call (mean 324), Fable 5.2 on 42 of 140 (mean 23) and Astra on 12 of 140 (mean 2.9). Pilot spend 5.75 USD of 40.**
 
-28 November 2026. Branch `study2b`, worktree `emometria-s2b`. Protocol docs/STUDY2B_PROTOCOL.md 1.0 (sha256 verified). No research call has been made, and none will be made before your reply.
+28 November 2026. Protocol docs/STUDY2B_PROTOCOL.md 1.1 (sha256 `f308e2ef...a870876`, verified; found as `emometria-release/STUDY2B_PROTOCOL_v1.1.md`, so in the main repository's root, not the parent folder itself). Tag v1.1.0-s2b2. No research call has been made; none is made before you return the size of arm High, the ceilings, and the OSF URL and DOI.
 
-Points for the PI before registration:
+Points for the PI:
 
-1. **OpenAI tier.** The protocol table reads "`openai/gpt-6.2-sol` unless the snapshot shows a higher generally available tier". The stored snapshot's Sol entry says Sol is "positioned below the flagship GPT-6.2 Astra". The full listing of the same day (476 models, re-read 16:53Z; extract `docs/gate_b/openrouter_models_2026-11-28_s2b_extract.json`) contains `openai/gpt-6.2-astra`, not marked preview. Astra is therefore the first choice and Sol the replacement. Astra costs 4 times Sol per token, so it carries about two thirds of the projected cost (Section 4).
-2. **Anthropic tier.** The same listing has `claude-fable-5-2`, which Anthropic calls its "most capable widely released model". The protocol table names `claude-opus-5-5` explicitly, with no "unless" clause, so I applied the table. Changing the model needs protocol version 1.1 before registration.
-3. **Google tier.** Google's current model page calls Gemini 4 Carbon "our strongest reasoning model" and no longer lists Argon. The protocol table names Argon first and Carbon as replacement, so I applied the table. As in point 2, a change needs a new protocol version.
-4. **Reasoning was not exercised by two models.** At the smallest documented level (effort low), Argon and Astra billed 0 reasoning tokens on all 280 of their pilot calls (5 to 6 output tokens each); Opus 5.5 billed a mean of 9 thinking tokens. This is the registered regime, and it may stay so on the CuLEmo rows. The registration text states it, so that "reasoning models" is not read as "the models reasoned".
-5. **Same model as the development agent.** The Anthropic model under test, `claude-opus-5-5`, has the same identifier as the development agent that prepared Study 2b. The registration text discloses this, as the mission asks for the provider family.
+1. **Google family runs the replacement.** In arm High, Gemini 4 Carbon kept reasoning until it hit the limit on one call (S2-XL, scenario 3) at 2048, 4096, 8192 and 16384. Each time the call ended on the limit (finish reason `length`, about 99.9 percent of the tokens being reasoning), and the pass stopped at that call, the 15th of the pass. Under protocol 3.4 Carbon does not pass and Argon replaces it. Argon passed in both arms at 8192. Carbon's arm Low was not piloted, because the replacement passed and the rule only needs it if the replacement fails.
+2. **Two of the three reasoning contrasts may come out close to uninformative.** By the registered rule (High bills more reasoning per call than Low), all three models count as informative, since every Low call billed 0. Astra, however, reasoned on only 12 of 140 High calls (mean 2.9 tokens) and Fable 5.2 on 42 of 140 (mean 23.1). If this holds on the CuLEmo rows, their arm High will differ little from arm Low in what it does, and the contrast will mostly measure run-to-run variation. That is why replicate agreement is reported next to it.
+3. **Disclosure (d) checked against the committed note.** Commit 1c3a588 added no documentation file; it changed two of them. I read only the lines it added. They agree with your text and add two details: the four invalid claude-sonnet-4-6 replies were in context **English**, and they were printed as raw text at the start of stage 1, before your hold instruction. The registration text uses the committed wording.
+4. **Same model family as the agent.** The development agent is `claude-opus-5-5`, the Anthropic replacement, which was not run. The text discloses the advisor configured for `claude-fable-5-2` as you worded it.
+5. **Cost.** The size of arm High is the largest lever: arm Low plus arm High costs an expected 591.64 USD at full size, 470.53 at replicate 1 and 400.39 at primary (Section 5).
 
 ## 1. Models kept and replacements
 
-| family | first choice | outcome | replacement (fixed before the pilot) | used |
+| family | first choice | pilot outcome | replacement | used | model of the research run | output limit |
+|---|---|---|---|---|---|---|
+| Anthropic | `claude-fable-5-2` | passed at 2048 (both arms 140 of 140 valid; account reaches the model) | `claude-opus-5-5` | no | `claude-fable-5-2` | 2048 |
+| OpenAI | `openai/gpt-6.2-astra` | passed at 2048 (both arms 140 of 140 valid) | `openai/gpt-6.2-sol` | no | `openai/gpt-6.2-astra` | 2048 |
+| Google | `google/gemini-4-carbon` | did not pass: limit rule not met in arm High at 16384 | `google/gemini-4-argon` | yes; passed at 8192 (both arms 140 of 140 valid) | `google/gemini-4-argon` | 8192 |
+
+Evidence for every model, its request fields per arm, and the data-retention requirement of claude-fable-5-2 are in docs/STUDY2B_MODELS.md. One line per open choice is in docs/STUDY2B_DECISIONS_LOG.md.
+
+## 2. Decoding per model and arm (frozen at v1.1.0-s2b2)
+
+| model | arm | reasoning field sent | sampling | output limit | limit counts reasoning | prices in / out / cache write / cache read (USD per 1M) |
+|---|---|---|---|---|---|---|
+| `claude-fable-5-2` | Low | `thinking: {type: adaptive}`, `output_config: {effort: low}` | none sent (rejected) | 2048 | yes | 8.00 / 40.00 / 10.00 / 0.20 |
+| `claude-fable-5-2` | High | same, `effort: high` | none sent | 2048 | yes | as above |
+| `openai/gpt-6.2-astra` | Low | `reasoning: {effort: low}` | none sent (not supported) | 2048 | yes | 8.00 / 40.00 / 10.00 / 0.40 |
+| `openai/gpt-6.2-astra` | High | `reasoning: {effort: high}` | none sent | 2048 | yes | as above |
+| `google/gemini-4-argon` | Low | `reasoning: {effort: low}` | `temperature: 0` | 8192 | yes | 2.00 / 10.00 / 0.1875 / 0.10 |
+| `google/gemini-4-argon` | High | `reasoning: {effort: high}` | `temperature: 0` (accepted at high: 140 of 140 calls) | 8192 | yes | as above |
+
+Replacements (`claude-opus-5-5`, `openai/gpt-6.2-sol`) and `google/gemini-4-carbon` have the same fields with their own prices. Anthropic: API version 2026-10-21, as the pinned SDK sends it, and no refusal fallback. OpenRouter: `usage: {include: true}` and a read timeout of 600 s.
+
+## 3. Pilot, protocol 1.1 (tag v1.1.0-s2b2; 20 synthetic scenarios, Germany, seven conditions, replicate 1)
+
+Run ids are `run-20261128-s2b2-<model>-<arm>-L<limit>`; records are in `study2_runs/S2B-PILOT/` (not committed) and the summary in `docs/s2b_pilot_summary.json`. Every returned model string equals the requested one, and there were no transport failures or retries.
+
+| model | arm | limit | calls | valid | invalid | output tokens min / mean / max | reasoning tokens min / mean / max | finish reasons | largest share of limit | rule | cost (USD) | per call (USD) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| gemini-4-carbon | High | 2048 | 15 (stopped) | 14 | 1 | 238 / 601.7 / 2048 | 233 / 596.8 / 2045 | stop 14, length 1 | 100 % | over half: double | 0.1121 | 0.007474 |
+| gemini-4-carbon | High | 4096 | 15 (stopped) | 14 | 1 | 322 / 787.5 / 4096 | 317 / 782.6 / 4093 | stop 14, length 1 | 100 % | over half: double | 0.1400 | 0.009332 |
+| gemini-4-carbon | High | 8192 | 15 (stopped) | 14 | 1 | 219 / 1042.9 / 8192 | 214 / 1038.1 / 8189 | stop 14, length 1 | 100 % | over half: double | 0.1783 | 0.011887 |
+| gemini-4-carbon | High | 16384 | 15 (stopped) | 14 | 1 | 355 / 1610.4 / 16384 | 350 / 1605.5 / 16381 | stop 14, length 1 | 100 % | **not met at 16384** | 0.2634 | 0.017562 |
+| gemini-4-argon | High | 2048 | 20 (stopped) | 20 | 0 | 99 / 267.7 / 1204 | 94 / 262.7 / 1199 | stop 20 | 58.8 % | over half: double | 0.0827 | 0.004134 |
+| gemini-4-argon | High | 4096 | 29 (stopped) | 29 | 0 | 86 / 347.9 / 2165 | 81 / 342.9 / 2160 | stop 29 | 52.9 % | over half: double | 0.1410 | 0.004860 |
+| **gemini-4-argon** | **High** | **8192** | 140 | 140 | 0 | 81 / 329.6 / 2083 | 76 / 324.3 / 2078 (140 of 140 calls > 0) | stop 140 | 25.4 % | **met; limit 8192** | 0.6586 | 0.004704 |
+| **gemini-4-argon** | **Low** | **8192** | 140 | 140 | 0 | 5 / 5.2 / 6 | 0 / 0 / 0 | stop 140 | 0.1 % | **met** | 0.2045 | 0.001461 |
+| **gpt-6.2-astra** | **High** | **2048** | 140 | 140 | 0 | 5 / 8.3 / 208 | 0 / 2.9 / 201 (12 of 140 calls > 0) | stop 140 | 10.2 % | **met; limit 2048** | 0.9301 | 0.006644 |
+| **gpt-6.2-astra** | **Low** | **2048** | 140 | 140 | 0 | 5 / 5.2 / 6 | 0 / 0 / 0 | stop 140 | 0.3 % | **met** | 0.9130 | 0.006521 |
+| **claude-fable-5-2** | **High** | **2048** | 140 | 140 | 0 | 4 / 27.6 / 300 | 0 / 23.1 / 295 (42 of 140 calls > 0) | end_turn 140 | 14.6 % | **met; limit 2048** | 0.4905 | 0.003504 |
+| **claude-fable-5-2** | **Low** | **2048** | 140 | 140 | 0 | 4 / 4.5 / 5 | 0 / 0 / 0 | end_turn 140 | 0.2 % | **met** | 0.2990 | 0.002136 |
+
+The only Carbon reply counted invalid is the call that ended on the limit, which produced no label. When the runner paused at 16384, its message still said "double the limit". That is a wording point in the pause text only: the ladder ends at 16384, and the summary tool applies the rule correctly ("limit rule not met at 16384"). It changes no record.
+
+Mean reasoning tokens per call in arm High, by condition (s2a / s2b / s2x / s2l / s2xl / s2m / s2h):
+- **Fable 5.2:** 25.4 / 18.1 / 11.4 / 54.0 / 10.6 / 21.6 / 20.4
+- **Astra:** 11.3 / 1.3 / 2.4 / 2.5 / 0.6 / 0.5 / 1.6
+- **Argon:** 265.4 / 302.6 / 275.8 / 543.0 / 333.9 / 271.0 / 278.4
+
+**Pilot of protocol 1.0** (tag v1.1.0-s2b1, arm Low only, kept unchanged; runs `run-20261128-s2b1-*`): claude-opus-5-5, openai/gpt-6.2-astra and google/gemini-4-argon, each 140 of 140 valid at 2048 with every call ending normally. Reasoning tokens: Opus 5.5 0 / 9.0 / 115; Astra and Argon 0 on every call. Cost 0.2179, 0.9130 and 0.2045 USD.
+
+**Spend:** protocol 1.1 4.4132 USD, protocol 1.0 1.3355 USD, total **5.7487 USD** of the 40 USD limit. Of the 1.1 spend, OpenRouter took 3.6237 USD and Anthropic 0.7895 USD.
+
+## 4. Pass and replacement rules applied
+
+| model | arm High passes (limit: result) | limit | arm High at limit | arm Low at limit | verdict |
+|---|---|---|---|---|---|
+| gemini-4-carbon | 2048 over half; 4096 over half; 8192 over half; 16384 not met | none | n/a | not piloted | does not pass; replaced |
+| gemini-4-argon (replacement) | 2048 over half; 4096 over half; 8192 met | 8192 | met, 0 % invalid | met, 0 % invalid | passes at 8192 |
+| gpt-6.2-astra | 2048 met | 2048 | met, 0 % invalid | met, 0 % invalid | passes at 2048 |
+| claude-fable-5-2 | 2048 met | 2048 | met, 0 % invalid | met, 0 % invalid | passes at 2048 |
+
+## 5. Expected cost and proposed ceilings (expected x 1.3; the runner pauses at 90 percent)
+
+The method is the same as at the first issue. Measured pilot usage per condition, at the frozen limit, is projected to the research cells: input cost is scaled by each cell's estimated input tokens, and output cost (reasoning included) is the measured mean. No retry margin is added.
+
+Arm Low (always the full design, 23,200 calls per model):
+
+| model | account | expected (USD) | per call | proposed ceiling (USD) | pause at |
+|---|---|---|---|---|---|
+| claude-fable-5-2 | Anthropic | 52.51 | 0.002263 | 68.26 | 61.44 |
+| openai/gpt-6.2-astra | OpenRouter | 152.29 | 0.006564 | 197.98 | 178.18 |
+| google/gemini-4-argon | OpenRouter | 34.87 | 0.001503 | 45.33 | 40.80 |
+| sum | | 239.67 | | 311.57 | |
+
+Arm High at each size (expected / proposed ceiling, USD):
+
+| model | account | full (23,200 calls) | rep1 (15,200) | primary (10,000) |
 |---|---|---|---|---|
-| Anthropic | `claude-opus-5-5` (Anthropic API) | kept: reachable, 0 percent invalid, rule satisfied at 2048 | `claude-opus-5` | no |
-| OpenAI | `openai/gpt-6.2-astra` (OpenRouter) | kept: reachable, 0 percent invalid, rule satisfied at 2048 | `openai/gpt-6.2-sol` | no |
-| Google | `google/gemini-4-argon` (OpenRouter) | kept: reachable, 0 percent invalid, rule satisfied at 2048 | `google/gemini-4-carbon` | no |
+| claude-fable-5-2 | Anthropic | 84.36 / 109.67 | 54.01 / 70.21 | 37.40 / 48.63 |
+| openai/gpt-6.2-astra | OpenRouter | 154.85 / 201.30 | 104.87 / 136.33 | 72.50 / 94.25 |
+| google/gemini-4-argon | OpenRouter | 112.76 / 146.59 | 71.98 / 93.58 | 50.82 / 66.07 |
+| sum | | 351.97 / 457.56 | 230.86 / 300.12 | 160.72 / 208.95 |
 
-Evidence for "most capable generally available", provider paths, documented reasoning levels and prices: docs/STUDY2B_MODELS.md. One line per open choice: docs/STUDY2B_DECISIONS_LOG.md.
+What the accounts must cover, arm Low plus arm High at each size of arm High (expected / at the proposed ceilings, USD):
 
-## 2. Decoding table (frozen at v1.1.0-s2b1; limits in docs/STUDY2B_FREEZE.md)
+| size of arm High | Anthropic | OpenRouter | total |
+|---|---|---|---|
+| full | 136.87 / 177.93 | 454.77 / 591.20 | 591.64 / 769.13 |
+| rep1 | 106.52 / 138.47 | 364.01 / 473.22 | 470.53 / 611.69 |
+| primary | 89.91 / 116.89 | 310.48 / 403.63 | 400.39 / 520.52 |
 
-| model | reasoning sent | smallest documented level | sampling | output limit | limit counts reasoning | API version | prices in / out / cache write / cache read (USD per 1M) |
-|---|---|---|---|---|---|---|---|
-| `claude-opus-5-5` | `thinking: {type: adaptive}`, `output_config: {effort: low}` | low (thinking cannot be disabled) | none sent (sampling parameters rejected) | 2048 | yes | pinned SDK default 2026-10-21 | 4.00 / 20.00 / 5.00 / 0.20 |
-| `openai/gpt-6.2-astra` | `reasoning: {effort: low}` | low (`none` rejected) | none sent (temperature not supported) | 2048 | yes | n/a | 8.00 / 40.00 / 10.00 / 0.40 |
-| `google/gemini-4-argon` | `reasoning: {effort: low}` | low (minimal not supported) | temperature 0 (accepted with reasoning) | 2048 | yes | n/a | 2.00 / 10.00 / 0.1875 / 0.10 |
+The pilot spend is on top of these: 1.01 USD on Anthropic and 4.74 USD on OpenRouter, both pilots together. The projection assumes the CuLEmo rows lead to about as much reasoning as the synthetic scenarios. Argon arm High already varied between 76 and 2,078 reasoning tokens per call, and a run whose cost rises pauses at 90 percent of its ceiling.
 
-## 3. Pilot (S2B-PILOT; 20 synthetic scenarios, Germany, seven conditions, replicate 1, interleaved)
+## 6. Identity check
 
-Runs: `run-20261128-s2b1-google--gemini-4-argon-L2048`, `run-20261128-s2b1-claude-opus-5-5-L2048` and `run-20261128-s2b1-openai--gpt-6.2-astra-L2048`, under tag v1.1.0-s2b1 and run one after another. Records are in `study2_runs/S2B-PILOT/` (not committed, as in Study 2); the summary is in `docs/s2b_pilot_summary.json` (tools/s2b_pilot_summary.py). Every returned model string equals the requested one. There were no transport failures and no retries.
+`tests/test_study2b.py` performs the same identity check as at the first issue: 75 prompt files, 7 data files, tools/study1_reference.py, study2_analysis.py, study2_sensitivity.py, study2_report.py, study2_figures.py, build_study2_prompts.py, study2_guard.py, study1_manifest.json, run_experiment.py, config.py, the requirements files and docs/STUDY2_PROTOCOL.md. All are byte-identical to v1.1.0-rc5, and no prompt or data file was added. One thing changed: the list of allowed new files now includes the one added analysis file, `study2b_reasoning_contrast.py`. The only modified code files are study2_config.py (appended lines only; every rc5 line unchanged and `MODELS` equal to rc5), run_study2.py, study2_providers.py and __about__.py. Every changed line is listed in docs/STUDY2B_FREEZE.md. The Study 1 archive check passes.
 
-| model | calls | valid | invalid | output tokens min / mean / max | reasoning tokens min / mean / max | finish reasons | largest share of limit | rule at 2048 | frozen limit | measured cost (USD) | per call (USD) |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| `google/gemini-4-argon` | 140 | 140 | 0 | 5 / 5.2 / 6 | 0 / 0 / 0 | stop 140 | 0.3 % | satisfied | 2048 | 0.2045 | 0.001461 |
-| `claude-opus-5-5` | 140 | 140 | 0 | 4 / 13.5 / 120 | 0 / 9.0 / 115 | end_turn 140 | 5.9 % | satisfied | 2048 | 0.2179 | 0.001557 |
-| `openai/gpt-6.2-astra` | 140 | 140 | 0 | 5 / 5.2 / 6 | 0 / 0 / 0 | stop 140 | 0.3 % | satisfied | 2048 | 0.9130 | 0.006521 |
+## 7. Tests
 
-Pilot spend: 1.3355 USD of the 8 USD limit (OpenRouter 1.1175, matching the cost OpenRouter reported to the cent; Anthropic 0.2179, from returned usage and list prices). Costs come from returned usage and the frozen prices.
-
-## 4. Cost for 23,200 calls per model and proposed ceilings
-
-The projection uses measured pilot usage. The input cost per call of each condition is scaled to each research cell by the cell's estimated input tokens (characters / 4, offline dry runs of the built prompts). The output cost per call, reasoning included, is the measured mean of that condition. No retry margin is added. Proposed ceiling = expected x 1.3; the runner pauses at 90 percent of it.
-
-| model | provider account | replicate 1 (15,200 calls) | replicate 2 (8,000 calls) | expected (USD) | per call (USD) | proposed ceiling (USD) | pause at (USD) |
-|---|---|---|---|---|---|---|---|
-| `claude-opus-5-5` | Anthropic | 24.03 | 13.23 | 37.26 | 0.001606 | 48.44 | 43.60 |
-| `openai/gpt-6.2-astra` | OpenRouter | 102.91 | 49.39 | 152.29 | 0.006564 | 197.98 | 178.18 |
-| `google/gemini-4-argon` | OpenRouter | 23.20 | 11.67 | 34.87 | 0.001503 | 45.33 | 40.80 |
-| sum (69,600 calls) | | 150.14 | 74.29 | 224.42 | | 291.75 | |
-
-What the accounts must cover for the research run at the proposed ceilings:
-
-- **OpenRouter: 243.31 USD** (Astra 197.98 + Argon 45.33; expected 187.16), on top of 1.12 USD already spent in this pilot.
-- **Anthropic: 48.44 USD** (expected 37.26), on top of 0.22 USD already spent in this pilot.
-
-The projection assumes the CuLEmo rows produce about as much reasoning as the synthetic scenarios. If a model reasons more on real items (Opus 5.5 already reached 115 thinking tokens on one pilot call), the run pauses at 90 percent of its ceiling and waits for you.
-
-## 5. Identity check
-
-`tests/test_study2b.py` compares every file under prompts/ (75 files, Study 1 and Study 2) and data/ (7 files), plus tools/study1_reference.py, study2_analysis.py, study2_sensitivity.py, study2_report.py, study2_figures.py, build_study2_prompts.py, study2_guard.py, study1_manifest.json, run_experiment.py, config.py, requirements.txt, requirements.lock and docs/STUDY2_PROTOCOL.md, against tag v1.1.0-rc5. All are byte-identical, and no prompt or data file was added. The only code files that differ are study2_config.py (appended lines only; every rc5 line is unchanged and `MODELS` equals rc5), run_study2.py, study2_providers.py (one line) and __about__.py. The added files are study2b_guard.py, study2b_analyse.py, tools/s2b_pilot_summary.py and tests/test_study2b.py. Every changed line is listed in docs/STUDY2B_FREEZE.md. PROMPT_MANIFEST.json sha256 `cfdedbe534fd5de0706b80ec3648fb1ad08253002a3dc03ef56ad02caeeafe7e`, as the protocol states. The Study 1 archive check (`study2_guard.py verify`) passes.
-
-## 6. Tests
-
-309 passed: the 159 Study 2 tests, unchanged and all passing on this branch, plus 150 Study 2b tests. The new tests cover:
-- the six model entries and the request bodies sent;
-- the output-limit rule (ladder, flag, frozen limit, verdicts);
-- the freeze check: tags v1.1.0-s2b<n> are accepted for the Study 2b ids only, and a Study 2 tag is refused for them;
-- the refusal to analyse S2B-PILOT, both through study2b_analyse.py and through the unchanged loader (synthetic records);
-- that no Study 2b command reads or writes an S2-2026 or S2-PILOT path, including through a symlink or the shared-budget reader;
-- the pilot stop rules, and the model-string stop for both Study 2b ids;
-- the identity checks of Section 5.
+354 passed: the 159 Study 2 tests, unchanged, and 195 Study 2b tests. The new tests cover:
+- the twelve entries and their request bodies, both arms equal apart from the reasoning level;
+- the ladder to 16384, with one frozen limit per model for both arms;
+- a pass stopping at the first call over half the limit (exactly half is allowed);
+- the pass rule (the model string, more than 5 percent invalid, arm Low at the model's limit) and the replacement table;
+- the three sizes of arm High: the runner's checks of replicate, contexts and conditions, the size recorded in the manifest, a resume refused when the size changes, arm Low recorded as full, and the call counts 23,200, 15,200 and 10,000;
+- the reasoning contrast on synthetic records with a known answer: each difference of contrasts is exact, and equals the difference of the two arms' own Study 2 contrasts;
+- each size of arm High in the contrast, the uninformative marking, and clusters kept together across arms (missing items drop out of both arms);
+- refusal of S2B-PILOT, of synthetic records, of duplicate runs per model and arm, and of Study 2 paths;
+- an end-to-end run from runner records to the written tables;
+- the Study 2 timeout, still 120 s.
 
 No test opens a network connection.
 
-## 7. Tag
+## 8. Tag
 
-`v1.1.0-s2b1` (annotated): commit `faa249ccfc51a386559872e6c840f0adfee46896`, tree `fe5c48d285f118fa29932a65abe05938f3e15005`. Package version 1.1.0-s2b1. The documentation commit that follows the pilot changes no code, prompt, data or requirements file. It records the frozen limits, this report and the registration packet, so the runner's freeze check still passes. Nothing was merged, rebased or pushed.
+`v1.1.0-s2b2` (annotated) is commit `9a9638af81853aef81cf112571e2cf1e3ca54867`, tree `59383ab5a496aaff6babaceb2ed619670bc8a572`, package version 1.1.0-s2b2. `v1.1.0-s2b1` (commit `faa249cc...`) stays. The documentation commit that follows changes no code, prompt, data or requirements file, so the runner's freeze check still passes. It records the frozen limits (Fable 5.2 2048, Astra 2048, Argon 8192), this report, the pilot summary and the registration packet. Nothing was merged, rebased or pushed.
 
-## 8. Registration packet
+## 9. Registration packet
 
-- `docs/STUDY2B_PREREGISTRATION.md`: the full registration text. It contains the Study 2 disclosures that apply, the timing statement of protocol 3.5 and the AI systems involved. Placeholders: `{{PER_MODEL_CEILINGS_CONFIRMED}}`, `{{OSF_URL}}`, `{{OSF_DOI}}`, `{{OSF_TIMESTAMP_UTC}}`.
-- `docs/osf_packet_s2b/`: 22 plain-text files, one per field of the OSF Preregistration form in order (01_title.txt to 22_context_and_additional_information.txt), with no tables and no em or en dashes. `CHOICES.md` holds the choice fields, identical to Study 2. `FILES_TO_UPLOAD.md` lists the five files.
-- Field 12 (Starting and stopping rules) also carries the `{{PER_MODEL_CEILINGS_CONFIRMED}}` placeholder; the confirmed ceilings go in before pasting.
+- `docs/STUDY2B_PREREGISTRATION.md`: rewritten from protocol 1.1 and the new freeze file, under the new title. It carries:
+  - disclosures (a) to (e);
+  - the measured reasoning tokens per model and arm;
+  - placeholders `{{ARM_HIGH_SIZE}}` (3 places), `{{PER_ENTRY_CEILINGS_CONFIRMED}}` (2) and the OSF URL, DOI and timestamp.
+- `docs/osf_packet_s2b/`: the 22 field files rewritten in plain text, with no tables and no em or en dashes. `{{ARM_HIGH_SIZE}}` appears in files 02, 07, 09, 10, 11, 13, 21 and 22; `{{PER_ENTRY_CEILINGS_CONFIRMED}}` in 12 and 22. `CHOICES.md` is unchanged and identical to Study 2. `FILES_TO_UPLOAD.md` has been updated.
 
-## 9. Boundaries
+## 10. Boundaries
 
-- **Main checkout.** I worked only in the worktree. I created the worktree, branch `study2b` and tag `v1.1.0-s2b1`; the branch and tag refs are shared with the repository, as for every worktree. Nothing in the main checkout or in `emometria-ui` was edited, staged, checked out or reset, and no process was touched.
-- **Files copied from the main checkout.** `.env` was copied by file copy without opening it; no key was printed. `results/` was copied read-only from the main checkout so that the archive guard and the tests run here; neither file is committed.
-- **Study 2 outcomes.** None of Study 2's outcomes or record files were opened; its PROGRESS.md was not read.
-- **Package archive.** The zip stays in the main checkout's root and is not committed.
-- **Network.** The only network calls were the paid pilot calls, plus public reads of the OpenRouter model list and the provider documentation pages.
+- **Main checkout.** I worked only in the worktree; nothing in the main checkout or in `emometria-ui` was edited, staged, checked out or reset, and no process was touched. From the main checkout I only copied the protocol file and read commit 1c3a588: its message, its file list and the lines it added. I opened nothing under any `study2_runs/` and computed no Study 2 outcome.
+- **Earlier pilot records.** The version 1.0 pilot records are unchanged.
+- **Keys and network.** No key was printed. The only network calls were the paid pilot calls.
 
 ```
-COMPLETED: Study 2b setup, model selection (opus-5-5, gpt-6.2-astra, gemini-4-argon; replacements fixed), configuration, identity check, 309 tests, freeze and tag v1.1.0-s2b1 (commit faa249cc, tree fe5c48d2), pilot (420 calls, all valid, limit frozen at 2048 for all three, no replacement, 1.34 USD), registration text and OSF packet, this report
-BLOCKS: none; three decisions for the PI before registering: gpt-6.2-astra as the OpenAI first choice (selected by the protocol clause), and whether to keep opus-5-5 and gemini-4-argon although claude-fable-5-2 and gemini-4-carbon are described by their providers as more capable (a change needs protocol 1.1 and a new pilot)
-NEXT: PI confirms or changes the model set, sets the per-model ceilings (proposed 48.44 / 197.98 / 45.33 USD, sum 291.75), registers Study 2b on OSF and returns the OSF URL, DOI and timestamp; then I record the registration and wait for Study 2's data collection to finish before S2B-2026
-SCHEDULE: none from the pilot; the research run waits for the end of Study 2's data collection, and Astra takes about two thirds of the 224 USD expected cost
+COMPLETED: protocol 1.1 adopted (hash verified); twelve entries (model x arm), size of arm High as a run-time setting recorded in the manifest, reasoning-contrast analysis, 354 tests, freeze and tag v1.1.0-s2b2 (commit 9a9638af, tree 59383ab5); pilot under v1.1.0-s2b2 (Fable 5.2 and Astra pass at 2048; Carbon fails arm High at 16384 and is replaced by Argon, which passes at 8192; 5.75 USD of 40 in total); registration text and OSF packet rewritten; this report
+BLOCKS: none
+NEXT: PI chooses the size of arm High (full, rep1 or primary; expected total 591.64, 470.53 or 400.39 USD), sets the six ceilings (proposed in Section 5), registers Study 2b on OSF and returns the URL, DOI and timestamp; then I fill the placeholders, record the registration and wait for Study 2's data collection to end before S2B-2026
+SCHEDULE: none from the pilot; the research run waits for the end of Study 2's data collection; the budget needed is 400 to 592 USD expected, depending on the size of arm High
 ```

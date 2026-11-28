@@ -43,14 +43,16 @@ The runner refuses an arm High command whose replicate, contexts or conditions f
 6. Stop rules: 3 consecutive transport failures on one model; pilot spend at 40 USD in total, including the 1.34 USD of the version 1.0 pilot (runner ceiling 43.8 USD, pause at 90 percent = 39.42 USD, shared by every S2B-PILOT run).
 7. Pilot records (S2B-PILOT) are ineligible for analysis and are not used to choose wording. The records of the version 1.0 pilot stay in place.
 
-The research run S2B-2026 accepts only the limit on the line below for its model, in both arms (a line reading "pending" refuses the research run).
+The research run S2B-2026 accepts only the limit on the line below for its model, in both arms (a line without a number refuses the research run). Frozen by the pilot of 28 November 2026 under tag v1.1.0-s2b2 (docs/CHECKPOINT_B1_REPORT.md):
 
-- Frozen output limit `claude-fable-5-2`: pending
-- Frozen output limit `openai/gpt-6.2-astra`: pending
-- Frozen output limit `google/gemini-4-carbon`: pending
-- Frozen output limit `claude-opus-5-5`: pending
-- Frozen output limit `openai/gpt-6.2-sol`: pending
-- Frozen output limit `google/gemini-4-argon`: pending
+- Frozen output limit `claude-fable-5-2`: 2048
+- Frozen output limit `openai/gpt-6.2-astra`: 2048
+- Frozen output limit `google/gemini-4-argon`: 8192
+- Frozen output limit `google/gemini-4-carbon`: none (did not pass: in arm High one call used the whole limit and ended on it at 2048, 4096, 8192 and 16384; replaced by google/gemini-4-argon)
+- Frozen output limit `claude-opus-5-5`: none (not piloted under protocol 1.1; the first choice passed)
+- Frozen output limit `openai/gpt-6.2-sol`: none (not piloted; the first choice passed)
+
+Models of the research run: claude-fable-5-2 (Anthropic), openai/gpt-6.2-astra (OpenAI), google/gemini-4-argon (Google, replacement), each in arm Low and arm High.
 
 ## Research run (after registration and after the data collection of Study 2 is complete)
 

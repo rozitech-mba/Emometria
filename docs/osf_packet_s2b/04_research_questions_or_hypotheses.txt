@@ -1,6 +1,6 @@
-Research question: when cultural exposition and label cues are added separately and together, under one fixed wrapper and one fixed message role, what changes in the predictions and in the metrics of flagship reasoning models, and does the pattern depend on the model?
+Research questions 1 to 4 (as Study 2): when cultural exposition and label cues are added separately and together, under one fixed wrapper and one fixed message role, what changes in the predictions and in the metrics, and does the pattern depend on the model? Research question 5: within one model, does reasoning at the level named high, against the smallest documented level, change the four contrasts and the per-condition metrics?
 
-No single result is expected. The six scenarios of Study 2 protocol Section 4.6 compete, per model, with the patterns that would support each fixed in advance:
+No single result is expected. The six scenarios of Study 2 protocol Section 4.6 compete, per model and per arm, with the patterns that would support each fixed in advance:
 
 1. Matched cultural content helps: S2-X minus S2-B positive with an interval excluding zero, balanced accuracy not falling, and S2-X minus S2-M positive with an interval excluding zero.
 2. Added exposition helps irrespective of cultural match: S2-X minus S2-B and S2-M minus S2-B both positive, and the S2-X minus S2-M interval spans zero (consistent with a length or framing effect; not evidence for culture-specific content).
@@ -9,4 +9,4 @@ No single result is expected. The six scenarios of Study 2 protocol Section 4.6 
 5. Model-dependent: the above patterns differ by model.
 6. Nothing detectable: all primary intervals span zero (reported as such; not an equivalence claim).
 
-In addition, descriptively: whether the pattern found for a model of Study 2b resembles the pattern of the models of Study 2. A non-significant contrast is never reported as evidence of no effect.
+For the reasoning contrast no direction is expected: a high reasoning level may strengthen, weaken or leave unchanged the effect of content and of cues, and each outcome is reported as found. In addition, descriptively: whether the pattern found for a model of Study 2b resembles the pattern of the models of Study 2. A non-significant contrast is never reported as evidence of no effect.
