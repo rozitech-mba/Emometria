@@ -749,3 +749,33 @@ def test_openrouter_requests_usage_accounting():
                                                                         "extra": {"reasoning": {"effort": "none"}}})
     assert body["usage"] == {"include": True} and body["reasoning"] == {"effort": "none"}
     assert "temperature" not in body  # provider default sampling: no sampling parameter sent
+
+
+def _pilot_session(prompt_tokens_by_call):
+    def handler(body, n):
+        payload = ok_payload(LABELS[n % 6], n)
+        payload["usage"]["prompt_tokens"] = prompt_tokens_by_call(n)
+        return 200, payload
+    return FakeSession(handler)
+
+
+def test_pilot_cost_rule_uses_the_mean_cost_per_call(tmp_path, synthetic_prompts, synthetic_data, live_env,
+                                                     monkeypatch):
+    """rc2: one expensive call (a cache write) does not pause the pilot; the mean decides."""
+    # 1000 input + 2 output tokens at 1 USD per M = 0.001002 USD; estimate 0.001 USD; threshold 0.0015.
+    monkeypatch.setitem(s2cfg.MODELS[TEST_MODEL], "estimated_cost_per_call_usd", 0.001)
+    session = _pilot_session(lambda n: 2500 if n == 2 else 1000)   # call 2 costs 2.5 times the estimate
+    args = make_args(tmp_path, synthetic_prompts, synthetic_data, "--max-items", "3", study="S2-PILOT")
+    assert run_live(args, live_env, session) == rs.EXIT_OK
+
+
+def test_pilot_cost_rule_pauses_when_the_mean_is_too_high(tmp_path, synthetic_prompts, synthetic_data, live_env,
+                                                          monkeypatch):
+    monkeypatch.setitem(s2cfg.MODELS[TEST_MODEL], "estimated_cost_per_call_usd", 0.001)
+    session = _pilot_session(lambda n: 2000)                        # every call costs twice the estimate
+    args = make_args(tmp_path, synthetic_prompts, synthetic_data, study="S2-PILOT")
+    assert run_live(args, live_env, session) == rs.EXIT_PAUSED
+    assert len(session.calls) == len(s2cfg.CONDITION_CODES)        # checked once a full item was issued
+    events = [json.loads(l) for l in (tmp_path / "runs/S2-PILOT/run-test/events.jsonl").read_text().splitlines()]
+    assert any(e["event"] == "pause" and e["reason"] == "pilot_cost_per_call" and "mean cost" in e["message"]
+               for e in events)

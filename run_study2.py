@@ -779,6 +779,7 @@ def run(args, *, client=None, sleep=time.sleep, env=None, out=print) -> int:
             recs = json.loads(f.read_text(encoding="utf-8"))
             own_cost += cell_counts(recs, args.provider, prices)["cost_usd"]
     cost = {"own": own_cost}
+    pilot_calls = {"n": 0, "cost": 0.0}  # calls answered in this invocation, for the pilot cost rule
     consecutive_failures = {"n": 0}
     fail_limit = (s2cfg.PILOT_CONSECUTIVE_TRANSPORT_FAILURES if args.study_id == s2cfg.PILOT_STUDY_ID
                   else s2cfg.PAUSE_CONSECUTIVE_TRANSPORT_FAILURES)
@@ -855,13 +856,19 @@ def run(args, *, client=None, sleep=time.sleep, env=None, out=print) -> int:
                   f"ceiling (same command with the new --budget-ceiling).",
                   culture, records_by_code, paths)
         est = (model_cfg or {}).get("estimated_cost_per_call_usd")
-        if (args.study_id == s2cfg.PILOT_STUDY_ID and est and not rec["transport_failure"]
-                and record_cost(rec["usage"], args.provider, prices)
-                > s2cfg.PILOT_COST_PER_CALL_RATIO * est):
-            pause("pilot_cost_per_call",
-                  f"A pilot call cost more than 1.5 times the estimate of {est:.6f} USD. Paused. "
-                  f"The cost table must be reviewed before the pilot continues.",
-                  culture, records_by_code, paths)
+        if args.study_id == s2cfg.PILOT_STUDY_ID and est and not rec["transport_failure"]:
+            # Mission Section 7 item 1: the measured cost per call is the mean over the calls answered
+            # so far, checked once a full interleaved item has been issued (a single call that writes
+            # the prompt cache costs 1.25 x its input once and is not the cost per call). Fixed in rc2.
+            pilot_calls["n"] += 1
+            pilot_calls["cost"] += record_cost(rec["usage"], args.provider, prices)
+            mean = pilot_calls["cost"] / pilot_calls["n"]
+            if (pilot_calls["n"] >= len(codes_for[culture])
+                    and mean > s2cfg.PILOT_COST_PER_CALL_RATIO * est):
+                pause("pilot_cost_per_call",
+                      f"The mean cost per pilot call ({mean:.6f} USD over {pilot_calls['n']} calls) is more "
+                      f"than 1.5 times the estimate of {est:.6f} USD. Paused. The cost table must be reviewed "
+                      f"before the pilot continues.", culture, records_by_code, paths)
 
     def progress_line(culture, code, recs, n_items):
         c = cell_counts(recs, args.provider, prices)
