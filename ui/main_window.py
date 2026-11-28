@@ -1,0 +1,111 @@
+"""The main window: navigation rail and seven screens in a stacked widget (Section 4.2)."""
+
+from __future__ import annotations
+
+import importlib
+
+from PySide6.QtCore import QTimer, Qt
+from PySide6.QtGui import QKeySequence, QShortcut
+from PySide6.QtWidgets import QHBoxLayout, QMainWindow, QStackedWidget, QWidget
+
+from __about__ import APP_NAME, VERSION
+from ui import tokens as T
+from ui.app_state import AppState
+from ui.data import progress as P
+from ui.widgets.rail import NavRail
+
+PAGES = [
+    ("setup", "ui.pages.setup", "SetupPage"),
+    ("prompts", "ui.pages.prompts", "PromptsPage"),
+    ("run", "ui.pages.run", "RunPage"),
+    ("results", "ui.pages.results", "ResultsPage"),
+    ("study2", "ui.pages.study2", "Study2Page"),
+    ("export", "ui.pages.export", "ExportPage"),
+    ("about", "ui.pages.about", "AboutPage"),
+]
+
+
+class MainWindow(QMainWindow):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setMinimumSize(*T.WINDOW_MIN)
+        self.resize(*T.WINDOW_DEFAULT)
+        self.state = AppState(self)
+        self._attach_run_controller()
+
+        central = QWidget()
+        self.setCentralWidget(central)
+        row = QHBoxLayout(central)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(0)
+        self.rail = NavRail()
+        row.addWidget(self.rail)
+        self.stack = QStackedWidget()
+        row.addWidget(self.stack, 1)
+
+        self.pages = {}
+        for key, module, cls in PAGES:
+            page = getattr(importlib.import_module(module), cls)(self.state)
+            page.setObjectName(f"page_{key}")
+            self.pages[key] = page
+            self.stack.addWidget(page)
+
+        self.rail.navigate.connect(self.show_page)
+        self.state.navigate.connect(self.show_page)
+        for i, (key, _, _) in enumerate(PAGES[:6], start=1):
+            sc = QShortcut(QKeySequence(f"Ctrl+{i}"), self)
+            sc.activated.connect(lambda k=key: self.show_page(k))
+
+        self._results_change = 0.0
+        self.timer = QTimer(self)
+        self.timer.setInterval(1000)
+        self.timer.timeout.connect(self.refresh_progress)
+        self.timer.start()
+        self.state.changed.connect(self.refresh_progress)
+        self.show_page("setup")
+        self.stack.setFocus()
+        self.refresh_progress()
+
+    def _attach_run_controller(self):
+        try:
+            from ui.run_engine import RunController
+        except ImportError:
+            return
+        self.state.run = RunController(self.state, self)
+        self.state.run.updated.connect(self.refresh_progress)
+
+    def current_key(self) -> str:
+        w = self.stack.currentWidget()
+        for k, p in self.pages.items():
+            if p is w:
+                return k
+        return ""
+
+    def show_page(self, key: str):
+        page = self.pages.get(key)
+        if page is None:
+            return
+        self.stack.setCurrentWidget(page)
+        self.rail.set_current(key)
+        page.on_show()
+
+    def refresh_progress(self):
+        try:
+            from ui.data.runs import results_last_change
+            from ui import settings as S
+            self._results_change = results_last_change([S.path(S.OUTPUT_DIR)])
+        except Exception:  # noqa: BLE001 (a missing folder must never stop the rail)
+            pass
+        snap = self.state.snapshot(self._results_change)
+        steps = P.step_states(snap)
+        self.rail.set_progress(steps, P.sentence(steps))
+        run = self.state.run
+        info = run.card_info() if run is not None else None
+        if info:
+            self.rail.run_card.show_state(info)
+        elif run is not None and not run.card_visible():
+            self.rail.run_card.setVisible(False)
+        title = f"{APP_NAME} {VERSION}"
+        if run is not None and run.status().get("state") in ("running", "paused"):
+            title += f", run {run.status().get('pct', 0)}%"
+        self.setWindowTitle(title)

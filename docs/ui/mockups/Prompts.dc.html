@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Emometria: Prompts</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#08376F}a:hover{color:#041E42}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 900px; background: #F3F6FA; font-family: Inter, system-ui, sans-serif; color: #14233B">
+<div style="flex: 1 1 232px; background: #041E42">
+<dc-import name="Sidebar" active="prompts" hint-size="232px,900px"></dc-import>
+</div>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 26px 32px 28px 32px; display: flex; flex-direction: column; gap: 16px">
+
+<header style="display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 12px; font-weight: 600; letter-spacing: 1.2px; color: #B84E15">STEP 2 OF 6</div>
+<h1 style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 36px; font-weight: 600; letter-spacing: -0.4px; color: #041E42">What the model is told</h1>
+<div style="font-size: 14.5px; color: #51607A">Pick a country and a condition. Every sentence shows the part it plays.</div>
+</header>
+
+<div role="group" aria-label="Cultural context" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{contexts}}" as="c" hint-placeholder-count="6">
+<button type="button" onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="display: flex; align-items: center; gap: 10px; min-height: 46px; box-sizing: border-box; padding: 0 14px 0 10px; border-radius: 12px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border: 1.5px solid {{c.line}}; background: {{c.bg}}; color: {{c.fg}}">
+<span aria-hidden="true" style="width: 30px; height: 20px; border-radius: 4px; flex-shrink: 0; box-shadow: 0 0 0 1px #C3CDDD; background: {{c.flag}}"></span>
+<span>{{c.country}}</span>
+</button>
+</sc-for>
+</div>
+
+<section aria-label="Condition" style="box-sizing: border-box; background: #FFFFFF; border: 1px solid #E1E6EE; border-radius: 16px; box-shadow: 0 1px 2px rgba(4,30,66,0.05), 0 10px 28px rgba(4,30,66,0.07); padding: 14px 18px; display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<span style="font-size: 12px; font-weight: 600; letter-spacing: 0.8px; color: #51607A; margin-right: 4px">STUDY 1</span>
+<sc-for list="{{study1}}" as="k" hint-placeholder-count="4">
+<button type="button" onClick="{{k.pick}}" aria-pressed="{{k.pressed}}" style="min-width: 48px; min-height: 44px; box-sizing: border-box; padding: 0 12px; border-radius: 10px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13.5px; font-weight: 500; cursor: pointer; border: 1.5px solid {{k.line}}; background: {{k.bg}}; color: {{k.fg}}">{{k.label}}</button>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<span style="font-size: 12px; font-weight: 600; letter-spacing: 0.8px; color: #51607A; margin-right: 4px">STUDY 2</span>
+<sc-for list="{{study2}}" as="k" hint-placeholder-count="7">
+<button type="button" onClick="{{k.pick}}" aria-pressed="{{k.pressed}}" style="min-width: 48px; min-height: 44px; box-sizing: border-box; padding: 0 12px; border-radius: 10px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13.5px; font-weight: 500; cursor: pointer; border: 1.5px solid {{k.line}}; background: {{k.bg}}; color: {{k.fg}}">{{k.label}}</button>
+</sc-for>
+</div>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start">
+
+<section aria-label="Prompt text" style="flex: 999 1 480px; min-width: 0; box-sizing: border-box; background: #FFFFFF; border: 1px solid #E1E6EE; border-radius: 16px; box-shadow: 0 1px 2px rgba(4,30,66,0.05), 0 10px 28px rgba(4,30,66,0.07); padding: 18px 20px 20px 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 5px">
+<h2 style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 23px; font-weight: 600; color: #041E42">{{title}}</h2>
+<div style="font-size: 14px; line-height: 1.5; color: #51607A">{{purpose}}</div>
+</div>
+
+<sc-if value="{{hasUnits}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 7px">
+<sc-for list="{{units}}" as="u" hint-placeholder-count="8">
+<div style="display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: flex-start; box-sizing: border-box; padding: 10px 12px; border-radius: 10px; border: 1px solid {{u.line}}; background: {{u.bg}}">
+<span style="flex: 0 0 132px; display: flex; flex-direction: column; gap: 4px">
+<span style="align-self: flex-start; font-size: 11.5px; font-weight: 700; border-radius: 6px; padding: 3px 8px; background: {{u.chipBg}}; color: {{u.chipFg}}">{{u.tag}}</span>
+<span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11.5px; color: #51607A">{{u.id}}</span>
+</span>
+<span style="flex: 1 1 260px; min-width: 0; font-size: 14px; line-height: 1.55; color: #14233B">{{u.text}}</span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{noUnits}}" hint-placeholder-val="{{ false }}">
+<div style="box-sizing: border-box; border: 1.5px dashed #C3CDDD; border-radius: 12px; padding: 26px 20px; font-size: 14.5px; line-height: 1.6; color: #51607A; text-align: center">{{emptyText}}</div>
+</sc-if>
+</section>
+
+<aside style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 14px">
+<section aria-label="Composition" style="box-sizing: border-box; background: #FFFFFF; border: 1px solid #E1E6EE; border-radius: 16px; box-shadow: 0 1px 2px rgba(4,30,66,0.05), 0 10px 28px rgba(4,30,66,0.07); padding: 16px 18px 18px 18px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 19px; font-weight: 600; color: #041E42">What is inside</h2>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{parts}}" as="p" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 10px">
+<span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0; box-sizing: border-box; border: 1.5px solid {{p.line}}; background: {{p.fill}}"></span>
+<span style="font-size: 14px; font-weight: 600; color: #14233B; flex: 1 1 auto">{{p.name}}</span>
+<span style="font-size: 13px; color: {{p.fg}}">{{p.value}}</span>
+</div>
+</sc-for>
+</div>
+<div style="border-top: 1px solid #E3E8F0; padding-top: 12px; display: flex; flex-direction: column; gap: 3px">
+<div style="font-size: 12px; font-weight: 600; letter-spacing: 0.8px; color: #51607A">LENGTH</div>
+<div style="font-size: 14px; color: #14233B">{{tokens}}</div>
+</div>
+</section>
+
+<section aria-label="Partition quality" style="box-sizing: border-box; background: #041E42; color: #FFFFFF; border-radius: 14px; padding: 16px 18px 18px 18px; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 12px; font-weight: 600; letter-spacing: 0.8px; color: #B7C7DF">HOW THE SENTENCES WERE SORTED</div>
+<div style="display: flex; align-items: baseline; gap: 8px"><span style="font-family: 'Source Serif 4', Georgia, serif; font-size: 34px; font-weight: 600; line-height: 1.1; color: #F4A16D">221 of 221</span></div>
+<div style="font-size: 13.5px; line-height: 1.5; color: #DCE6F4">sentences coded the same way by two independent blind coders. 20 borderline sentences are listed openly.</div>
+</section>
+
+<section aria-label="Editing" style="box-sizing: border-box; background: #FFFFFF; border: 1px solid #E1E6EE; border-radius: 16px; box-shadow: 0 1px 2px rgba(4,30,66,0.05), 0 10px 28px rgba(4,30,66,0.07); padding: 16px 18px 18px 18px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #14233B">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#08376F" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+<span>Archived prompts are read only</span>
+</div>
+<div style="font-size: 13px; line-height: 1.5; color: #51607A">To try your own wording, work on a copy. The originals stay exactly as published.</div>
+<button type="button" style="min-height: 44px; border: 1.5px solid #08376F; border-radius: 10px; background: #FFFFFF; color: #08376F; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Save as a new prompt set</button>
+</section>
+</aside>
+</div>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const cond = st.cond || 's2xl';
+const ctx = st.ctx || 'de';
+const stripes = (a, b, c) => 'linear-gradient(180deg,' + a + ' 0 33.3%,' + b + ' 33.3% 66.6%,' + c + ' 66.6% 100%)';
+const ctxList = [
+{ id: 'us', country: 'United States', flag: 'linear-gradient(#3C3B6E,#3C3B6E) 0 0 / 44% 54% no-repeat, repeating-linear-gradient(180deg,#B22234 0 2px,#FFFFFF 2px 4px)' },
+{ id: 'de', country: 'Germany', flag: stripes('#000000', '#DD0000', '#FFCE00') },
+{ id: 'ae', country: 'United Arab Emirates', flag: 'linear-gradient(90deg,#EF3340 0 27%,transparent 27%), ' + stripes('#009739', '#FFFFFF', '#000000') },
+{ id: 'et', country: 'Ethiopia', flag: 'radial-gradient(circle at 50% 50%,#0F47AF 0 5px,transparent 5.5px), ' + stripes('#078930', '#FCDD09', '#DA121A') },
+{ id: 'in', country: 'India', flag: 'radial-gradient(circle at 50% 50%,#000080 0 2.5px,transparent 3px), ' + stripes('#FF9933', '#FFFFFF', '#138808') },
+{ id: 'mx', country: 'Mexico', flag: 'radial-gradient(circle at 50% 50%,#8C6B3F 0 3px,transparent 3.5px), linear-gradient(90deg,#006847 0 33.3%,#FFFFFF 33.3% 66.6%,#CE1126 66.6% 100%)' }
+];
+const contexts = ctxList.map((c) => {
+const on = c.id === ctx;
+return { ...c, pressed: on ? 'true' : 'false', bg: on ? '#041E42' : '#FFFFFF', fg: on ? '#FFFFFF' : '#14233B', line: on ? '#041E42' : '#C3CDDD', pick: () => this.setState({ ctx: c.id }) };
+});
+const country = ctxList.find((c) => c.id === ctx).country;
+const mkCond = (id, label) => {
+const on = id === cond;
+return { id, label, pressed: on ? 'true' : 'false', bg: on ? '#F07833' : '#FFFFFF', fg: on ? '#041E42' : '#14233B', line: on ? '#F07833' : '#C3CDDD', pick: () => this.setState({ cond: id }) };
+};
+const study1 = [mkCond('c1', 'C1'), mkCond('c2', 'C2'), mkCond('c3', 'C3'), mkCond('c4', 'C4')];
+const study2 = [mkCond('s2a', 'S2-A'), mkCond('s2b', 'S2-B'), mkCond('s2x', 'S2-X'), mkCond('s2l', 'S2-L'), mkCond('s2xl', 'S2-XL'), mkCond('s2m', 'S2-M'), mkCond('s2h', 'S2-H')];
+const info = {
+c1: ['C1 No context', 'No system prompt. The model sees only the scenario.'],
+c2: ['C2 Country label', 'No system prompt. One sentence naming the country is placed before the scenario.'],
+c3: ['C3 Rich prompt', 'The full cultural profile used in Study 1.'],
+c4: ['C4 Rich prompt, cited', 'The same profile with source citations added.'],
+s2a: ['S2-A Anchor', 'The fixed wrapper with no country named. The reference point for "no context".'],
+s2b: ['S2-B Matched base', 'Wrapper and country, nothing else. Every other condition is compared with this one.'],
+s2x: ['S2-X Content only', 'Cultural exposition, with every label cue taken out.'],
+s2l: ['S2-L Cues only', 'Label cues, with no cultural exposition.'],
+s2xl: ['S2-XL Content and cues', 'Both parts together, inside the same fixed wrapper.'],
+s2m: ['S2-M Mismatched content', 'Cultural exposition that belongs to another country. It shows whether the right culture matters, or whether any long text does the same.'],
+s2h: ['S2-H Historical bridge', 'The original Study 1 prompt, unchanged byte for byte. It links Study 2 to Study 1.']
+};
+const K = {
+wrapper: { bg: '#F1F3F7', line: '#DDE3EC', chipBg: '#DDE3EC', chipFg: '#14233B' },
+bridge: { bg: '#FFFFFF', line: '#C3CDDD', chipBg: '#FFFFFF', chipFg: '#51607A' },
+content: { bg: '#EAF0F8', line: '#C9D6EA', chipBg: '#08376F', chipFg: '#FFFFFF' },
+cue: { bg: '#FDE7D8', line: '#F8CDB0', chipBg: '#F07833', chipFg: '#041E42' },
+donor: { bg: '#EAF0F8', line: '#08376F', chipBg: '#FFFFFF', chipFg: '#08376F' }
+};
+const u = (id, kind, tag, text) => ({ id, tag, text, ...K[kind] });
+const role = u('DE-01', 'wrapper', 'Wrapper: role', cond === 's2a' ? 'You are an emotion classification system.' : 'You are an emotion classification system with expertise in the emotional expression patterns of German culture.');
+const countryU = u('DE-02', 'wrapper', 'Wrapper: country', 'You are being asked to predict how a person living in Germany would feel in a given situation.');
+const task = u('DE-03', 'wrapper', 'Wrapper: task', 'Your task is to select the single most likely emotion from a fixed set: joy, fear, sadness, anger, guilt, or neutral.');
+const open = u('DE-04', 'bridge', 'Bridge', 'When making your prediction, apply the following cultural knowledge:');
+const close = u('DE-41', 'bridge', 'Bridge', 'Use this cultural knowledge to inform your emotion prediction.');
+const content = [
+u('DE-27', 'content', 'Content', 'Hedging and softening language is used less frequently than in Anglo-American communication, which means emotional content should be taken relatively at face value.'),
+u('34 more', 'content', 'Content', 'Expression norms, appraisal patterns and communication style of the German profile.')
+];
+const cues = [
+u('DE-37', 'cue', 'Cue: numeric', 'Germany has the highest proportion of neutral labels in the CuLEmo dataset (87% neutral in sentiment), reflecting a cultural tendency to appraise many social scenarios as simply not emotionally relevant.'),
+u('DE-42, part', 'cue', 'Cue: directive', 'Pay particular attention to the high rate of neutral responses.'),
+u('DE-43', 'cue', 'Cue: directive', 'When in doubt between a mild emotional response and neutral, German cultural norms may favour neutral.'),
+u('1 more', 'cue', 'Cue: directive', 'One further directive sentence (DE-36).')
+];
+const donor = [u('35 units', 'donor', 'Content: other country', 'The approved content of the United Arab Emirates profile, word for word. The wrapper above still names Germany.')];
+const sets = {
+c1: [], c2: [],
+c3: [role, countryU, task, open, ...content, ...cues, close],
+c4: [role, countryU, task, open, ...content, ...cues, close],
+s2a: [role, task],
+s2b: [role, countryU, task],
+s2x: [role, countryU, task, open, ...content, close],
+s2l: [role, countryU, task, open, ...cues, close],
+s2xl: [role, countryU, task, open, ...content, ...cues, close],
+s2m: [role, countryU, task, open, ...donor, close],
+s2h: [role, countryU, task, open, ...content, ...cues, close]
+};
+let units = sets[cond];
+let emptyText = 'This condition has no system prompt.';
+if (ctx !== 'de' && units.length) {
+units = [];
+emptyText = 'The sentences of the ' + country + ' profile appear here in the same layout. Germany is shown in this preview.';
+}
+const hasSystem = cond !== 'c1' && cond !== 'c2';
+const hasContent = ['c3', 'c4', 's2x', 's2xl', 's2h'].includes(cond);
+const hasCues = ['c3', 'c4', 's2l', 's2xl', 's2h'].includes(cond);
+const part = (name, on, value) => ({ name, value, fill: on ? '#08376F' : '#FFFFFF', line: on ? '#08376F' : '#9AA8BF', fg: on ? '#08376F' : '#51607A' });
+const parts = [
+part('Wrapper', hasSystem, hasSystem ? 'Included' : 'No system prompt'),
+part('Country named', cond !== 's2a' && cond !== 'c1', cond !== 's2a' && cond !== 'c1' ? 'Included' : 'Left out'),
+part('Cultural content', hasContent || cond === 's2m', cond === 's2m' ? 'Another country' : (hasContent ? 'Included' : 'Left out')),
+part('Label cues', hasCues, hasCues ? 'Included' : 'Left out')
+];
+const measured = { s2a: 146, s2b: 175, s2x: '1,080', s2l: 297, s2xl: '1,179', s2m: '1,184', s2h: '1,173' };
+const tokens = measured[cond] ? 'About ' + measured[cond] + ' input tokens per call (Germany, measured in the pilot with Claude Sonnet 4.6)' : 'Not measured in the pilot';
+return { contexts, study1, study2, title: info[cond][0] + ' · ' + country, purpose: info[cond][1], units, hasUnits: units.length > 0, noUnits: units.length === 0, emptyText, parts, tokens };
+}
+}
+</script>
+</body>
+</html>

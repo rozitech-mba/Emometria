@@ -1,0 +1,72 @@
+# Feature map: every function of 1.0.0 and its place in 1.1
+
+Source: `app.py` at `v1.1.0-rc5` (the 1.0.0 window with the 1.1 guard check). The column "object" names the widget (Qt object name) or dialog class that carries the function; `tests/test_ui_shell.py::test_every_feature_map_row_is_reachable` reads this table and fails when one is missing. Nothing is dropped.
+
+## Table 1: functions of 1.0.0
+
+| # | 1.0.0 function | where in 1.0.0 | place in 1.1 | object |
+|---|---|---|---|---|
+| 1 | Choose culture (all or one) | main window, Culture | Run, Run settings, Context | `run_context` |
+| 2 | Choose condition (all or one) | main window, Condition | Run, Run settings, Condition | `run_condition` |
+| 3 | Max items per culture and condition | main window, Max items | Run, Run settings, Scenarios per cell | `run_max_items` |
+| 4 | Dry run (no API calls) | main window, check box | Run, Run settings, Dry run (locked on in the free modes) | `run_dry_run` |
+| 5 | Overwrite existing results | main window, check box | Run, Run settings, Overwrite existing (confirmation names the files) | `run_overwrite` |
+| 6 | Rerun invalid predictions only | main window, check box | Run, Run settings, Repeat invalid replies only | `run_rerun_invalid` |
+| 7 | Edit the classification instruction | main window, text box | Run, Run settings, Advanced | `run_instruction` |
+| 8 | Run Experiment (`_on_run`, `_run_experiment`, `_process_batch_parallel`, `ApiWorker`) | main window, button | Run, Run button (the main action) | `run_start` |
+| 9 | Stop (`_on_stop`) | main window, button | Run, Stop | `run_stop` |
+| 10 | Progress bar (`_update_progress`) | main window | Run, Progress tile (and the run card in the rail) | `run_progress_tile` |
+| 11 | Colour-coded run log (`_append_log`, `LogBridge`) | main window, log | Run, What is happening now, and "Show technical log" | `run_show_log` |
+| 12 | Cost summary at the end of a run | run log | Run, Spend tile, activity panel and technical log | `run_spend_tile` |
+| 13 | Analyse Results, print to log (`_on_analyse`, `_analyse_worker`) | main window, button | Results, Reports tab, analysis report shown as sections | `report_analysis` |
+| 14 | Analyse Results, export `analysis_report.txt` | message box choice | Results, Reports tab, Save as text (also PDF, Word) | `report_analysis_download` |
+| 15 | Visualize Results: seven figures in png, pdf or svg to a folder (`_on_visualize`, `_visualize_worker`) | main window, button | Results, Accuracy tab, "Save the 1.0 figure files" (the same files, same names) | `legacy_visualize` |
+| 16 | Statistical Analysis, print to log (`_on_stat_analysis`) | main window, button | Results, Reports tab, statistical report shown as sections | `report_statistical` |
+| 17 | Statistical Analysis, export `statistical_report.txt` and `stats_report.json` | message box choice | Results, Reports tab, Save as text and JSON (also PDF, Word) | `report_statistical_download` |
+| 18 | Statistical Plots: five figures to a folder (`_on_stat_viz`, `_stat_viz_worker`), offering to run the analysis first (`_on_stat_analysis_then_viz`) | main window, button | Results, Statistics tab, "Save the 1.0 figure files" (writes `stats_report.json` first when missing) | `legacy_stat_plots` |
+| 19 | Compare Models: completeness grid, cost summary, rankings, eight figure files, JSON report (`_on_compare_models`, `_compare_models_worker`) | main window, button | Results, Models tab (every table and figure), "Save the 1.0 figure files" | `legacy_compare_models` |
+| 20 | System prompts per country and condition, read and edit (`_load_prompts`) | main window, tabs | Prompts, context buttons, condition buttons, sentence view and editor | `prompts_text` |
+| 21 | Unsaved-changes tracking (`_on_prompt_text_changed`, `_update_dirty_ui`) | Save bar | Prompts, editing panel of a new prompt set | `prompts_unsaved` |
+| 22 | Save Prompts (`_on_save_prompts`, also before every run) | Save bar | Prompts, "Save changes" of a new prompt set (never into `prompts/`); unsaved changes are saved before a run as in 1.0.0 | `prompts_save_changes` |
+| 23 | Open Settings | top bar | rail, step 1 Setup (Ctrl+1) | `nav_setup` |
+| 24 | Open About | top bar | rail, About | `nav_about` |
+| 25 | Settings: provider | Settings dialog | Setup, Model and limits, Model (provider shown with every model) | `setup_model` |
+| 26 | Settings: Anthropic API key (masked) | Settings dialog | Setup, API keys, Anthropic | `setup_key_anthropic` |
+| 27 | Settings: OpenRouter API key (masked) | Settings dialog | Setup, API keys, OpenRouter | `setup_key_openrouter` |
+| 28 | Settings: OpenRouter model (`ModelSelectorDialog`) | Settings dialog | Setup, Model and limits, "Choose another OpenRouter model" | `setup_choose_openrouter_model` |
+| 29 | Model selector: search, table of models with context and price, choose | Model selector dialog | the same dialog, restyled | `ModelSelectorDialog` |
+| 30 | Settings: parallel requests | Settings dialog | Setup, Advanced | `setup_parallel` |
+| 31 | Settings: data folder | Settings dialog | Setup, Advanced | `setup_data_dir` |
+| 32 | Settings: prompts folder | Settings dialog | Setup, Advanced (and the prompt set selector on Prompts) | `setup_prompts_dir` |
+| 33 | Settings: results folder for new runs | Settings dialog | Setup, Model and limits, "Save new runs to" (default `runs/`, guarded folders refused) | `setup_output_dir` |
+| 34 | Settings: visualization folder | Settings dialog | Setup, Advanced | `setup_viz_dir` |
+| 35 | Visualize dialog: format and output folder | Visualize dialog | the same dialog, restyled, opened by rows 15 and 18 | `VisualizeDialog` |
+| 36 | Compare Models dialog: format, output folder, export JSON report | Compare Models dialog | the same dialog, restyled, opened by row 19 | `CompareModelsDialog` |
+| 37 | About: name, version, description, name meaning, authorship, academic context, benchmark credit, licence, repository link, AI note | About dialog | About screen (all text from `__about__.py`) | `about_description` |
+| 38 | Guard: a run into a Study 1 archive folder is refused (`refuse_protected_output`) | `_run_experiment` | Setup (folder refused when chosen) and Run (checked again at start) | `setup_output_dir` |
+
+## Table 2: new in 1.1
+
+| # | addition | place | test |
+|---|---|---|---|
+| 1 | Navigation rail with seven screens, shortcuts Ctrl+1 to Ctrl+6 | every screen | `tests/test_ui_shell.py::test_navigation_and_shortcuts` |
+| 2 | Step states, workflow bar and sentence; run card in the rail; run percentage in the window title | rail | `tests/test_ui_shell.py::test_step_states_from_fixture_state`, `test_run_card_on_every_screen` |
+| 3 | Start modes (explore, practice, live) | Setup | `tests/test_ui_pages.py::test_start_modes_lock_the_run_screen` |
+| 4 | Free key test (model listing only) with a result per key | Setup | `tests/test_ui_pages.py::test_key_test_uses_only_free_calls` |
+| 5 | Spending ceiling, pause at 90 percent, unknown price disables the ceiling, live mode needs a ceiling | Setup, Run | `tests/test_ui_pages.py::test_ceiling_pauses_simulated_run_at_90_percent`, `test_unknown_price_disables_ceiling`, `test_live_mode_refuses_without_ceiling` |
+| 6 | Sentence view of every prompt with tags and ids | Prompts | `tests/test_ui_pages.py::test_displayed_prompt_equals_built_file` |
+| 7 | Prompt sets: archived prompts read only, a new set written outside `prompts/` | Prompts | `tests/test_ui_pages.py::test_archived_prompts_read_only`, `test_new_prompt_set_outside_prompts` |
+| 8 | Cell matrix with states in words | Run | `tests/test_ui_pages.py::test_cell_states_from_fixture_files` |
+| 9 | Plain-language messages (what happened, what the program did, what to do) | Run | `tests/test_ui_data.py::test_plain_language_messages` |
+| 10 | Time left, elapsed time and current cell | Run, rail | `tests/test_ui_data.py::test_time_left_estimating_then_minutes` |
+| 11 | Pause and resume | Run | `tests/test_ui_pages.py::test_ceiling_pauses_simulated_run_at_90_percent` |
+| 12 | Headline findings computed from the records, cached by data hash | Results, Overview | `tests/test_ui_pages.py::test_headlines_equal_reproduction_record` |
+| 13 | Six Results tabs with every 1.0.0 output in the new chart style | Results | `tests/test_ui_pages.py::test_output_inventory_has_view_and_download` |
+| 14 | Chart download (PNG 300 dpi, SVG, PDF) and table download (Excel, CSV) on every card | Results | `tests/test_ui_export.py::test_chart_and_table_downloads` |
+| 15 | Reports as formatted sections, downloadable as PDF, Word, text and JSON | Results, Reports tab | `tests/test_ui_export.py::test_report_downloads` |
+| 16 | "Download all results" for the selected source | Results | `tests/test_ui_export.py::test_download_all_results` |
+| 17 | Project bundle (`export_bundle.py`) with checksums, redaction check, deterministic tables | Export, rail | `tests/test_ui_export.py::test_bundle_structure_and_checksums`, `test_bundle_is_deterministic`, `test_bundle_redaction_refuses_key` |
+| 18 | "Or take just one part" downloads and "How to cite" | Export | `tests/test_ui_export.py::test_single_part_downloads` |
+| 19 | Study 2 screen (read only: freeze, registration, progress, conditions, questions, models) | Study 2 | `tests/test_ui_pages.py::test_study2_screen_missing_file_states` |
+| 20 | Redesigned About with figures at a glance and citation | About | `tests/test_ui_pages.py::test_about_texts_from_about_module` |
+| 21 | Study 1 runner sends sampling settings the pinned SDK accepts (Section 10 item 2) | `run_experiment.py` | `tests/test_ui_data.py::test_study1_request_unchanged_field_by_field` |

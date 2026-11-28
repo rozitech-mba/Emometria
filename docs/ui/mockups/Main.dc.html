@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Emometria: Run</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#08376F}a:hover{color:#041E42}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 900px; background: #F3F6FA; font-family: Inter, system-ui, sans-serif; color: #14233B">
+<div style="flex: 1 1 232px; background: #041E42">
+<dc-import name="Sidebar" active="run" hint-size="232px,900px"></dc-import>
+</div>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 26px 32px 28px 32px; display: flex; flex-direction: column; gap: 18px">
+
+<header style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 12px; font-weight: 600; letter-spacing: 1.2px; color: #B84E15">STEP 3 OF 6</div>
+<h1 style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 36px; font-weight: 600; letter-spacing: -0.4px; color: #041E42">Run the experiment</h1>
+<div style="font-size: 14.5px; color: #51607A">6 cultural contexts, 4 conditions, 400 scenarios in every cell</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<div style="display: flex; align-items: center; gap: 8px; min-height: 36px; box-sizing: border-box; padding: 0 14px; border-radius: 18px; background: #FDE7D8; color: #7A3208; font-size: 13px; font-weight: 600">
+<span style="width: 9px; height: 9px; border-radius: 50%; background: #F07833"></span>
+<span>Live mode: paid calls</span>
+</div>
+<div style="display: flex; align-items: center; gap: 8px; min-height: 36px; box-sizing: border-box; padding: 0 14px; border-radius: 18px; background: #FFFFFF; border: 1px solid #D5DDEA; color: #14233B; font-size: 13px; font-weight: 500">
+<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#08376F" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12.500 10 17.500 19 7"></polyline></svg>
+<span>API key ready</span>
+</div>
+</div>
+</header>
+
+<section aria-label="Run summary" style="display: flex; flex-wrap: wrap; gap: 14px">
+<div style="flex: 1 1 210px; box-sizing: border-box; background: #041E42; color: #FFFFFF; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 12px; font-weight: 600; letter-spacing: 0.8px; color: #B7C7DF">MODEL</div>
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 16px; font-weight: 500">claude-sonnet-4-6</div>
+<div style="font-size: 12.5px; color: #C6D4E8">Anthropic, temperature 0, 16 output tokens</div>
+</div>
+<div style="flex: 1 1 210px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #E1E6EE; border-radius: 16px; box-shadow: 0 1px 2px rgba(4,30,66,0.05), 0 10px 28px rgba(4,30,66,0.07); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 12px; font-weight: 600; letter-spacing: 0.8px; color: #51607A">PROGRESS</div>
+<div style="display: flex; align-items: baseline; gap: 8px"><span style="font-family: 'Source Serif 4', Georgia, serif; font-size: 32px; font-weight: 600; line-height: 1.1; color: #041E42">4,212</span><span style="font-size: 13.5px; color: #51607A">of 9,600 calls</span></div>
+<div role="img" aria-label="44 percent complete" style="height: 8px; border-radius: 4px; background: #E3EAF4; overflow: hidden"><div style="width: 44%; height: 8px; background: #08376F; border-radius: 4px"></div></div>
+<div style="font-size: 12px; color: #51607A">44% done. Cell 11 of 24. About 1 h 10 min left</div>
+</div>
+<div style="flex: 1 1 210px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #E1E6EE; border-radius: 16px; box-shadow: 0 1px 2px rgba(4,30,66,0.05), 0 10px 28px rgba(4,30,66,0.07); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 12px; font-weight: 600; letter-spacing: 0.8px; color: #51607A">SPEND</div>
+<div style="display: flex; align-items: baseline; gap: 8px"><span style="font-family: 'Source Serif 4', Georgia, serif; font-size: 32px; font-weight: 600; line-height: 1.1; color: #041E42">$5.10</span><span style="font-size: 13.5px; color: #51607A">of $42.00 ceiling</span></div>
+<div role="img" aria-label="12 percent of the ceiling spent; the run pauses at 90 percent" style="position: relative; height: 8px; border-radius: 4px; background: #E3EAF4"><div style="width: 12%; height: 8px; background: #F07833; border-radius: 4px"></div><div style="position: absolute; left: 90%; top: -3px; width: 2px; height: 14px; background: #14233B"></div></div>
+<div style="font-size: 12px; color: #51607A">Pauses by itself at $37.80</div>
+</div>
+<div style="flex: 1 1 210px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #E1E6EE; border-radius: 16px; box-shadow: 0 1px 2px rgba(4,30,66,0.05), 0 10px 28px rgba(4,30,66,0.07); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 12px; font-weight: 600; letter-spacing: 0.8px; color: #51607A">QUALITY</div>
+<div style="display: flex; align-items: baseline; gap: 8px"><span style="font-family: 'Source Serif 4', Georgia, serif; font-size: 32px; font-weight: 600; line-height: 1.1; color: #041E42">0</span><span style="font-size: 13.5px; color: #51607A">invalid replies</span></div>
+<div style="font-size: 12.5px; color: #51607A">3 retries, 0 failed calls</div>
+</div>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start">
+
+<section aria-label="Cells" style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; background: #FFFFFF; border: 1px solid #E1E6EE; border-radius: 16px; box-shadow: 0 1px 2px rgba(4,30,66,0.05), 0 10px 28px rgba(4,30,66,0.07); padding: 18px 20px 20px 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px">
+<h2 style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 21px; font-weight: 600; color: #041E42">Where the run stands</h2>
+<div style="display: flex; gap: 16px; font-size: 12.5px; color: #51607A">
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #08376F"></span>Done</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #F07833"></span>Running</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #C9D2E0"></span>Queued</span>
+</div>
+</div>
+
+<div style="overflow-x: auto">
+<div style="min-width: 640px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: grid; grid-template-columns: minmax(170px, 1.300fr) repeat(4, minmax(0, 1fr)); gap: 8px; font-size: 12px; font-weight: 600; color: #51607A; padding: 0 2px">
+<div>Context</div>
+<div><span style="color: #041E42; font-size: 13px">C1</span> No context</div>
+<div><span style="color: #041E42; font-size: 13px">C2</span> Country label</div>
+<div><span style="color: #041E42; font-size: 13px">C3</span> Rich prompt</div>
+<div><span style="color: #041E42; font-size: 13px">C4</span> Rich, cited</div>
+</div>
+<sc-for list="{{rows}}" as="row" hint-placeholder-count="6">
+<div style="display: grid; grid-template-columns: minmax(170px, 1.300fr) repeat(4, minmax(0, 1fr)); gap: 8px; align-items: stretch">
+<div style="display: flex; align-items: center; gap: 11px; padding: 0 2px">
+<div aria-hidden="true" style="width: 32px; height: 22px; border-radius: 4px; flex-shrink: 0; box-shadow: 0 0 0 1px #C3CDDD; background: {{row.flag}}"></div>
+<div style="display: flex; flex-direction: column; gap: 1px; min-width: 0">
+<div style="font-size: 14px; font-weight: 600; color: #14233B">{{row.country}}</div>
+<div style="font-size: 12px; color: #51607A">{{row.lang}}</div>
+</div>
+</div>
+<sc-for list="{{row.cells}}" as="cell" hint-placeholder-count="4">
+<div style="box-sizing: border-box; border-radius: 10px; padding: 9px 11px; display: flex; flex-direction: column; gap: 7px; background: {{cell.bg}}">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 6px">
+<span style="font-size: 12.5px; font-weight: 600; color: {{cell.fg}}">{{cell.state}}</span>
+<span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: {{cell.fg}}">{{cell.count}}</span>
+</div>
+<div style="height: 5px; border-radius: 3px; background: {{cell.track}}"><div style="height: 5px; border-radius: 3px; width: {{cell.pct}}; background: {{cell.bar}}"></div></div>
+</div>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+
+<section aria-label="Run settings" style="flex: 1 1 270px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #E1E6EE; border-radius: 16px; box-shadow: 0 1px 2px rgba(4,30,66,0.05), 0 10px 28px rgba(4,30,66,0.07); padding: 18px 20px 20px 20px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 21px; font-weight: 600; color: #041E42">Run settings</h2>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="run-culture" style="font-size: 12.5px; font-weight: 600; color: #51607A">Context</label>
+<select id="run-culture" style="min-height: 44px; border-radius: 10px; border: 1px solid #C3CDDD; background: #FFFFFF; padding: 0 12px; font-family: inherit; font-size: 14px; color: #14233B"><option>All six contexts</option><option>United States</option><option>Germany</option><option>United Arab Emirates</option><option>Ethiopia</option><option>India</option><option>Mexico</option></select>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="run-condition" style="font-size: 12.5px; font-weight: 600; color: #51607A">Condition</label>
+<select id="run-condition" style="min-height: 44px; border-radius: 10px; border: 1px solid #C3CDDD; background: #FFFFFF; padding: 0 12px; font-family: inherit; font-size: 14px; color: #14233B"><option>All four conditions</option><option>C1 No context</option><option>C2 Country label</option><option>C3 Rich prompt</option><option>C4 Rich prompt, cited</option></select>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="run-max" style="font-size: 12.5px; font-weight: 600; color: #51607A">Scenarios per cell</label>
+<input id="run-max" type="text" value="All 400" style="min-height: 44px; box-sizing: border-box; border-radius: 10px; border: 1px solid #C3CDDD; background: #FFFFFF; padding: 0 12px; font-family: inherit; font-size: 14px; color: #14233B">
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<label style="display: flex; align-items: center; gap: 10px; min-height: 36px; font-size: 14px; color: #14233B"><input type="checkbox" style="width: 18px; height: 18px; accent-color: #08376F">Dry run, no API calls</label>
+<label style="display: flex; align-items: center; gap: 10px; min-height: 36px; font-size: 14px; color: #14233B"><input type="checkbox" style="width: 18px; height: 18px; accent-color: #08376F">Repeat invalid replies only</label>
+</div>
+<div style="display: flex; gap: 10px">
+<button type="button" style="flex: 2 1 0; min-height: 48px; border: none; border-radius: 11px; background: #F07833; color: #041E42; font-family: inherit; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>
+<span>Pause run</span>
+</button>
+<button type="button" style="flex: 1 1 0; min-height: 48px; border: 1.5px solid #08376F; border-radius: 11px; background: #FFFFFF; color: #08376F; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Stop</button>
+</div>
+<div style="font-size: 12.5px; line-height: 1.5; color: #51607A">A paused run continues from the last saved scenario. Nothing is repeated and nothing is lost.</div>
+</section>
+</div>
+
+<section aria-label="Activity" style="box-sizing: border-box; background: #FFFFFF; border: 1px solid #E1E6EE; border-radius: 16px; box-shadow: 0 1px 2px rgba(4,30,66,0.05), 0 10px 28px rgba(4,30,66,0.07); padding: 16px 20px 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 21px; font-weight: 600; color: #041E42">What is happening now</h2>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 9px; background: #FDF1E8">
+<span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px; color: #51607A">14:02:11</span>
+<span style="font-size: 12px; font-weight: 700; color: #7A3208; background: #FBD5BC; border-radius: 6px; padding: 3px 8px">RUNNING</span>
+<span style="font-size: 14px; color: #14233B">United Arab Emirates, C3: 212 of 400 scenarios answered, all valid.</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 9px; background: #F3F6FA">
+<span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px; color: #51607A">14:01:58</span>
+<span style="font-size: 12px; font-weight: 700; color: #14233B; background: #DCE3EE; border-radius: 6px; padding: 3px 8px">WAITED</span>
+<span style="font-size: 14px; color: #14233B">The provider asked us to slow down (HTTP 429). Waited 8 seconds and continued. Nothing for you to do.</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 9px; background: #F3F6FA">
+<span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px; color: #51607A">13:58:40</span>
+<span style="font-size: 12px; font-weight: 700; color: #08376F; background: #DCE6F4; border-radius: 6px; padding: 3px 8px">SAVED</span>
+<span style="font-size: 14px; color: #14233B">United Arab Emirates, C2 finished: 400 of 400. Saved to <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px">runs/claude-sonnet-4-6/arabic_condition2.json</span></span>
+</div>
+</div>
+</section>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+const done = { state: 'Done', count: '400/400', pct: '100%', bg: '#EAF0F8', fg: '#08376F', bar: '#08376F', track: '#C9D6EA' };
+const running = { state: 'Running', count: '212/400', pct: '53%', bg: '#FDE7D8', fg: '#7A3208', bar: '#F07833', track: '#F8CDB0' };
+const queued = { state: 'Queued', count: '0/400', pct: '0%', bg: '#F1F3F7', fg: '#51607A', bar: '#C9D2E0', track: '#DDE3EC' };
+const stripes = (a, b, c) => 'linear-gradient(180deg,' + a + ' 0 33.3%,' + b + ' 33.3% 66.6%,' + c + ' 66.6% 100%)';
+const flags = {
+us: 'linear-gradient(#3C3B6E,#3C3B6E) 0 0 / 44% 54% no-repeat, repeating-linear-gradient(180deg,#B22234 0 2px,#FFFFFF 2px 4px)',
+de: stripes('#000000', '#DD0000', '#FFCE00'),
+ae: 'linear-gradient(90deg,#EF3340 0 27%,transparent 27%), ' + stripes('#009739', '#FFFFFF', '#000000'),
+et: 'radial-gradient(circle at 50% 50%,#0F47AF 0 5px,transparent 5.5px), ' + stripes('#078930', '#FCDD09', '#DA121A'),
+in: 'radial-gradient(circle at 50% 50%,#000080 0 2.5px,transparent 3px), ' + stripes('#FF9933', '#FFFFFF', '#138808'),
+mx: 'radial-gradient(circle at 50% 50%,#8C6B3F 0 3px,transparent 3.5px), linear-gradient(90deg,#006847 0 33.3%,#FFFFFF 33.3% 66.6%,#CE1126 66.6% 100%)'
+};
+const rows = [
+{ country: 'United States', lang: 'English', flag: flags.us, cells: [done, done, done, done] },
+{ country: 'Germany', lang: 'German', flag: flags.de, cells: [done, done, done, done] },
+{ country: 'United Arab Emirates', lang: 'Arabic', flag: flags.ae, cells: [done, done, running, queued] },
+{ country: 'Ethiopia', lang: 'Amharic', flag: flags.et, cells: [queued, queued, queued, queued] },
+{ country: 'India', lang: 'Hindi', flag: flags.in, cells: [queued, queued, queued, queued] },
+{ country: 'Mexico', lang: 'Spanish', flag: flags.mx, cells: [queued, queued, queued, queued] }
+];
+return { rows };
+}
+}
+</script>
+</body>
+</html>
