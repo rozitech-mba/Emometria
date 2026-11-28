@@ -169,9 +169,9 @@ QMainWindow, QWidget#page, QScrollArea#pageScroll, QWidget#pageBody {{ backgroun
 QScrollArea {{ border: none; background: transparent; }}
 QToolTip {{ background: {INK}; color: {WHITE}; border: 1px solid {INK_LINE}; padding: 6px 8px; border-radius: 6px; }}
 
-QFrame#card {{ background: {CARD}; border: 1px solid {CARD_BORDER}; border-radius: {RADIUS_CARD}px; }}
-QFrame#band {{ background: {INK}; border: none; border-radius: 20px; }}
-QFrame#bandSmall {{ background: {INK}; border: none; border-radius: 14px; }}
+QFrame#card, QFrame[look="card"] {{ background: {CARD}; border: 1px solid {CARD_BORDER}; border-radius: {RADIUS_CARD}px; }}
+QFrame#band, QFrame[look="band"] {{ background: {INK}; border: none; border-radius: 20px; }}
+QFrame#bandSmall, QFrame[look="bandSmall"] {{ background: {INK}; border: none; border-radius: 14px; }}
 QFrame#bandRaised {{ background: {INK_RAISED}; border: 1px solid {INK_LINE}; border-radius: 14px; }}
 QFrame#bandRow {{ background: {INK_ROW}; border: 1px solid {INK_ROW_LINE}; border-radius: 10px; }}
 QFrame#note {{ background: {ACCENT_PALE}; border: none; border-radius: 10px; }}

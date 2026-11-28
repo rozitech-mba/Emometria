@@ -16,7 +16,7 @@ Charts are drawn again by renderers under `ui/charts/` in the shared chart style
 | A2 | Accuracy, macro-F1, sentiment accuracy and validity rate per condition, all cultures pooled | `analyse` (`per_condition`), `print_report` "Overall accuracy and macro-F1 by condition" | Accuracy | `acc_by_condition` | Chart, Table |
 | A3 | Marginal gains by culture (no context to country label, to rich, to cited) | `analyse` (`marginal_gains`), `print_report` "Marginal gains by culture" | Accuracy | `acc_marginal` | Chart, Table |
 | A4 | Accuracy by culture and condition | `analyse` (`per_culture`), `print_report` "Accuracy by culture x condition" | Accuracy | `acc_grouped` | Chart, Table |
-| A5 | Macro-F1, sentiment accuracy and validity rate by culture and condition | `analyse` (`per_culture`) | Emotions and errors | `emo_validity` | Chart, Table |
+| A5 | Macro-F1, sentiment accuracy and validity rate by culture and condition | `macro_f1`, `validity_rate` via `analyse` (`per_culture`) | Emotions and errors | `emo_validity` | Chart, Table |
 | A6 | Sentiment accuracy per condition and culture | `sentiment_accuracy` via `analyse` | Emotions and errors | `emo_sentiment` | Chart, Table |
 | A7 | Accuracy per emotion, per condition and per culture | `per_emotion_accuracy` via `analyse` | Emotions and errors | `emo_per_emotion` | Chart, Table |
 | A8 | Confusion matrix per condition (counts) | `confusion_matrix` via `analyse` (`confusion_matrices`) | Emotions and errors | `emo_confusion_1` to `emo_confusion_4` | Chart, Table |
@@ -42,7 +42,7 @@ Charts are drawn again by renderers under `ui/charts/` in the shared chart style
 
 | id | output | produced by | tab | card | downloads |
 |---|---|---|---|---|---|
-| S1 | Accuracies per condition, pooled and per culture | `run_analysis` (`accuracies`) | Statistics | `stat_tests` | Table |
+| S1 | Accuracies per condition, pooled and per culture | `run_analysis` (`accuracies`) | Statistics | `stat_accuracies` | Table |
 | S2 | Normality check (Shapiro-Wilk) | `test_normality` | Statistics | `stat_normality` | Table |
 | S3 | Omnibus test, Cochran's Q, pooled and per culture | `cochrans_q` | Statistics | `stat_omnibus` | Chart, Table |
 | S4 | Planned contrasts, McNemar tests (chi-square, p, items gained and lost) | `mcnemar_test` | Statistics | `stat_tests` | Table |

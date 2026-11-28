@@ -90,6 +90,7 @@ class Card(QFrame):
     def __init__(self, parent=None, padding=(20, 18, 20, 20), spacing=14, shadow=True, name="card"):
         super().__init__(parent)
         self.setObjectName(name)
+        self.setProperty("look", name)     # styling by property, so the object name stays free for tests
         self.setAttribute(Qt.WA_StyledBackground, True)
         if shadow:
             eff = QGraphicsDropShadowEffect(self)
@@ -124,6 +125,7 @@ def card_header(title: str, subtitle: str = "", title_px: float = T.SIZE_CARD_TI
     col = vbox(spacing=3)
     t = serif(title, title_px)
     t.setWordWrap(True)
+    t.setMinimumWidth(160)
     col.addWidget(t)
     if subtitle:
         col.addWidget(label(subtitle, 13, colour=T.MUTED, wrap=True))

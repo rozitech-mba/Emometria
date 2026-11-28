@@ -420,3 +420,137 @@ def test_start_modes_lock_the_run_screen(window, qapp, tmp_path):
     page.refresh_all()
     assert page.dry.isEnabled() and not page.dry.isChecked()
     assert page.mode_pill.text.text() == "Live mode: paid calls"
+
+
+# ---------------------------------------------------------------------------
+# Results
+# ---------------------------------------------------------------------------
+def make_source(root, models=("model-a", "model-b"), n=30):
+    """A results source with complete synthetic cells (every model, context and condition)."""
+    from ui.data.contexts import CONTEXTS
+    from ui.data.runs import write_json
+    for mi, m in enumerate(models):
+        for c in CONTEXTS:
+            for k in (1, 2, 3, 4):
+                f = Path(root) / m / f"{c['key']}_condition{k}.json"
+                f.parent.mkdir(parents=True, exist_ok=True)
+                recs = make_records(n, correct_until=n // 2 + k * 2 + mi)
+                for r in recs:
+                    r["question"] = f"{c['key']} scenario {r['index']}?"
+                write_json(f, recs)
+    return Path(root)
+
+
+def _inventory():
+    import re as _re
+    from ui.data import APP_DIR
+    text = (APP_DIR / "docs" / "ui" / "OUTPUT_INVENTORY.md").read_text(encoding="utf-8")
+    rows = []
+    for line in text.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) >= 6 and _re.match(r"^[A-Z]\d+$", cells[0]):
+            rows.append({"id": cells[0], "output": cells[1], "by": cells[2], "tab": cells[3],
+                         "cards": _re.findall(r"`([a-z0-9_]+)`", cells[4]) +
+                                  ([f"emo_confusion_{k}" for k in (2, 3)] if "to" in cells[4] and "confusion" in cells[4] else []),
+                         "downloads": cells[5]})
+    return text, rows
+
+
+def _code_outputs():
+    """From the code: every plot_* and fig_* function, and every analysis function the three reports call."""
+    import ast
+    from ui.data import APP_DIR
+    out = set()
+    for mod in ("visualize_results", "statistical_visualization", "compare_models"):
+        tree = ast.parse((APP_DIR / f"{mod}.py").read_text(encoding="utf-8"))
+        out |= {n.name for n in tree.body if isinstance(n, ast.FunctionDef) and n.name.startswith(("plot_", "fig_"))}
+    for mod, entry in (("analyse_results", "analyse"), ("statistical_analysis", "run_analysis")):
+        tree = ast.parse((APP_DIR / f"{mod}.py").read_text(encoding="utf-8"))
+        defs = {n.name for n in tree.body if isinstance(n, ast.FunctionDef)}
+        fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == entry)
+        called = {c.func.id for c in ast.walk(fn) if isinstance(c, ast.Call) and isinstance(c.func, ast.Name)}
+        out |= (called & defs) - {"accuracy", "score_items"}
+        out.add(entry)
+    out |= {"print_report", "check_completeness", "print_completeness_grid", "print_cost_summary", "print_rankings",
+            "analyse_per_model", "model_agreement", "item_difficulty", "condition_interaction", "best_model_per_slot",
+            "build_report"}
+    return out
+
+
+def test_output_inventory_has_view_and_download(window, qapp):
+    from ui.charts import BY_ID, CARDS
+    text, rows = _inventory()
+    code = _code_outputs()
+    missing = [name for name in sorted(code) if f"`{name}`" not in text]
+    assert not missing, f"outputs in the code without an inventory row: {missing}"
+    widgets = {"report_analysis", "report_statistical", "report_comparison", "legacy_visualize", "legacy_stat_plots",
+               "legacy_compare_models", "run_cells", "run_spend_tile", "run_show_log"}
+    for r in rows:
+        assert r["cards"], r["id"]
+        for card in r["cards"]:
+            if card in widgets:
+                continue
+            assert card in BY_ID, f"{r['id']}: no view {card}"
+            spec = BY_ID[card]
+            if "Chart" in r["downloads"]:
+                assert spec.draw is not None, f"{r['id']}: {card} has no chart download"
+            if "Table" in r["downloads"]:
+                assert spec.table is not None, f"{r['id']}: {card} has no table download"
+    # Every legacy figure function has its own renderer.
+    legacy = " ".join(" ".join(c.legacy) for c in CARDS)
+    for name in sorted(n for n in code if n.startswith(("plot_", "fig_"))):
+        assert name in legacy, f"no renderer for {name}"
+    # The widget outputs exist in the window (the report cards once the Reports tab is built).
+    for name in ("run_cells", "run_spend_tile", "run_show_log", "legacy_visualize"):
+        if name != "legacy_visualize":
+            find(window, name)
+
+
+def test_results_empty_state_without_data(window, qapp, tmp_path):
+    from ui import settings as S
+    S.set(S.RESULTS_DIR, str(tmp_path / "nothing_here"))
+    window.state.settings_changed.emit()
+    window.show_page("results")
+    page = window.pages["results"]
+    page.pick_source("archive")
+    qapp.processEvents()
+    texts = " ".join(w.text() for w in page.findChildren(type(page.dl_note)) if w.isVisible())
+    assert "No Study 1 results were found" in texts and str(tmp_path / "nothing_here") in texts
+    assert not page.findChildren(QWidget, "headline_0")
+    assert page.findChild(QWidget, "ov_numbers") is None
+
+
+@needs_archive
+def test_headlines_equal_reproduction_record(window, qapp):
+    from ui.data import study1
+    window.show_page("results")
+    page = window.pages["results"]
+    page.pick_source("archive")
+    page.pick_tab("overview")
+    assert wait_until(qapp, lambda: page.findChild(QWidget, "headline_2") is not None, 90)
+    rec = study1.accepted_record()
+    shown = [find(page, f"headline_{i}").text() for i in range(3)]
+    assert shown == [f"{rec[k]['estimate']:+.2f}" for k in ("pooled C3 - C2", "Germany C4 - C1", "Mexico C4 - C1")]
+    lo, hi = rec["pooled C3 - C2"]["ci"]
+    assert find(page, "headline_interval_0").text() == \
+        f"95% interval {lo:.2f} to {hi:.2f}, p = {rec['pooled C3 - C2']['p']:.3f}"
+    assert wait_until(qapp, lambda: window.state.results_shown, 60)
+
+
+def test_every_tab_builds_from_a_fixture_source(window, qapp, tmp_path):
+    from ui import settings as S
+    from ui.charts import TABS
+    make_source(tmp_path / "archive_like")
+    S.set(S.RESULTS_DIR, str(tmp_path / "archive_like"))
+    window.state.settings_changed.emit()
+    window.show_page("results")
+    page = window.pages["results"]
+    page.pick_source("archive")
+    for tab, _ in TABS:
+        page.pick_tab(tab)
+        assert wait_until(qapp, lambda: not page.task.isVisible() or page.task.bar.maximum() == 1, 120), tab
+        assert wait_until(qapp, lambda: page.task.text.text() in ("",) or not page.task.isVisible(), 60), tab
+    for name in ("acc_grouped", "emo_confusion_4", "stat_forest", "mod_agreement", "report_statistical",
+                 "ov_numbers"):
+        assert page.findChild(QWidget, name) is not None, name
+    assert page.findChild(QWidget, "ov_contrasts") is None   # headline cards need the Study 1 archive

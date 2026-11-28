@@ -56,10 +56,12 @@ def statistics(model_dir) -> dict:
     return {"empty": False, "report": report, "text": text}
 
 
-def comparison(root) -> dict:
-    """Compare Models over every model folder of a results source."""
+def comparison(root, models=None) -> dict:
+    """Compare Models over every model folder of a results source (or only the given folders)."""
     import compare_models as C
     all_results = C.discover_models(Path(root))
+    if models is not None:
+        all_results = {m: r for m, r in all_results.items() if m in set(models)}
     if not all_results:
         return {"empty": True}
     _, grid_text = _quiet(C.print_completeness_grid, all_results)
