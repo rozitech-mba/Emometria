@@ -6,3 +6,14 @@ One line per implementation decision taken under Mission Section 4. Date, packag
 - 2026-11-28, 1.0: the "Pre-Study 2 state" commit used the explicit list of untracked, non-ignored files (git add --pathspec-from-file); reason: Section 4 item 21 forbids git add . and git add -A.
 - 2026-11-28, 1.0: study1_manifest.json covers the twelve top-level prompts/*.txt files, not prompts/study2/; reason: Study 2 prompt files are covered by prompts/study2/PROMPT_MANIFEST.json and would otherwise break the Study 1 identity check.
 - 2026-11-28, 1.0: the manifest is verified through study2_guard.verify_study1_manifest with an optional results_dir, so a checkout elsewhere can verify the same archive; reason: Section 4 item 22 (MAIN_CHECKOUT).
+- 2026-11-28, W1: the Anthropic client is built with max_retries=0 so the three attempts of the Study 1 policy are the only retries and retry_count is exact; Study 1 also had the SDK's two internal retries, which were not recorded.
+- 2026-11-28, W1: the parser reproduces the Study 1 expression exactly (lower case and strip, strip punctuation from both ends of the whole string, first word); "anger, mostly" stays "anger," and invalid as in Study 1; an empty result is "" instead of the Study 1 IndexError.
+- 2026-11-28, W1: each run writes <run_id>/progress.json and PROGRESS.md is rebuilt from all of them with an atomic replace, so two concurrent model processes do not overwrite each other.
+- 2026-11-28, W1: the budget check adds this run's cost to the costs recorded by every other live run under S2-PILOT and S2-2026, because the PI's ceiling covers the pilot, both replicates and the continuity run together.
+- 2026-11-28, W1: live S2-PILOT and S2-2026 runs also refuse when tracked code, prompt, data or requirements files differ from the frozen commit; reason: the freeze tag would otherwise not describe the code that ran.
+- 2026-11-28, W1: live mode reads prompts only from prompts/study2/; provisional prompts can be used in offline mode only.
+- 2026-11-28, W1: the runner takes each context's conditions from prompts/study2/PROMPT_MANIFEST.json (built_conditions), so one command covers the USA content check; skipped codes are printed.
+- 2026-11-28, W1: dry-run records carry predicted_emotion null and valid false (Study 1 wrote DRYRUN), plus token_estimate; the analysis refuses them in any case.
+- 2026-11-28, W1: the model-string pause applies to S2-2026; in the pilot a mismatch is recorded as an event and reported at CP2.
+- 2026-11-28, W1: the GUI default output folder is results/, which the guard now refuses; GUI users must choose another output folder (the dialog says so).
+- 2026-11-28, W1: Anthropic token counts use a separate tool, study2_token_count.py, because offline mode must not construct a client.

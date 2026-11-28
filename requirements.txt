@@ -6,3 +6,5 @@ PySide6
 numpy
 scipy
 matplotlib
+pytest
+PyYAML
