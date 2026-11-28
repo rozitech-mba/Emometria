@@ -139,3 +139,14 @@ BLOCKS: none for registration. For CP3: the public repository is empty, so the l
 NEXT: PI's CP2 reply: accept the pilot, confirm the per-model ceilings (proposed sum 272.97 USD), register on OSF and return URL, DOI and timestamp. Then stage 1 of the research run.
 SCHEDULE: none; the generalisation arm has one model instead of two.
 ```
+
+## Addendum: CP2 reply, part A (applied 28 November 2026)
+
+1. Pilot accepted for claude-sonnet-4-6, anthropic/claude-opus-4.6 and claude-sonnet-5-5; google/gemini-4-hydrogen and openai/gpt-6.2-sol dropped (accepted); the generalisation arm has one model. The HTTP 400 response body of each dropped model is recorded verbatim in docs/STUDY2_FREEZE.md and in the registration text.
+2. google/gemini-4-neon: output limit raised from 512 to 2048 (temperature 0, effort low unchanged). Released as v1.1.0-rc5 (docs/DEVIATIONS.md). The runner now counts replies that end on the output limit per model, context, condition and replicate (progress.json, PROGRESS.md column "ended on output limit"; test test_length_stops_counted_in_progress); the run report will list them. Repeated pilot (run-20261128-rc5-google--gemini-4-neon, 140 calls): **accepted**. Every call finished with reason stop and a valid label; 0 ended on the limit; output tokens min 63, mean 191.2, max 868 (reasoning 26,452 tokens in total, max 866; the largest call would have been cut off at 512); measured cost per call 0.004990 USD (OpenRouter-reported total 0.698541 USD for 140 calls). Recomputed expected cost for the research run: replicate 1 80.62, replicate 2 42.53, total 123.15 USD (ceiling 170, pause at 153).
+3. Per-model ceilings written into the freeze file and the registration text: claude-sonnet-4-6 42, google/gemini-4-neon 170, anthropic/claude-opus-4.6 84, claude-sonnet-5-5 25 USD (sum 321; overall ceiling 400). Expected cost of all four models from measured usage: 236.90 USD.
+4. Git: from tag v1.1.0-rc5 on the history is never rewritten. Registration cites tag v1.1.0-rc5, commit id `cf77fbce8c0e483fc2b353b3a98e48f3f267f589`, tree id `0c42aa3a558f11b92dd5b9dee14b93ed994b282a`.
+5. Registration text: agreement figures given separately, with the advisor's agreement with the approved partition marked as not independent; the two confirmatory models stated as not identically configured; the generalisation arm stated as one model.
+6. The edit of the Anthropic key line in .env is recorded as accepted.
+
+Pilot spend in total: 2.31 USD (runs 2.19, probe 0.13) of 5 USD. docs/osf_packet/ regenerated from the registration text. The research run has not started.

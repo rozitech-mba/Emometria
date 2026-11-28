@@ -3,8 +3,8 @@
 Upload these five files unchanged (the sha256 of each is in docs/STUDY2_FREEZE.md or below):
 
 1. docs/STUDY2_PROTOCOL.md (protocol version 1.2)
-2. docs/STUDY2_PREREGISTRATION.md (this registration text, with the confirmed ceilings filled in after the CP2 reply)
-3. docs/STUDY2_FREEZE.md (models, roles, decoding, rules, every prompt hash, code tag v1.1.0-rc3)
+2. docs/STUDY2_PREREGISTRATION.md (this registration text)
+3. docs/STUDY2_FREEZE.md (models, roles, decoding, rules, every prompt hash, code tag v1.1.0-rc5)
 4. prompts/study2/PROMPT_MANIFEST.json (built prompts)
 5. prompts/study2/decisions.yaml (approved sentence partition)
 

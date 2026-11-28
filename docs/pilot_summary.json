@@ -116,7 +116,7 @@
     }
   },
   {
-    "run_id": "run-20261128-rc3-google--gemini-4-neon",
+    "run_id": "run-20261128-rc5-google--gemini-4-neon",
     "model": "google/gemini-4-neon",
     "role": "confirmatory",
     "calls": 140,
@@ -145,19 +145,19 @@
       "(none)": 140
     },
     "latency_ms": {
-      "median": 3831.5,
-      "mean": 4032,
-      "max": 16170
+      "median": 3785.5,
+      "mean": 3992,
+      "max": 9202
     },
     "output_tokens": {
-      "min": 77,
-      "max": 488,
-      "mean": 189.4142857142857
+      "min": 63,
+      "max": 868,
+      "mean": 191.19285714285715
     },
     "reasoning_tokens": {
       "reported": 140,
-      "sum": 26203,
-      "max": 486
+      "sum": 26452,
+      "max": 866
     },
     "finish_reasons": {
       "stop": 140
@@ -169,58 +169,58 @@
       "write_tokens": 0,
       "read_tokens": 0
     },
-    "provider_cost_usd": 0.694806,
-    "measured_cost_usd": 0.694806,
-    "measured_cost_per_call": 0.0049629,
+    "provider_cost_usd": 0.698541,
+    "measured_cost_usd": 0.698541,
+    "measured_cost_per_call": 0.004989578571428571,
     "estimated_cost_per_call": 0.004758,
     "per_code": {
       "s2a": {
         "calls": 20,
         "input_tokens_mean": 170.8,
         "input_cost_mean": 0.0005124,
-        "output_cost_mean": 0.00235275
+        "output_cost_mean": 0.002451
       },
       "s2b": {
         "calls": 20,
         "input_tokens_mean": 199.8,
         "input_cost_mean": 0.0005993999999999999,
-        "output_cost_mean": 0.00274275
+        "output_cost_mean": 0.0022335
       },
       "s2h": {
         "calls": 20,
         "input_tokens_mean": 1089.8,
         "input_cost_mean": 0.0032694,
-        "output_cost_mean": 0.00290775
+        "output_cost_mean": 0.00307275
       },
       "s2l": {
         "calls": 20,
         "input_tokens_mean": 314.8,
         "input_cost_mean": 0.0009444,
-        "output_cost_mean": 0.0034425
+        "output_cost_mean": 0.0038527500000000003
       },
       "s2m": {
         "calls": 20,
         "input_tokens_mean": 1075.8,
         "input_cost_mean": 0.0032274,
-        "output_cost_mean": 0.002559
+        "output_cost_mean": 0.002775
       },
       "s2x": {
         "calls": 20,
         "input_tokens_mean": 1003.8,
         "input_cost_mean": 0.0030114,
-        "output_cost_mean": 0.002676
+        "output_cost_mean": 0.0025185
       },
       "s2xl": {
         "calls": 20,
         "input_tokens_mean": 1095.8,
         "input_cost_mean": 0.0032874000000000002,
-        "output_cost_mean": 0.00320775
+        "output_cost_mean": 0.00317175
       }
     },
     "pauses": [],
     "decoding": {
       "temperature": 0,
-      "max_tokens": 512,
+      "max_tokens": 2048,
       "extra": {
         "reasoning": {
           "effort": "low"
@@ -228,10 +228,10 @@
       }
     },
     "research_cost": {
-      "rep1": 80.46543790096204,
-      "rep2": 43.14388109347564,
-      "expected": 123.60931899443769,
-      "proposed_ceiling": 142.15071684360333
+      "rep1": 80.61884290096205,
+      "rep2": 42.52963109347564,
+      "expected": 123.1484739944377,
+      "proposed_ceiling": 141.62074509360335
     }
   },
   {
