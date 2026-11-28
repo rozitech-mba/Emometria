@@ -146,3 +146,21 @@ Built from prompts/study2/decisions.yaml (sha256 `81ea91e0d5501e3ddb0d93dce437a0
 
 The public repository rozitech-mba/Emometria was empty on 28 November 2026 (no refs); nothing was compared or replayed, and the local history is kept (docs/GIT_RECONCILIATION.md). The registered commit belongs to the public history only if `main` and `study2` are pushed unchanged at CP3.
 
+## Registration
+
+Registered on OSF on 28 November 2026 (submitted at about 16:24 UTC, public by about 16:33 UTC; OSF shows the date only): https://osf.io/hetk3, DOI 10.17605/OSF.IO/HETK3, licence CC-By Attribution 4.0 International, in the name of Rozi Qzamil only. Registered code: tag v1.1.0-rc5. No research call (study S2-2026) was made before the registration: study2_runs/ held no S2-2026 folder and no record with that study id when the registration was recorded.
+
+Files attached to the registration (STUDY2_FREEZE.md as attached is the version before this section was added):
+
+| attached file | repository path | sha256 at registration |
+|---|---|---|
+| STUDY2_PREREGISTRATION.md | `docs/STUDY2_PREREGISTRATION.md` | `dd50ebdf748f290e00c98196421eec2a0b8ff1fc1185980a8d8c84b314b272c7` |
+| STUDY2_PROTOCOL.md | `docs/STUDY2_PROTOCOL.md` | `96b95800f4a455c69d219f308626365ea881c262bc601071ded35c21b654e9df` |
+| STUDY2_FREEZE.md | `docs/STUDY2_FREEZE.md` | `061270fc9a8847a60c2aa2cd4e436881683f5db70ffefd4b5712dd0a0b995e43` |
+| decisions.yaml | `prompts/study2/decisions.yaml` | `81ea91e0d5501e3ddb0d93dce437a0f82305fce4788716b95f8b67084d1762f8` |
+| PROMPT_MANIFEST.json | `prompts/study2/PROMPT_MANIFEST.json` | `cfdedbe534fd5de0706b80ec3648fb1ad08253002a3dc03ef56ad02caeeafe7e` |
+| study2_prompts_and_partition.zip | `docs/osf_packet/study2_prompts_and_partition.zip (not in git)` | `6ff201d8c8bf76a7867bdac53c905d97c72b27af34cc0ebed41a3cb3fa85009e` |
+
+The archive study2_prompts_and_partition.zip contains, at their repository paths, the 38 built prompts, SENTENCES.json, BOUNDARY_SENTENCES.md, CUE_DOSE.md, PARTITION_AGREEMENT.md, the two blind codings with the advisor's unit list, and SHA256SUMS.txt; it is kept out of git and can be rebuilt byte for byte (fixed entry dates).
+
+OSF no longer has projects, and its current preregistration form has different fields from the 24 field files in docs/osf_packet/. The form was filled from the text of docs/STUDY2_PREREGISTRATION.md (sha256 `dd50ebdf748f290e00c98196421eec2a0b8ff1fc1185980a8d8c84b314b272c7`, commit `299a45f`), which is attached to the registration as the full text. The 24 field files were not submitted and are not the registered text.
