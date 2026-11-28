@@ -149,16 +149,10 @@ def study2_prompt(culture: str, code: str, study2_dir: Path = STUDY2_DIR, source
 # ---------------------------------------------------------------------------
 # Study 1 conditions
 # ---------------------------------------------------------------------------
-def study1_prompt(culture: str, condition: int, prompts_dir: Path = PROMPTS_DIR, study2_dir: Path = STUDY2_DIR):
-    """C3 and C4: the prompt file, tagged where unit texts match the approved partition. C1, C2: None."""
+def tag_study1_text(text: str, culture: str, study2_dir: Path = STUDY2_DIR) -> list:
+    """Segments of a Study 1 prompt text, tagged where a unit matches the approved partition."""
     from prompt_audit import split_units
-    if condition not in STUDY1_VARIANTS:
-        return None
     ctx_info = BY_KEY[culture]
-    path = Path(prompts_dir) / f"{ctx_info['prefix']}_{STUDY1_VARIANTS[condition]}.txt"
-    if not path.is_file():
-        return {"file": path, "text": None, "segments": [], "missing": True}
-    text = path.read_bytes().decode("utf-8")
     rows = (load_decisions(study2_dir).get("contexts", {}).get(culture) or {}).get("sentences", [])
     by_text = {r["text"]: r for r in rows}
     units = []
@@ -168,7 +162,22 @@ def study1_prompt(culture: str, condition: int, prompts_dir: Path = PROMPTS_DIR,
             units.append(_unit(r["id"], _row_tag(r), r["text"]))
         else:
             units.append({"id": "", "tag": "", "kind": "text", "label": "Not in the partition", "text": u["text"]})
-    return {"file": path, "text": text, "segments": align(text, units), "missing": False}
+    return align(text, units)
+
+
+def study1_file(culture: str, condition: int, prompts_dir: Path = PROMPTS_DIR) -> Path:
+    return Path(prompts_dir) / f"{BY_KEY[culture]['prefix']}_{STUDY1_VARIANTS[condition]}.txt"
+
+
+def study1_prompt(culture: str, condition: int, prompts_dir: Path = PROMPTS_DIR, study2_dir: Path = STUDY2_DIR):
+    """C3 and C4: the prompt file, tagged where unit texts match the approved partition. C1, C2: None."""
+    if condition not in STUDY1_VARIANTS:
+        return None
+    path = study1_file(culture, condition, prompts_dir)
+    if not path.is_file():
+        return {"file": path, "text": None, "segments": [], "missing": True}
+    text = path.read_bytes().decode("utf-8")
+    return {"file": path, "text": text, "segments": tag_study1_text(text, culture, study2_dir), "missing": False}
 
 
 def study1_user_message(culture: str, condition: int) -> str:
@@ -257,8 +266,8 @@ class PromptSetError(ValueError):
     pass
 
 
-def list_prompt_sets(root: Path = PROMPT_SETS_DIR) -> list:
-    root = Path(root)
+def list_prompt_sets(root: Path = None) -> list:
+    root = Path(root or PROMPT_SETS_DIR)
     return sorted(d.name for d in root.iterdir() if d.is_dir()) if root.is_dir() else []
 
 
@@ -266,14 +275,14 @@ def missing_files(prompts_dir: Path) -> list:
     return [f for f in STUDY1_FILES if not (Path(prompts_dir) / f).is_file()]
 
 
-def create_prompt_set(name: str, source_dir: Path = PROMPTS_DIR, root: Path = PROMPT_SETS_DIR,
+def create_prompt_set(name: str, source_dir: Path = PROMPTS_DIR, root: Path = None,
                       app_dir: Path = APP_DIR) -> Path:
     """Copy the twelve Study 1 prompt files into prompt_sets/<name>/ (a new folder, never under prompts/)."""
     from study2_guard import ArchiveWriteRefused, refuse_protected_output
     name = (name or "").strip()
     if not _NAME.match(name):
         raise PromptSetError("Use letters, numbers, spaces, hyphens or underscores for the name (up to 60).")
-    dest = Path(root) / name
+    dest = Path(root or PROMPT_SETS_DIR) / name
     try:
         refuse_protected_output(dest, app_dir)
     except ArchiveWriteRefused as e:

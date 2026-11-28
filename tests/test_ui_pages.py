@@ -161,3 +161,71 @@ def test_about_texts_from_about_module(window, qapp):
     assert find(window, "about_ai_note").text() == A.AI_NOTE
     assert A.VERSION in find(window, "about_citation").text()
     assert find(window, "about_licence").text() == A.LICENSE
+
+
+# ---------------------------------------------------------------------------
+# Prompts
+# ---------------------------------------------------------------------------
+def test_displayed_prompt_equals_built_file(window, qapp):
+    from ui.data import prompts as D
+    from ui.data.contexts import CONTEXTS
+    page = window.pages["prompts"]
+    n = 0
+    for c in CONTEXTS:
+        built = D.built_conditions(c["key"])
+        for code in ("s2a", "s2b", "s2x", "s2l", "s2xl", "s2m", "s2h"):
+            button = page.cond_buttons[code]
+            page.select(ctx=c["key"])
+            assert button.isEnabled() == (code in built)
+            if code not in built:
+                continue
+            page.select(code=code)
+            f = D.STUDY2_DIR / f"{c['prefix']}_{code}.txt"
+            assert page.displayed_text() == f.read_bytes().decode("utf-8"), (c["key"], code)
+            n += 1
+    assert n == 38
+
+
+def test_archived_prompts_read_only(window, qapp):
+    page = window.pages["prompts"]
+    page.select(ctx="german", code="c3")
+    assert not page.editable()
+    assert not page.edit_btn.isVisible()
+    page.edit_btn.setChecked(True)  # even if forced, archived prompts never enter editing
+    assert not page.editing
+    assert page.lock_text.text() == "Archived prompts are read only"
+
+
+def test_new_prompt_set_outside_prompts(window, qapp, tmp_path, monkeypatch):
+    from ui import settings as S
+    from ui.data import APP_DIR, prompts as D
+    monkeypatch.setattr(D, "PROMPT_SETS_DIR", tmp_path / "prompt_sets")
+    page = window.pages["prompts"]
+    before = sorted(p.name for p in (APP_DIR / "prompts").glob("*.txt"))
+    dest = page.create_set("trial wording")
+    assert dest == tmp_path / "prompt_sets" / "trial wording"
+    assert S.get(S.PROMPTS_DIR) == str(dest) and page.editable()
+    page.select(ctx="spanish", code="c4")
+    page.edit_btn.setChecked(True)
+    page.editor.setPlainText(page.editor.toPlainText() + "\nOne more sentence.")
+    assert window.state.prompts_unsaved and "mexico_cited.txt" in find(window, "prompts_unsaved").text()
+    page.edit_btn.setChecked(False)
+    written = page.save_all()
+    assert written == [dest / "mexico_cited.txt"] and not window.state.prompts_unsaved
+    assert (dest / "mexico_cited.txt").read_text(encoding="utf-8").endswith("One more sentence.")
+    assert sorted(p.name for p in (APP_DIR / "prompts").glob("*.txt")) == before
+    from study2_guard import verify_study1_manifest
+    assert not [p for p in verify_study1_manifest() if p.startswith(("hash changed: prompts", "unlisted"))]
+
+
+@pytest.fixture(autouse=True)
+def no_modal_boxes(monkeypatch):
+    """A message box would wait for a click offscreen; any box opened during a test fails it instead."""
+    from PySide6.QtWidgets import QInputDialog, QMessageBox
+
+    def refuse(*args, **kwargs):
+        raise AssertionError(f"a modal box was opened: {args[1:3]}")
+
+    for name in ("warning", "question", "information", "critical"):
+        monkeypatch.setattr(QMessageBox, name, staticmethod(refuse))
+    monkeypatch.setattr(QInputDialog, "getText", staticmethod(refuse))
