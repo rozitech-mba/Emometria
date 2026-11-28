@@ -268,3 +268,70 @@ def test_about_texts_come_from_the_sources():
     assert __about__.VERSION in cite and "Qzamil, R. (2026)" in cite and about.DOI_PLACEHOLDER in cite
     assert "—" not in about.name_meaning()["sentence"]
     assert about.academic_context()["title"] in __about__.ACADEMIC_CONTEXT
+
+
+# ---------------------------------------------------------------------------
+# Section 10 item 2: the Study 1 request in a form the pinned SDK accepts
+# ---------------------------------------------------------------------------
+def _request_1_0_0(system, messages, model):
+    """The keyword arguments of run_experiment._call_anthropic in 1.0.0 (copied from v1.1.0-rc5)."""
+    import config
+    kwargs = {"model": model, "max_tokens": config.MAX_TOKENS, "temperature": config.TEMPERATURE,
+              "messages": messages}
+    if system:
+        kwargs["system"] = [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}]
+    return kwargs
+
+
+def _mock_client(seen):
+    import anthropic
+    import httpx2
+
+    def handler(request):
+        seen.append((dict(request.headers), json.loads(request.content)))
+        return httpx2.Response(200, json={"id": "msg_fixture", "type": "message", "role": "assistant",
+                                          "model": "fixture", "content": [{"type": "text", "text": "Joy."}],
+                                          "stop_reason": "end_turn", "stop_sequence": None,
+                                          "usage": {"input_tokens": 7, "output_tokens": 2}})
+    return anthropic.Anthropic(api_key="fixture-key", max_retries=0,
+                               http_client=httpx2.Client(transport=httpx2.MockTransport(handler)))
+
+
+def test_study1_request_unchanged_field_by_field():
+    import run_experiment as RE
+    prompts_ = RE.load_system_prompts(APP_DIR / "prompts")
+    n = 0
+    for model in ("claude-opus-4-6", "claude-sonnet-4-6"):
+        for culture, info in RE.CULTURES.items():
+            for k in RE.CONDITIONS:
+                req = RE.build_request(k, culture, "How would you feel if it rained?", info["country"], prompts_)
+                before = _request_1_0_0(req["system"], req["messages"], model)
+                after = RE.anthropic_request_kwargs(req["system"], req["messages"], model)
+                sent = {key: v for key, v in after.items() if key not in ("extra_body", "extra_headers")}
+                sent.update(after.get("extra_body", {}))
+                assert sorted(sent) == sorted(before), (model, culture, k)
+                for field in before:
+                    assert sent[field] == before[field], (model, culture, k, field)
+                assert "temperature" not in after          # the pinned SDK takes no temperature keyword
+                n += 1
+    assert n == 2 * 6 * 4
+
+
+def test_study1_request_goes_through_the_pinned_sdk():
+    import run_experiment as RE
+    prompts_ = RE.load_system_prompts(APP_DIR / "prompts")
+    for model, version in (("claude-sonnet-4-6", "2023-06-01"), ("claude-opus-4-6", None)):
+        for k in RE.CONDITIONS:
+            seen = []
+            req = RE.build_request(k, "german", "How would you feel?", "Germany", prompts_)
+            text, usage = RE.call_api(_mock_client(seen), req["system"], req["messages"], provider="anthropic",
+                                      model=model)
+            assert text == "joy." and usage["input_tokens"] == 7
+            headers, body = seen[-1]
+            assert body == _request_1_0_0(req["system"], req["messages"], model)
+            if version:
+                assert headers.get("anthropic-version") == version
+    # The 1.0.0 form is what the pinned SDK refuses (the reason for the fix).
+    import anthropic  # noqa: F401
+    with pytest.raises(TypeError):
+        _mock_client([]).messages.create(**_request_1_0_0(None, [{"role": "user", "content": "x"}], "m"))
