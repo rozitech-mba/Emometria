@@ -24,7 +24,7 @@ Work package: docs/STUDY2B_MISSION.md (version 1, 28 November 2026). Protocol: d
 | step | state |
 |---|---|
 | 3 Setup | done 2026-11-28 |
-| 4 Build (models, configuration, identity check, tests, freeze, tag v1.1.0-s2b1) | see docs/STUDY2B_FREEZE.md |
-| 5 Pilot | see study2_runs/S2B-PILOT/ and docs/CHECKPOINT_B1_REPORT.md |
-| 6 Registration packet, Checkpoint B1 | see docs/CHECKPOINT_B1_REPORT.md |
+| 4 Build (models, configuration, identity check, tests, freeze) | done; tag v1.1.0-s2b1 = commit faa249ccfc51a386559872e6c840f0adfee46896, tree fe5c48d285f118fa29932a65abe05938f3e15005 |
+| 5 Pilot | done 2026-11-28: three first choices kept, output limit 2048 frozen for each, 1.3355 USD |
+| 6 Registration packet, Checkpoint B1 | done; stopped at Checkpoint B1 (docs/CHECKPOINT_B1_REPORT.md) |
 | 7, 8 | not started; need the PI's reply (OSF URL, DOI, ceilings) |

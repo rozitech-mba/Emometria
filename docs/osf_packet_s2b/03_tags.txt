@@ -1,0 +1,8 @@
+large language models
+emotion inference
+cultural context
+prompt components
+reasoning models
+CuLEmo
+Emometria
+preregistration

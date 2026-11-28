@@ -1,0 +1,5 @@
+Unit: the scenario cluster (exact question string after trimming outer whitespace); all conditions and replicates of a cluster stay together.
+
+Confirmatory family of Study 2b (protocol Section 3.3): per cue context (Germany, UAE, Ethiopia, India, Mexico) and per model, replicate 1, accuracy, two-sided, Bonferroni over four contrasts: S2-X minus S2-B; S2-L minus S2-B; S2-XL minus S2-X; S2-X minus S2-M. The agreement between replicates 1 and 2 is reported before any contrast.
+
+Inference: percentile cluster bootstrap (10,000 resamples, seed 42) for intervals, reported at 95 percent and at the family-adjusted level, and cluster-swap permutation (19,999 assignments, plus-one correction) for p-values, implemented in tools/study1_reference.py and run through the unchanged Study 2 analysis code (study2_analysis.py, entry point study2b_analyse.py).

@@ -1,0 +1,1 @@
+No blinding is involved in the collection of model responses. The analysis code, its tests and every prompt are frozen at the registered tag before the first research call, and the analysis of Study 2b runs with the unchanged Study 2 analysis code. The comparison with Study 2 is written later from the two sets of tables, not by recomputing either.

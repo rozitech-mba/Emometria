@@ -1,0 +1,23 @@
+Experiment with large language models; within-item design (every benchmark item is presented under every condition of its context).
+
+Conditions, contexts, prompts and user message are those of Study 2 (Study 2 protocol Section 3.3). Each context has one template, slot order wrapper opening, opening bridge, content, cues, closing bridge, all in the system message. The user message is identical in every condition and identical to Study 1 condition 3.
+S2-A (s2a): wrapper without country identification (anchor).
+S2-B (s2b): wrapper with country identification (matched base).
+S2-X (s2x): wrapper, bridges, cultural content without cues.
+S2-L (s2l): wrapper, bridges, label cues without content.
+S2-XL (s2xl): wrapper, bridges, content and cues.
+S2-M (s2m): the target context's wrapper and bridges with another context's approved content, verbatim, under the fixed rotation (Germany receives the UAE content, the UAE the Ethiopian, Ethiopia the Indian, India the Mexican, Mexico the German); five cue contexts only.
+S2-H (s2h): the Study 1 condition 3 system prompt, unmodified.
+Contexts: Germany, UAE, Ethiopia, India and Mexico run all seven conditions; the USA runs S2-A, S2-B and S2-X only.
+
+Models (protocol Section 3.1): per provider family the most capable generally available text model on the model listing of 28 November 2026, not marked preview, beta or experimental, reachable on an existing code path, with one replacement fixed before the pilot; no continuity model. Evidence: docs/STUDY2B_MODELS.md. Models under test, all three in the confirmatory role:
+Anthropic: claude-opus-5-5 via the Anthropic API (replacement claude-opus-5, not used).
+OpenAI: openai/gpt-6.2-astra via OpenRouter (replacement openai/gpt-6.2-sol, not used). The stored snapshot's own Sol entry places Sol below the flagship GPT-6.2 Astra, and the listing of 28 November 2026 contains Astra, not marked preview, so Astra is the first choice under the protocol's clause.
+Google: google/gemini-4-argon via OpenRouter (replacement google/gemini-4-carbon, not used).
+
+Decoding (protocol Section 3.2): reasoning at the smallest level the provider documents for the model; temperature 0 where the provider accepts it together with reasoning, otherwise the provider default with no sampling parameter sent; one output limit per model, identical across conditions and never changed during a run; reasoning tokens billed recorded per call. The three models are not identically configured.
+claude-opus-5-5: adaptive thinking at effort low (thinking cannot be disabled); no sampling parameter (rejected by the model); output limit 2048; API version as sent by the pinned SDK (2026-10-21).
+openai/gpt-6.2-astra: reasoning effort low (effort none is rejected); no sampling parameter (temperature not supported); output limit 2048.
+google/gemini-4-argon: reasoning effort low (thinking level low; minimal not supported); temperature 0; output limit 2048.
+
+Output-limit rule (protocol Section 3.4, fixed before the pilot): the pilot starts at 2048 tokens; if any pilot call uses more than half of the limit, the limit is doubled and the pilot repeated; the limit is frozen at the first value for which every call ends with finish reason stop and uses at most half of the limit, up to 8192. A model is replaced if it cannot be reached, returns more than 5 percent invalid replies at the frozen limit, or does not satisfy the rule at 8192. All three first choices met the rule at 2048.

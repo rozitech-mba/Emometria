@@ -1,0 +1,1 @@
+400 English CuLEmo rows per context. Per model 15,200 calls in replicate 1 (five cue contexts x seven conditions x 400, plus the USA x three conditions x 400) and 8,000 calls in replicate 2 (five cue contexts x four conditions x 400): 23,200 calls per model, 69,600 calls for three models.

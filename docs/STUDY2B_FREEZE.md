@@ -31,11 +31,11 @@ One output limit per model, identical across conditions and never changed during
 4. A model is replaced by its replacement if it cannot be reached (including 3 consecutive transport failures, mission Section 5), if it returns more than 5 percent invalid replies at the frozen limit, or if it does not satisfy the rule at 8192. A family whose first choice and replacement both fail is reported as absent; no third model is tried.
 5. Pilot records (S2B-PILOT) are ineligible for analysis and are not used to choose wording.
 
-The research run S2B-2026 accepts only the limit on the line below for its model. Until the pilot freezes a limit the line reads "pending" and the research run is refused.
+The research run S2B-2026 accepts only the limit on the line below for its model (a line reading "pending" refuses the research run). Frozen by the pilot of 28 November 2026 (docs/CHECKPOINT_B1_REPORT.md): every call of all three first choices ended with finish reason stop at 2048 and used at most 120 tokens (5.9 percent of the limit); no model was replaced.
 
-- Frozen output limit `claude-opus-5-5`: pending
-- Frozen output limit `openai/gpt-6.2-astra`: pending
-- Frozen output limit `google/gemini-4-argon`: pending
+- Frozen output limit `claude-opus-5-5`: 2048
+- Frozen output limit `openai/gpt-6.2-astra`: 2048
+- Frozen output limit `google/gemini-4-argon`: 2048
 
 ## Pilot
 
