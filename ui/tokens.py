@@ -233,6 +233,7 @@ QLineEdit[mono="true"], QComboBox[mono="true"] {{ font-family: "{MONO}"; font-si
 QComboBox::drop-down {{ border: none; width: 28px; }}
 QComboBox QAbstractItemView {{ background: {CARD}; border: 1px solid {LINE}; selection-background-color: {PRIMARY_SOFT}; selection-color: {TEXT}; outline: none; }}
 QComboBox[onInk="true"] {{ background: {INK_RAISED}; border: 1px solid {INK_LINE_STRONG}; color: {WHITE}; min-height: 44px; }}
+QSpinBox, QDoubleSpinBox {{ padding-left: 12px; }}
 QSpinBox::up-button, QSpinBox::down-button, QDoubleSpinBox::up-button, QDoubleSpinBox::down-button {{ width: 18px; border: none; }}
 
 QCheckBox {{ font-size: 14px; color: {TEXT}; spacing: 10px; min-height: 36px; }}

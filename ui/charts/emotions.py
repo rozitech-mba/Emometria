@@ -28,7 +28,7 @@ def draw_per_emotion(fig, d, model):
             vals = [V.per_emotion_acc(res[c][k]).get(emotion, 0) if V.has_condition(res, c, k) else 0 for k in conds]
             ax.bar(x + (j - (len(cultures) - 1) / 2) * w, vals, w * 0.9, color=colour, label=V.CULTURE_LABELS[c],
                    linewidth=0)
-        ax.set_title(emotion.capitalize())
+        ax.set_title(emotion.capitalize(), loc="left")
         ax.set_xticks(x)
         ax.set_xticklabels([COND_SHORT[k] for k in conds])
         CS.pct_axis(ax, 1.0)

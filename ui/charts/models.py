@@ -44,7 +44,7 @@ def draw_grid(fig, d, model=None):
         grouped_bars(ax, [C.CULTURE_LABELS[x] for x in C.CULTURES_ORDER],
                      [(COND_NAME[k], [_acc(c["per_model"][m], x, k) for x in C.CULTURES_ORDER], T.RAMP[k - 1])
                       for k in C.CONDITIONS], labels=False)
-        ax.set_title(_name(d, m))
+        ax.set_title(_name(d, m), loc="left")
         ax.tick_params(axis="x", labelsize=7.5)
     for idx in range(len(models), rows * cols):
         axes.flat[idx].set_visible(False)
@@ -75,7 +75,7 @@ def draw_by_condition(fig, d, model=None):
         grouped_bars(ax, [C.CULTURE_LABELS[x] for x in C.CULTURES_ORDER],
                      [(_name(d, m), [_acc(c["per_model"][m], x, k) for x in C.CULTURES_ORDER], col)
                       for m, col in zip(models, CS.series(len(models)))], labels=False)
-        ax.set_title(COND_NAME[k])
+        ax.set_title(COND_NAME[k], loc="left")
         ax.tick_params(axis="x", labelsize=7, rotation=45)
     h, l = axes[0][0].get_legend_handles_labels()
     CS.fig_legend(fig, h, l)
@@ -168,7 +168,7 @@ def draw_slope_cultures(fig, d, model=None):
             pts = [(k, 100 * v) for k, v in pts if v is not None]
             ax.plot([p[0] for p in pts], [p[1] for p in pts], marker="o", markersize=4, linewidth=1.5, color=colour,
                     label=_name(d, m))
-        ax.set_title(C.CULTURE_LABELS[cu])
+        ax.set_title(C.CULTURE_LABELS[cu], loc="left")
         ax.set_xticks(list(C.CONDITIONS))
         ax.set_xticklabels([COND_SHORT[k] for k in C.CONDITIONS])
         if i % 3 == 0:
@@ -271,7 +271,7 @@ def draw_difficulty(fig, d, model=None):
         bars = ax.bar(x, dd["distribution"], 0.7, color=T.RAMP[k - 1], linewidth=0)
         CS.bar_labels(ax, bars, dd["distribution"], "{:,}", size=7)
         ax.set_xticks(x)
-        ax.set_title(COND_NAME[k])
+        ax.set_title(COND_NAME[k], loc="left")
         ax.set_xlabel("Models correct")
     axes[0][0].set_ylabel("Items")
 

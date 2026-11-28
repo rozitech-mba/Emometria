@@ -115,8 +115,6 @@ def subplots(fig: Figure, nrows=1, ncols=1, **kw):
 
 def style_axes(ax, grid_axis: str = "y"):
     ax.set_facecolor(T.WHITE)
-    ax.title.set_horizontalalignment("left")
-    ax.title.set_x(0.0)
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
     for side in ("left", "bottom"):

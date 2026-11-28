@@ -91,8 +91,10 @@ class ResultCard(Card):
         self.message.setVisible(False)
         if spec.draw is not None:
             from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
+            import matplotlib
             self.figure = CS.figure(700, spec.height)
-            spec.draw(self.figure, data, model)
+            with matplotlib.rc_context(CS.rc()):
+                spec.draw(self.figure, data, model)
             CS.apply_fonts(self.figure)
             self.canvas = FigureCanvasQTAgg(self.figure)
             self.canvas.setMinimumHeight(spec.height)

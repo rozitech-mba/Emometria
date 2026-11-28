@@ -609,3 +609,21 @@ def test_export_screen_builds_the_project_file(window, qapp, tmp_path):
     page.download_project(folder=str(APP_DIR / "results" / "x"))
     assert wait_until(qapp, lambda: page.go.isEnabled(), 60)
     assert "Refused" in page.task.text.text() and not shown
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _qt_teardown():
+    """Delete every window and finished task while the QApplication still exists (clean interpreter exit)."""
+    yield
+    import gc
+    app = QApplication.instance()
+    if app is None:
+        return
+    for w in app.topLevelWidgets():
+        w.close()
+        w.deleteLater()
+    app.processEvents()
+    from ui import tasks
+    tasks._live.clear()
+    gc.collect()
+    app.processEvents()

@@ -12,3 +12,9 @@
 `python -m pytest` in the worktree at BASE: 121 passed, 31 failed, 7 errors. Every failure and error comes from `results/` being absent in the worktree (the Study 2 tests verify the Study 1 archive first). With `results/` linked from MAIN_CHECKOUT for the duration of a test run, the suite is run again in step 10.
 
 `python study2_guard.py verify --results-dir MAIN_CHECKOUT/results`: passed (every hash matches `study1_manifest.json`).
+
+## End of the package
+
+- Steps 1 to 10 of Section 12 committed on `ui-refresh` (see `git log v1.1.0-rc5..ui-refresh`).
+- Full suite with `results/` present (a temporary copy of MAIN_CHECKOUT/results in the worktree's ignored `results/`, removed afterwards): 222 passed. `python study2_guard.py verify`: passed before and after. The main checkout was only read.
+- Report: `docs/ui/UI_REPORT.md`. Merge notes: `docs/ui/UI_MERGE_NOTES.md`.

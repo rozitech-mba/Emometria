@@ -51,7 +51,7 @@ def draw_forest(fig, d, model):
         ax.axvline(0, color=T.MUTED, linewidth=1.0, linestyle="--")
         ax.set_yticks(y)
         ax.set_yticklabels(labels)
-        ax.set_title(SHORT[col])
+        ax.set_title(SHORT[col], loc="left")
         ax.set_xlabel("Accuracy difference, pp")
 
 
@@ -190,7 +190,7 @@ def draw_detail(fig, d, model):
         ax.axvline(0, color=T.MUTED, linewidth=0.8)
         ax.set_yticks(y)
         ax.set_yticklabels([e[0] for e in entries])
-        ax.set_title(SHORT[col])
+        ax.set_title(SHORT[col], loc="left")
         ax.set_xlabel("Items")
         if col == 0:
             handles = ax.get_legend_handles_labels()
