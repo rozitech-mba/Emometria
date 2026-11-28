@@ -127,3 +127,86 @@ DROPPED_MODELS = {
 # Total ceiling for the pilot and every run (CP1 reply Section 7); the pilot may spend at most PILOT_CEILING_USD.
 TOTAL_CEILING_USD = 400.0
 PILOT_CEILING_USD = 5.0
+
+# ---------------------------------------------------------------------------
+# Study 2b (docs/STUDY2B_PROTOCOL.md version 1.0; docs/STUDY2B_MODELS.md). Every Study 2 entry above is
+# unchanged; the Study 2b models live in their own table and are used only by the Study 2b study ids.
+# All six carry the role "confirmatory", which makes the unchanged analysis compute the primary family
+# for them. The output limit is not in the table: the runner takes it from --output-limit (one rung of
+# STUDY2B_OUTPUT_LIMITS in the pilot; the limit frozen per model in docs/STUDY2B_FREEZE.md in the research
+# run). "estimated_cost_per_call_usd" is None, so the Study 2 pilot cost rule does not apply to Study 2b
+# (its pilot stop rules are 3 consecutive transport failures and the spend limit).
+# ---------------------------------------------------------------------------
+STUDY2B_IDS = ("S2B-PILOT", "S2B-2026")
+STUDY2B_PILOT_ID = "S2B-PILOT"
+STUDY2B_RESEARCH_ID = "S2B-2026"
+STUDY2B_FREEZE_FILE = "docs/STUDY2B_FREEZE.md"
+STUDY2B_TAG_PATTERN = r"v1\.1\.0-s2b[1-9][0-9]*"
+# Protocol Section 3.4: start at 2048; double while any pilot call uses more than half of the limit; up to 8192.
+STUDY2B_OUTPUT_LIMITS = (2048, 4096, 8192)
+STUDY2B_STOP_FINISH_REASONS = ("stop", "end_turn")  # finish reason "stop" (OpenRouter) and its Anthropic spelling
+STUDY2B_PILOT_SPEND_LIMIT_USD = 8.0
+
+STUDY2B_MODELS: dict = {
+    "claude-opus-5-5": {
+        "provider": "anthropic", "role": "confirmatory", "family": "Anthropic", "choice": "first",
+        "decoding": {"temperature": None,
+                     "extra": {"thinking": {"type": "adaptive"}, "output_config": {"effort": "low"}}},
+        "prices_usd_per_m": {"input": 4.00, "output": 20.00, "cache_write": 5.00, "cache_read": 0.20},
+        "price_source": ANTHROPIC_PRICES,
+        "notes": "thinking cannot be disabled (disabled and budget_tokens are HTTP 400); smallest documented effort "
+                 "'low'; sampling parameters are rejected, so none is sent; API version as the pinned SDK sends it "
+                 "(2026-10-21); max_tokens caps thinking plus text; thinking tokens from usage.output_tokens_details",
+        "estimated_cost_per_call_usd": None, "budget_ceiling_usd": None,
+    },
+    "claude-opus-5": {
+        "provider": "anthropic", "role": "confirmatory", "family": "Anthropic", "choice": "replacement",
+        "replaces": "claude-opus-5-5",
+        "decoding": {"temperature": None,
+                     "extra": {"thinking": {"type": "adaptive"}, "output_config": {"effort": "low"}}},
+        "prices_usd_per_m": {"input": 5.00, "output": 25.00, "cache_write": 6.25, "cache_read": 0.50},
+        "price_source": ANTHROPIC_PRICES,
+        "notes": "replacement for claude-opus-5-5; adaptive thinking at the smallest documented effort 'low' "
+                 "(thinking is on by default; the reasoning regime of Study 2b is kept); sampling rejected, none sent",
+        "estimated_cost_per_call_usd": None, "budget_ceiling_usd": None,
+    },
+    "openai/gpt-6.2-astra": {
+        "provider": "openrouter", "role": "confirmatory", "family": "OpenAI", "choice": "first",
+        "decoding": {"temperature": None, "extra": {"reasoning": {"effort": "low"}}},
+        "prices_usd_per_m": {"input": 8.00, "output": 40.00, "cache_write": 10.00, "cache_read": 0.40},
+        "price_source": OPENROUTER_PRICES,
+        "notes": "flagship of the GPT-6.2 series (higher tier than gpt-6.2-sol, protocol Section 3.1); reasoning "
+                 "effort 'none' is rejected and OpenAI documents 'low' as the smallest level; temperature not "
+                 "supported, so none is sent; max_tokens counts reasoning tokens",
+        "estimated_cost_per_call_usd": None, "budget_ceiling_usd": None,
+    },
+    "openai/gpt-6.2-sol": {
+        "provider": "openrouter", "role": "confirmatory", "family": "OpenAI", "choice": "replacement",
+        "replaces": "openai/gpt-6.2-astra",
+        "decoding": {"temperature": None, "extra": {"reasoning": {"effort": "low"}}},
+        "prices_usd_per_m": {"input": 2.00, "output": 10.00, "cache_write": 2.50, "cache_read": 0.10},
+        "price_source": OPENROUTER_PRICES,
+        "notes": "replacement: the next tier below gpt-6.2-astra; reasoning effort 'low' (smallest accepted); "
+                 "temperature not supported, none sent",
+        "estimated_cost_per_call_usd": None, "budget_ceiling_usd": None,
+    },
+    "google/gemini-4-argon": {
+        "provider": "openrouter", "role": "confirmatory", "family": "Google", "choice": "first",
+        "decoding": {"temperature": 0, "extra": {"reasoning": {"effort": "low"}}},
+        "prices_usd_per_m": {"input": 2.00, "output": 10.00, "cache_write": 0.1875, "cache_read": 0.10},
+        "price_source": OPENROUTER_PRICES,
+        "notes": "thinking level 'low' (Google documents low, medium, high for Gemini 4 Argon; minimal not supported); "
+                 "temperature 0 accepted together with reasoning (supported parameter; Gemini 4 Neon ran so in "
+                 "Study 2); max_tokens counts thinking tokens",
+        "estimated_cost_per_call_usd": None, "budget_ceiling_usd": None,
+    },
+    "google/gemini-4-carbon": {
+        "provider": "openrouter", "role": "confirmatory", "family": "Google", "choice": "replacement",
+        "replaces": "google/gemini-4-argon",
+        "decoding": {"temperature": 0, "extra": {"reasoning": {"effort": "low"}}},
+        "prices_usd_per_m": {"input": 2.00, "output": 10.00, "cache_write": 0.1875, "cache_read": 0.10},
+        "price_source": OPENROUTER_PRICES,
+        "notes": "replacement for gemini-4-argon; thinking level 'low' (documented low, medium, high); temperature 0",
+        "estimated_cost_per_call_usd": None, "budget_ceiling_usd": None,
+    },
+}

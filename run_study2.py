@@ -42,6 +42,7 @@ from dotenv import load_dotenv
 
 import study2_config as s2cfg
 import study2_providers as providers
+import study2b_guard as s2b
 from study2_guard import (
     ArchiveWriteRefused,
     refuse_protected_output,
@@ -391,7 +392,7 @@ def freeze_tag(freeze_file: Path):
 
 
 def live_problems(args, repo_root: Path = REPO_ROOT, freeze_file: Path = FREEZE_FILE,
-                  env=None) -> list:
+                  env=None, freeze_file_2b: Path = s2b.FREEZE_FILE_2B) -> list:
     """Every reason live mode must be refused, in plain words. Empty list means go."""
     env = os.environ if env is None else env
     problems = []
@@ -409,11 +410,16 @@ def live_problems(args, repo_root: Path = REPO_ROOT, freeze_file: Path = FREEZE_
         if status != "approved":
             problems.append(f"decisions.yaml is not approved for context {culture} "
                             f"(status: {status or 'missing'}); the PI approves it at Checkpoint 1.")
-    if args.study_id in s2cfg.STUDY_IDS:
+    if args.study_id in s2cfg.STUDY_IDS or s2b.is_study2b(args.study_id):
+        if s2b.is_study2b(args.study_id):
+            freeze_file = freeze_file_2b  # Study 2b: its own freeze file and tags v1.1.0-s2b<n> only
         tag = freeze_tag(freeze_file)
         if tag is None:
             problems.append(f"{freeze_file} is missing or has no 'Code tag:' line; "
                             f"live runs of {args.study_id} need the freeze.")
+        elif s2b.is_study2b(args.study_id) != bool(re.fullmatch(s2cfg.STUDY2B_TAG_PATTERN, tag)):
+            problems.append(f"The freeze tag {tag} does not belong to {args.study_id}: Study 2b study ids "
+                            f"accept only tags v1.1.0-s2b<n>, the Study 2 study ids only their own tags.")
         else:
             tag_commit = git_tag_commit(tag, repo_root)
             head = git_head(repo_root)
@@ -425,9 +431,11 @@ def live_problems(args, repo_root: Path = REPO_ROOT, freeze_file: Path = FREEZE_
                 if changed:
                     problems.append(f"Code, prompt, data or requirements files differ from the freeze tag {tag}: "
                                     + ", ".join(changed))
-    model_cfg = s2cfg.MODELS.get(args.model)
+    model_cfg = s2b.models_for(args.study_id).get(args.model)
     if model_cfg is None:
-        problems.append(f"Model {args.model} is not in study2_config.MODELS (filled at Checkpoint 1).")
+        problems.append(f"Model {args.model} is not in study2_config.MODELS (filled at Checkpoint 1)."
+                        if not s2b.is_study2b(args.study_id) else
+                        f"Model {args.model} is not in study2_config.STUDY2B_MODELS.")
     elif model_cfg.get("provider") != args.provider:
         problems.append(f"Model {args.model} is configured for provider "
                         f"{model_cfg.get('provider')}, not {args.provider}.")
@@ -436,6 +444,8 @@ def live_problems(args, repo_root: Path = REPO_ROOT, freeze_file: Path = FREEZE_
         problems.append(f"{key_var} is not set; put it in .env (never on the command line).")
     if args.budget_ceiling is None or args.budget_ceiling <= 0:
         problems.append("Live mode needs --budget-ceiling <usd> (the PI's ceiling).")
+    problems += s2b.output_limit_problems(args.study_id, args.model, getattr(args, "output_limit", None),
+                                          freeze_file_2b)
     return problems
 
 
@@ -576,7 +586,7 @@ def other_runs_cost(runs_root: Path, exclude_run_dir: Path, study_id: str, model
             data = json.loads(p.read_text(encoding="utf-8"))
         except (OSError, ValueError, json.JSONDecodeError):
             continue
-        if study_id == s2cfg.PILOT_STUDY_ID or data.get("model_id") == model_id:
+        if s2b.is_pilot(study_id) or data.get("model_id") == model_id:
             total += float(data.get("running_cost_usd") or 0)
     return total
 
@@ -659,7 +669,9 @@ def run(args, *, client=None, sleep=time.sleep, env=None, out=print) -> int:
     runs_root = Path(args.runs_root)
     try:
         refuse_protected_output(runs_root)
-    except ArchiveWriteRefused as e:
+        s2b.refuse_study2_paths(args.study_id, (args.runs_root, args.data_dir, args.data_file,
+                                                args.results_dir, args.prompts_dir))
+    except (ArchiveWriteRefused, s2b.Study2PathRefused) as e:
         out(str(e))
         return EXIT_REFUSED
 
@@ -703,14 +715,16 @@ def run(args, *, client=None, sleep=time.sleep, env=None, out=print) -> int:
             return EXIT_REFUSED
         key_var = "OPENROUTER_API_KEY" if args.provider == "openrouter" else "ANTHROPIC_API_KEY"
         secrets = (env.get(key_var),)
-        model_cfg = s2cfg.MODELS[args.model]
-        decoding = model_cfg["decoding"]
+        model_cfg = s2b.models_for(args.study_id)[args.model]
+        decoding = s2b.decoding_for(args.study_id, model_cfg, args.output_limit)
         prices = model_cfg.get("prices_usd_per_m") or {}
         if client is None:
             client = providers.make_client(args.provider, env.get(key_var))
     else:
-        model_cfg = s2cfg.MODELS.get(args.model) or {}
-        decoding = model_cfg.get("decoding") or {"temperature": 0, "max_tokens": 16, "extra": {}}
+        model_cfg = s2b.models_for(args.study_id).get(args.model) or {}
+        decoding = (s2b.decoding_for(args.study_id, model_cfg, args.output_limit or s2cfg.STUDY2B_OUTPUT_LIMITS[0])
+                    if s2b.is_study2b(args.study_id) and model_cfg else
+                    model_cfg.get("decoding") or {"temperature": 0, "max_tokens": 16, "extra": {}})
         prices = model_cfg.get("prices_usd_per_m") or {}
         client = None
 
@@ -791,7 +805,7 @@ def run(args, *, client=None, sleep=time.sleep, env=None, out=print) -> int:
     cost = {"own": own_cost}
     pilot_calls = {"n": 0, "cost": 0.0}  # calls answered in this invocation, for the pilot cost rule
     consecutive_failures = {"n": 0}
-    fail_limit = (s2cfg.PILOT_CONSECUTIVE_TRANSPORT_FAILURES if args.study_id == s2cfg.PILOT_STUDY_ID
+    fail_limit = (s2cfg.PILOT_CONSECUTIVE_TRANSPORT_FAILURES if s2b.is_pilot(args.study_id)
                   else s2cfg.PAUSE_CONSECUTIVE_TRANSPORT_FAILURES)
 
     def total_cost():
@@ -854,7 +868,7 @@ def run(args, *, client=None, sleep=time.sleep, env=None, out=print) -> int:
             if rec["provider_model_string"] != args.model:
                 state.event("model_string_mismatch", requested=args.model,
                             returned=rec["provider_model_string"], context=culture, condition=code)
-                if args.study_id == s2cfg.RESEARCH_STUDY_ID:
+                if args.study_id == s2cfg.RESEARCH_STUDY_ID or s2b.is_study2b(args.study_id):
                     pause("model_string_mismatch",
                           f"The provider answered with model {rec['provider_model_string']!r}, "
                           f"not {args.model!r}. Paused. This is a stop rule; the PI decides "
@@ -1022,6 +1036,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--confirm-study", default=None)
     p.add_argument("--budget-ceiling", type=float, default=None, help="USD, pilot and research together")
     p.add_argument("--max-items", type=int, default=None)
+    p.add_argument("--output-limit", type=int, default=None,
+                   help="Study 2b only: output limit in tokens (pilot ladder 2048, 4096, 8192; research: the frozen limit)")
     p.add_argument("--results-dir", default=str(REPO_ROOT / "results"),
                    help="Study 1 archive (read-only; verified against study1_manifest.json)")
     p.add_argument("--runs-root", default=str(DEFAULT_RUNS_ROOT), help=argparse.SUPPRESS)

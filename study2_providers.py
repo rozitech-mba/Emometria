@@ -164,7 +164,8 @@ def _call_anthropic(client, body, sleep, clock, max_attempts, headers=None):
                 "output_tokens": getattr(u, "output_tokens", None),
                 "cache_creation_input_tokens": getattr(u, "cache_creation_input_tokens", None),
                 "cache_read_input_tokens": getattr(u, "cache_read_input_tokens", None),
-                "reasoning_tokens": None,
+                # Thinking tokens billed (Study 2b, protocol 3.2); None when the response does not report them.
+                "reasoning_tokens": getattr(getattr(u, "output_tokens_details", None), "thinking_tokens", None),
                 "provider_cost_usd": None,
             }
             return ProviderResponse(
