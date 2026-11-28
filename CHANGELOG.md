@@ -2,6 +2,10 @@
 
 All notable changes to Emometria are documented in this file.
 
+## 1.1.0-rc5 (28 November 2026)
+
+- CP2 reply: Gemini 4 Neon output limit 2048 (was 512); replies that end on the output limit are counted per cell in progress.json and PROGRESS.md. Per-model ceilings recorded in the freeze file. From this tag on the history is never rewritten.
+
 ## 1.1.0-rc4 (28 November 2026)
 
 - Pilot reporting tool tools/pilot_summary.py (summary per model, cost table from measured usage, proposed per-model ceilings) and its test. No runtime change.

@@ -1,10 +1,10 @@
-# Study 2 freeze (Emometria 1.1.0-rc4)
+# Study 2 freeze (Emometria 1.1.0-rc5)
 
-Code tag: v1.1.0-rc4
+Code tag: v1.1.0-rc5
 
-**Gemini 4 Neon runs at reasoning effort low with the output limit raised to 512 tokens (replacement rule 1, last branch): reasoning cannot be disabled on Gemini 4, and neither Neon nor its reserve Hydrogen passed the zero-reasoning test.**
+**Gemini 4 Neon runs at temperature 0 and reasoning effort low with an output limit of 2048 tokens: reasoning cannot be disabled on Gemini 4 (replacement rule 1, last branch, gave 512); the PI raised the limit to 2048 at CP2 because one pilot call used 488 of 512 and a reply cut off by the limit is scored invalid.**
 
-Freeze date: 28 November 2026. Protocol version 1.2. Package version 1.1.0-rc4. The tag `v1.1.0-rc4` points at the commit that updates this file; the code it freezes is commit `edd676f1bb573d8d222ef44a2d9b5c42840d34d5` (the freeze commit is its child and changes only documentation and the version string). The runner refuses live runs of S2-PILOT and S2-2026 unless the tag is in the current history and no code, prompt, data or requirements file differs from the tag.
+Freeze date: 28 November 2026. Protocol version 1.2. Package version 1.1.0-rc5. The tag `v1.1.0-rc5` points at the commit that updates this file; the code it freezes is commit `b5c0fee14331deb7165cb9878def3b9ca88e1f89` (the freeze commit is its child and changes only documentation and the version string). The runner refuses live runs of S2-PILOT and S2-2026 unless the tag is in the current history and no code, prompt, data or requirements file differs from the tag. The commit id and the tree id of the tag are cited in docs/STUDY2_PREREGISTRATION.md.
 
 ## Release history before registration
 
@@ -14,6 +14,7 @@ Freeze date: 28 November 2026. Protocol version 1.2. Package version 1.1.0-rc4. 
 | v1.1.0-rc2 | `fce666297d2a8d774b3ae41e32d124a4d50b8039` | pilot cost rule compares the mean cost per call (operational defect; docs/DEVIATIONS.md) |
 | v1.1.0-rc3 | `512ad94e218319e695ec37ee3aff321c5e03f5dd` | the rules below applied to the pilot results: Neon decoding set, two models dropped |
 | v1.1.0-rc4 | `edd676f1bb573d8d222ef44a2d9b5c42840d34d5` | adds the pilot reporting tool tools/pilot_summary.py and its test; no runtime change (run_study2.py, providers, configuration, prompts and analysis identical to rc3) |
+| v1.1.0-rc5 | `b5c0fee14331deb7165cb9878def3b9ca88e1f89` | CP2 reply: Gemini 4 Neon output limit 2048 (was 512); replies that end on the output limit are counted per model, context and condition (PROGRESS.md, run report); Neon pilot repeated |
 
 Prompts, prices of the remaining models, analysis and every hash in the tables below are unchanged from rc1 unless the table shows otherwise.
 
@@ -21,9 +22,9 @@ Prompts, prices of the remaining models, analysis and every hash in the tables b
 
 | model | outcome | evidence |
 |---|---|---|
-| google/gemini-4-neon | kept as confirmatory at reasoning effort low, output limit 512 (rule 1, last branch) | effort none: HTTP 400 "Reasoning is mandatory for this endpoint and cannot be disabled."; Google documents low, medium, high, xhigh for Gemini 4 ("minimal" not supported); output-limit probe (tools/output_limit_probe.py, 4 pilot scenarios x s2a and s2xl): 64 gave 0 of 8 labels, 128 gave 2 of 8, 256 gave 7 of 8, 512 gave 8 of 8 (reasoning 88 to 446 tokens) |
-| google/gemini-4-hydrogen | dropped as reserve (failed rule 1) | effort none: the same HTTP 400 |
-| openai/gpt-6.2-sol | dropped, not replaced (rule 2; protocol 1.2 Section 3.5) | effort none: the same HTTP 400; it cannot run without hidden reasoning |
+| google/gemini-4-neon | kept as confirmatory at reasoning effort low, output limit 512 (rule 1, last branch); limit raised to 2048 at CP2 by the PI | effort none: HTTP 400 "Reasoning is mandatory for this endpoint and cannot be disabled."; Google documents low, medium, high, xhigh for Gemini 4 ("minimal" not supported); output-limit probe (tools/output_limit_probe.py, 4 pilot scenarios x s2a and s2xl): 64 gave 0 of 8 labels, 128 gave 2 of 8, 256 gave 7 of 8, 512 gave 8 of 8 (reasoning 88 to 446 tokens) |
+| google/gemini-4-hydrogen | dropped as reserve (failed rule 1); accepted by the PI at CP2 | effort none, 2026-11-28T14:19:27Z, HTTP 400, response body verbatim: `{"error":{"message":"Reasoning is mandatory for this endpoint and cannot be disabled.","code":400,"metadata":{"provider_name":null}}}` |
+| openai/gpt-6.2-sol | dropped, not replaced (rule 2; protocol 1.2 Section 3.5); accepted by the PI at CP2; the generalisation arm has one model | effort none, 2026-11-28T14:26:45Z, HTTP 400, response body verbatim: `{"error":{"message":"Reasoning is mandatory for this endpoint and cannot be disabled.","code":400,"metadata":{"provider_name":null}}}` |
 | claude-sonnet-5-5 | kept as generalisation | 140 of 140 valid; 4 to 5 output tokens per call (no reasoning billed) |
 | claude-sonnet-4-6 | confirmatory, reachable | 140 of 140 valid |
 | anthropic/claude-opus-4.6 | continuity, reachable | 140 of 140 valid; 0 reasoning tokens |
@@ -33,7 +34,7 @@ Prompts, prices of the remaining models, analysis and every hash in the tables b
 | model | provider path | role | temperature | max_tokens | other body fields | API version header | prices in / out / cache write / cache read (USD per 1M) | estimated cost per pilot call (USD) |
 |---|---|---|---|---|---|---|---|---|
 | `claude-sonnet-4-6` | anthropic | confirmatory | 0 | 16 | `{}` | 2023-06-01 | 3.0 / 15.0 / 3.75 / 0.3 | 0.002262 |
-| `google/gemini-4-neon` | openrouter | confirmatory | 0 | 512 | `{"reasoning": {"effort": "low"}, "usage": {"include": true}}` | n/a (OpenRouter) | 3.0 / 15.0 / 0.0833 / 0.15 | 0.004758 |
+| `google/gemini-4-neon` | openrouter | confirmatory | 0 | 2048 | `{"reasoning": {"effort": "low"}, "usage": {"include": true}}` | n/a (OpenRouter) | 3.0 / 15.0 / 0.0833 / 0.15 | 0.004758 |
 | `anthropic/claude-opus-4.6` | openrouter | continuity | 0 | 16 | `{"usage": {"include": true}}` | n/a (OpenRouter) | 5.0 / 25.0 / 6.25 / 0.5 | 0.004706 |
 | `claude-sonnet-5-5` | anthropic | generalisation | provider default (not sent) | 16 | `{"thinking": {"type": "between_tools"}}` | pinned SDK default (anthropic 2.14.0 sends 2026-10-21) | 2.0 / 10.0 / 2.5 / 0.1 | 0.002277 |
 
@@ -49,7 +50,25 @@ Operational reading used by the pilot report: 'a parseable label within the outp
 
 ## Budget
 
-Ceiling 400 USD in total for the pilot and every run; the pilot may spend at most 5 USD (one ceiling shared by all pilot runs). Per-model ceilings are proposed at CP2 (measured expected cost x 1.15) and confirmed by the PI before the research run; the runner pauses each research run at 90 percent of its own model's ceiling. Estimate before the pilot: docs/STUDY2_COST_ESTIMATE.md.
+Overall ceiling 400 USD for the pilot and every run. Per-model ceilings set by the PI at CP2 (the runner pauses each research run at 90 percent of its model's ceiling; passed with `--budget-ceiling`):
+
+| model | role | ceiling (USD) | pause at (USD) |
+|---|---|---|---|
+| claude-sonnet-4-6 | confirmatory | 42 | 37.80 |
+| google/gemini-4-neon | confirmatory | 170 | 153.00 |
+| anthropic/claude-opus-4.6 | continuity | 84 | 75.60 |
+| claude-sonnet-5-5 | generalisation | 25 | 22.50 |
+| sum | | 321 | |
+
+The pilot was limited to 5 USD across all pilot runs.
+
+## Output-limit stops
+
+A reply whose finish reason is a length stop (max_tokens, length) stays as parsed and is normally invalid, as the protocol says. The runner counts such replies per model, context, condition and replicate (`length_stops` in progress.json and the column "ended on output limit" in PROGRESS.md); the run report lists them.
+
+## Git rule
+
+From tag v1.1.0-rc5 on, the history of `main` and `study2` is never rewritten (no rebase, amend, squash or force push) and it is pushed unchanged at CP3. The public repository was empty on 28 November 2026 (docs/GIT_RECONCILIATION.md), so the local history is the history.
 
 ## Scope and run order
 
