@@ -203,6 +203,7 @@ QPushButton[kind="solid"] {{ background: {PRIMARY}; color: {WHITE}; border: none
 QPushButton[kind="solid"]:hover {{ background: {INK}; }}
 QPushButton[kind="solid"]:disabled {{ background: {LINE}; color: {WHITE}; }}
 QPushButton[kind="quiet"] {{ background: {CARD}; color: {PRIMARY}; border: 1.5px solid {LINE}; font-size: 13.5px; padding: 0 14px; }}
+QPushButton[kind="icon"] {{ background: {CARD}; border: 1.5px solid {LINE}; padding: 0; min-height: 0; }}
 QPushButton[kind="quiet"]:hover {{ border-color: {PRIMARY}; }}
 QPushButton[kind="quiet"]:disabled {{ color: {OFF_LINE}; }}
 QPushButton[kind="quiet"]::menu-indicator {{ image: none; width: 0; }}
