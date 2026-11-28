@@ -1,6 +1,6 @@
 # Emometria Study 2: מפת ההרצה והפרומפטים
 
-גרסה 1, 28 בנובמבר 2026. קובץ זה מלווה את `EMOMETRIA_STUDY2_MISSION.md` (המשימה המלאה לסוכן) ואת `STUDY2_PROTOCOL.md` (הפרוטוקול). כאן: מה אתה עושה לפני ההתחלה, איזה פרומפט נכנס לאיזה חלון, ותבניות התשובה שלך בשלוש נקודות העצירה.
+גרסה 2, 28 בנובמבר 2026 (פרוטוקול 1.1). קובץ זה מלווה את `EMOMETRIA_STUDY2_MISSION.md` (המשימה המלאה לסוכן) ואת `STUDY2_PROTOCOL.md` (הפרוטוקול). כאן: מה אתה עושה לפני ההתחלה, איזה פרומפט נכנס לאיזה חלון, ותבניות התשובה שלך בשלוש נקודות העצירה.
 
 הכלל: הסוכן עובד לבד מתחילת הבנייה ועד השחרור ועוצר שלוש פעמים בלבד (CP1 אחרי הבנייה, CP2 אחרי הפיילוט, CP3 לפני השחרור הציבורי). כל השאר מוכרע מראש בקובץ המשימה.
 
@@ -25,7 +25,7 @@ In the Emometria working folder (the git repository with `app.py`, `run_experime
 | 1 | המאגר הראשי (branch `study2`) | Task 1.0, W1 (runner), אינטגרציה, ואז כל שאר השלבים עד השחרור | L1, אחר כך L4, אחר כך תשובות CP1 / CP2 / CP3 | עכשיו |
 | 2 | `../emometria-s2prompts` | W2: audit, חלוקת משפטים, בניית פרומפטים, סט סינתטי | L2 | כשחלון 1 מדווח "worktrees ready" |
 | 3 | `../emometria-s2analysis` | W3: שחזור Study 1, מודול הניתוח, רגישות, איורים | L3 | כשחלון 1 מדווח "worktrees ready" |
-| 4 (Codex) | המאגר הראשי, קריאה בלבד | סקירה עצמאית ב-CP1 וב-CP3 | R1, R3 | כשדוח CP1 / CP3 מוכן |
+| 4 (Codex) | המאגר הראשי | קידוד עיוור ואז סקירה ב-CP1; סקירה ב-CP3 | R1a, R1b, R3 | כשדוח CP1 / CP3 מוכן |
 
 חלופה בחלון אחד: במקום L1, L2, L3, L4 הדבק את L-ALL בחלון 1 בלבד. אותה משימה, ללא worktrees, סדר W1, W2, W3, אינטגרציה.
 
@@ -81,10 +81,16 @@ Read docs/EMOMETRIA_STUDY2_MISSION.md completely, then docs/STUDY2_PROTOCOL.md c
 
 ## 5. סקירה עצמאית ב-Codex (חלון 4, קריאה בלבד)
 
-### R1 (at CP1, before you reply to Window 1)
+### R1a (at CP1, Codex, new conversation): blind coding. Run this BEFORE R1b.
 
 ~~~~
-You are an independent reviewer. Do not edit any file. Read docs/STUDY2_PROTOCOL.md, docs/EMOMETRIA_STUDY2_MISSION.md, prompts/study2/CANDIDATES_REPORT.md, prompts/study2/decisions.yaml, study2_analysis.py, tests/test_study2_analysis.py and docs/CHECKPOINT_1_REPORT.md. Report only discrepancies, each with file, line or sentence id, what the protocol or mission requires, and what the artefact does. Check in particular: (1) every sentence tagged content in the six profiles for hidden label cues (numbers, label-steering instructions, references to the dataset, annotators or respondents), (2) every sentence tagged wrapper for cultural claims, (3) the bridge rule and the opening-sentence split, (4) that study2_analysis.py clusters by exact question string, keeps all four factorial conditions together per cluster for the interaction, treats invalid as incorrect, handles missing items as the mission states, applies Bonferroni over three for the primary family only, and refuses dry-run, synthetic and S2-PILOT files, (5) that the cost table arithmetic is right. End with a list of sentence ids whose tag you would change, with the proposed tag. No praise, no summary of what is fine.
+You are an independent coder. Do not open or search these files at any point: prompts/study2/CANDIDATES_REPORT.md, prompts/study2/decisions.yaml, docs/CHECKPOINT_1_REPORT.md, prompt_audit.py and any other file under prompts/study2/ except SENTENCES.json. Read only: prompts/study2/SENTENCES.json (the unit list) and docs/STUDY2_PROTOCOL.md Section 3.2 (the definitions). Assign exactly one tag to every unit: wrapper/role, wrapper/country_identification, wrapper/task_instruction, wrapper/format, wrapper/bridge (a sentence that only introduces or refers back to the cultural knowledge), content, cues/numeric, cues/directive, cues/benchmark_reference, or mixed (cultural exposition and a label cue in one unit; then name the cue class and quote the cue part). A label cue is anything that conveys which answers are expected or steers the choice of label: proportions or counts of labels or sentiment, instructions favouring or disfavouring a label, references to the dataset, benchmark, annotators or respondents. Write one new file, docs/review/blind_coding_codex.json: a list of {id, tag, cue_part (or null), note (at most 12 words)}. Create no other file and edit nothing. Finish with the count of units per tag and nothing else.
+~~~~
+
+### R1b (at CP1, Codex, a NEW conversation after R1a is finished): review
+
+~~~~
+You are an independent reviewer. Do not edit any file. Read docs/STUDY2_PROTOCOL.md, docs/EMOMETRIA_STUDY2_MISSION.md, prompts/study2/CANDIDATES_REPORT.md, prompts/study2/decisions.yaml, build_study2_prompts.py, study2_analysis.py, tests/test_study2_analysis.py and docs/CHECKPOINT_1_REPORT.md. Report only discrepancies, each with file, line or sentence id, what the protocol or mission requires, and what the artefact does. Check in particular: (1) the bridge rule and the opening-sentence split, (2) that the s2m builder uses the fixed donor rotation of protocol Section 3.3, verbatim donor content, the target context's wrapper, and only the five cue contexts, (3) that study2_analysis.py clusters by exact question string, keeps all four factorial conditions together per cluster for the interaction, treats invalid as incorrect, handles missing items as the mission states, applies Bonferroni over four for the primary family only (s2x - s2b, s2l - s2b, s2xl - s2x, s2x - s2m), and refuses dry-run, synthetic and S2-PILOT files, (4) that the cost table arithmetic matches 15,200 + 8,000 calls per model and 15,200 for the continuity run. No praise, no summary of what is fine.
 ~~~~
 
 ### R3 (at CP3, before you approve the push)
@@ -97,7 +103,7 @@ You are an independent reviewer. Do not edit any file. On branch main at tag v1.
 
 ## 6. תבניות התשובה שלך בנקודות העצירה (חלון 1)
 
-לפני שאתה עונה ב-CP1 וב-CP3, מומלץ לשלוח לי את `docs/CHECKPOINT_n_REPORT.md` (וב-CP1 גם את `prompts/study2/CANDIDATES_REPORT.md` ואת דוח R1 של Codex). אני מחזיר לך את התשובה המלאה, כולל ההמלצה לכל משפט.
+לפני שאתה עונה ב-CP1 וב-CP3, שלח לי את `docs/CHECKPOINT_n_REPORT.md`. ב-CP1 גם: `prompts/study2/SENTENCES.json`, `prompts/study2/decisions.yaml`, `docs/review/blind_coding_codex.json` ופלט R1b. אני משווה את ההצעה של הסוכן, הקידוד העיוור של Codex והקידוד העיוור שלי (שנעשה לפני שראיתי את ההצעה), מחשב הסכמה, ומחזיר לך את קובצי `docs/review/` יחד עם התשובה. אני מחזיר לך את התשובה המלאה, כולל ההמלצה לכל משפט.
 
 ### CP1 reply
 
@@ -107,6 +113,7 @@ Partition: approved as proposed, except the following sentence ids (format "id: 
 <LIST OR "none">
 Bridge rule: <as proposed | include in all conditions | omit in all conditions>
 Opening-sentence split: <as proposed | keep the full sentence in s2a>
+Review files: docs/review/ contains the blind codings and PARTITION_AGREEMENT.md (placed by me).
 Models: <MODEL_1_ID via anthropic>, <MODEL_2_ID via openrouter>   (or: as recommended)
 Continuity run: <yes | no>
 Budget ceiling: <AMOUNT> USD for the pilot, replicate 1, replicate 2 and the continuity run together
@@ -124,7 +131,7 @@ Record it, start the research run S2-2026 as in the mission, run the analysis wh
 ### CP3 reply
 
 ~~~~
-Checkpoint 3. The Zenodo switch for rozitech-mba/emometria is on. Push approved. Create the GitHub Release v1.1.0 and tell me when to read the Zenodo DOI.
+Checkpoint 3. External reproduction test findings: <PASTE THE TESTER'S NOTES, or "none">. Fix them first. The Zenodo switch for rozitech-mba/emometria is on. Push approved. Create the GitHub Release v1.1.0 and tell me when to read the Zenodo DOI.
 ~~~~
 
 אחרי ה-DOI: `Zenodo DOI: <DOI>. Add the badge and the citation line, commit and push. Then the final report.`
@@ -135,7 +142,7 @@ Checkpoint 3. The Zenodo switch for rozitech-mba/emometria is on. Push approved.
 
 - **אחרי CP1, לפני הפיילוט**: create `.env` in the repository root with `ANTHROPIC_API_KEY=...` and `OPENROUTER_API_KEY=...` (the file is gitignored). Paste keys only into that file, never into a chat.
 - **אחרי הפיילוט (CP2)**: on osf.io create a project (for example "Emometria Study 2: component separation"), upload the five files listed in `docs/osf_packet/`, create a registration, paste the field texts from `docs/osf_packet/`, submit, and copy the registration URL, the DOI and the timestamp into the CP2 reply.
-- **לפני CP3**: on zenodo.org, sign in with GitHub and turn the switch on for `rozitech-mba/emometria` in the GitHub repositories list. It must be on before the Release is created, otherwise no DOI is minted.
+- **לפני CP3**: give `docs/EXTERNAL_REPRO_TEST.md` to one person who has never seen the project and collect their notes (they go into the CP3 reply). Then, on zenodo.org, sign in with GitHub and turn the switch on for `rozitech-mba/emometria` in the GitHub repositories list. It must be on before the Release is created, otherwise no DOI is minted.
 - **בזמן הריצה (2b)**: nothing. You can read `study2_runs/S2-2026/PROGRESS.md` at any time. If the run pauses (budget, failures, model string), the agent reports in the fixed form and waits for one word: `resume` or `stop`.
 
 ---

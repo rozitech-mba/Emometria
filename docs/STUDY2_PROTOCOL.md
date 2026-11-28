@@ -1,10 +1,10 @@
-# Study 2 Protocol, version 1.0
+# Study 2 Protocol, version 1.1
 
 **Component separation of cultural exposition and label cues in cultural prompts for LLM emotion inference**
 
 Principal investigator: Rozi Qzamil. Platform: Emometria (1.0.0 archived; 1.1.0 in development).
 Scientific baseline: manuscript version 2.9 (23 October 2026), Section 6.2.
-Status: version 1.0, 24 October 2026, with the decisions of Section 10 adopted. This file is the input to the Emometria 1.1 development work (Phase 1) and the source of the OSF registration text. It is not edited after Phase 1 starts; any later change is a deviation recorded in `docs/DEVIATIONS.md`, and a change to the design before registration produces version 1.1 of this file.
+Status: version 1.1, 28 November 2026, with the decisions of Section 10 adopted; it replaces version 1.0 (24 October 2026) before any Study 2 prompt was frozen and before registration. Changes from version 1.0 are listed in Section 11. This file is the input to the Emometria 1.1 development work (Phase 1) and the source of the OSF registration text. It is not edited after Phase 1 starts; any later change is a deviation recorded in `docs/DEVIATIONS.md`, and a change to the design before registration produces version 1.1 of this file.
 
 ## 1. Guiding principle
 
@@ -41,6 +41,8 @@ Rule: a condition is "without cues" only when all three cue classes are absent. 
 
 The automatic detector (`prompt_audit.py`) proposes candidates; the PI decides every sentence in `decisions.yaml`. Final prompts are built only from the approved file.
 
+Independent coding: before the PI decides, the same sentence units are coded independently, blind to the automatic proposal and to each other, by at least two further coders (model-assisted coders working only from the unit list and the definitions above; a second human coder where available). Agreement of each coder with the approved partition is reported as percent agreement and Cohen's kappa at the level wrapper, content, cue, and every disagreement is listed with its resolution. A human coding performed after the freeze is reported as a post hoc check and never changes the frozen prompts.
+
 ### 3.3 Conditions and identifiers
 
 New Study 2 identifiers; C1 to C4 are never reused, and the combined condition is not called C3.
@@ -52,9 +54,12 @@ New Study 2 identifiers; C1 to C4 are never reused, and the combined condition i
 | S2-X | `s2x` | content only | yes | yes | yes | no | cultural exposition without label cues |
 | S2-L | `s2l` | cues only | yes | yes | no | yes | label cues without cultural exposition |
 | S2-XL | `s2xl` | content and cues | yes | yes | yes | yes | new combined condition; its diff against the original C3 is recorded |
+| S2-M | `s2m` | mismatched content | yes | yes | content of another context | no | specificity control: same wrapper and comparable length as S2-X, cultural exposition that belongs to a different context |
 | S2-H | `s2h` | historical bridge | original C3 system prompt, unmodified | | | | links Study 2 to Study 1: H minus XL isolates the wrapper rebuild; H on Study 2 models versus archived C3 is descriptive drift |
 
-The 2 x 2 factorial is S2-B, S2-X, S2-L, S2-XL. S2-A and S2-H sit outside the factorial. S2-A is built from the same wrapper with the sentences tagged as country identification omitted; which wrapper sentences carry country identification is a Gate A decision.
+The 2 x 2 factorial is S2-B, S2-X, S2-L, S2-XL. S2-A, S2-M and S2-H sit outside the factorial. S2-A is built from the same wrapper with the sentences tagged as country identification omitted; which wrapper sentences carry country identification is a Gate A decision.
+
+S2-M is built for the five cue contexts only. Its content slot holds, verbatim, the approved cue-free content of another context under one fixed rotation in the order Germany, UAE, Ethiopia, India, Mexico: each context receives the content of the next one, and Mexico receives the German content (Germany receives the UAE content, the UAE the Ethiopian, Ethiopia the Indian, India the Mexican). The wrapper, including the country identification, remains that of the target context. The rotation is fixed here and is not chosen or changed after any result is seen. The visible mismatch between the wrapper's country and the content's culture is part of the condition.
 
 ### 3.4 Contexts
 
@@ -72,7 +77,7 @@ CuLEmo inputs exactly as archived for Study 1 (same files and hashes; 400 rows p
 
 Calls are interleaved by item: for each row, all requested conditions are issued in a seeded shuffled order before the next row. Replicate 1 of every condition is the primary data. Replicate 2 is run for the four factorial conditions (S2-B, S2-X, S2-L, S2-XL) in every context and feeds the stability analysis only (item-level agreement between replicates, accuracy spread). Replicates are never pooled as additional scenarios.
 
-Volume per model, default scope (five cue contexts, USA with three conditions): replicate 1 = 5 x 6 x 400 + 3 x 400 = 13,200 calls; replicate 2 = 5 x 4 x 400 = 8,000 calls; total 21,200 calls per model, 42,400 for two models. Each call carries about one profile of input (the wrapper plus up to roughly 900 words) and a short output.
+Volume per model, default scope (five cue contexts, USA with three conditions): replicate 1 = 5 x 7 x 400 + 3 x 400 = 15,200 calls; replicate 2 = 5 x 4 x 400 = 8,000 calls; total 23,200 calls per model, 46,400 for two models. S2-A, S2-M and S2-H have replicate 1 only. Each call carries about one profile of input (the wrapper plus up to roughly 900 words) and a short output.
 
 ### 3.8 Operational pilot
 
@@ -94,11 +99,12 @@ Accuracy (the primary metric for "does it improve agreement"); balanced accuracy
 
 ### 4.3 Primary confirmatory family
 
-Per context and per model, replicate 1, accuracy, two-sided, Bonferroni over three contrasts:
+Per context and per model, replicate 1, accuracy, two-sided, Bonferroni over four contrasts:
 
 1. S2-X minus S2-B: cultural content without cues versus the matched base (the first question).
 2. S2-L minus S2-B: label cues alone versus the matched base.
 3. S2-XL minus S2-X: what adding cues to content changes.
+4. S2-X minus S2-M: matched versus mismatched cultural content (whether a content effect is specific to the right cultural exposition).
 
 Inference: percentile scenario-cluster bootstrap (10,000 resamples, fixed seed) and cluster-swap permutation (19,999 assignments, plus-one correction), the same implementation that produced the manuscript's numbers (`audit_recovered.py`), reused rather than rewritten.
 
@@ -106,6 +112,7 @@ Inference: percentile scenario-cluster bootstrap (10,000 resamples, fixed seed) 
 
 - Interaction: (S2-XL minus S2-L) minus (S2-X minus S2-B), with all four conditions kept together within each cluster.
 - Anchor contrasts: S2-X minus S2-A and S2-B minus S2-A (the analogues of C3 minus C1 and C2 minus C1): improvement over no context is distinguished from improvement over a country cue.
+- Mismatched content against the base: S2-M minus S2-B (what culturally mismatched exposition of comparable length does by itself).
 - Balanced accuracy, macro-F1, majority-label share and transition tables for every contrast above.
 - Stability: item-level agreement between replicates 1 and 2 and the accuracy spread, per cell.
 - Wrapper rebuild: S2-H minus S2-XL, descriptive.
@@ -120,7 +127,8 @@ Using Study 1 bootstrap standard errors as assumptions only, a table of the smal
 
 | Scenario | Pattern that would support it |
 |---|---|
-| Content alone helps | S2-X minus S2-B positive with an interval excluding zero, with balanced accuracy not falling |
+| Matched cultural content helps | S2-X minus S2-B positive with an interval excluding zero, balanced accuracy not falling, and S2-X minus S2-M positive with an interval excluding zero |
+| Added exposition helps irrespective of cultural match | S2-X minus S2-B and S2-M minus S2-B both positive, S2-X minus S2-M interval spans zero (consistent with a length or framing effect; not evidence for culture-specific content) |
 | Cues account for most of the change | S2-L minus S2-B close to S2-XL minus S2-B; S2-X minus S2-B near zero; majority-label share rises mainly where cues are present |
 | Content and cues interact | interaction interval excludes zero |
 | Model-dependent | the above patterns differ by model |
@@ -142,7 +150,7 @@ The scope of version 1.0 (contexts, conditions, models, replicates) is final onc
 
 ## 7. What Study 2 will not claim
 
-No claim about the model's internal mechanism; no claim about cultural understanding as a construct; no generalisation to untested contexts, prompts or models; no description of benchmark subsets as representative populations; no claim that the absence of detected cues proves the absence of leakage.
+No claim about the model's internal mechanism; no claim about cultural understanding as a construct; no generalisation to untested contexts, prompts or models; no description of benchmark subsets as representative populations; no claim that the absence of detected cues proves the absence of leakage; no claim that the mismatched-content control isolates cultural knowledge completely (it holds the wrapper and the amount of exposition comparable, and the visible mismatch between country and content is itself part of that condition).
 
 ## 8. Roles
 
@@ -152,17 +160,28 @@ The PI decides the sentence partition (Gate A), scope, models, budget and the st
 
 Fixed at Gate B from measured input tokens (provider token counters on the final prompts, in dry run), the chosen models' list prices, the output limit, reasoning-token behaviour, replicate counts and a retry margin. The earlier estimate of 20 to 30 dollars belonged to a smaller design and is not a budget for this protocol.
 
-## 10. Decisions adopted in version 1.0
+## 10. Decisions adopted
 
-| # | Decision | Adopted (24 October 2026) | Alternative considered |
+| # | Decision | Adopted | Alternative considered |
 |---|---|---|---|
 | 1 | Scope | five cue contexts plus the USA content check (Section 3.4) | Germany and Mexico only, decided now and not expanded later |
 | 2 | Models | two current models from different families, chosen at Gate B by the Section 3.5 criteria, freeze date recorded | three models (cost rises by half) |
-| 3 | Replicates | replicate 2 for the four factorial conditions in all contexts | replicate 2 for Germany and Mexico only |
+| 3 | Replicates | replicate 2 for the four factorial conditions in all contexts; S2-A, S2-M and S2-H replicate 1 only | replicate 2 for Germany and Mexico only |
 | 4 | Continuity run | include if a Study 1 model is still served under its exact identifier | omit |
 | 5 | Anchor S2-A | include (needed for the "over no context" question) | omit |
 | 6 | Historical bridge S2-H | include, replicate 1 only | omit |
-| 7 | Identifiers | S2-A, S2-B, S2-X, S2-L, S2-XL, S2-H (file codes s2a, s2b, s2x, s2l, s2xl, s2h) | numeric ids (5 to 8 plus 3), as in the Phase 1 draft |
+| 7 | Identifiers | S2-A, S2-B, S2-X, S2-L, S2-XL, S2-M, S2-H (file codes s2a, s2b, s2x, s2l, s2xl, s2m, s2h) | numeric ids (5 to 8 plus 3), as in the Phase 1 draft |
 | 8 | Pilot set | synthetic scenarios, about 20 x 1 context, stored as `data/synthetic/pilot_scenarios.json` | 20 CuLEmo rows of one context, kept ineligible for analysis |
+| 9 | Specificity control S2-M (version 1.1) | include for the five cue contexts, verbatim donor content under the fixed rotation of Section 3.3, replicate 1; S2-X minus S2-M joins the primary family (Bonferroni over four) | omit and document length differences only; or rewrite donor content to name the target country (rejected: it would fabricate cultural claims) |
+| 10 | Independent coding of the partition (version 1.1) | at least two blind model-assisted codings before the PI's decision, agreement reported; a second human coding reported as post hoc if done after the freeze | single coder with an automatic proposal only |
 
-The PI may replace any adopted value before Phase 1 starts; the replacement is written here and the file becomes version 1.1.
+Decisions 1 to 8 were adopted on 24 October 2026 (version 1.0); decisions 9 and 10 on 28 November 2026 (version 1.1). Any later change before registration produces a new version of this file; after registration it is a deviation.
+
+## 11. Changes from version 1.0
+
+1. New condition S2-M (mismatched content) for the five cue contexts, replicate 1 only (Sections 3.3, 3.7). Volume per model rises from 21,200 to 23,200 calls.
+2. The primary confirmatory family has four contrasts instead of three; S2-X minus S2-M is the fourth (Section 4.3). S2-M minus S2-B is a secondary estimand (Section 4.4).
+3. The competing scenarios distinguish matched cultural content from added exposition irrespective of cultural match (Section 4.6).
+4. Independent blind coding of the sentence partition with reported agreement (Section 3.2).
+5. One further item in the list of claims Study 2 will not make (Section 7).
+No other section changed.
