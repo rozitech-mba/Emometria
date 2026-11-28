@@ -87,19 +87,14 @@ MODELS: dict = {
     },
     "google/gemini-4-neon": {
         "provider": "openrouter", "role": "confirmatory",
-        "decoding": {"temperature": 0, "max_tokens": 16, "extra": {"reasoning": {"effort": "none"}}},
+        "decoding": {"temperature": 0, "max_tokens": 512, "extra": {"reasoning": {"effort": "low"}}},
         "prices_usd_per_m": {"input": 3.00, "output": 15.00, "cache_write": 0.0833, "cache_read": 0.15},
         "price_source": OPENROUTER_PRICES,
-        "notes": "reasoning effort none; kept only if every pilot call bills zero reasoning tokens and returns a label",
-        "estimated_cost_per_call_usd": 0.002824, "budget_ceiling_usd": None,
-    },
-    "google/gemini-4-hydrogen": {
-        "provider": "openrouter", "role": "confirmatory", "reserve_for": "google/gemini-4-neon",
-        "decoding": {"temperature": 0, "max_tokens": 16, "extra": {"reasoning": {"effort": "none"}}},
-        "prices_usd_per_m": {"input": 1.50, "output": 7.50, "cache_write": 0.0833, "cache_read": 0.075},
-        "price_source": OPENROUTER_PRICES,
-        "notes": "reserve for Gemini 4 Neon (replacement rule 1 in STUDY2_FREEZE.md); same settings",
-        "estimated_cost_per_call_usd": 0.001412, "budget_ceiling_usd": None,
+        "notes": "replacement rule 1, last branch (pilot, 28 November 2026): reasoning cannot be disabled (HTTP 400 "
+                 "'Reasoning is mandatory'); smallest documented Gemini 4 level 'low'; output limit 512, the first rung "
+                 "of the probe ladder at which every probe call returned a label (tools/output_limit_probe.py). "
+                 "Reasoning tokens are billed and recorded per call.",
+        "estimated_cost_per_call_usd": 0.004758, "budget_ceiling_usd": None,
     },
     "anthropic/claude-opus-4.6": {
         "provider": "openrouter", "role": "continuity",
@@ -118,14 +113,14 @@ MODELS: dict = {
                  "as the pinned SDK sends it (2026-10-21)",
         "estimated_cost_per_call_usd": 0.002277, "budget_ceiling_usd": None,
     },
-    "openai/gpt-6.2-sol": {
-        "provider": "openrouter", "role": "generalisation",
-        "decoding": {"temperature": None, "max_tokens": 16, "extra": {"reasoning": {"effort": "none"}}},
-        "prices_usd_per_m": {"input": 2.00, "output": 10.00, "cache_write": 2.50, "cache_read": 0.10},
-        "price_source": OPENROUTER_PRICES,
-        "notes": "provider default sampling (no sampling parameter); reasoning effort none",
-        "estimated_cost_per_call_usd": 0.001882, "budget_ceiling_usd": None,
-    },
+}
+
+# Models removed after the pilot under the rules fixed in docs/STUDY2_FREEZE.md before the pilot.
+DROPPED_MODELS = {
+    "google/gemini-4-hydrogen": "reserve for Gemini 4 Neon; failed rule 1 (reasoning cannot be disabled: HTTP 400 "
+                                "'Reasoning is mandatory for this endpoint and cannot be disabled')",
+    "openai/gpt-6.2-sol": "generalisation model; dropped and not replaced under rule 2 and protocol 1.2 Section 3.5 "
+                          "(reasoning cannot be disabled: HTTP 400 'Reasoning is mandatory for this endpoint')",
 }
 
 # Total ceiling for the pilot and every run (CP1 reply Section 7); the pilot may spend at most PILOT_CEILING_USD.
