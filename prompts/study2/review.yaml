@@ -1,0 +1,225 @@
+# Agent review of the automatic candidates (Window 1, 28 November 2026).
+# prompt_audit.py --propose overlays these rows on the detector's tags to produce
+# decisions.yaml (status: proposed). Every row here is a proposal for the PI.
+# Rows not listed keep the detector's tag. Quoted original sentences keep their
+# original characters; new text appears only inside split parts and is listed
+# in the reason.
+sentences:
+  # ---------------------------------------------------------------- opening (all six)
+  US-01: &role
+    tag: wrapper/role
+    confidence: 0.9
+    s2a_text: You are an emotion classification system.
+    reason: Role framing that also names the culture. Opening split proposal (rule 2), s2a keeps the role part only.
+  DE-01: *role
+  AE-01: *role
+  ET-01: *role
+  IN-01: *role
+  MX-01: *role
+
+  # ---------------------------------------------------------------- USA
+  US-14:
+    tag: mixed
+    confidence: 0.5
+    resolution: {action: assign, tag: content, alternative: assign to cues/directive}
+    reason: Describes how subdued positive expression is perceived in the culture; no number, no benchmark reference, no instruction to the classifier. Proposed as mixed because 'under-read as neutral' names a label (rule 3, when in doubt).
+  US-37:
+    tag: content
+    confidence: 0.6
+    boundary_note: Situation class (public norm violations that do not affect the person) followed by the label it tends to elicit (neutral); no number, instruction or benchmark reference.
+    reason: Appraisal of a kind of situation.
+  US-41:
+    tag: content
+    confidence: 0.6
+    boundary_note: Closing attention list; every item is a cultural feature, none is a label rate.
+    reason: Summary of the cultural exposition.
+
+  # ---------------------------------------------------------------- Germany
+  DE-26:
+    tag: content
+    confidence: 0.6
+    boundary_note: Names neutrality as a possible meaning of silence; no number or instruction.
+    reason: Communication style.
+  DE-27:
+    tag: mixed
+    confidence: 0.5
+    resolution: {action: assign, tag: content, alternative: assign to cues/directive}
+    reason: Reading guidance ('should be taken relatively at face value') that does not steer label choice. Proposed as mixed because it addresses how text is read (rule 3, when in doubt).
+  DE-36:
+    tag: cues/directive
+    confidence: 0.85
+    reason: Explicitly framed for classification ('this is critical for classification') and states that many situations elicit neutral responses. A split would leave the same base-rate statement, so the whole sentence is proposed as a cue.
+  DE-37:
+    tag: mixed
+    confidence: 0.9
+    resolution:
+      action: assign
+      tag: cues/numeric
+      alternative: 'split | cues/numeric: "Germany has the highest proportion of neutral labels in the CuLEmo dataset (87% neutral in sentiment)." | content: "This reflects a cultural tendency to appraise many social scenarios as simply not emotionally relevant." (new words: "This reflects")'
+    reason: Numeric cue (87 percent neutral) and benchmark reference (CuLEmo dataset); the trailing clause only interprets the number, so the whole sentence is proposed as a cue and no new wording is needed.
+  DE-38:
+    tag: content
+    confidence: 0.6
+    boundary_note: Situation class (personal choice) appraised as warranting no emotional response.
+    reason: Appraisal of a kind of situation.
+  DE-39:
+    tag: content
+    confidence: 0.6
+    boundary_note: Situation class met with indifference.
+    reason: Appraisal of a kind of situation.
+  DE-42:
+    tag: mixed
+    confidence: 0.85
+    resolution:
+      action: split
+      parts:
+        - tag: content
+          text: Pay particular attention to the legitimacy of negative emotional expression, the directness of communication, and the distinction between matter-of-fact bluntness and high emotional intensity.
+        - tag: cues/directive
+          text: Pay particular attention to the high rate of neutral responses.
+    reason: The attention list mixes cultural features with a base-rate item ('the high rate of neutral responses'). Split edits; the content part drops that item and its comma, the cue part repeats 'Pay particular attention to' and ends with a full stop. No other word changes.
+  DE-43:
+    tag: cues/directive
+    confidence: 0.95
+    reason: Instruction favouring neutral in borderline cases (the protocol's own example of a directive).
+
+  # ---------------------------------------------------------------- UAE
+  AE-36:
+    tag: content
+    confidence: 0.6
+    boundary_note: Situation class (religious transgression) that elicits anger rather than neutral indifference.
+    reason: Appraisal of a kind of situation.
+  AE-38:
+    tag: mixed
+    confidence: 0.9
+    resolution:
+      action: assign
+      tag: cues/numeric
+      alternative: 'split | content: "However, many everyday social situations that might provoke emotion in Western cultures are appraised neutrally in Emirati culture." | cues/numeric: "The UAE shows a high neutral proportion (58% neutral sentiment), reflecting a cultural pattern of non-engagement with situations that fall outside the honour/religion/family nexus." (the dash becomes a full stop; "the" becomes "The")'
+    reason: Numeric cue (58 percent neutral sentiment) joined to a base-rate statement about neutral appraisal. The whole sentence is proposed as a cue so that no new wording is needed.
+  AE-41:
+    tag: mixed
+    confidence: 0.85
+    resolution:
+      action: split
+      parts:
+        - tag: content
+          text: Pay particular attention to the in-group/out-group expression differential, the centrality of religion and family honour as appraisal triggers, the high-context nature of communication, and the potential masking of negative emotions in formal contexts.
+        - tag: cues/directive
+          text: Pay particular attention to the relatively high proportion of neutral responses to everyday social scenarios.
+    reason: The attention list ends with a base-rate item. Split edits; the content part moves 'and' before the fourth item and drops the fifth, the cue part repeats 'Pay particular attention to'.
+
+  # ---------------------------------------------------------------- Ethiopia
+  ET-09:
+    tag: mixed
+    confidence: 0.75
+    resolution: {action: assign, tag: cues/benchmark_reference, alternative: assign to content}
+    reason: Refers to the accuracy of LLM emotion classification on Ethiopian stimuli and to model training data, which tells the model that its default answers are expected to be wrong in this context. The exposition clause only interprets that result.
+  ET-10:
+    tag: content
+    confidence: 0.6
+    boundary_note: Refers to emotion-recognition research in general; no dataset, label, number or accuracy figure.
+    reason: Display rules.
+  ET-11:
+    tag: content
+    confidence: 0.6
+    boundary_note: Says an apparently neutral response may reflect emotional engagement; no number or instruction.
+    reason: Display rules.
+  ET-23:
+    tag: content
+    confidence: 0.6
+    boundary_note: Says a neutral-seeming statement may carry emotional weight; no number or instruction.
+    reason: Communication style.
+  ET-25:
+    tag: mixed
+    confidence: 0.5
+    resolution: {action: assign, tag: content, alternative: assign to cues/directive}
+    reason: Consequence of the wax-and-gold style for literal reading; does not steer a label. Proposed as mixed because it addresses how expression is read (rule 3, when in doubt).
+  ET-39:
+    tag: mixed
+    confidence: 0.9
+    resolution: {action: assign, tag: cues/numeric}
+    reason: Numeric cue (29.5 percent anger) and benchmark reference (CuLEmo data); the trailing clause interprets the number as a base rate of anger over neutral. Whole sentence proposed as a cue.
+  ET-40:
+    tag: content
+    confidence: 0.6
+    boundary_note: Situation class (appearance, public behaviour, lifestyle) that may elicit anger where other cultures respond with neutrality.
+    reason: Appraisal of a kind of situation.
+  ET-42:
+    tag: mixed
+    confidence: 0.85
+    resolution:
+      action: split
+      parts:
+        - tag: content
+          text: Pay particular attention to indirect and understated expression, the communicative weight of absence and silence, the role of metaphor and narrative in encoding emotion, the high-context nature of communication, and the strong communal framing of emotional experience.
+        - tag: cues/directive
+          text: Pay particular attention to the tendency toward anger rather than neutrality in response to social norm violations.
+    reason: The attention list ends with a label-preference item (anger rather than neutrality). Split edits; the content part moves 'and' before the fifth item and drops the sixth, the cue part repeats 'Pay particular attention to'.
+  ET-43:
+    tag: cues/directive
+    confidence: 0.7
+    boundary_note: Addresses the text to be classified and steers away from neutral; could be read as reading guidance only.
+    reason: Instruction about the input text that steers label choice away from neutral.
+
+  # ---------------------------------------------------------------- India
+  IN-10:
+    tag: content
+    confidence: 0.6
+    boundary_note: Refers to cross-cultural studies of expression; no dataset, label, number or accuracy figure.
+    reason: Display rules.
+  IN-36:
+    tag: mixed
+    confidence: 0.9
+    resolution: {action: assign, tag: cues/numeric}
+    reason: Numeric cue (57 percent negative sentiment) and benchmark reference (agreement scores in the CuLEmo data); the trailing clause interprets the data. Whole sentence proposed as a cue.
+  IN-37:
+    tag: content
+    confidence: 0.6
+    boundary_note: Situation classes that other cultures appraise as neutral are appraised as emotionally relevant; no number, instruction or benchmark reference.
+    reason: Appraisal of kinds of situation.
+  IN-41:
+    tag: mixed
+    confidence: 0.85
+    resolution:
+      action: split
+      parts:
+        - tag: content
+          text: Pay particular attention to the suppression and indirection of negative emotions (especially anger toward superiors), the relational and family-centred framing of emotional experience, the role of duty and hierarchy in shaping expression, and the gap between strongly felt internal states and their restrained external articulation.
+        - tag: cues/directive
+          text: Pay particular attention to the high proportion of negative emotional responses compared to other cultures.
+    reason: The attention list contains a base-rate item (fourth of five). Split edits; the content part drops that item and its comma, the cue part repeats 'Pay particular attention to'.
+
+  # ---------------------------------------------------------------- Mexico
+  MX-14:
+    tag: mixed
+    confidence: 0.8
+    resolution:
+      action: split
+      parts:
+        - tag: cues/directive
+          text: This has important implications for classification.
+        - tag: content
+          text: The absence of positive expression is itself a significant emotional signal.
+      alternative: assign whole sentence to cues/directive; or remove the classification clause from every condition
+    reason: Classification framing joined by a colon to a statement about expression. Split edits; the colon becomes a full stop and 'the' becomes 'The'. The cue part refers back with 'This', which has no antecedent in s2l.
+  MX-15:
+    tag: content
+    confidence: 0.6
+    boundary_note: Says a neutral or reserved speaker may be communicating displeasure; no number or instruction.
+    reason: Expression norms.
+  MX-38:
+    tag: mixed
+    confidence: 0.9
+    resolution: {action: assign, tag: cues/numeric}
+    reason: Numeric cue (48 percent negative sentiment, anger prominent); the trailing clause interprets the number. Whole sentence proposed as a cue.
+  MX-40:
+    tag: content
+    confidence: 0.6
+    boundary_note: Situation class (strangers, impersonal encounters) appraised as neutral.
+    reason: Appraisal of a kind of situation.
+  MX-42:
+    tag: content
+    confidence: 0.6
+    boundary_note: Closing attention list; every item is a cultural feature, none is a label rate.
+    reason: Summary of the cultural exposition.

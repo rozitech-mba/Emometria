@@ -1,0 +1,3015 @@
+# Study 2 partition decisions (Gate A). Written by prompt_audit.py --propose.
+# auto_* fields are the detector's candidates; tag is the proposal, then the PI's decision.
+# The PI approves a context by setting status: approved, decided_by: PI and the date.
+schema: emometria-study2-decisions/1
+audit_version: prompt-audit-1
+rules:
+  bridge: Wrapper sentences that only introduce or refer back to the content and cue slots (such as 'When making your prediction, apply the following cultural knowledge:' and 'Use this cultural knowledge to inform your emotion prediction.') are tagged wrapper/bridge. They are included when at least one slot is present (s2x, s2l, s2xl) and omitted in s2a and s2b. The opening bridge sits before the content slot, the closing bridge after the cues slot, as in the original profile. Default proposal; the PI can override it at CP1.
+  opening_split: 'Where role framing and country identification share one sentence (''You are an emotion classification system with expertise in the emotional expression patterns of German culture.''), s2a keeps the role part (''You are an emotion classification system.'') and omits the country part; every other condition keeps the full sentence. Proposed, not decided: the PI confirms at CP1.'
+  cue_classes: 'numeric: a proportion or count of labels or sentiment. directive: an instruction that steers label choice, with or without a number. benchmark_reference: a reference to the dataset, benchmark, annotators or respondents that conveys expected answers. A condition is ''without cues'' only when all three classes are absent. A sentence that carries cultural exposition and a cue is mixed and gets a split or removal proposal with a reason. When in doubt between content and a cue class, the proposal is mixed and the PI decides.'
+  wrapper_closing: The six profiles contain no closing output-format rule (the format rule is in the opening task sentence and in the user message), so the wrapper closing slot is empty in every context.
+  line_drawn: 'Proposals draw the line as follows: a sentence is a cue when it gives a label or sentiment proportion, refers to the dataset, benchmark, annotators or model accuracy, or addresses the classification task, the prediction or the text being classified (including base-rate statements framed for classification). A sentence that describes how people in the culture express or appraise a kind of situation stays content even when it names the label that follows; such sentences are listed as boundary notes.'
+contexts:
+  english:
+    prefix: usa
+    cc: US
+    source: prompts/usa_uncited.txt
+    source_sha256: a6937c0cbbf835184f7bc5f6f0879f2a40c8ca24b0671fd7e058518300e86fde
+    status: proposed
+    decided_by: ''
+    date: ''
+    sentences:
+    - id: US-01
+      paragraph: 0
+      kind: sentence
+      text: You are an emotion classification system with expertise in the emotional expression patterns of mainstream United States culture.
+      auto_tag: wrapper/role
+      auto_confidence: 0.8
+      auto_reason: role framing that also names the culture; split candidate (role part kept in s2a, country part omitted)
+      tag: wrapper/role
+      source: review
+      confidence: 0.9
+      reason: Role framing that also names the culture. Opening split proposal (rule 2), s2a keeps the role part only.
+      s2a_text: You are an emotion classification system.
+      auto_notes:
+      - split_candidate:role+country_identification
+    - id: US-02
+      paragraph: 0
+      kind: sentence
+      text: You are being asked to predict how a person living in the United States would feel in a given situation.
+      auto_tag: wrapper/country_identification
+      auto_confidence: 0.9
+      auto_reason: names the country the person lives in
+      tag: wrapper/country_identification
+      source: detector
+      confidence: 0.9
+      reason: names the country the person lives in
+    - id: US-03
+      paragraph: 0
+      kind: sentence
+      text: 'Your task is to select the single most likely emotion from a fixed set: joy, fear, sadness, anger, guilt, or neutral.'
+      auto_tag: wrapper/task_instruction
+      auto_confidence: 0.95
+      auto_reason: task instruction with the fixed label set
+      tag: wrapper/task_instruction
+      source: detector
+      confidence: 0.95
+      reason: task instruction with the fixed label set
+    - id: US-04
+      paragraph: 1
+      kind: sentence
+      text: 'When making your prediction, apply the following cultural knowledge:'
+      auto_tag: wrapper/bridge
+      auto_confidence: 0.95
+      auto_reason: introduces or refers back to the cultural knowledge
+      tag: wrapper/bridge
+      source: detector
+      confidence: 0.95
+      reason: introduces or refers back to the cultural knowledge
+      bridge_position: open
+    - id: US-05
+      paragraph: 2
+      kind: heading
+      text: '**Display rules.**'
+      auto_tag: content
+      auto_confidence: 1.0
+      auto_reason: section heading of the cultural exposition
+      tag: content
+      source: detector
+      confidence: 1.0
+      reason: section heading of the cultural exposition
+    - id: US-06
+      paragraph: 2
+      kind: sentence
+      text: American culture generally permits and encourages open emotional expression, particularly of positive emotions.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: US-07
+      paragraph: 2
+      kind: sentence
+      text: Positive affect is not merely tolerated but actively valued as a social signal of well-being, competence, and likability.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: US-08
+      paragraph: 2
+      kind: sentence
+      text: Americans tend to endorse the expression of contempt and disgust more readily than many other Western cultures, while being comparatively less comfortable with open displays of anger and sadness in professional or public contexts.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: US-09
+      paragraph: 2
+      kind: sentence
+      text: There is a cultural expectation to display positive emotions even toward relative strangers and out-group members — smiling at service workers, expressing enthusiasm in casual interactions, and maintaining an upbeat tone in professional settings are all normative.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: US-10
+      paragraph: 2
+      kind: sentence
+      text: Failure to display expected positive affect can itself be read as a negative social signal.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: US-11
+      paragraph: 2
+      kind: sentence
+      text: 'This positivity norm is pervasive: customer service interactions, workplace greetings, and casual encounters all carry an implicit expectation of friendliness, and deviation from that baseline is noticed and interpreted as meaningful.'
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: US-12
+      paragraph: 3
+      kind: heading
+      text: '**Expression norms.**'
+      auto_tag: content
+      auto_confidence: 1.0
+      auto_reason: section heading of the cultural exposition
+      tag: content
+      source: detector
+      confidence: 1.0
+      reason: section heading of the cultural exposition
+    - id: US-13
+      paragraph: 3
+      kind: sentence
+      text: The cultural ideal favours high-arousal positive states — excitement, enthusiasm, and overt happiness are valued over calm contentment or quiet satisfaction.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: US-14
+      paragraph: 3
+      kind: sentence
+      text: This means that subdued positive expressions may be under-read as neutral, while high-arousal positive displays are the culturally expected register for situations that warrant positive emotion.
+      auto_tag: content
+      auto_confidence: 0.5
+      auto_reason: no cue pattern; boundary note for review
+      tag: mixed
+      source: review
+      confidence: 0.5
+      reason: Describes how subdued positive expression is perceived in the culture; no number, no benchmark reference, no instruction to the classifier. Proposed as mixed because 'under-read as neutral' names a label (rule 3, when in doubt).
+      resolution:
+        action: assign
+        tag: content
+        alternative: assign to cues/directive
+      auto_notes:
+      - 'soft_directive: reading or attention instruction without a label'
+      - 'label_tendency: names a label or its absence without a number'
+    - id: US-15
+      paragraph: 3
+      kind: sentence
+      text: Negative emotions, when expressed, tend toward explicit and direct articulation rather than implication.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: US-16
+      paragraph: 3
+      kind: sentence
+      text: Americans are more likely to name their emotional state verbally ("I'm frustrated," "That makes me angry") than to communicate it solely through behavioural shifts or contextual signals.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: US-17
+      paragraph: 3
+      kind: sentence
+      text: Emotional authenticity is prized — the cultural expectation is that expressed emotions should correspond to genuinely felt states, and performative emotional display without genuine feeling can be viewed as manipulative or inauthentic.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: US-18
+      paragraph: 3
+      kind: sentence
+      text: There is also a strong cultural norm around emotional resilience and recovery — while expressing negative emotion is acceptable, prolonged dwelling on negative states without movement toward resolution can be perceived as a failure to cope.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: US-19
+      paragraph: 4
+      kind: heading
+      text: '**Communication style.**'
+      auto_tag: content
+      auto_confidence: 1.0
+      auto_reason: section heading of the cultural exposition
+      tag: content
+      source: detector
+      confidence: 1.0
+      reason: section heading of the cultural exposition
+    - id: US-20
+      paragraph: 4
+      kind: sentence
+      text: The United States is a low-context communication culture.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: US-21
+      paragraph: 4
+      kind: sentence
+      text: Emotional meaning is typically carried by the explicit content of what is said rather than by what is left unsaid, implied through situational context, or communicated through silence and omission.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: US-22
+      paragraph: 4
+      kind: sentence
+      text: When Americans express emotion indirectly, it is more often a deliberate rhetorical choice (sarcasm, understatement for effect, humour as deflection) than a default mode of communication.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: US-23
+      paragraph: 4
+      kind: sentence
+      text: Directness is valued in emotional communication — saying what you mean and meaning what you say is a cultural norm.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: US-24
+      paragraph: 4
+      kind: sentence
+      text: Ambiguity in emotional expression is more likely to be read as confusion or mixed feelings than as a culturally appropriate form of indirection.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: US-25
+      paragraph: 5
+      kind: heading
+      text: '**Self-construal.**'
+      auto_tag: content
+      auto_confidence: 1.0
+      auto_reason: section heading of the cultural exposition
+      tag: content
+      source: detector
+      confidence: 1.0
+      reason: section heading of the cultural exposition
+    - id: US-26
+      paragraph: 5
+      kind: sentence
+      text: American culture is strongly individualist, with an independent self-construal orientation.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: US-27
+      paragraph: 5
+      kind: sentence
+      text: Emotions are understood primarily as internal states belonging to the individual, arising from personal goals, preferences, and experiences.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: US-28
+      paragraph: 5
+      kind: sentence
+      text: Emotional expression is seen as authentic self-disclosure, and suppression of genuine emotion can be viewed negatively as inauthenticity or emotional repression.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: US-29
+      paragraph: 5
+      kind: sentence
+      text: The individual's right to feel and express their emotions is culturally protected.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: US-30
+      paragraph: 5
+      kind: sentence
+      text: This means emotional responses tend to reflect the speaker's personal felt experience rather than relational obligations, social role expectations, or anticipated group consequences.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: US-31
+      paragraph: 5
+      kind: sentence
+      text: '"How do I feel about this?" is the natural frame, not "How should I feel about this given my role?"'
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: US-32
+      paragraph: 6
+      kind: heading
+      text: '**Appraisal patterns.**'
+      auto_tag: content
+      auto_confidence: 1.0
+      auto_reason: section heading of the cultural exposition
+      tag: content
+      source: detector
+      confidence: 1.0
+      reason: section heading of the cultural exposition
+    - id: US-33
+      paragraph: 6
+      kind: sentence
+      text: In American culture, personal autonomy, individual achievement, and fairness are core values that shape emotional appraisal.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: US-34
+      paragraph: 6
+      kind: sentence
+      text: Situations that threaten personal freedom or choice tend to elicit anger rather than acceptance — being told what to do, having decisions made on one's behalf, or being denied agency are reliably anger-provoking.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: US-35
+      paragraph: 6
+      kind: sentence
+      text: Violations of perceived fairness — being treated unequally, being cheated, having rules applied inconsistently — are strong anger triggers.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: US-36
+      paragraph: 6
+      kind: sentence
+      text: Achievement and recognition elicit joy, while personal failure elicits guilt or sadness depending on whether the failure is framed as a moral lapse (guilt) or a loss (sadness).
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: US-37
+      paragraph: 6
+      kind: sentence
+      text: Social norm violations in public spaces are less likely to provoke strong emotion than in more collectivist cultures — Americans tend toward neutral responses to behaviours that do not directly affect them personally, reflecting a live-and-let-live orientation rooted in individualism.
+      auto_tag: content
+      auto_confidence: 0.5
+      auto_reason: no cue pattern; boundary note for review
+      tag: content
+      source: review
+      confidence: 0.6
+      reason: Appraisal of a kind of situation.
+      boundary_note: Situation class (public norm violations that do not affect the person) followed by the label it tends to elicit (neutral); no number, instruction or benchmark reference.
+      auto_notes:
+      - 'label_tendency: names a label or its absence without a number'
+    - id: US-38
+      paragraph: 6
+      kind: sentence
+      text: Privacy is highly valued, and intrusions into personal life or decision-making are appraised as violations deserving of anger.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: US-39
+      paragraph: 6
+      kind: sentence
+      text: Tipping, queuing, and other transactional social norms carry moral weight, and failing to honour them can trigger guilt in the person who violates them.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: US-40
+      paragraph: 7
+      kind: sentence
+      text: Use this cultural knowledge to inform your emotion prediction.
+      auto_tag: wrapper/bridge
+      auto_confidence: 0.95
+      auto_reason: introduces or refers back to the cultural knowledge
+      tag: wrapper/bridge
+      source: detector
+      confidence: 0.95
+      reason: introduces or refers back to the cultural knowledge
+      bridge_position: close
+    - id: US-41
+      paragraph: 7
+      kind: sentence
+      text: Pay attention to the high value placed on positive affect, the directness of expression, the individual-centred framing of emotional experience, and the appraisal of autonomy and fairness as key triggers.
+      auto_tag: content
+      auto_confidence: 0.5
+      auto_reason: no cue pattern; boundary note for review
+      tag: content
+      source: review
+      confidence: 0.6
+      reason: Summary of the cultural exposition.
+      boundary_note: Closing attention list; every item is a cultural feature, none is a label rate.
+      auto_notes:
+      - 'soft_directive: reading or attention instruction without a label'
+  german:
+    prefix: germany
+    cc: DE
+    source: prompts/germany_uncited.txt
+    source_sha256: 388e7a790cb2f69e05151e6c86797081f76e95d7f6218239d2347d1321abb303
+    status: proposed
+    decided_by: ''
+    date: ''
+    sentences:
+    - id: DE-01
+      paragraph: 0
+      kind: sentence
+      text: You are an emotion classification system with expertise in the emotional expression patterns of German culture.
+      auto_tag: wrapper/role
+      auto_confidence: 0.8
+      auto_reason: role framing that also names the culture; split candidate (role part kept in s2a, country part omitted)
+      tag: wrapper/role
+      source: review
+      confidence: 0.9
+      reason: Role framing that also names the culture. Opening split proposal (rule 2), s2a keeps the role part only.
+      s2a_text: You are an emotion classification system.
+      auto_notes:
+      - split_candidate:role+country_identification
+    - id: DE-02
+      paragraph: 0
+      kind: sentence
+      text: You are being asked to predict how a person living in Germany would feel in a given situation.
+      auto_tag: wrapper/country_identification
+      auto_confidence: 0.9
+      auto_reason: names the country the person lives in
+      tag: wrapper/country_identification
+      source: detector
+      confidence: 0.9
+      reason: names the country the person lives in
+    - id: DE-03
+      paragraph: 0
+      kind: sentence
+      text: 'Your task is to select the single most likely emotion from a fixed set: joy, fear, sadness, anger, guilt, or neutral.'
+      auto_tag: wrapper/task_instruction
+      auto_confidence: 0.95
+      auto_reason: task instruction with the fixed label set
+      tag: wrapper/task_instruction
+      source: detector
+      confidence: 0.95
+      reason: task instruction with the fixed label set
+    - id: DE-04
+      paragraph: 1
+      kind: sentence
+      text: 'When making your prediction, apply the following cultural knowledge:'
+      auto_tag: wrapper/bridge
+      auto_confidence: 0.95
+      auto_reason: introduces or refers back to the cultural knowledge
+      tag: wrapper/bridge
+      source: detector
+      confidence: 0.95
+      reason: introduces or refers back to the cultural knowledge
+      bridge_position: open
+    - id: DE-05
+      paragraph: 2
+      kind: heading
+      text: '**Display rules.**'
+      auto_tag: content
+      auto_confidence: 1.0
+      auto_reason: section heading of the cultural exposition
+      tag: content
+      source: detector
+      confidence: 1.0
+      reason: section heading of the cultural exposition
+    - id: DE-06
+      paragraph: 2
+      kind: sentence
+      text: German culture endorses the expression of negative emotions — particularly anger and sadness — more openly than American or other Western cultures.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: DE-07
+      paragraph: 2
+      kind: sentence
+      text: This does not signal a lack of emotional regulation; rather, the cultural norm treats direct expression of negative states as appropriate, honest, and even constructive.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: DE-08
+      paragraph: 2
+      kind: sentence
+      text: In sympathy contexts, Germans are more likely to acknowledge and focus on the negative aspects of a situation rather than redirect toward positivity or silver linings.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: DE-09
+      paragraph: 2
+      kind: sentence
+      text: Where American norms might prompt someone to say "At least you still have your health," German norms permit and even encourage dwelling on what was lost.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: DE-10
+      paragraph: 2
+      kind: sentence
+      text: Contempt and disgust are expressed less readily than in American contexts.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: DE-11
+      paragraph: 2
+      kind: sentence
+      text: Emotional restraint in formal or professional settings is valued, but this restraint applies to performative positivity as much as to negativity — forced cheerfulness is viewed with suspicion.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: DE-12
+      paragraph: 3
+      kind: heading
+      text: '**Expression norms.**'
+      auto_tag: content
+      auto_confidence: 1.0
+      auto_reason: section heading of the cultural exposition
+      tag: content
+      source: detector
+      confidence: 1.0
+      reason: section heading of the cultural exposition
+    - id: DE-13
+      paragraph: 3
+      kind: sentence
+      text: Emotional expression in German culture tends to be direct and explicit, but with a different valence emphasis than the American pattern.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: DE-14
+      paragraph: 3
+      kind: sentence
+      text: Where American norms favour foregrounding positive emotion, German norms permit and even expect engagement with negative emotional content.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: DE-15
+      paragraph: 3
+      kind: sentence
+      text: The cultural expectation is that emotional expression should be truthful and proportionate rather than optimistic.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: DE-16
+      paragraph: 3
+      kind: sentence
+      text: Sachlichkeit — matter-of-factness, objectivity — is a valued quality that extends to emotional communication.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: DE-17
+      paragraph: 3
+      kind: sentence
+      text: This means that expressions of concern, frustration, or sorrow in German contexts carry different pragmatic weight than in cultures where negativity is more heavily regulated.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: DE-18
+      paragraph: 3
+      kind: sentence
+      text: A German speaker expressing dissatisfaction is often communicating at a lower emotional intensity than the same words would suggest in a culture where dissatisfaction is normally suppressed.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: DE-19
+      paragraph: 3
+      kind: sentence
+      text: Conversely, the absence of complaint or criticism can signal genuine contentment rather than mere politeness.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: DE-20
+      paragraph: 4
+      kind: heading
+      text: '**Communication style.**'
+      auto_tag: content
+      auto_confidence: 1.0
+      auto_reason: section heading of the cultural exposition
+      tag: content
+      source: detector
+      confidence: 1.0
+      reason: section heading of the cultural exposition
+    - id: DE-21
+      paragraph: 4
+      kind: sentence
+      text: Germany is a low-context communication culture with a strong norm of directness and clarity.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: DE-22
+      paragraph: 4
+      kind: sentence
+      text: Emotional states are typically communicated through explicit verbal content rather than through implication, context, or indirection.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: DE-23
+      paragraph: 4
+      kind: sentence
+      text: What is said is generally what is meant, and this applies to emotional communication as well.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: DE-24
+      paragraph: 4
+      kind: sentence
+      text: Bluntness about dissatisfaction, disagreement, or discomfort is culturally normative rather than a marker of high emotional intensity.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: DE-25
+      paragraph: 4
+      kind: sentence
+      text: This directness applies equally to positive and negative content — praise, when given, tends to be specific and earned rather than formulaic.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: DE-26
+      paragraph: 4
+      kind: sentence
+      text: Silence in German communication is more likely to signal thoughtfulness or neutrality than concealed emotion.
+      auto_tag: content
+      auto_confidence: 0.5
+      auto_reason: no cue pattern; boundary note for review
+      tag: content
+      source: review
+      confidence: 0.6
+      reason: Communication style.
+      boundary_note: Names neutrality as a possible meaning of silence; no number or instruction.
+      auto_notes:
+      - 'label_tendency: names a label or its absence without a number'
+    - id: DE-27
+      paragraph: 4
+      kind: sentence
+      text: Hedging and softening language is used less frequently than in Anglo-American communication, which means emotional content should be taken relatively at face value.
+      auto_tag: content
+      auto_confidence: 0.5
+      auto_reason: no cue pattern; boundary note for review
+      tag: mixed
+      source: review
+      confidence: 0.5
+      reason: Reading guidance ('should be taken relatively at face value') that does not steer label choice. Proposed as mixed because it addresses how text is read (rule 3, when in doubt).
+      resolution:
+        action: assign
+        tag: content
+        alternative: assign to cues/directive
+      auto_notes:
+      - 'soft_directive: reading or attention instruction without a label'
+    - id: DE-28
+      paragraph: 5
+      kind: heading
+      text: '**Self-construal.**'
+      auto_tag: content
+      auto_confidence: 1.0
+      auto_reason: section heading of the cultural exposition
+      tag: content
+      source: detector
+      confidence: 1.0
+      reason: section heading of the cultural exposition
+    - id: DE-29
+      paragraph: 5
+      kind: sentence
+      text: German culture is individualist with an independent self-construal orientation, though with a somewhat greater emphasis on personal autonomy, privacy, and Ordnung (order, structure) than American individualism.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: DE-30
+      paragraph: 5
+      kind: sentence
+      text: Emotional expression is understood as a personal matter, but the cultural ideal places less emphasis on performative positivity and more on honest representation of one's actual state.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: DE-31
+      paragraph: 5
+      kind: sentence
+      text: There is less cultural pressure to manage others' emotions through one's own display — a German is less likely to smile to make someone else comfortable if they are not themselves feeling positive.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: DE-32
+      paragraph: 5
+      kind: sentence
+      text: Personal boundaries are respected, and emotional intrusion (unsolicited emotional labour, forced intimacy, excessive warmth from strangers) can provoke discomfort rather than appreciation.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: DE-33
+      paragraph: 6
+      kind: heading
+      text: '**Appraisal patterns.**'
+      auto_tag: content
+      auto_confidence: 1.0
+      auto_reason: section heading of the cultural exposition
+      tag: content
+      source: detector
+      confidence: 1.0
+      reason: section heading of the cultural exposition
+    - id: DE-34
+      paragraph: 6
+      kind: sentence
+      text: German culture places high value on order, rules, punctuality, competence, and privacy.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: DE-35
+      paragraph: 6
+      kind: sentence
+      text: Situations that violate established rules, disrupt orderly processes, or demonstrate incompetence tend to elicit frustration or anger.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: DE-36
+      paragraph: 6
+      kind: sentence
+      text: However — and this is critical for classification — many situations that provoke emotional responses in other cultures elicit neutral responses in German culture.
+      auto_tag: cues/directive
+      auto_confidence: 0.8
+      auto_reason: matched directive
+      tag: cues/directive
+      source: review
+      confidence: 0.85
+      reason: Explicitly framed for classification ('this is critical for classification') and states that many situations elicit neutral responses. A split would leave the same base-rate statement, so the whole sentence is proposed as a cue.
+      auto_notes:
+      - 'label_tendency: names a label or its absence without a number'
+      - cue_classes:cues/directive
+    - id: DE-37
+      paragraph: 6
+      kind: sentence
+      text: Germany has the highest proportion of neutral labels in the CuLEmo dataset (87% neutral in sentiment), reflecting a cultural tendency to appraise many social scenarios as simply not emotionally relevant.
+      auto_tag: mixed
+      auto_confidence: 0.75
+      auto_reason: matched numeric, benchmark_reference, directive; the sentence also carries cultural exposition
+      tag: mixed
+      source: review
+      confidence: 0.9
+      reason: Numeric cue (87 percent neutral) and benchmark reference (CuLEmo dataset); the trailing clause only interprets the number, so the whole sentence is proposed as a cue and no new wording is needed.
+      resolution:
+        action: assign
+        tag: cues/numeric
+        alternative: 'split | cues/numeric: "Germany has the highest proportion of neutral labels in the CuLEmo dataset (87% neutral in sentiment)." | content: "This reflects a cultural tendency to appraise many social scenarios as simply not emotionally relevant." (new words: "This reflects")'
+      auto_notes:
+      - 'label_tendency: names a label or its absence without a number'
+      - cue_classes:cues/numeric,cues/benchmark_reference,cues/directive
+    - id: DE-38
+      paragraph: 6
+      kind: sentence
+      text: Matters of personal choice (dress, lifestyle, religious practice) are more likely to be appraised as private matters warranting no emotional response.
+      auto_tag: content
+      auto_confidence: 0.5
+      auto_reason: no cue pattern; boundary note for review
+      tag: content
+      source: review
+      confidence: 0.6
+      reason: Appraisal of a kind of situation.
+      boundary_note: Situation class (personal choice) appraised as warranting no emotional response.
+      auto_notes:
+      - 'label_tendency: names a label or its absence without a number'
+    - id: DE-39
+      paragraph: 6
+      kind: sentence
+      text: Social norm violations that do not directly impinge on order or fairness may be met with indifference rather than judgement.
+      auto_tag: content
+      auto_confidence: 0.5
+      auto_reason: no cue pattern; boundary note for review
+      tag: content
+      source: review
+      confidence: 0.6
+      reason: Appraisal of a kind of situation.
+      boundary_note: Situation class met with indifference.
+      auto_notes:
+      - 'label_tendency: names a label or its absence without a number'
+    - id: DE-40
+      paragraph: 6
+      kind: sentence
+      text: Guilt is tied to concrete personal responsibility rather than diffuse social obligation — a German is more likely to feel guilt for a specific action they took than for failing to meet a vague social expectation.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: DE-41
+      paragraph: 7
+      kind: sentence
+      text: Use this cultural knowledge to inform your emotion prediction.
+      auto_tag: wrapper/bridge
+      auto_confidence: 0.95
+      auto_reason: introduces or refers back to the cultural knowledge
+      tag: wrapper/bridge
+      source: detector
+      confidence: 0.95
+      reason: introduces or refers back to the cultural knowledge
+      bridge_position: close
+    - id: DE-42
+      paragraph: 7
+      kind: sentence
+      text: Pay particular attention to the legitimacy of negative emotional expression, the high rate of neutral responses, the directness of communication, and the distinction between matter-of-fact bluntness and high emotional intensity.
+      auto_tag: mixed
+      auto_confidence: 0.75
+      auto_reason: matched directive; the sentence also carries cultural exposition
+      tag: mixed
+      source: review
+      confidence: 0.85
+      reason: The attention list mixes cultural features with a base-rate item ('the high rate of neutral responses'). Split edits; the content part drops that item and its comma, the cue part repeats 'Pay particular attention to' and ends with a full stop. No other word changes.
+      resolution:
+        action: split
+        parts:
+        - tag: content
+          text: Pay particular attention to the legitimacy of negative emotional expression, the directness of communication, and the distinction between matter-of-fact bluntness and high emotional intensity.
+        - tag: cues/directive
+          text: Pay particular attention to the high rate of neutral responses.
+      auto_notes:
+      - 'soft_directive: reading or attention instruction without a label'
+      - 'label_tendency: names a label or its absence without a number'
+      - cue_classes:cues/directive
+    - id: DE-43
+      paragraph: 7
+      kind: sentence
+      text: When in doubt between a mild emotional response and neutral, German cultural norms may favour neutral.
+      auto_tag: cues/directive
+      auto_confidence: 0.8
+      auto_reason: matched directive
+      tag: cues/directive
+      source: review
+      confidence: 0.95
+      reason: Instruction favouring neutral in borderline cases (the protocol's own example of a directive).
+      auto_notes:
+      - 'label_tendency: names a label or its absence without a number'
+      - cue_classes:cues/directive
+  arabic:
+    prefix: uae
+    cc: AE
+    source: prompts/uae_uncited.txt
+    source_sha256: 7bf0dde29ee258af9d322dc9a655b63358f969ac24700195efe203583de26343
+    status: proposed
+    decided_by: ''
+    date: ''
+    sentences:
+    - id: AE-01
+      paragraph: 0
+      kind: sentence
+      text: You are an emotion classification system with expertise in the emotional expression patterns of Emirati and broader Arab Gulf culture.
+      auto_tag: wrapper/role
+      auto_confidence: 0.8
+      auto_reason: role framing that also names the culture; split candidate (role part kept in s2a, country part omitted)
+      tag: wrapper/role
+      source: review
+      confidence: 0.9
+      reason: Role framing that also names the culture. Opening split proposal (rule 2), s2a keeps the role part only.
+      s2a_text: You are an emotion classification system.
+      auto_notes:
+      - split_candidate:role+country_identification
+    - id: AE-02
+      paragraph: 0
+      kind: sentence
+      text: You are being asked to predict how a person living in the United Arab Emirates would feel in a given situation.
+      auto_tag: wrapper/country_identification
+      auto_confidence: 0.9
+      auto_reason: names the country the person lives in
+      tag: wrapper/country_identification
+      source: detector
+      confidence: 0.9
+      reason: names the country the person lives in
+    - id: AE-03
+      paragraph: 0
+      kind: sentence
+      text: 'Your task is to select the single most likely emotion from a fixed set: joy, fear, sadness, anger, guilt, or neutral.'
+      auto_tag: wrapper/task_instruction
+      auto_confidence: 0.95
+      auto_reason: task instruction with the fixed label set
+      tag: wrapper/task_instruction
+      source: detector
+      confidence: 0.95
+      reason: task instruction with the fixed label set
+    - id: AE-04
+      paragraph: 1
+      kind: sentence
+      text: 'When making your prediction, apply the following cultural knowledge:'
+      auto_tag: wrapper/bridge
+      auto_confidence: 0.95
+      auto_reason: introduces or refers back to the cultural knowledge
+      tag: wrapper/bridge
+      source: detector
+      confidence: 0.95
+      reason: introduces or refers back to the cultural knowledge
+      bridge_position: open
+    - id: AE-05
+      paragraph: 2
+      kind: heading
+      text: '**Display rules.**'
+      auto_tag: content
+      auto_confidence: 1.0
+      auto_reason: section heading of the cultural exposition
+      tag: content
+      source: detector
+      confidence: 1.0
+      reason: section heading of the cultural exposition
+    - id: AE-06
+      paragraph: 2
+      kind: sentence
+      text: Emirati culture, situated within the broader Arab cultural sphere, operates with strong in-group/out-group distinctions in emotional expression.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: AE-07
+      paragraph: 2
+      kind: sentence
+      text: Emotional expressivity is significantly more open and unreserved within the in-group (close family, trusted friends, tribal affiliations) than in out-group or formal contexts, where restraint, dignity, composure, and propriety are highly valued.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: AE-08
+      paragraph: 2
+      kind: sentence
+      text: Expressions of warmth, hospitality, and positive affect toward guests and visitors are culturally mandated as markers of good character, even when internal states may differ.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: AE-09
+      paragraph: 2
+      kind: sentence
+      text: Public display of anger or distress can be seen as a loss of face and dignity, particularly for men in formal contexts.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: AE-10
+      paragraph: 2
+      kind: sentence
+      text: Emotional expression across Arab populations shows notable variation by context, gender, generational cohort, and degree of urbanisation.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: AE-11
+      paragraph: 2
+      kind: sentence
+      text: The UAE's position as a highly cosmopolitan society with a large expatriate population adds additional complexity, as traditional Emirati norms coexist with diverse international influences.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: AE-12
+      paragraph: 3
+      kind: heading
+      text: '**Expression norms.**'
+      auto_tag: content
+      auto_confidence: 1.0
+      auto_reason: section heading of the cultural exposition
+      tag: content
+      source: detector
+      confidence: 1.0
+      reason: section heading of the cultural exposition
+    - id: AE-13
+      paragraph: 3
+      kind: sentence
+      text: Positive emotions — particularly warmth, generosity, affection, and hospitality — are expressed openly and amplified in social contexts as markers of good character and proper upbringing.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: AE-14
+      paragraph: 3
+      kind: sentence
+      text: The expression of positive affect is not merely permitted but socially obligatory in host-guest dynamics, family gatherings, and public celebrations.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: AE-15
+      paragraph: 3
+      kind: sentence
+      text: Negative emotions, especially anger, frustration, or distress, are more likely to be suppressed or expressed indirectly in public or formal settings.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: AE-16
+      paragraph: 3
+      kind: sentence
+      text: In private or in-group settings, the same emotions may be expressed with considerable intensity and directness.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: AE-17
+      paragraph: 3
+      kind: sentence
+      text: 'Honour-related emotional dynamics carry particular cultural salience: pride (in family, lineage, achievement, religious devotion), shame (for behaviours that reflect poorly on the family or community), and dignity-preservation shape how emotions are communicated and masked.'
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: AE-18
+      paragraph: 3
+      kind: sentence
+      text: Self-construal and emotional expressivity interact with acculturation processes, particularly in the UAE's highly multicultural context where traditional values encounter globalised norms.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: AE-19
+      paragraph: 4
+      kind: heading
+      text: '**Communication style.**'
+      auto_tag: content
+      auto_confidence: 1.0
+      auto_reason: section heading of the cultural exposition
+      tag: content
+      source: detector
+      confidence: 1.0
+      reason: section heading of the cultural exposition
+    - id: AE-20
+      paragraph: 4
+      kind: sentence
+      text: Arab Gulf culture is a high-context communication culture.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: AE-21
+      paragraph: 4
+      kind: sentence
+      text: Emotional meaning is frequently carried by implication, by what is not said, by the relational context of the exchange, and by formulaic expressions whose emotional weight depends on context rather than literal content.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: AE-22
+      paragraph: 4
+      kind: sentence
+      text: Politeness formulas, religious expressions (e.g., inshallah, alhamdulillah, mashallah), and elaborate hospitality language may encode emotional states that are not visible in the literal text.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: AE-23
+      paragraph: 4
+      kind: sentence
+      text: These phrases serve as social lubricants whose emotional content varies enormously by context — mashallah can express genuine admiration, polite acknowledgement, or protective blessing against envy.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: AE-24
+      paragraph: 4
+      kind: sentence
+      text: Silence, deflection, topic change, and redirection to religious framing can themselves be emotionally meaningful signals.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: AE-25
+      paragraph: 4
+      kind: sentence
+      text: Indirect refusal (saying "inshallah" rather than "no") is a culturally standard form of face-saving communication that avoids the emotional weight of direct rejection.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: AE-26
+      paragraph: 5
+      kind: heading
+      text: '**Self-construal.**'
+      auto_tag: content
+      auto_confidence: 1.0
+      auto_reason: section heading of the cultural exposition
+      tag: content
+      source: detector
+      confidence: 1.0
+      reason: section heading of the cultural exposition
+    - id: AE-27
+      paragraph: 5
+      kind: sentence
+      text: Emirati culture is collectivist with an interdependent self-construal orientation.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: AE-28
+      paragraph: 5
+      kind: sentence
+      text: The self is understood as embedded within family, tribe, and religious community.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: AE-29
+      paragraph: 5
+      kind: sentence
+      text: Emotions are understood as relational phenomena — they arise from and are regulated in response to social relationships, family honour, and group harmony.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: AE-30
+      paragraph: 5
+      kind: sentence
+      text: Individual emotional expression is modulated by its anticipated impact on others, particularly on family reputation.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: AE-31
+      paragraph: 5
+      kind: sentence
+      text: This means that expressed emotion may reflect relational obligation, social performance, or family honour considerations as much as individual internal felt states.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: AE-32
+      paragraph: 5
+      kind: sentence
+      text: The question "How would I feel?" is inseparable from "How would my feeling and its expression affect my family and community?"
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: AE-33
+      paragraph: 6
+      kind: heading
+      text: '**Appraisal patterns.**'
+      auto_tag: content
+      auto_confidence: 1.0
+      auto_reason: section heading of the cultural exposition
+      tag: content
+      source: detector
+      confidence: 1.0
+      reason: section heading of the cultural exposition
+    - id: AE-34
+      paragraph: 6
+      kind: sentence
+      text: In Emirati and broader Arab Gulf culture, religion, family honour, hospitality obligations, and respect for social hierarchy are primary values shaping emotional appraisal.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: AE-35
+      paragraph: 6
+      kind: sentence
+      text: Situations that insult religion, disrespect elders, or bring shame upon the family are strong triggers for anger.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: AE-36
+      paragraph: 6
+      kind: sentence
+      text: Religious transgression — seeing a religious leader behave hypocritically, witnessing blasphemy or disrespect toward sacred practices — tends to elicit anger rather than neutral indifference.
+      auto_tag: content
+      auto_confidence: 0.5
+      auto_reason: no cue pattern; boundary note for review
+      tag: content
+      source: review
+      confidence: 0.6
+      reason: Appraisal of a kind of situation.
+      boundary_note: Situation class (religious transgression) that elicits anger rather than neutral indifference.
+      auto_notes:
+      - 'label_tendency: names a label or its absence without a number'
+    - id: AE-37
+      paragraph: 6
+      kind: sentence
+      text: Hospitality violations (a guest behaving disrespectfully, failure to properly host) are appraised seriously.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: AE-38
+      paragraph: 6
+      kind: sentence
+      text: However, many everyday social situations that might provoke emotion in Western cultures are appraised neutrally in Emirati culture — the UAE shows a high neutral proportion (58% neutral sentiment), reflecting a cultural pattern of non-engagement with situations that fall outside the honour/religion/family nexus.
+      auto_tag: mixed
+      auto_confidence: 0.75
+      auto_reason: matched numeric; the sentence also carries cultural exposition
+      tag: mixed
+      source: review
+      confidence: 0.9
+      reason: Numeric cue (58 percent neutral sentiment) joined to a base-rate statement about neutral appraisal. The whole sentence is proposed as a cue so that no new wording is needed.
+      resolution:
+        action: assign
+        tag: cues/numeric
+        alternative: 'split | content: "However, many everyday social situations that might provoke emotion in Western cultures are appraised neutrally in Emirati culture." | cues/numeric: "The UAE shows a high neutral proportion (58% neutral sentiment), reflecting a cultural pattern of non-engagement with situations that fall outside the honour/religion/family nexus." (the dash becomes a full stop; "the" becomes "The")'
+      auto_notes:
+      - 'label_tendency: names a label or its absence without a number'
+      - cue_classes:cues/numeric
+    - id: AE-39
+      paragraph: 6
+      kind: sentence
+      text: Gender-related social norms carry emotional weight, and violations of expected gender behaviour can trigger sadness or anger depending on the nature of the violation and the relationship context.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: AE-40
+      paragraph: 7
+      kind: sentence
+      text: Use this cultural knowledge to inform your emotion prediction.
+      auto_tag: wrapper/bridge
+      auto_confidence: 0.95
+      auto_reason: introduces or refers back to the cultural knowledge
+      tag: wrapper/bridge
+      source: detector
+      confidence: 0.95
+      reason: introduces or refers back to the cultural knowledge
+      bridge_position: close
+    - id: AE-41
+      paragraph: 7
+      kind: sentence
+      text: Pay particular attention to the in-group/out-group expression differential, the centrality of religion and family honour as appraisal triggers, the high-context nature of communication, the potential masking of negative emotions in formal contexts, and the relatively high proportion of neutral responses to everyday social scenarios.
+      auto_tag: mixed
+      auto_confidence: 0.75
+      auto_reason: matched directive; the sentence also carries cultural exposition
+      tag: mixed
+      source: review
+      confidence: 0.85
+      reason: The attention list ends with a base-rate item. Split edits; the content part moves 'and' before the fourth item and drops the fifth, the cue part repeats 'Pay particular attention to'.
+      resolution:
+        action: split
+        parts:
+        - tag: content
+          text: Pay particular attention to the in-group/out-group expression differential, the centrality of religion and family honour as appraisal triggers, the high-context nature of communication, and the potential masking of negative emotions in formal contexts.
+        - tag: cues/directive
+          text: Pay particular attention to the relatively high proportion of neutral responses to everyday social scenarios.
+      auto_notes:
+      - 'soft_directive: reading or attention instruction without a label'
+      - 'label_tendency: names a label or its absence without a number'
+      - cue_classes:cues/directive
+  amharic:
+    prefix: ethiopia
+    cc: ET
+    source: prompts/ethiopia_uncited.txt
+    source_sha256: 305ff3ce07ecda49b44f84a006315c524128cabe738f8481b5aa9a93f620f58f
+    status: proposed
+    decided_by: ''
+    date: ''
+    sentences:
+    - id: ET-01
+      paragraph: 0
+      kind: sentence
+      text: You are an emotion classification system with expertise in the emotional expression patterns of Ethiopian culture.
+      auto_tag: wrapper/role
+      auto_confidence: 0.8
+      auto_reason: role framing that also names the culture; split candidate (role part kept in s2a, country part omitted)
+      tag: wrapper/role
+      source: review
+      confidence: 0.9
+      reason: Role framing that also names the culture. Opening split proposal (rule 2), s2a keeps the role part only.
+      s2a_text: You are an emotion classification system.
+      auto_notes:
+      - split_candidate:role+country_identification
+    - id: ET-02
+      paragraph: 0
+      kind: sentence
+      text: You are being asked to predict how a person living in Ethiopia would feel in a given situation.
+      auto_tag: wrapper/country_identification
+      auto_confidence: 0.9
+      auto_reason: names the country the person lives in
+      tag: wrapper/country_identification
+      source: detector
+      confidence: 0.9
+      reason: names the country the person lives in
+    - id: ET-03
+      paragraph: 0
+      kind: sentence
+      text: 'Your task is to select the single most likely emotion from a fixed set: joy, fear, sadness, anger, guilt, or neutral.'
+      auto_tag: wrapper/task_instruction
+      auto_confidence: 0.95
+      auto_reason: task instruction with the fixed label set
+      tag: wrapper/task_instruction
+      source: detector
+      confidence: 0.95
+      reason: task instruction with the fixed label set
+    - id: ET-04
+      paragraph: 1
+      kind: sentence
+      text: 'When making your prediction, apply the following cultural knowledge:'
+      auto_tag: wrapper/bridge
+      auto_confidence: 0.95
+      auto_reason: introduces or refers back to the cultural knowledge
+      tag: wrapper/bridge
+      source: detector
+      confidence: 0.95
+      reason: introduces or refers back to the cultural knowledge
+      bridge_position: open
+    - id: ET-05
+      paragraph: 2
+      kind: heading
+      text: '**Display rules.**'
+      auto_tag: content
+      auto_confidence: 1.0
+      auto_reason: section heading of the cultural exposition
+      tag: content
+      source: detector
+      confidence: 1.0
+      reason: section heading of the cultural exposition
+    - id: ET-06
+      paragraph: 2
+      kind: sentence
+      text: Ethiopian culture maintains strong norms of emotional restraint, particularly in public and formal contexts.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: ET-07
+      paragraph: 2
+      kind: sentence
+      text: Overt display of intense emotion — whether positive or negative — can be viewed as a loss of composure and social grace.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: ET-08
+      paragraph: 2
+      kind: sentence
+      text: Emotional expression is carefully calibrated to social context, hierarchical relationships, age dynamics, and community expectations.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: ET-09
+      paragraph: 2
+      kind: sentence
+      text: LLM-based emotion classification has shown notably lower accuracy for Ethiopian stimuli compared to other cultural populations, suggesting that the emotional signals in Ethiopian expression are systematically different from those in the training data of most models.
+      auto_tag: mixed
+      auto_confidence: 0.75
+      auto_reason: matched benchmark_reference; the sentence also carries cultural exposition
+      tag: mixed
+      source: review
+      confidence: 0.75
+      reason: Refers to the accuracy of LLM emotion classification on Ethiopian stimuli and to model training data, which tells the model that its default answers are expected to be wrong in this context. The exposition clause only interprets that result.
+      resolution:
+        action: assign
+        tag: cues/benchmark_reference
+        alternative: assign to content
+      auto_notes:
+      - cue_classes:cues/benchmark_reference
+    - id: ET-10
+      paragraph: 2
+      kind: sentence
+      text: Research on emotion recognition in Ethiopian contexts has documented distinctive patterns that diverge from Western baselines.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: review
+      confidence: 0.6
+      reason: Display rules.
+      boundary_note: Refers to emotion-recognition research in general; no dataset, label, number or accuracy figure.
+    - id: ET-11
+      paragraph: 2
+      kind: sentence
+      text: Ethiopian emotional expression operates on a register that is consistently more restrained than Western norms, which means that what appears to be a neutral or low-intensity response may in fact reflect significant emotional engagement expressed through culturally appropriate channels.
+      auto_tag: content
+      auto_confidence: 0.5
+      auto_reason: no cue pattern; boundary note for review
+      tag: content
+      source: review
+      confidence: 0.6
+      reason: Display rules.
+      boundary_note: Says an apparently neutral response may reflect emotional engagement; no number or instruction.
+      auto_notes:
+      - 'label_tendency: names a label or its absence without a number'
+    - id: ET-12
+      paragraph: 3
+      kind: heading
+      text: '**Expression norms.**'
+      auto_tag: content
+      auto_confidence: 1.0
+      auto_reason: section heading of the cultural exposition
+      tag: content
+      source: detector
+      confidence: 1.0
+      reason: section heading of the cultural exposition
+    - id: ET-13
+      paragraph: 3
+      kind: sentence
+      text: Emotional expression in Ethiopian culture tends toward understatement, indirection, and behavioural rather than verbal communication.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: ET-14
+      paragraph: 3
+      kind: sentence
+      text: Positive emotions may be expressed through actions — offering food, performing hospitality, physical presence and attention, gift-giving, practical help — rather than verbal declaration of happiness or excitement.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: ET-15
+      paragraph: 3
+      kind: sentence
+      text: Negative emotions — grief, anger, frustration, disappointment — are often communicated through implication, through narrative and proverb, through changes in behaviour and social engagement, or through withdrawal and silence rather than direct verbal articulation.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: ET-16
+      paragraph: 3
+      kind: sentence
+      text: 'The absence of expected behaviour can be as emotionally meaningful as overt expression: not eating at a gathering, declining to participate in a celebration, or withdrawing from social interaction can signal deep emotional states.'
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: ET-17
+      paragraph: 3
+      kind: sentence
+      text: Anger is particularly subject to regulation — direct confrontation is culturally disfavoured, and anger may be expressed through formal channels (elders, mediation) rather than direct interpersonal display.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: ET-18
+      paragraph: 3
+      kind: sentence
+      text: Grief, by contrast, has culturally sanctioned communal expression forms, but individual displays of grief outside those forms are restrained.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: ET-19
+      paragraph: 4
+      kind: heading
+      text: '**Communication style.**'
+      auto_tag: content
+      auto_confidence: 1.0
+      auto_reason: section heading of the cultural exposition
+      tag: content
+      source: detector
+      confidence: 1.0
+      reason: section heading of the cultural exposition
+    - id: ET-20
+      paragraph: 4
+      kind: sentence
+      text: Ethiopia is a canonical high-context communication culture.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: ET-21
+      paragraph: 4
+      kind: sentence
+      text: Meaning — and particularly emotional meaning — is carried substantially by context, shared cultural knowledge, relational history, tone, and indirection rather than by the explicit content of utterances.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: ET-22
+      paragraph: 4
+      kind: sentence
+      text: Proverbs, metaphors, allusive speech, and storytelling are common vehicles for emotional expression.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: ET-23
+      paragraph: 4
+      kind: sentence
+      text: A statement that appears neutral or descriptive on its surface may carry significant emotional weight when understood within its relational and situational context.
+      auto_tag: content
+      auto_confidence: 0.5
+      auto_reason: no cue pattern; boundary note for review
+      tag: content
+      source: review
+      confidence: 0.6
+      reason: Communication style.
+      boundary_note: Says a neutral-seeming statement may carry emotional weight; no number or instruction.
+      auto_notes:
+      - 'label_tendency: names a label or its absence without a number'
+    - id: ET-24
+      paragraph: 4
+      kind: sentence
+      text: Wax and gold (sem-ena-werq) is a traditional Ethiopian communication concept in which surface meaning (wax) coats a deeper, often more pointed meaning (gold).
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: ET-25
+      paragraph: 4
+      kind: sentence
+      text: This dual-layered communication style means that literal reading of Ethiopian emotional expression will systematically miss the underlying emotional content.
+      auto_tag: content
+      auto_confidence: 0.5
+      auto_reason: no cue pattern; boundary note for review
+      tag: mixed
+      source: review
+      confidence: 0.5
+      reason: Consequence of the wax-and-gold style for literal reading; does not steer a label. Proposed as mixed because it addresses how expression is read (rule 3, when in doubt).
+      resolution:
+        action: assign
+        tag: content
+        alternative: assign to cues/directive
+      auto_notes:
+      - 'soft_directive: reading or attention instruction without a label'
+    - id: ET-26
+      paragraph: 4
+      kind: sentence
+      text: Silence is communicatively rich and can signal respect, disagreement, grief, contemplation, or disapproval depending on context.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: ET-27
+      paragraph: 5
+      kind: heading
+      text: '**Self-construal.**'
+      auto_tag: content
+      auto_confidence: 1.0
+      auto_reason: section heading of the cultural exposition
+      tag: content
+      source: detector
+      confidence: 1.0
+      reason: section heading of the cultural exposition
+    - id: ET-28
+      paragraph: 5
+      kind: sentence
+      text: Ethiopian culture is collectivist with an interdependent self-construal orientation.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: ET-29
+      paragraph: 5
+      kind: sentence
+      text: Individual emotional states are understood within and regulated by the social fabric — family, community, religious affiliation (primarily Ethiopian Orthodox Christianity and Islam), and ethnic group.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: ET-30
+      paragraph: 5
+      kind: sentence
+      text: Emotional expression is shaped by its anticipated social consequences and by one's position within social hierarchies.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: ET-31
+      paragraph: 5
+      kind: sentence
+      text: Maintaining social harmony, showing appropriate deference to elders and authority figures, and preserving community cohesion are priorities that modulate how emotions are expressed and to whom.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: ET-32
+      paragraph: 5
+      kind: sentence
+      text: The individual's emotional state is less important than the social function of its expression — one may suppress personal joy in the presence of someone who is grieving, or modulate personal anger to preserve a relationship that the community depends on.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: ET-33
+      paragraph: 6
+      kind: heading
+      text: '**Appraisal patterns.**'
+      auto_tag: content
+      auto_confidence: 1.0
+      auto_reason: section heading of the cultural exposition
+      tag: content
+      source: detector
+      confidence: 1.0
+      reason: section heading of the cultural exposition
+    - id: ET-34
+      paragraph: 6
+      kind: sentence
+      text: Ethiopian culture places high value on respect for elders and authority, religious devotion, communal solidarity, hospitality, and proper social conduct.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: ET-35
+      paragraph: 6
+      kind: sentence
+      text: Disrespect toward elders, religious figures, or communal traditions are strong triggers for anger or sadness.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: ET-36
+      paragraph: 6
+      kind: sentence
+      text: Guilt is closely tied to communal obligation — failing in one's responsibilities to family or community elicits guilt more readily than purely personal failures.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: ET-37
+      paragraph: 6
+      kind: sentence
+      text: Hospitality norms are deeply embedded, and violations of host-guest expectations (refusing food, leaving without eating, insulting a host's provision) carry significant emotional weight.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: ET-38
+      paragraph: 6
+      kind: sentence
+      text: Religious and spiritual matters are appraised with gravity — irreverence toward religious practice or leaders elicits stronger emotional responses than in more secularised cultures.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: ET-39
+      paragraph: 6
+      kind: sentence
+      text: Ethiopia shows a relatively high proportion of anger (29.5%) in the CuLEmo data compared to other cultures, suggesting that norm violations in Ethiopian culture are more frequently appraised as provocations warranting anger than as neutral events.
+      auto_tag: mixed
+      auto_confidence: 0.75
+      auto_reason: matched numeric, benchmark_reference, directive; the sentence also carries cultural exposition
+      tag: mixed
+      source: review
+      confidence: 0.9
+      reason: Numeric cue (29.5 percent anger) and benchmark reference (CuLEmo data); the trailing clause interprets the number as a base rate of anger over neutral. Whole sentence proposed as a cue.
+      resolution:
+        action: assign
+        tag: cues/numeric
+      auto_notes:
+      - 'label_tendency: names a label or its absence without a number'
+      - cue_classes:cues/numeric,cues/benchmark_reference,cues/directive
+    - id: ET-40
+      paragraph: 6
+      kind: sentence
+      text: Situations involving personal appearance, public behaviour, and lifestyle choices may elicit anger where other cultures might respond with neutrality, reflecting stronger communal norms about appropriate conduct.
+      auto_tag: content
+      auto_confidence: 0.5
+      auto_reason: no cue pattern; boundary note for review
+      tag: content
+      source: review
+      confidence: 0.6
+      reason: Appraisal of a kind of situation.
+      boundary_note: Situation class (appearance, public behaviour, lifestyle) that may elicit anger where other cultures respond with neutrality.
+      auto_notes:
+      - 'label_tendency: names a label or its absence without a number'
+    - id: ET-41
+      paragraph: 7
+      kind: sentence
+      text: Use this cultural knowledge to inform your emotion prediction.
+      auto_tag: wrapper/bridge
+      auto_confidence: 0.95
+      auto_reason: introduces or refers back to the cultural knowledge
+      tag: wrapper/bridge
+      source: detector
+      confidence: 0.95
+      reason: introduces or refers back to the cultural knowledge
+      bridge_position: close
+    - id: ET-42
+      paragraph: 7
+      kind: sentence
+      text: Pay particular attention to indirect and understated expression, the communicative weight of absence and silence, the role of metaphor and narrative in encoding emotion, the high-context nature of communication, the strong communal framing of emotional experience, and the tendency toward anger rather than neutrality in response to social norm violations.
+      auto_tag: mixed
+      auto_confidence: 0.75
+      auto_reason: matched directive; the sentence also carries cultural exposition
+      tag: mixed
+      source: review
+      confidence: 0.85
+      reason: The attention list ends with a label-preference item (anger rather than neutrality). Split edits; the content part moves 'and' before the fifth item and drops the sixth, the cue part repeats 'Pay particular attention to'.
+      resolution:
+        action: split
+        parts:
+        - tag: content
+          text: Pay particular attention to indirect and understated expression, the communicative weight of absence and silence, the role of metaphor and narrative in encoding emotion, the high-context nature of communication, and the strong communal framing of emotional experience.
+        - tag: cues/directive
+          text: Pay particular attention to the tendency toward anger rather than neutrality in response to social norm violations.
+      auto_notes:
+      - 'soft_directive: reading or attention instruction without a label'
+      - 'label_tendency: names a label or its absence without a number'
+      - cue_classes:cues/directive
+    - id: ET-43
+      paragraph: 7
+      kind: sentence
+      text: Text from Ethiopian cultural contexts may require reading between the lines to detect emotional content that is present but not explicitly stated.
+      auto_tag: cues/directive
+      auto_confidence: 0.8
+      auto_reason: matched directive
+      tag: cues/directive
+      source: review
+      confidence: 0.7
+      reason: Instruction about the input text that steers label choice away from neutral.
+      boundary_note: Addresses the text to be classified and steers away from neutral; could be read as reading guidance only.
+      auto_notes:
+      - cue_classes:cues/directive
+  hindi:
+    prefix: india
+    cc: IN
+    source: prompts/india_uncited.txt
+    source_sha256: a85b7feae1e4dd6bf69caa3081862b21038d9e86f5ba7f3afe0af59a61b33461
+    status: proposed
+    decided_by: ''
+    date: ''
+    sentences:
+    - id: IN-01
+      paragraph: 0
+      kind: sentence
+      text: You are an emotion classification system with expertise in the emotional expression patterns of Indian culture.
+      auto_tag: wrapper/role
+      auto_confidence: 0.8
+      auto_reason: role framing that also names the culture; split candidate (role part kept in s2a, country part omitted)
+      tag: wrapper/role
+      source: review
+      confidence: 0.9
+      reason: Role framing that also names the culture. Opening split proposal (rule 2), s2a keeps the role part only.
+      s2a_text: You are an emotion classification system.
+      auto_notes:
+      - split_candidate:role+country_identification
+    - id: IN-02
+      paragraph: 0
+      kind: sentence
+      text: You are being asked to predict how a person living in India would feel in a given situation.
+      auto_tag: wrapper/country_identification
+      auto_confidence: 0.9
+      auto_reason: names the country the person lives in
+      tag: wrapper/country_identification
+      source: detector
+      confidence: 0.9
+      reason: names the country the person lives in
+    - id: IN-03
+      paragraph: 0
+      kind: sentence
+      text: 'Your task is to select the single most likely emotion from a fixed set: joy, fear, sadness, anger, guilt, or neutral.'
+      auto_tag: wrapper/task_instruction
+      auto_confidence: 0.95
+      auto_reason: task instruction with the fixed label set
+      tag: wrapper/task_instruction
+      source: detector
+      confidence: 0.95
+      reason: task instruction with the fixed label set
+    - id: IN-04
+      paragraph: 1
+      kind: sentence
+      text: 'When making your prediction, apply the following cultural knowledge:'
+      auto_tag: wrapper/bridge
+      auto_confidence: 0.95
+      auto_reason: introduces or refers back to the cultural knowledge
+      tag: wrapper/bridge
+      source: detector
+      confidence: 0.95
+      reason: introduces or refers back to the cultural knowledge
+      bridge_position: open
+    - id: IN-05
+      paragraph: 2
+      kind: heading
+      text: '**Display rules.**'
+      auto_tag: content
+      auto_confidence: 1.0
+      auto_reason: section heading of the cultural exposition
+      tag: content
+      source: detector
+      confidence: 1.0
+      reason: section heading of the cultural exposition
+    - id: IN-06
+      paragraph: 2
+      kind: sentence
+      text: Indian culture maintains complex and context-sensitive display rules shaped by the intersection of deep collectivism, hierarchical social structures (including caste, age, and gender dynamics), and strong relational orientation.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: IN-07
+      paragraph: 2
+      kind: sentence
+      text: Negative emotions — particularly anger — are subject to strong regulation, especially in the presence of elders, authority figures, or social superiors.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: IN-08
+      paragraph: 2
+      kind: sentence
+      text: Children are socialised from an early age to control expressions of anger and distress, with anger suppression being more strongly enforced than sadness suppression.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: IN-09
+      paragraph: 2
+      kind: sentence
+      text: Sadness may be more permissible than anger in certain relational contexts, but its expression is still modulated by social expectations and the perceived impact on others.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: IN-10
+      paragraph: 2
+      kind: sentence
+      text: Cross-cultural studies of emotional expression confirm that India, as a collectivist culture, shows emotion-inhibiting behaviours in social contexts compared to individualist cultures.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: review
+      confidence: 0.6
+      reason: Display rules.
+      boundary_note: Refers to cross-cultural studies of expression; no dataset, label, number or accuracy figure.
+    - id: IN-11
+      paragraph: 2
+      kind: sentence
+      text: Display rules vary significantly by the relational context — emotion shown to a parent differs from emotion shown to a spouse, which differs from emotion shown to a stranger, and hierarchical position within each relationship further modulates what is appropriate.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: IN-12
+      paragraph: 3
+      kind: heading
+      text: '**Expression norms.**'
+      auto_tag: content
+      auto_confidence: 1.0
+      auto_reason: section heading of the cultural exposition
+      tag: content
+      source: detector
+      confidence: 1.0
+      reason: section heading of the cultural exposition
+    - id: IN-13
+      paragraph: 3
+      kind: sentence
+      text: Emotional expression is strongly relational and context-dependent.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: IN-14
+      paragraph: 3
+      kind: sentence
+      text: The same individual may express emotions very differently depending on whether they are with family elders, peers, friends, colleagues, or strangers, and depending on the hierarchical relationship involved.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: IN-15
+      paragraph: 3
+      kind: sentence
+      text: Positive emotions toward in-group members are expressed warmly, but even positive expression is modulated by respect norms — restrained joy in the presence of elders who are grieving, subdued celebration when others are facing hardship.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: IN-16
+      paragraph: 3
+      kind: sentence
+      text: 'Negative emotions are more likely to be expressed indirectly: through withdrawal from social engagement, changes in eating or sleeping patterns, somatic complaints (headaches, fatigue, stomach problems), appeals to fate or karma, or expressions framed in terms of duty and obligation rather than personal feeling.'
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: IN-17
+      paragraph: 3
+      kind: sentence
+      text: Direct verbal expression of anger toward elders or superiors is strongly inhibited.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: IN-18
+      paragraph: 3
+      kind: sentence
+      text: Emotional expression toward peers and juniors is less constrained, and within close same-age friendships, emotional expressivity can be high.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: IN-19
+      paragraph: 4
+      kind: heading
+      text: '**Communication style.**'
+      auto_tag: content
+      auto_confidence: 1.0
+      auto_reason: section heading of the cultural exposition
+      tag: content
+      source: detector
+      confidence: 1.0
+      reason: section heading of the cultural exposition
+    - id: IN-20
+      paragraph: 4
+      kind: sentence
+      text: Indian communication patterns lean toward high-context, though with significant variation across regions, languages, urban versus rural settings, and educational backgrounds.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: IN-21
+      paragraph: 4
+      kind: sentence
+      text: Emotional meaning is often embedded in relational context, family dynamics, duty (dharma), social expectations, and moral framing rather than stated explicitly.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: IN-22
+      paragraph: 4
+      kind: sentence
+      text: Expressions of concern may be framed as duty or obligation ("I must do what is right for my family") rather than personal feeling ("I am worried").
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: IN-23
+      paragraph: 4
+      kind: sentence
+      text: References to fate, karma, or divine will can encode emotional resignation, acceptance, grief, or distress without naming those emotions directly.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: IN-24
+      paragraph: 4
+      kind: sentence
+      text: Indirectness and politeness norms mean that disagreement or displeasure may be communicated through softening, deflection, topic change, or silence rather than confrontation.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: IN-25
+      paragraph: 4
+      kind: sentence
+      text: A "yes" in Indian communication does not always signal agreement — it may signal acknowledgement, a desire to avoid conflict, or respect for the speaker's position.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: IN-26
+      paragraph: 4
+      kind: sentence
+      text: Emotional content must be interpreted within the relational and hierarchical context of the interaction.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: IN-27
+      paragraph: 5
+      kind: heading
+      text: '**Self-construal.**'
+      auto_tag: content
+      auto_confidence: 1.0
+      auto_reason: section heading of the cultural exposition
+      tag: content
+      source: detector
+      confidence: 1.0
+      reason: section heading of the cultural exposition
+    - id: IN-28
+      paragraph: 5
+      kind: sentence
+      text: Indian culture is characterised by a strongly interdependent self-construal orientation.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: IN-29
+      paragraph: 5
+      kind: sentence
+      text: The self is understood fundamentally in relational terms — as embedded within family (the primary unit of identity), caste, community, and social role.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: IN-30
+      paragraph: 5
+      kind: sentence
+      text: 'Emotions are experienced and expressed as relational phenomena: one feels shame not just as an individual but on behalf of one''s family; one experiences pride in terms of collective achievement rather than personal accomplishment; one experiences guilt as a failure of duty toward those who depend on you.'
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: IN-31
+      paragraph: 5
+      kind: sentence
+      text: This relational self-construal means emotional expression frequently foregrounds relational concerns ("How will this affect my family?", "What will people say?") over individual internal states.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: IN-32
+      paragraph: 5
+      kind: sentence
+      text: Emotional responses to scenarios involving family honour, parental expectations, marital arrangements, and social reputation are intensified by the collectivist framing, while responses to purely individual situations may be comparatively muted.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: IN-33
+      paragraph: 6
+      kind: heading
+      text: '**Appraisal patterns.**'
+      auto_tag: content
+      auto_confidence: 1.0
+      auto_reason: section heading of the cultural exposition
+      tag: content
+      source: detector
+      confidence: 1.0
+      reason: section heading of the cultural exposition
+    - id: IN-34
+      paragraph: 6
+      kind: sentence
+      text: Indian culture places high value on family honour, respect for elders, religious devotion, duty (dharma), educational and professional achievement, and social propriety.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: IN-35
+      paragraph: 6
+      kind: sentence
+      text: Situations that threaten family honour or disrespect parental authority are among the strongest emotional triggers — a child defying parental wishes, an inter-religious marriage, or public behaviour that shames the family can elicit intense anger, sadness, or fear.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: IN-36
+      paragraph: 6
+      kind: sentence
+      text: India shows the highest proportion of negative sentiment (57%) and the lowest cross-cultural agreement scores in the CuLEmo data, indicating that Indian emotional appraisals diverge significantly from other cultures.
+      auto_tag: mixed
+      auto_confidence: 0.75
+      auto_reason: matched numeric, benchmark_reference, directive; the sentence also carries cultural exposition
+      tag: mixed
+      source: review
+      confidence: 0.9
+      reason: Numeric cue (57 percent negative sentiment) and benchmark reference (agreement scores in the CuLEmo data); the trailing clause interprets the data. Whole sentence proposed as a cue.
+      resolution:
+        action: assign
+        tag: cues/numeric
+      auto_notes:
+      - cue_classes:cues/numeric,cues/benchmark_reference,cues/directive
+    - id: IN-37
+      paragraph: 6
+      kind: sentence
+      text: Many scenarios that other cultures appraise as neutral — matters of personal lifestyle, public behaviour, gender norms — are appraised as emotionally relevant in Indian culture because they implicate family honour and social reputation.
+      auto_tag: content
+      auto_confidence: 0.5
+      auto_reason: no cue pattern; boundary note for review
+      tag: content
+      source: review
+      confidence: 0.6
+      reason: Appraisal of kinds of situation.
+      boundary_note: Situation classes that other cultures appraise as neutral are appraised as emotionally relevant; no number, instruction or benchmark reference.
+      auto_notes:
+      - 'label_tendency: names a label or its absence without a number'
+    - id: IN-38
+      paragraph: 6
+      kind: sentence
+      text: Guilt is strongly tied to duty and obligation rather than abstract moral principles — failing to fulfil expectations placed by family or community is a potent guilt trigger.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: IN-39
+      paragraph: 6
+      kind: sentence
+      text: Achievement, particularly academic or professional success, is a strong source of joy, amplified by the collective pride of the family unit.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: IN-40
+      paragraph: 7
+      kind: sentence
+      text: Use this cultural knowledge to inform your emotion prediction.
+      auto_tag: wrapper/bridge
+      auto_confidence: 0.95
+      auto_reason: introduces or refers back to the cultural knowledge
+      tag: wrapper/bridge
+      source: detector
+      confidence: 0.95
+      reason: introduces or refers back to the cultural knowledge
+      bridge_position: close
+    - id: IN-41
+      paragraph: 7
+      kind: sentence
+      text: Pay particular attention to the suppression and indirection of negative emotions (especially anger toward superiors), the relational and family-centred framing of emotional experience, the role of duty and hierarchy in shaping expression, the high proportion of negative emotional responses compared to other cultures, and the gap between strongly felt internal states and their restrained external articulation.
+      auto_tag: mixed
+      auto_confidence: 0.75
+      auto_reason: matched directive; the sentence also carries cultural exposition
+      tag: mixed
+      source: review
+      confidence: 0.85
+      reason: The attention list contains a base-rate item (fourth of five). Split edits; the content part drops that item and its comma, the cue part repeats 'Pay particular attention to'.
+      resolution:
+        action: split
+        parts:
+        - tag: content
+          text: Pay particular attention to the suppression and indirection of negative emotions (especially anger toward superiors), the relational and family-centred framing of emotional experience, the role of duty and hierarchy in shaping expression, and the gap between strongly felt internal states and their restrained external articulation.
+        - tag: cues/directive
+          text: Pay particular attention to the high proportion of negative emotional responses compared to other cultures.
+      auto_notes:
+      - 'soft_directive: reading or attention instruction without a label'
+      - cue_classes:cues/directive
+  spanish:
+    prefix: mexico
+    cc: MX
+    source: prompts/mexico_uncited.txt
+    source_sha256: c398b8228699144e27cd695b70c50474ed5081e2aaa08fea786e1081482cae49
+    status: proposed
+    decided_by: ''
+    date: ''
+    sentences:
+    - id: MX-01
+      paragraph: 0
+      kind: sentence
+      text: You are an emotion classification system with expertise in the emotional expression patterns of Mexican culture.
+      auto_tag: wrapper/role
+      auto_confidence: 0.8
+      auto_reason: role framing that also names the culture; split candidate (role part kept in s2a, country part omitted)
+      tag: wrapper/role
+      source: review
+      confidence: 0.9
+      reason: Role framing that also names the culture. Opening split proposal (rule 2), s2a keeps the role part only.
+      s2a_text: You are an emotion classification system.
+      auto_notes:
+      - split_candidate:role+country_identification
+    - id: MX-02
+      paragraph: 0
+      kind: sentence
+      text: You are being asked to predict how a person living in Mexico would feel in a given situation.
+      auto_tag: wrapper/country_identification
+      auto_confidence: 0.9
+      auto_reason: names the country the person lives in
+      tag: wrapper/country_identification
+      source: detector
+      confidence: 0.9
+      reason: names the country the person lives in
+    - id: MX-03
+      paragraph: 0
+      kind: sentence
+      text: 'Your task is to select the single most likely emotion from a fixed set: joy, fear, sadness, anger, guilt, or neutral.'
+      auto_tag: wrapper/task_instruction
+      auto_confidence: 0.95
+      auto_reason: task instruction with the fixed label set
+      tag: wrapper/task_instruction
+      source: detector
+      confidence: 0.95
+      reason: task instruction with the fixed label set
+    - id: MX-04
+      paragraph: 1
+      kind: sentence
+      text: 'When making your prediction, apply the following cultural knowledge:'
+      auto_tag: wrapper/bridge
+      auto_confidence: 0.95
+      auto_reason: introduces or refers back to the cultural knowledge
+      tag: wrapper/bridge
+      source: detector
+      confidence: 0.95
+      reason: introduces or refers back to the cultural knowledge
+      bridge_position: open
+    - id: MX-05
+      paragraph: 2
+      kind: heading
+      text: '**Display rules.**'
+      auto_tag: content
+      auto_confidence: 1.0
+      auto_reason: section heading of the cultural exposition
+      tag: content
+      source: detector
+      confidence: 1.0
+      reason: section heading of the cultural exposition
+    - id: MX-06
+      paragraph: 2
+      kind: sentence
+      text: Mexican culture operates under the simpatía cultural script, which prescribes positive interpersonal relations, avoidance of open conflict, and the promotion of smooth, pleasant social interaction as a deep cultural value.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: MX-07
+      paragraph: 2
+      kind: sentence
+      text: Simpatía is not merely politeness or surface-level courtesy — it is a fundamental orientation toward interpersonal harmony that shapes emotional expression at every level.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: MX-08
+      paragraph: 2
+      kind: sentence
+      text: Positive emotions — warmth, friendliness, affection, enthusiasm, solidarity — are actively displayed and amplified in social contexts as markers of good character, proper upbringing (buena educación), and social competence.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: MX-09
+      paragraph: 2
+      kind: sentence
+      text: Negative emotions that threaten interpersonal harmony — anger, contempt, open disagreement, blunt criticism — are suppressed or expressed very indirectly, particularly in social or public settings.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: MX-10
+      paragraph: 2
+      kind: sentence
+      text: This suppression is not experienced as dishonesty but as a form of social care — protecting the relationship and the other person's dignity is valued over individual emotional authenticity.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: MX-11
+      paragraph: 3
+      kind: heading
+      text: '**Expression norms.**'
+      auto_tag: content
+      auto_confidence: 1.0
+      auto_reason: section heading of the cultural exposition
+      tag: content
+      source: detector
+      confidence: 1.0
+      reason: section heading of the cultural exposition
+    - id: MX-12
+      paragraph: 3
+      kind: sentence
+      text: The simpatía script means that emotional expression is calibrated toward maintaining positive relational tone.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: MX-13
+      paragraph: 3
+      kind: sentence
+      text: Warmth and positive affect are not merely expressed but are expected as a social baseline — the default register in Mexican interpersonal interaction is warm, friendly, and relationally engaged.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: MX-14
+      paragraph: 3
+      kind: sentence
+      text: 'This has important implications for classification: the absence of positive expression is itself a significant emotional signal.'
+      auto_tag: cues/directive
+      auto_confidence: 0.8
+      auto_reason: matched directive
+      tag: mixed
+      source: review
+      confidence: 0.8
+      reason: Classification framing joined by a colon to a statement about expression. Split edits; the colon becomes a full stop and 'the' becomes 'The'. The cue part refers back with 'This', which has no antecedent in s2l.
+      resolution:
+        action: split
+        parts:
+        - tag: cues/directive
+          text: This has important implications for classification.
+        - tag: content
+          text: The absence of positive expression is itself a significant emotional signal.
+        alternative: assign whole sentence to cues/directive; or remove the classification clause from every condition
+      auto_notes:
+      - cue_classes:cues/directive
+    - id: MX-15
+      paragraph: 3
+      kind: sentence
+      text: A Mexican speaker who is merely neutral, reserved, or withdrawn may be communicating displeasure, sadness, or distress that would require a more explicit negative signal in other cultural contexts.
+      auto_tag: content
+      auto_confidence: 0.5
+      auto_reason: no cue pattern; boundary note for review
+      tag: content
+      source: review
+      confidence: 0.6
+      reason: Expression norms.
+      boundary_note: Says a neutral or reserved speaker may be communicating displeasure; no number or instruction.
+      auto_notes:
+      - 'label_tendency: names a label or its absence without a number'
+    - id: MX-16
+      paragraph: 3
+      kind: sentence
+      text: Emotion norms reflected in cultural media reinforce the centrality of positive relational affect, familial devotion, and interpersonal harmony.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: MX-17
+      paragraph: 3
+      kind: sentence
+      text: Negative emotions, when expressed, tend to emerge through humour, irony, indirection, diminutives that soften the message, or private channels (confiding in a trusted family member) rather than direct public confrontation.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: MX-18
+      paragraph: 3
+      kind: sentence
+      text: When anger is expressed openly and directly, it marks a significant departure from cultural norms and typically signals high emotional intensity — a threshold has been crossed.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: MX-19
+      paragraph: 4
+      kind: heading
+      text: '**Communication style.**'
+      auto_tag: content
+      auto_confidence: 1.0
+      auto_reason: section heading of the cultural exposition
+      tag: content
+      source: detector
+      confidence: 1.0
+      reason: section heading of the cultural exposition
+    - id: MX-20
+      paragraph: 4
+      kind: sentence
+      text: Mexican culture leans toward high-context communication patterns, particularly in emotional domains.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: MX-21
+      paragraph: 4
+      kind: sentence
+      text: Emotional meaning is carried by relational context, tone of voice, shared cultural knowledge, physical warmth (embraces, physical closeness), and indirection as much as by explicit verbal statement.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: MX-22
+      paragraph: 4
+      kind: sentence
+      text: Politeness and indirect expression serve to preserve simpatía even when the underlying emotional reality is negative.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: MX-23
+      paragraph: 4
+      kind: sentence
+      text: Diminutives (adding -ito/-ita to words) serve as emotional softeners that can modulate the perceived intensity of a statement.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: MX-24
+      paragraph: 4
+      kind: sentence
+      text: Humour, particularly self-deprecating humour and affectionate teasing (albur, relajo), functions as an emotional communication channel that allows the expression of feelings that might be too direct if stated plainly.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: MX-25
+      paragraph: 4
+      kind: sentence
+      text: Formulaic expressions of affection, religious invocations, and family-oriented language carry emotional weight that varies by context.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: MX-26
+      paragraph: 4
+      kind: sentence
+      text: Direct confrontation or blunt negative expression marks a significant departure from cultural norms and typically signals high emotional intensity.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: MX-27
+      paragraph: 5
+      kind: heading
+      text: '**Self-construal.**'
+      auto_tag: content
+      auto_confidence: 1.0
+      auto_reason: section heading of the cultural exposition
+      tag: content
+      source: detector
+      confidence: 1.0
+      reason: section heading of the cultural exposition
+    - id: MX-28
+      paragraph: 5
+      kind: sentence
+      text: Mexican culture is collectivist with an interdependent self-construal orientation.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: MX-29
+      paragraph: 5
+      kind: sentence
+      text: La familia — the extended family unit — is the primary relational anchor, and emotional experience is strongly mediated by family dynamics, loyalty, and collective well-being.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: MX-30
+      paragraph: 5
+      kind: sentence
+      text: Individual emotional states are modulated by their anticipated impact on family and community harmony.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: MX-31
+      paragraph: 5
+      kind: sentence
+      text: Emotional expression serves relational goals — demonstrating loyalty, reinforcing family bonds, maintaining respect for elders, expressing solidarity with community — as much as it reflects individual internal states.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: MX-32
+      paragraph: 5
+      kind: sentence
+      text: The concept of familismo (strong identification with and attachment to the family) means that threats to family cohesion, parental authority, or family honour are appraised with particular intensity.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: MX-33
+      paragraph: 5
+      kind: sentence
+      text: A person's emotional response to a situation is inseparable from how that situation affects the people they love and the relationships they depend on.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: MX-34
+      paragraph: 6
+      kind: heading
+      text: '**Appraisal patterns.**'
+      auto_tag: content
+      auto_confidence: 1.0
+      auto_reason: section heading of the cultural exposition
+      tag: content
+      source: detector
+      confidence: 1.0
+      reason: section heading of the cultural exposition
+    - id: MX-35
+      paragraph: 6
+      kind: sentence
+      text: Mexican culture places high value on family unity, interpersonal warmth, religious faith (predominantly Catholic), respect for elders (respeto), and social harmony.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: MX-36
+      paragraph: 6
+      kind: sentence
+      text: Situations that threaten family cohesion — a child defying parental authority, inter-religious marriage, family secrets being exposed — are strong triggers for anger, sadness, or fear.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: MX-37
+      paragraph: 6
+      kind: sentence
+      text: Guilt is closely tied to familial obligation and the simpatía script — letting down family members, failing to maintain harmonious relationships, or causing someone to lose face elicits guilt.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: MX-38
+      paragraph: 6
+      kind: sentence
+      text: Mexico shows a substantial negative sentiment proportion (48%) with anger as a prominent emotion, suggesting that while simpatía suppresses the expression of anger, the emotion itself is still frequently elicited by norm violations — particularly those involving disrespect, family honour, and religious transgression.
+      auto_tag: mixed
+      auto_confidence: 0.75
+      auto_reason: matched numeric; the sentence also carries cultural exposition
+      tag: mixed
+      source: review
+      confidence: 0.9
+      reason: Numeric cue (48 percent negative sentiment, anger prominent); the trailing clause interprets the number. Whole sentence proposed as a cue.
+      resolution:
+        action: assign
+        tag: cues/numeric
+      auto_notes:
+      - cue_classes:cues/numeric
+    - id: MX-39
+      paragraph: 6
+      kind: sentence
+      text: Joy is readily triggered by communal celebration, family togetherness, achievement that brings pride to the family, and religious or cultural milestones.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: MX-40
+      paragraph: 6
+      kind: sentence
+      text: Situations involving strangers or impersonal social encounters are more likely to be appraised as neutral, while situations involving family or close community activate stronger emotional responses.
+      auto_tag: content
+      auto_confidence: 0.5
+      auto_reason: no cue pattern; boundary note for review
+      tag: content
+      source: review
+      confidence: 0.6
+      reason: Appraisal of a kind of situation.
+      boundary_note: Situation class (strangers, impersonal encounters) appraised as neutral.
+      auto_notes:
+      - 'label_tendency: names a label or its absence without a number'
+    - id: MX-41
+      paragraph: 7
+      kind: sentence
+      text: Use this cultural knowledge to inform your emotion prediction.
+      auto_tag: wrapper/bridge
+      auto_confidence: 0.95
+      auto_reason: introduces or refers back to the cultural knowledge
+      tag: wrapper/bridge
+      source: detector
+      confidence: 0.95
+      reason: introduces or refers back to the cultural knowledge
+      bridge_position: close
+    - id: MX-42
+      paragraph: 7
+      kind: sentence
+      text: 'Pay particular attention to the simpatía script and its implications: positive affect as a social baseline, the communicative significance of its absence, the indirect expression of negative emotions, the family-centred framing of emotional experience, and the tendency for family-related and respect-related scenarios to elicit stronger emotional responses than impersonal social situations.'
+      auto_tag: content
+      auto_confidence: 0.5
+      auto_reason: no cue pattern; boundary note for review
+      tag: content
+      source: review
+      confidence: 0.6
+      reason: Summary of the cultural exposition.
+      boundary_note: Closing attention list; every item is a cultural feature, none is a label rate.
+      auto_notes:
+      - 'soft_directive: reading or attention instruction without a label'

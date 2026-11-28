@@ -1,0 +1,441 @@
+{
+  "file": "prompts/mexico_uncited.txt",
+  "sha256": "c398b8228699144e27cd695b70c50474ed5081e2aaa08fea786e1081482cae49",
+  "cc": "MX",
+  "audit_version": "prompt-audit-1",
+  "reconstructs_exactly": true,
+  "units": [
+    {
+      "id": "MX-01",
+      "paragraph": 0,
+      "kind": "sentence",
+      "text": "You are an emotion classification system with expertise in the emotional expression patterns of Mexican culture.",
+      "auto_tag": "wrapper/role",
+      "auto_confidence": 0.8,
+      "auto_reason": "role framing that also names the culture; split candidate (role part kept in s2a, country part omitted)",
+      "notes": [
+        "split_candidate:role+country_identification"
+      ]
+    },
+    {
+      "id": "MX-02",
+      "paragraph": 0,
+      "kind": "sentence",
+      "text": "You are being asked to predict how a person living in Mexico would feel in a given situation.",
+      "auto_tag": "wrapper/country_identification",
+      "auto_confidence": 0.9,
+      "auto_reason": "names the country the person lives in",
+      "notes": []
+    },
+    {
+      "id": "MX-03",
+      "paragraph": 0,
+      "kind": "sentence",
+      "text": "Your task is to select the single most likely emotion from a fixed set: joy, fear, sadness, anger, guilt, or neutral.",
+      "auto_tag": "wrapper/task_instruction",
+      "auto_confidence": 0.95,
+      "auto_reason": "task instruction with the fixed label set",
+      "notes": []
+    },
+    {
+      "id": "MX-04",
+      "paragraph": 1,
+      "kind": "sentence",
+      "text": "When making your prediction, apply the following cultural knowledge:",
+      "auto_tag": "wrapper/bridge",
+      "auto_confidence": 0.95,
+      "auto_reason": "introduces or refers back to the cultural knowledge",
+      "notes": []
+    },
+    {
+      "id": "MX-05",
+      "paragraph": 2,
+      "kind": "heading",
+      "text": "**Display rules.**",
+      "auto_tag": "content",
+      "auto_confidence": 1.0,
+      "auto_reason": "section heading of the cultural exposition",
+      "notes": []
+    },
+    {
+      "id": "MX-06",
+      "paragraph": 2,
+      "kind": "sentence",
+      "text": "Mexican culture operates under the simpatía cultural script, which prescribes positive interpersonal relations, avoidance of open conflict, and the promotion of smooth, pleasant social interaction as a deep cultural value.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "MX-07",
+      "paragraph": 2,
+      "kind": "sentence",
+      "text": "Simpatía is not merely politeness or surface-level courtesy — it is a fundamental orientation toward interpersonal harmony that shapes emotional expression at every level.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "MX-08",
+      "paragraph": 2,
+      "kind": "sentence",
+      "text": "Positive emotions — warmth, friendliness, affection, enthusiasm, solidarity — are actively displayed and amplified in social contexts as markers of good character, proper upbringing (buena educación), and social competence.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "MX-09",
+      "paragraph": 2,
+      "kind": "sentence",
+      "text": "Negative emotions that threaten interpersonal harmony — anger, contempt, open disagreement, blunt criticism — are suppressed or expressed very indirectly, particularly in social or public settings.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "MX-10",
+      "paragraph": 2,
+      "kind": "sentence",
+      "text": "This suppression is not experienced as dishonesty but as a form of social care — protecting the relationship and the other person's dignity is valued over individual emotional authenticity.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "MX-11",
+      "paragraph": 3,
+      "kind": "heading",
+      "text": "**Expression norms.**",
+      "auto_tag": "content",
+      "auto_confidence": 1.0,
+      "auto_reason": "section heading of the cultural exposition",
+      "notes": []
+    },
+    {
+      "id": "MX-12",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "The simpatía script means that emotional expression is calibrated toward maintaining positive relational tone.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "MX-13",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "Warmth and positive affect are not merely expressed but are expected as a social baseline — the default register in Mexican interpersonal interaction is warm, friendly, and relationally engaged.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "MX-14",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "This has important implications for classification: the absence of positive expression is itself a significant emotional signal.",
+      "auto_tag": "cues/directive",
+      "auto_confidence": 0.8,
+      "auto_reason": "matched directive",
+      "notes": [
+        "cue_classes:cues/directive"
+      ]
+    },
+    {
+      "id": "MX-15",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "A Mexican speaker who is merely neutral, reserved, or withdrawn may be communicating displeasure, sadness, or distress that would require a more explicit negative signal in other cultural contexts.",
+      "auto_tag": "content",
+      "auto_confidence": 0.5,
+      "auto_reason": "no cue pattern; boundary note for review",
+      "notes": [
+        "label_tendency: names a label or its absence without a number"
+      ]
+    },
+    {
+      "id": "MX-16",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "Emotion norms reflected in cultural media reinforce the centrality of positive relational affect, familial devotion, and interpersonal harmony.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "MX-17",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "Negative emotions, when expressed, tend to emerge through humour, irony, indirection, diminutives that soften the message, or private channels (confiding in a trusted family member) rather than direct public confrontation.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "MX-18",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "When anger is expressed openly and directly, it marks a significant departure from cultural norms and typically signals high emotional intensity — a threshold has been crossed.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "MX-19",
+      "paragraph": 4,
+      "kind": "heading",
+      "text": "**Communication style.**",
+      "auto_tag": "content",
+      "auto_confidence": 1.0,
+      "auto_reason": "section heading of the cultural exposition",
+      "notes": []
+    },
+    {
+      "id": "MX-20",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "Mexican culture leans toward high-context communication patterns, particularly in emotional domains.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "MX-21",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "Emotional meaning is carried by relational context, tone of voice, shared cultural knowledge, physical warmth (embraces, physical closeness), and indirection as much as by explicit verbal statement.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "MX-22",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "Politeness and indirect expression serve to preserve simpatía even when the underlying emotional reality is negative.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "MX-23",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "Diminutives (adding -ito/-ita to words) serve as emotional softeners that can modulate the perceived intensity of a statement.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "MX-24",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "Humour, particularly self-deprecating humour and affectionate teasing (albur, relajo), functions as an emotional communication channel that allows the expression of feelings that might be too direct if stated plainly.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "MX-25",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "Formulaic expressions of affection, religious invocations, and family-oriented language carry emotional weight that varies by context.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "MX-26",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "Direct confrontation or blunt negative expression marks a significant departure from cultural norms and typically signals high emotional intensity.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "MX-27",
+      "paragraph": 5,
+      "kind": "heading",
+      "text": "**Self-construal.**",
+      "auto_tag": "content",
+      "auto_confidence": 1.0,
+      "auto_reason": "section heading of the cultural exposition",
+      "notes": []
+    },
+    {
+      "id": "MX-28",
+      "paragraph": 5,
+      "kind": "sentence",
+      "text": "Mexican culture is collectivist with an interdependent self-construal orientation.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "MX-29",
+      "paragraph": 5,
+      "kind": "sentence",
+      "text": "La familia — the extended family unit — is the primary relational anchor, and emotional experience is strongly mediated by family dynamics, loyalty, and collective well-being.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "MX-30",
+      "paragraph": 5,
+      "kind": "sentence",
+      "text": "Individual emotional states are modulated by their anticipated impact on family and community harmony.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "MX-31",
+      "paragraph": 5,
+      "kind": "sentence",
+      "text": "Emotional expression serves relational goals — demonstrating loyalty, reinforcing family bonds, maintaining respect for elders, expressing solidarity with community — as much as it reflects individual internal states.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "MX-32",
+      "paragraph": 5,
+      "kind": "sentence",
+      "text": "The concept of familismo (strong identification with and attachment to the family) means that threats to family cohesion, parental authority, or family honour are appraised with particular intensity.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "MX-33",
+      "paragraph": 5,
+      "kind": "sentence",
+      "text": "A person's emotional response to a situation is inseparable from how that situation affects the people they love and the relationships they depend on.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "MX-34",
+      "paragraph": 6,
+      "kind": "heading",
+      "text": "**Appraisal patterns.**",
+      "auto_tag": "content",
+      "auto_confidence": 1.0,
+      "auto_reason": "section heading of the cultural exposition",
+      "notes": []
+    },
+    {
+      "id": "MX-35",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "Mexican culture places high value on family unity, interpersonal warmth, religious faith (predominantly Catholic), respect for elders (respeto), and social harmony.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "MX-36",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "Situations that threaten family cohesion — a child defying parental authority, inter-religious marriage, family secrets being exposed — are strong triggers for anger, sadness, or fear.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "MX-37",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "Guilt is closely tied to familial obligation and the simpatía script — letting down family members, failing to maintain harmonious relationships, or causing someone to lose face elicits guilt.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "MX-38",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "Mexico shows a substantial negative sentiment proportion (48%) with anger as a prominent emotion, suggesting that while simpatía suppresses the expression of anger, the emotion itself is still frequently elicited by norm violations — particularly those involving disrespect, family honour, and religious transgression.",
+      "auto_tag": "mixed",
+      "auto_confidence": 0.75,
+      "auto_reason": "matched numeric; the sentence also carries cultural exposition",
+      "notes": [
+        "cue_classes:cues/numeric"
+      ]
+    },
+    {
+      "id": "MX-39",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "Joy is readily triggered by communal celebration, family togetherness, achievement that brings pride to the family, and religious or cultural milestones.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "MX-40",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "Situations involving strangers or impersonal social encounters are more likely to be appraised as neutral, while situations involving family or close community activate stronger emotional responses.",
+      "auto_tag": "content",
+      "auto_confidence": 0.5,
+      "auto_reason": "no cue pattern; boundary note for review",
+      "notes": [
+        "label_tendency: names a label or its absence without a number"
+      ]
+    },
+    {
+      "id": "MX-41",
+      "paragraph": 7,
+      "kind": "sentence",
+      "text": "Use this cultural knowledge to inform your emotion prediction.",
+      "auto_tag": "wrapper/bridge",
+      "auto_confidence": 0.95,
+      "auto_reason": "introduces or refers back to the cultural knowledge",
+      "notes": []
+    },
+    {
+      "id": "MX-42",
+      "paragraph": 7,
+      "kind": "sentence",
+      "text": "Pay particular attention to the simpatía script and its implications: positive affect as a social baseline, the communicative significance of its absence, the indirect expression of negative emotions, the family-centred framing of emotional experience, and the tendency for family-related and respect-related scenarios to elicit stronger emotional responses than impersonal social situations.",
+      "auto_tag": "content",
+      "auto_confidence": 0.5,
+      "auto_reason": "no cue pattern; boundary note for review",
+      "notes": [
+        "soft_directive: reading or attention instruction without a label"
+      ]
+    }
+  ]
+}

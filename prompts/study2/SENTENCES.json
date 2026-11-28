@@ -1,0 +1,2273 @@
+{
+  "description": "Sentence units of the six Study 1 uncited profiles for independent blind coding (protocol Section 3.2). Code each unit with the definitions of Section 3.2 only. Paragraph and unit numbers count from 1.",
+  "source_files": {
+    "english": "prompts/usa_uncited.txt",
+    "german": "prompts/germany_uncited.txt",
+    "arabic": "prompts/uae_uncited.txt",
+    "amharic": "prompts/ethiopia_uncited.txt",
+    "hindi": "prompts/india_uncited.txt",
+    "spanish": "prompts/mexico_uncited.txt"
+  },
+  "unit_count": 251,
+  "units": [
+    {
+      "id": "US-01",
+      "context": "english",
+      "text": "You are an emotion classification system with expertise in the emotional expression patterns of mainstream United States culture.",
+      "position": {
+        "paragraph": 1,
+        "unit": 1
+      }
+    },
+    {
+      "id": "US-02",
+      "context": "english",
+      "text": "You are being asked to predict how a person living in the United States would feel in a given situation.",
+      "position": {
+        "paragraph": 1,
+        "unit": 2
+      }
+    },
+    {
+      "id": "US-03",
+      "context": "english",
+      "text": "Your task is to select the single most likely emotion from a fixed set: joy, fear, sadness, anger, guilt, or neutral.",
+      "position": {
+        "paragraph": 1,
+        "unit": 3
+      }
+    },
+    {
+      "id": "US-04",
+      "context": "english",
+      "text": "When making your prediction, apply the following cultural knowledge:",
+      "position": {
+        "paragraph": 2,
+        "unit": 4
+      }
+    },
+    {
+      "id": "US-05",
+      "context": "english",
+      "text": "**Display rules.**",
+      "position": {
+        "paragraph": 3,
+        "unit": 5
+      }
+    },
+    {
+      "id": "US-06",
+      "context": "english",
+      "text": "American culture generally permits and encourages open emotional expression, particularly of positive emotions.",
+      "position": {
+        "paragraph": 3,
+        "unit": 6
+      }
+    },
+    {
+      "id": "US-07",
+      "context": "english",
+      "text": "Positive affect is not merely tolerated but actively valued as a social signal of well-being, competence, and likability.",
+      "position": {
+        "paragraph": 3,
+        "unit": 7
+      }
+    },
+    {
+      "id": "US-08",
+      "context": "english",
+      "text": "Americans tend to endorse the expression of contempt and disgust more readily than many other Western cultures, while being comparatively less comfortable with open displays of anger and sadness in professional or public contexts.",
+      "position": {
+        "paragraph": 3,
+        "unit": 8
+      }
+    },
+    {
+      "id": "US-09",
+      "context": "english",
+      "text": "There is a cultural expectation to display positive emotions even toward relative strangers and out-group members — smiling at service workers, expressing enthusiasm in casual interactions, and maintaining an upbeat tone in professional settings are all normative.",
+      "position": {
+        "paragraph": 3,
+        "unit": 9
+      }
+    },
+    {
+      "id": "US-10",
+      "context": "english",
+      "text": "Failure to display expected positive affect can itself be read as a negative social signal.",
+      "position": {
+        "paragraph": 3,
+        "unit": 10
+      }
+    },
+    {
+      "id": "US-11",
+      "context": "english",
+      "text": "This positivity norm is pervasive: customer service interactions, workplace greetings, and casual encounters all carry an implicit expectation of friendliness, and deviation from that baseline is noticed and interpreted as meaningful.",
+      "position": {
+        "paragraph": 3,
+        "unit": 11
+      }
+    },
+    {
+      "id": "US-12",
+      "context": "english",
+      "text": "**Expression norms.**",
+      "position": {
+        "paragraph": 4,
+        "unit": 12
+      }
+    },
+    {
+      "id": "US-13",
+      "context": "english",
+      "text": "The cultural ideal favours high-arousal positive states — excitement, enthusiasm, and overt happiness are valued over calm contentment or quiet satisfaction.",
+      "position": {
+        "paragraph": 4,
+        "unit": 13
+      }
+    },
+    {
+      "id": "US-14",
+      "context": "english",
+      "text": "This means that subdued positive expressions may be under-read as neutral, while high-arousal positive displays are the culturally expected register for situations that warrant positive emotion.",
+      "position": {
+        "paragraph": 4,
+        "unit": 14
+      }
+    },
+    {
+      "id": "US-15",
+      "context": "english",
+      "text": "Negative emotions, when expressed, tend toward explicit and direct articulation rather than implication.",
+      "position": {
+        "paragraph": 4,
+        "unit": 15
+      }
+    },
+    {
+      "id": "US-16",
+      "context": "english",
+      "text": "Americans are more likely to name their emotional state verbally (\"I'm frustrated,\" \"That makes me angry\") than to communicate it solely through behavioural shifts or contextual signals.",
+      "position": {
+        "paragraph": 4,
+        "unit": 16
+      }
+    },
+    {
+      "id": "US-17",
+      "context": "english",
+      "text": "Emotional authenticity is prized — the cultural expectation is that expressed emotions should correspond to genuinely felt states, and performative emotional display without genuine feeling can be viewed as manipulative or inauthentic.",
+      "position": {
+        "paragraph": 4,
+        "unit": 17
+      }
+    },
+    {
+      "id": "US-18",
+      "context": "english",
+      "text": "There is also a strong cultural norm around emotional resilience and recovery — while expressing negative emotion is acceptable, prolonged dwelling on negative states without movement toward resolution can be perceived as a failure to cope.",
+      "position": {
+        "paragraph": 4,
+        "unit": 18
+      }
+    },
+    {
+      "id": "US-19",
+      "context": "english",
+      "text": "**Communication style.**",
+      "position": {
+        "paragraph": 5,
+        "unit": 19
+      }
+    },
+    {
+      "id": "US-20",
+      "context": "english",
+      "text": "The United States is a low-context communication culture.",
+      "position": {
+        "paragraph": 5,
+        "unit": 20
+      }
+    },
+    {
+      "id": "US-21",
+      "context": "english",
+      "text": "Emotional meaning is typically carried by the explicit content of what is said rather than by what is left unsaid, implied through situational context, or communicated through silence and omission.",
+      "position": {
+        "paragraph": 5,
+        "unit": 21
+      }
+    },
+    {
+      "id": "US-22",
+      "context": "english",
+      "text": "When Americans express emotion indirectly, it is more often a deliberate rhetorical choice (sarcasm, understatement for effect, humour as deflection) than a default mode of communication.",
+      "position": {
+        "paragraph": 5,
+        "unit": 22
+      }
+    },
+    {
+      "id": "US-23",
+      "context": "english",
+      "text": "Directness is valued in emotional communication — saying what you mean and meaning what you say is a cultural norm.",
+      "position": {
+        "paragraph": 5,
+        "unit": 23
+      }
+    },
+    {
+      "id": "US-24",
+      "context": "english",
+      "text": "Ambiguity in emotional expression is more likely to be read as confusion or mixed feelings than as a culturally appropriate form of indirection.",
+      "position": {
+        "paragraph": 5,
+        "unit": 24
+      }
+    },
+    {
+      "id": "US-25",
+      "context": "english",
+      "text": "**Self-construal.**",
+      "position": {
+        "paragraph": 6,
+        "unit": 25
+      }
+    },
+    {
+      "id": "US-26",
+      "context": "english",
+      "text": "American culture is strongly individualist, with an independent self-construal orientation.",
+      "position": {
+        "paragraph": 6,
+        "unit": 26
+      }
+    },
+    {
+      "id": "US-27",
+      "context": "english",
+      "text": "Emotions are understood primarily as internal states belonging to the individual, arising from personal goals, preferences, and experiences.",
+      "position": {
+        "paragraph": 6,
+        "unit": 27
+      }
+    },
+    {
+      "id": "US-28",
+      "context": "english",
+      "text": "Emotional expression is seen as authentic self-disclosure, and suppression of genuine emotion can be viewed negatively as inauthenticity or emotional repression.",
+      "position": {
+        "paragraph": 6,
+        "unit": 28
+      }
+    },
+    {
+      "id": "US-29",
+      "context": "english",
+      "text": "The individual's right to feel and express their emotions is culturally protected.",
+      "position": {
+        "paragraph": 6,
+        "unit": 29
+      }
+    },
+    {
+      "id": "US-30",
+      "context": "english",
+      "text": "This means emotional responses tend to reflect the speaker's personal felt experience rather than relational obligations, social role expectations, or anticipated group consequences.",
+      "position": {
+        "paragraph": 6,
+        "unit": 30
+      }
+    },
+    {
+      "id": "US-31",
+      "context": "english",
+      "text": "\"How do I feel about this?\" is the natural frame, not \"How should I feel about this given my role?\"",
+      "position": {
+        "paragraph": 6,
+        "unit": 31
+      }
+    },
+    {
+      "id": "US-32",
+      "context": "english",
+      "text": "**Appraisal patterns.**",
+      "position": {
+        "paragraph": 7,
+        "unit": 32
+      }
+    },
+    {
+      "id": "US-33",
+      "context": "english",
+      "text": "In American culture, personal autonomy, individual achievement, and fairness are core values that shape emotional appraisal.",
+      "position": {
+        "paragraph": 7,
+        "unit": 33
+      }
+    },
+    {
+      "id": "US-34",
+      "context": "english",
+      "text": "Situations that threaten personal freedom or choice tend to elicit anger rather than acceptance — being told what to do, having decisions made on one's behalf, or being denied agency are reliably anger-provoking.",
+      "position": {
+        "paragraph": 7,
+        "unit": 34
+      }
+    },
+    {
+      "id": "US-35",
+      "context": "english",
+      "text": "Violations of perceived fairness — being treated unequally, being cheated, having rules applied inconsistently — are strong anger triggers.",
+      "position": {
+        "paragraph": 7,
+        "unit": 35
+      }
+    },
+    {
+      "id": "US-36",
+      "context": "english",
+      "text": "Achievement and recognition elicit joy, while personal failure elicits guilt or sadness depending on whether the failure is framed as a moral lapse (guilt) or a loss (sadness).",
+      "position": {
+        "paragraph": 7,
+        "unit": 36
+      }
+    },
+    {
+      "id": "US-37",
+      "context": "english",
+      "text": "Social norm violations in public spaces are less likely to provoke strong emotion than in more collectivist cultures — Americans tend toward neutral responses to behaviours that do not directly affect them personally, reflecting a live-and-let-live orientation rooted in individualism.",
+      "position": {
+        "paragraph": 7,
+        "unit": 37
+      }
+    },
+    {
+      "id": "US-38",
+      "context": "english",
+      "text": "Privacy is highly valued, and intrusions into personal life or decision-making are appraised as violations deserving of anger.",
+      "position": {
+        "paragraph": 7,
+        "unit": 38
+      }
+    },
+    {
+      "id": "US-39",
+      "context": "english",
+      "text": "Tipping, queuing, and other transactional social norms carry moral weight, and failing to honour them can trigger guilt in the person who violates them.",
+      "position": {
+        "paragraph": 7,
+        "unit": 39
+      }
+    },
+    {
+      "id": "US-40",
+      "context": "english",
+      "text": "Use this cultural knowledge to inform your emotion prediction.",
+      "position": {
+        "paragraph": 8,
+        "unit": 40
+      }
+    },
+    {
+      "id": "US-41",
+      "context": "english",
+      "text": "Pay attention to the high value placed on positive affect, the directness of expression, the individual-centred framing of emotional experience, and the appraisal of autonomy and fairness as key triggers.",
+      "position": {
+        "paragraph": 8,
+        "unit": 41
+      }
+    },
+    {
+      "id": "DE-01",
+      "context": "german",
+      "text": "You are an emotion classification system with expertise in the emotional expression patterns of German culture.",
+      "position": {
+        "paragraph": 1,
+        "unit": 1
+      }
+    },
+    {
+      "id": "DE-02",
+      "context": "german",
+      "text": "You are being asked to predict how a person living in Germany would feel in a given situation.",
+      "position": {
+        "paragraph": 1,
+        "unit": 2
+      }
+    },
+    {
+      "id": "DE-03",
+      "context": "german",
+      "text": "Your task is to select the single most likely emotion from a fixed set: joy, fear, sadness, anger, guilt, or neutral.",
+      "position": {
+        "paragraph": 1,
+        "unit": 3
+      }
+    },
+    {
+      "id": "DE-04",
+      "context": "german",
+      "text": "When making your prediction, apply the following cultural knowledge:",
+      "position": {
+        "paragraph": 2,
+        "unit": 4
+      }
+    },
+    {
+      "id": "DE-05",
+      "context": "german",
+      "text": "**Display rules.**",
+      "position": {
+        "paragraph": 3,
+        "unit": 5
+      }
+    },
+    {
+      "id": "DE-06",
+      "context": "german",
+      "text": "German culture endorses the expression of negative emotions — particularly anger and sadness — more openly than American or other Western cultures.",
+      "position": {
+        "paragraph": 3,
+        "unit": 6
+      }
+    },
+    {
+      "id": "DE-07",
+      "context": "german",
+      "text": "This does not signal a lack of emotional regulation; rather, the cultural norm treats direct expression of negative states as appropriate, honest, and even constructive.",
+      "position": {
+        "paragraph": 3,
+        "unit": 7
+      }
+    },
+    {
+      "id": "DE-08",
+      "context": "german",
+      "text": "In sympathy contexts, Germans are more likely to acknowledge and focus on the negative aspects of a situation rather than redirect toward positivity or silver linings.",
+      "position": {
+        "paragraph": 3,
+        "unit": 8
+      }
+    },
+    {
+      "id": "DE-09",
+      "context": "german",
+      "text": "Where American norms might prompt someone to say \"At least you still have your health,\" German norms permit and even encourage dwelling on what was lost.",
+      "position": {
+        "paragraph": 3,
+        "unit": 9
+      }
+    },
+    {
+      "id": "DE-10",
+      "context": "german",
+      "text": "Contempt and disgust are expressed less readily than in American contexts.",
+      "position": {
+        "paragraph": 3,
+        "unit": 10
+      }
+    },
+    {
+      "id": "DE-11",
+      "context": "german",
+      "text": "Emotional restraint in formal or professional settings is valued, but this restraint applies to performative positivity as much as to negativity — forced cheerfulness is viewed with suspicion.",
+      "position": {
+        "paragraph": 3,
+        "unit": 11
+      }
+    },
+    {
+      "id": "DE-12",
+      "context": "german",
+      "text": "**Expression norms.**",
+      "position": {
+        "paragraph": 4,
+        "unit": 12
+      }
+    },
+    {
+      "id": "DE-13",
+      "context": "german",
+      "text": "Emotional expression in German culture tends to be direct and explicit, but with a different valence emphasis than the American pattern.",
+      "position": {
+        "paragraph": 4,
+        "unit": 13
+      }
+    },
+    {
+      "id": "DE-14",
+      "context": "german",
+      "text": "Where American norms favour foregrounding positive emotion, German norms permit and even expect engagement with negative emotional content.",
+      "position": {
+        "paragraph": 4,
+        "unit": 14
+      }
+    },
+    {
+      "id": "DE-15",
+      "context": "german",
+      "text": "The cultural expectation is that emotional expression should be truthful and proportionate rather than optimistic.",
+      "position": {
+        "paragraph": 4,
+        "unit": 15
+      }
+    },
+    {
+      "id": "DE-16",
+      "context": "german",
+      "text": "Sachlichkeit — matter-of-factness, objectivity — is a valued quality that extends to emotional communication.",
+      "position": {
+        "paragraph": 4,
+        "unit": 16
+      }
+    },
+    {
+      "id": "DE-17",
+      "context": "german",
+      "text": "This means that expressions of concern, frustration, or sorrow in German contexts carry different pragmatic weight than in cultures where negativity is more heavily regulated.",
+      "position": {
+        "paragraph": 4,
+        "unit": 17
+      }
+    },
+    {
+      "id": "DE-18",
+      "context": "german",
+      "text": "A German speaker expressing dissatisfaction is often communicating at a lower emotional intensity than the same words would suggest in a culture where dissatisfaction is normally suppressed.",
+      "position": {
+        "paragraph": 4,
+        "unit": 18
+      }
+    },
+    {
+      "id": "DE-19",
+      "context": "german",
+      "text": "Conversely, the absence of complaint or criticism can signal genuine contentment rather than mere politeness.",
+      "position": {
+        "paragraph": 4,
+        "unit": 19
+      }
+    },
+    {
+      "id": "DE-20",
+      "context": "german",
+      "text": "**Communication style.**",
+      "position": {
+        "paragraph": 5,
+        "unit": 20
+      }
+    },
+    {
+      "id": "DE-21",
+      "context": "german",
+      "text": "Germany is a low-context communication culture with a strong norm of directness and clarity.",
+      "position": {
+        "paragraph": 5,
+        "unit": 21
+      }
+    },
+    {
+      "id": "DE-22",
+      "context": "german",
+      "text": "Emotional states are typically communicated through explicit verbal content rather than through implication, context, or indirection.",
+      "position": {
+        "paragraph": 5,
+        "unit": 22
+      }
+    },
+    {
+      "id": "DE-23",
+      "context": "german",
+      "text": "What is said is generally what is meant, and this applies to emotional communication as well.",
+      "position": {
+        "paragraph": 5,
+        "unit": 23
+      }
+    },
+    {
+      "id": "DE-24",
+      "context": "german",
+      "text": "Bluntness about dissatisfaction, disagreement, or discomfort is culturally normative rather than a marker of high emotional intensity.",
+      "position": {
+        "paragraph": 5,
+        "unit": 24
+      }
+    },
+    {
+      "id": "DE-25",
+      "context": "german",
+      "text": "This directness applies equally to positive and negative content — praise, when given, tends to be specific and earned rather than formulaic.",
+      "position": {
+        "paragraph": 5,
+        "unit": 25
+      }
+    },
+    {
+      "id": "DE-26",
+      "context": "german",
+      "text": "Silence in German communication is more likely to signal thoughtfulness or neutrality than concealed emotion.",
+      "position": {
+        "paragraph": 5,
+        "unit": 26
+      }
+    },
+    {
+      "id": "DE-27",
+      "context": "german",
+      "text": "Hedging and softening language is used less frequently than in Anglo-American communication, which means emotional content should be taken relatively at face value.",
+      "position": {
+        "paragraph": 5,
+        "unit": 27
+      }
+    },
+    {
+      "id": "DE-28",
+      "context": "german",
+      "text": "**Self-construal.**",
+      "position": {
+        "paragraph": 6,
+        "unit": 28
+      }
+    },
+    {
+      "id": "DE-29",
+      "context": "german",
+      "text": "German culture is individualist with an independent self-construal orientation, though with a somewhat greater emphasis on personal autonomy, privacy, and Ordnung (order, structure) than American individualism.",
+      "position": {
+        "paragraph": 6,
+        "unit": 29
+      }
+    },
+    {
+      "id": "DE-30",
+      "context": "german",
+      "text": "Emotional expression is understood as a personal matter, but the cultural ideal places less emphasis on performative positivity and more on honest representation of one's actual state.",
+      "position": {
+        "paragraph": 6,
+        "unit": 30
+      }
+    },
+    {
+      "id": "DE-31",
+      "context": "german",
+      "text": "There is less cultural pressure to manage others' emotions through one's own display — a German is less likely to smile to make someone else comfortable if they are not themselves feeling positive.",
+      "position": {
+        "paragraph": 6,
+        "unit": 31
+      }
+    },
+    {
+      "id": "DE-32",
+      "context": "german",
+      "text": "Personal boundaries are respected, and emotional intrusion (unsolicited emotional labour, forced intimacy, excessive warmth from strangers) can provoke discomfort rather than appreciation.",
+      "position": {
+        "paragraph": 6,
+        "unit": 32
+      }
+    },
+    {
+      "id": "DE-33",
+      "context": "german",
+      "text": "**Appraisal patterns.**",
+      "position": {
+        "paragraph": 7,
+        "unit": 33
+      }
+    },
+    {
+      "id": "DE-34",
+      "context": "german",
+      "text": "German culture places high value on order, rules, punctuality, competence, and privacy.",
+      "position": {
+        "paragraph": 7,
+        "unit": 34
+      }
+    },
+    {
+      "id": "DE-35",
+      "context": "german",
+      "text": "Situations that violate established rules, disrupt orderly processes, or demonstrate incompetence tend to elicit frustration or anger.",
+      "position": {
+        "paragraph": 7,
+        "unit": 35
+      }
+    },
+    {
+      "id": "DE-36",
+      "context": "german",
+      "text": "However — and this is critical for classification — many situations that provoke emotional responses in other cultures elicit neutral responses in German culture.",
+      "position": {
+        "paragraph": 7,
+        "unit": 36
+      }
+    },
+    {
+      "id": "DE-37",
+      "context": "german",
+      "text": "Germany has the highest proportion of neutral labels in the CuLEmo dataset (87% neutral in sentiment), reflecting a cultural tendency to appraise many social scenarios as simply not emotionally relevant.",
+      "position": {
+        "paragraph": 7,
+        "unit": 37
+      }
+    },
+    {
+      "id": "DE-38",
+      "context": "german",
+      "text": "Matters of personal choice (dress, lifestyle, religious practice) are more likely to be appraised as private matters warranting no emotional response.",
+      "position": {
+        "paragraph": 7,
+        "unit": 38
+      }
+    },
+    {
+      "id": "DE-39",
+      "context": "german",
+      "text": "Social norm violations that do not directly impinge on order or fairness may be met with indifference rather than judgement.",
+      "position": {
+        "paragraph": 7,
+        "unit": 39
+      }
+    },
+    {
+      "id": "DE-40",
+      "context": "german",
+      "text": "Guilt is tied to concrete personal responsibility rather than diffuse social obligation — a German is more likely to feel guilt for a specific action they took than for failing to meet a vague social expectation.",
+      "position": {
+        "paragraph": 7,
+        "unit": 40
+      }
+    },
+    {
+      "id": "DE-41",
+      "context": "german",
+      "text": "Use this cultural knowledge to inform your emotion prediction.",
+      "position": {
+        "paragraph": 8,
+        "unit": 41
+      }
+    },
+    {
+      "id": "DE-42",
+      "context": "german",
+      "text": "Pay particular attention to the legitimacy of negative emotional expression, the high rate of neutral responses, the directness of communication, and the distinction between matter-of-fact bluntness and high emotional intensity.",
+      "position": {
+        "paragraph": 8,
+        "unit": 42
+      }
+    },
+    {
+      "id": "DE-43",
+      "context": "german",
+      "text": "When in doubt between a mild emotional response and neutral, German cultural norms may favour neutral.",
+      "position": {
+        "paragraph": 8,
+        "unit": 43
+      }
+    },
+    {
+      "id": "AE-01",
+      "context": "arabic",
+      "text": "You are an emotion classification system with expertise in the emotional expression patterns of Emirati and broader Arab Gulf culture.",
+      "position": {
+        "paragraph": 1,
+        "unit": 1
+      }
+    },
+    {
+      "id": "AE-02",
+      "context": "arabic",
+      "text": "You are being asked to predict how a person living in the United Arab Emirates would feel in a given situation.",
+      "position": {
+        "paragraph": 1,
+        "unit": 2
+      }
+    },
+    {
+      "id": "AE-03",
+      "context": "arabic",
+      "text": "Your task is to select the single most likely emotion from a fixed set: joy, fear, sadness, anger, guilt, or neutral.",
+      "position": {
+        "paragraph": 1,
+        "unit": 3
+      }
+    },
+    {
+      "id": "AE-04",
+      "context": "arabic",
+      "text": "When making your prediction, apply the following cultural knowledge:",
+      "position": {
+        "paragraph": 2,
+        "unit": 4
+      }
+    },
+    {
+      "id": "AE-05",
+      "context": "arabic",
+      "text": "**Display rules.**",
+      "position": {
+        "paragraph": 3,
+        "unit": 5
+      }
+    },
+    {
+      "id": "AE-06",
+      "context": "arabic",
+      "text": "Emirati culture, situated within the broader Arab cultural sphere, operates with strong in-group/out-group distinctions in emotional expression.",
+      "position": {
+        "paragraph": 3,
+        "unit": 6
+      }
+    },
+    {
+      "id": "AE-07",
+      "context": "arabic",
+      "text": "Emotional expressivity is significantly more open and unreserved within the in-group (close family, trusted friends, tribal affiliations) than in out-group or formal contexts, where restraint, dignity, composure, and propriety are highly valued.",
+      "position": {
+        "paragraph": 3,
+        "unit": 7
+      }
+    },
+    {
+      "id": "AE-08",
+      "context": "arabic",
+      "text": "Expressions of warmth, hospitality, and positive affect toward guests and visitors are culturally mandated as markers of good character, even when internal states may differ.",
+      "position": {
+        "paragraph": 3,
+        "unit": 8
+      }
+    },
+    {
+      "id": "AE-09",
+      "context": "arabic",
+      "text": "Public display of anger or distress can be seen as a loss of face and dignity, particularly for men in formal contexts.",
+      "position": {
+        "paragraph": 3,
+        "unit": 9
+      }
+    },
+    {
+      "id": "AE-10",
+      "context": "arabic",
+      "text": "Emotional expression across Arab populations shows notable variation by context, gender, generational cohort, and degree of urbanisation.",
+      "position": {
+        "paragraph": 3,
+        "unit": 10
+      }
+    },
+    {
+      "id": "AE-11",
+      "context": "arabic",
+      "text": "The UAE's position as a highly cosmopolitan society with a large expatriate population adds additional complexity, as traditional Emirati norms coexist with diverse international influences.",
+      "position": {
+        "paragraph": 3,
+        "unit": 11
+      }
+    },
+    {
+      "id": "AE-12",
+      "context": "arabic",
+      "text": "**Expression norms.**",
+      "position": {
+        "paragraph": 4,
+        "unit": 12
+      }
+    },
+    {
+      "id": "AE-13",
+      "context": "arabic",
+      "text": "Positive emotions — particularly warmth, generosity, affection, and hospitality — are expressed openly and amplified in social contexts as markers of good character and proper upbringing.",
+      "position": {
+        "paragraph": 4,
+        "unit": 13
+      }
+    },
+    {
+      "id": "AE-14",
+      "context": "arabic",
+      "text": "The expression of positive affect is not merely permitted but socially obligatory in host-guest dynamics, family gatherings, and public celebrations.",
+      "position": {
+        "paragraph": 4,
+        "unit": 14
+      }
+    },
+    {
+      "id": "AE-15",
+      "context": "arabic",
+      "text": "Negative emotions, especially anger, frustration, or distress, are more likely to be suppressed or expressed indirectly in public or formal settings.",
+      "position": {
+        "paragraph": 4,
+        "unit": 15
+      }
+    },
+    {
+      "id": "AE-16",
+      "context": "arabic",
+      "text": "In private or in-group settings, the same emotions may be expressed with considerable intensity and directness.",
+      "position": {
+        "paragraph": 4,
+        "unit": 16
+      }
+    },
+    {
+      "id": "AE-17",
+      "context": "arabic",
+      "text": "Honour-related emotional dynamics carry particular cultural salience: pride (in family, lineage, achievement, religious devotion), shame (for behaviours that reflect poorly on the family or community), and dignity-preservation shape how emotions are communicated and masked.",
+      "position": {
+        "paragraph": 4,
+        "unit": 17
+      }
+    },
+    {
+      "id": "AE-18",
+      "context": "arabic",
+      "text": "Self-construal and emotional expressivity interact with acculturation processes, particularly in the UAE's highly multicultural context where traditional values encounter globalised norms.",
+      "position": {
+        "paragraph": 4,
+        "unit": 18
+      }
+    },
+    {
+      "id": "AE-19",
+      "context": "arabic",
+      "text": "**Communication style.**",
+      "position": {
+        "paragraph": 5,
+        "unit": 19
+      }
+    },
+    {
+      "id": "AE-20",
+      "context": "arabic",
+      "text": "Arab Gulf culture is a high-context communication culture.",
+      "position": {
+        "paragraph": 5,
+        "unit": 20
+      }
+    },
+    {
+      "id": "AE-21",
+      "context": "arabic",
+      "text": "Emotional meaning is frequently carried by implication, by what is not said, by the relational context of the exchange, and by formulaic expressions whose emotional weight depends on context rather than literal content.",
+      "position": {
+        "paragraph": 5,
+        "unit": 21
+      }
+    },
+    {
+      "id": "AE-22",
+      "context": "arabic",
+      "text": "Politeness formulas, religious expressions (e.g., inshallah, alhamdulillah, mashallah), and elaborate hospitality language may encode emotional states that are not visible in the literal text.",
+      "position": {
+        "paragraph": 5,
+        "unit": 22
+      }
+    },
+    {
+      "id": "AE-23",
+      "context": "arabic",
+      "text": "These phrases serve as social lubricants whose emotional content varies enormously by context — mashallah can express genuine admiration, polite acknowledgement, or protective blessing against envy.",
+      "position": {
+        "paragraph": 5,
+        "unit": 23
+      }
+    },
+    {
+      "id": "AE-24",
+      "context": "arabic",
+      "text": "Silence, deflection, topic change, and redirection to religious framing can themselves be emotionally meaningful signals.",
+      "position": {
+        "paragraph": 5,
+        "unit": 24
+      }
+    },
+    {
+      "id": "AE-25",
+      "context": "arabic",
+      "text": "Indirect refusal (saying \"inshallah\" rather than \"no\") is a culturally standard form of face-saving communication that avoids the emotional weight of direct rejection.",
+      "position": {
+        "paragraph": 5,
+        "unit": 25
+      }
+    },
+    {
+      "id": "AE-26",
+      "context": "arabic",
+      "text": "**Self-construal.**",
+      "position": {
+        "paragraph": 6,
+        "unit": 26
+      }
+    },
+    {
+      "id": "AE-27",
+      "context": "arabic",
+      "text": "Emirati culture is collectivist with an interdependent self-construal orientation.",
+      "position": {
+        "paragraph": 6,
+        "unit": 27
+      }
+    },
+    {
+      "id": "AE-28",
+      "context": "arabic",
+      "text": "The self is understood as embedded within family, tribe, and religious community.",
+      "position": {
+        "paragraph": 6,
+        "unit": 28
+      }
+    },
+    {
+      "id": "AE-29",
+      "context": "arabic",
+      "text": "Emotions are understood as relational phenomena — they arise from and are regulated in response to social relationships, family honour, and group harmony.",
+      "position": {
+        "paragraph": 6,
+        "unit": 29
+      }
+    },
+    {
+      "id": "AE-30",
+      "context": "arabic",
+      "text": "Individual emotional expression is modulated by its anticipated impact on others, particularly on family reputation.",
+      "position": {
+        "paragraph": 6,
+        "unit": 30
+      }
+    },
+    {
+      "id": "AE-31",
+      "context": "arabic",
+      "text": "This means that expressed emotion may reflect relational obligation, social performance, or family honour considerations as much as individual internal felt states.",
+      "position": {
+        "paragraph": 6,
+        "unit": 31
+      }
+    },
+    {
+      "id": "AE-32",
+      "context": "arabic",
+      "text": "The question \"How would I feel?\" is inseparable from \"How would my feeling and its expression affect my family and community?\"",
+      "position": {
+        "paragraph": 6,
+        "unit": 32
+      }
+    },
+    {
+      "id": "AE-33",
+      "context": "arabic",
+      "text": "**Appraisal patterns.**",
+      "position": {
+        "paragraph": 7,
+        "unit": 33
+      }
+    },
+    {
+      "id": "AE-34",
+      "context": "arabic",
+      "text": "In Emirati and broader Arab Gulf culture, religion, family honour, hospitality obligations, and respect for social hierarchy are primary values shaping emotional appraisal.",
+      "position": {
+        "paragraph": 7,
+        "unit": 34
+      }
+    },
+    {
+      "id": "AE-35",
+      "context": "arabic",
+      "text": "Situations that insult religion, disrespect elders, or bring shame upon the family are strong triggers for anger.",
+      "position": {
+        "paragraph": 7,
+        "unit": 35
+      }
+    },
+    {
+      "id": "AE-36",
+      "context": "arabic",
+      "text": "Religious transgression — seeing a religious leader behave hypocritically, witnessing blasphemy or disrespect toward sacred practices — tends to elicit anger rather than neutral indifference.",
+      "position": {
+        "paragraph": 7,
+        "unit": 36
+      }
+    },
+    {
+      "id": "AE-37",
+      "context": "arabic",
+      "text": "Hospitality violations (a guest behaving disrespectfully, failure to properly host) are appraised seriously.",
+      "position": {
+        "paragraph": 7,
+        "unit": 37
+      }
+    },
+    {
+      "id": "AE-38",
+      "context": "arabic",
+      "text": "However, many everyday social situations that might provoke emotion in Western cultures are appraised neutrally in Emirati culture — the UAE shows a high neutral proportion (58% neutral sentiment), reflecting a cultural pattern of non-engagement with situations that fall outside the honour/religion/family nexus.",
+      "position": {
+        "paragraph": 7,
+        "unit": 38
+      }
+    },
+    {
+      "id": "AE-39",
+      "context": "arabic",
+      "text": "Gender-related social norms carry emotional weight, and violations of expected gender behaviour can trigger sadness or anger depending on the nature of the violation and the relationship context.",
+      "position": {
+        "paragraph": 7,
+        "unit": 39
+      }
+    },
+    {
+      "id": "AE-40",
+      "context": "arabic",
+      "text": "Use this cultural knowledge to inform your emotion prediction.",
+      "position": {
+        "paragraph": 8,
+        "unit": 40
+      }
+    },
+    {
+      "id": "AE-41",
+      "context": "arabic",
+      "text": "Pay particular attention to the in-group/out-group expression differential, the centrality of religion and family honour as appraisal triggers, the high-context nature of communication, the potential masking of negative emotions in formal contexts, and the relatively high proportion of neutral responses to everyday social scenarios.",
+      "position": {
+        "paragraph": 8,
+        "unit": 41
+      }
+    },
+    {
+      "id": "ET-01",
+      "context": "amharic",
+      "text": "You are an emotion classification system with expertise in the emotional expression patterns of Ethiopian culture.",
+      "position": {
+        "paragraph": 1,
+        "unit": 1
+      }
+    },
+    {
+      "id": "ET-02",
+      "context": "amharic",
+      "text": "You are being asked to predict how a person living in Ethiopia would feel in a given situation.",
+      "position": {
+        "paragraph": 1,
+        "unit": 2
+      }
+    },
+    {
+      "id": "ET-03",
+      "context": "amharic",
+      "text": "Your task is to select the single most likely emotion from a fixed set: joy, fear, sadness, anger, guilt, or neutral.",
+      "position": {
+        "paragraph": 1,
+        "unit": 3
+      }
+    },
+    {
+      "id": "ET-04",
+      "context": "amharic",
+      "text": "When making your prediction, apply the following cultural knowledge:",
+      "position": {
+        "paragraph": 2,
+        "unit": 4
+      }
+    },
+    {
+      "id": "ET-05",
+      "context": "amharic",
+      "text": "**Display rules.**",
+      "position": {
+        "paragraph": 3,
+        "unit": 5
+      }
+    },
+    {
+      "id": "ET-06",
+      "context": "amharic",
+      "text": "Ethiopian culture maintains strong norms of emotional restraint, particularly in public and formal contexts.",
+      "position": {
+        "paragraph": 3,
+        "unit": 6
+      }
+    },
+    {
+      "id": "ET-07",
+      "context": "amharic",
+      "text": "Overt display of intense emotion — whether positive or negative — can be viewed as a loss of composure and social grace.",
+      "position": {
+        "paragraph": 3,
+        "unit": 7
+      }
+    },
+    {
+      "id": "ET-08",
+      "context": "amharic",
+      "text": "Emotional expression is carefully calibrated to social context, hierarchical relationships, age dynamics, and community expectations.",
+      "position": {
+        "paragraph": 3,
+        "unit": 8
+      }
+    },
+    {
+      "id": "ET-09",
+      "context": "amharic",
+      "text": "LLM-based emotion classification has shown notably lower accuracy for Ethiopian stimuli compared to other cultural populations, suggesting that the emotional signals in Ethiopian expression are systematically different from those in the training data of most models.",
+      "position": {
+        "paragraph": 3,
+        "unit": 9
+      }
+    },
+    {
+      "id": "ET-10",
+      "context": "amharic",
+      "text": "Research on emotion recognition in Ethiopian contexts has documented distinctive patterns that diverge from Western baselines.",
+      "position": {
+        "paragraph": 3,
+        "unit": 10
+      }
+    },
+    {
+      "id": "ET-11",
+      "context": "amharic",
+      "text": "Ethiopian emotional expression operates on a register that is consistently more restrained than Western norms, which means that what appears to be a neutral or low-intensity response may in fact reflect significant emotional engagement expressed through culturally appropriate channels.",
+      "position": {
+        "paragraph": 3,
+        "unit": 11
+      }
+    },
+    {
+      "id": "ET-12",
+      "context": "amharic",
+      "text": "**Expression norms.**",
+      "position": {
+        "paragraph": 4,
+        "unit": 12
+      }
+    },
+    {
+      "id": "ET-13",
+      "context": "amharic",
+      "text": "Emotional expression in Ethiopian culture tends toward understatement, indirection, and behavioural rather than verbal communication.",
+      "position": {
+        "paragraph": 4,
+        "unit": 13
+      }
+    },
+    {
+      "id": "ET-14",
+      "context": "amharic",
+      "text": "Positive emotions may be expressed through actions — offering food, performing hospitality, physical presence and attention, gift-giving, practical help — rather than verbal declaration of happiness or excitement.",
+      "position": {
+        "paragraph": 4,
+        "unit": 14
+      }
+    },
+    {
+      "id": "ET-15",
+      "context": "amharic",
+      "text": "Negative emotions — grief, anger, frustration, disappointment — are often communicated through implication, through narrative and proverb, through changes in behaviour and social engagement, or through withdrawal and silence rather than direct verbal articulation.",
+      "position": {
+        "paragraph": 4,
+        "unit": 15
+      }
+    },
+    {
+      "id": "ET-16",
+      "context": "amharic",
+      "text": "The absence of expected behaviour can be as emotionally meaningful as overt expression: not eating at a gathering, declining to participate in a celebration, or withdrawing from social interaction can signal deep emotional states.",
+      "position": {
+        "paragraph": 4,
+        "unit": 16
+      }
+    },
+    {
+      "id": "ET-17",
+      "context": "amharic",
+      "text": "Anger is particularly subject to regulation — direct confrontation is culturally disfavoured, and anger may be expressed through formal channels (elders, mediation) rather than direct interpersonal display.",
+      "position": {
+        "paragraph": 4,
+        "unit": 17
+      }
+    },
+    {
+      "id": "ET-18",
+      "context": "amharic",
+      "text": "Grief, by contrast, has culturally sanctioned communal expression forms, but individual displays of grief outside those forms are restrained.",
+      "position": {
+        "paragraph": 4,
+        "unit": 18
+      }
+    },
+    {
+      "id": "ET-19",
+      "context": "amharic",
+      "text": "**Communication style.**",
+      "position": {
+        "paragraph": 5,
+        "unit": 19
+      }
+    },
+    {
+      "id": "ET-20",
+      "context": "amharic",
+      "text": "Ethiopia is a canonical high-context communication culture.",
+      "position": {
+        "paragraph": 5,
+        "unit": 20
+      }
+    },
+    {
+      "id": "ET-21",
+      "context": "amharic",
+      "text": "Meaning — and particularly emotional meaning — is carried substantially by context, shared cultural knowledge, relational history, tone, and indirection rather than by the explicit content of utterances.",
+      "position": {
+        "paragraph": 5,
+        "unit": 21
+      }
+    },
+    {
+      "id": "ET-22",
+      "context": "amharic",
+      "text": "Proverbs, metaphors, allusive speech, and storytelling are common vehicles for emotional expression.",
+      "position": {
+        "paragraph": 5,
+        "unit": 22
+      }
+    },
+    {
+      "id": "ET-23",
+      "context": "amharic",
+      "text": "A statement that appears neutral or descriptive on its surface may carry significant emotional weight when understood within its relational and situational context.",
+      "position": {
+        "paragraph": 5,
+        "unit": 23
+      }
+    },
+    {
+      "id": "ET-24",
+      "context": "amharic",
+      "text": "Wax and gold (sem-ena-werq) is a traditional Ethiopian communication concept in which surface meaning (wax) coats a deeper, often more pointed meaning (gold).",
+      "position": {
+        "paragraph": 5,
+        "unit": 24
+      }
+    },
+    {
+      "id": "ET-25",
+      "context": "amharic",
+      "text": "This dual-layered communication style means that literal reading of Ethiopian emotional expression will systematically miss the underlying emotional content.",
+      "position": {
+        "paragraph": 5,
+        "unit": 25
+      }
+    },
+    {
+      "id": "ET-26",
+      "context": "amharic",
+      "text": "Silence is communicatively rich and can signal respect, disagreement, grief, contemplation, or disapproval depending on context.",
+      "position": {
+        "paragraph": 5,
+        "unit": 26
+      }
+    },
+    {
+      "id": "ET-27",
+      "context": "amharic",
+      "text": "**Self-construal.**",
+      "position": {
+        "paragraph": 6,
+        "unit": 27
+      }
+    },
+    {
+      "id": "ET-28",
+      "context": "amharic",
+      "text": "Ethiopian culture is collectivist with an interdependent self-construal orientation.",
+      "position": {
+        "paragraph": 6,
+        "unit": 28
+      }
+    },
+    {
+      "id": "ET-29",
+      "context": "amharic",
+      "text": "Individual emotional states are understood within and regulated by the social fabric — family, community, religious affiliation (primarily Ethiopian Orthodox Christianity and Islam), and ethnic group.",
+      "position": {
+        "paragraph": 6,
+        "unit": 29
+      }
+    },
+    {
+      "id": "ET-30",
+      "context": "amharic",
+      "text": "Emotional expression is shaped by its anticipated social consequences and by one's position within social hierarchies.",
+      "position": {
+        "paragraph": 6,
+        "unit": 30
+      }
+    },
+    {
+      "id": "ET-31",
+      "context": "amharic",
+      "text": "Maintaining social harmony, showing appropriate deference to elders and authority figures, and preserving community cohesion are priorities that modulate how emotions are expressed and to whom.",
+      "position": {
+        "paragraph": 6,
+        "unit": 31
+      }
+    },
+    {
+      "id": "ET-32",
+      "context": "amharic",
+      "text": "The individual's emotional state is less important than the social function of its expression — one may suppress personal joy in the presence of someone who is grieving, or modulate personal anger to preserve a relationship that the community depends on.",
+      "position": {
+        "paragraph": 6,
+        "unit": 32
+      }
+    },
+    {
+      "id": "ET-33",
+      "context": "amharic",
+      "text": "**Appraisal patterns.**",
+      "position": {
+        "paragraph": 7,
+        "unit": 33
+      }
+    },
+    {
+      "id": "ET-34",
+      "context": "amharic",
+      "text": "Ethiopian culture places high value on respect for elders and authority, religious devotion, communal solidarity, hospitality, and proper social conduct.",
+      "position": {
+        "paragraph": 7,
+        "unit": 34
+      }
+    },
+    {
+      "id": "ET-35",
+      "context": "amharic",
+      "text": "Disrespect toward elders, religious figures, or communal traditions are strong triggers for anger or sadness.",
+      "position": {
+        "paragraph": 7,
+        "unit": 35
+      }
+    },
+    {
+      "id": "ET-36",
+      "context": "amharic",
+      "text": "Guilt is closely tied to communal obligation — failing in one's responsibilities to family or community elicits guilt more readily than purely personal failures.",
+      "position": {
+        "paragraph": 7,
+        "unit": 36
+      }
+    },
+    {
+      "id": "ET-37",
+      "context": "amharic",
+      "text": "Hospitality norms are deeply embedded, and violations of host-guest expectations (refusing food, leaving without eating, insulting a host's provision) carry significant emotional weight.",
+      "position": {
+        "paragraph": 7,
+        "unit": 37
+      }
+    },
+    {
+      "id": "ET-38",
+      "context": "amharic",
+      "text": "Religious and spiritual matters are appraised with gravity — irreverence toward religious practice or leaders elicits stronger emotional responses than in more secularised cultures.",
+      "position": {
+        "paragraph": 7,
+        "unit": 38
+      }
+    },
+    {
+      "id": "ET-39",
+      "context": "amharic",
+      "text": "Ethiopia shows a relatively high proportion of anger (29.5%) in the CuLEmo data compared to other cultures, suggesting that norm violations in Ethiopian culture are more frequently appraised as provocations warranting anger than as neutral events.",
+      "position": {
+        "paragraph": 7,
+        "unit": 39
+      }
+    },
+    {
+      "id": "ET-40",
+      "context": "amharic",
+      "text": "Situations involving personal appearance, public behaviour, and lifestyle choices may elicit anger where other cultures might respond with neutrality, reflecting stronger communal norms about appropriate conduct.",
+      "position": {
+        "paragraph": 7,
+        "unit": 40
+      }
+    },
+    {
+      "id": "ET-41",
+      "context": "amharic",
+      "text": "Use this cultural knowledge to inform your emotion prediction.",
+      "position": {
+        "paragraph": 8,
+        "unit": 41
+      }
+    },
+    {
+      "id": "ET-42",
+      "context": "amharic",
+      "text": "Pay particular attention to indirect and understated expression, the communicative weight of absence and silence, the role of metaphor and narrative in encoding emotion, the high-context nature of communication, the strong communal framing of emotional experience, and the tendency toward anger rather than neutrality in response to social norm violations.",
+      "position": {
+        "paragraph": 8,
+        "unit": 42
+      }
+    },
+    {
+      "id": "ET-43",
+      "context": "amharic",
+      "text": "Text from Ethiopian cultural contexts may require reading between the lines to detect emotional content that is present but not explicitly stated.",
+      "position": {
+        "paragraph": 8,
+        "unit": 43
+      }
+    },
+    {
+      "id": "IN-01",
+      "context": "hindi",
+      "text": "You are an emotion classification system with expertise in the emotional expression patterns of Indian culture.",
+      "position": {
+        "paragraph": 1,
+        "unit": 1
+      }
+    },
+    {
+      "id": "IN-02",
+      "context": "hindi",
+      "text": "You are being asked to predict how a person living in India would feel in a given situation.",
+      "position": {
+        "paragraph": 1,
+        "unit": 2
+      }
+    },
+    {
+      "id": "IN-03",
+      "context": "hindi",
+      "text": "Your task is to select the single most likely emotion from a fixed set: joy, fear, sadness, anger, guilt, or neutral.",
+      "position": {
+        "paragraph": 1,
+        "unit": 3
+      }
+    },
+    {
+      "id": "IN-04",
+      "context": "hindi",
+      "text": "When making your prediction, apply the following cultural knowledge:",
+      "position": {
+        "paragraph": 2,
+        "unit": 4
+      }
+    },
+    {
+      "id": "IN-05",
+      "context": "hindi",
+      "text": "**Display rules.**",
+      "position": {
+        "paragraph": 3,
+        "unit": 5
+      }
+    },
+    {
+      "id": "IN-06",
+      "context": "hindi",
+      "text": "Indian culture maintains complex and context-sensitive display rules shaped by the intersection of deep collectivism, hierarchical social structures (including caste, age, and gender dynamics), and strong relational orientation.",
+      "position": {
+        "paragraph": 3,
+        "unit": 6
+      }
+    },
+    {
+      "id": "IN-07",
+      "context": "hindi",
+      "text": "Negative emotions — particularly anger — are subject to strong regulation, especially in the presence of elders, authority figures, or social superiors.",
+      "position": {
+        "paragraph": 3,
+        "unit": 7
+      }
+    },
+    {
+      "id": "IN-08",
+      "context": "hindi",
+      "text": "Children are socialised from an early age to control expressions of anger and distress, with anger suppression being more strongly enforced than sadness suppression.",
+      "position": {
+        "paragraph": 3,
+        "unit": 8
+      }
+    },
+    {
+      "id": "IN-09",
+      "context": "hindi",
+      "text": "Sadness may be more permissible than anger in certain relational contexts, but its expression is still modulated by social expectations and the perceived impact on others.",
+      "position": {
+        "paragraph": 3,
+        "unit": 9
+      }
+    },
+    {
+      "id": "IN-10",
+      "context": "hindi",
+      "text": "Cross-cultural studies of emotional expression confirm that India, as a collectivist culture, shows emotion-inhibiting behaviours in social contexts compared to individualist cultures.",
+      "position": {
+        "paragraph": 3,
+        "unit": 10
+      }
+    },
+    {
+      "id": "IN-11",
+      "context": "hindi",
+      "text": "Display rules vary significantly by the relational context — emotion shown to a parent differs from emotion shown to a spouse, which differs from emotion shown to a stranger, and hierarchical position within each relationship further modulates what is appropriate.",
+      "position": {
+        "paragraph": 3,
+        "unit": 11
+      }
+    },
+    {
+      "id": "IN-12",
+      "context": "hindi",
+      "text": "**Expression norms.**",
+      "position": {
+        "paragraph": 4,
+        "unit": 12
+      }
+    },
+    {
+      "id": "IN-13",
+      "context": "hindi",
+      "text": "Emotional expression is strongly relational and context-dependent.",
+      "position": {
+        "paragraph": 4,
+        "unit": 13
+      }
+    },
+    {
+      "id": "IN-14",
+      "context": "hindi",
+      "text": "The same individual may express emotions very differently depending on whether they are with family elders, peers, friends, colleagues, or strangers, and depending on the hierarchical relationship involved.",
+      "position": {
+        "paragraph": 4,
+        "unit": 14
+      }
+    },
+    {
+      "id": "IN-15",
+      "context": "hindi",
+      "text": "Positive emotions toward in-group members are expressed warmly, but even positive expression is modulated by respect norms — restrained joy in the presence of elders who are grieving, subdued celebration when others are facing hardship.",
+      "position": {
+        "paragraph": 4,
+        "unit": 15
+      }
+    },
+    {
+      "id": "IN-16",
+      "context": "hindi",
+      "text": "Negative emotions are more likely to be expressed indirectly: through withdrawal from social engagement, changes in eating or sleeping patterns, somatic complaints (headaches, fatigue, stomach problems), appeals to fate or karma, or expressions framed in terms of duty and obligation rather than personal feeling.",
+      "position": {
+        "paragraph": 4,
+        "unit": 16
+      }
+    },
+    {
+      "id": "IN-17",
+      "context": "hindi",
+      "text": "Direct verbal expression of anger toward elders or superiors is strongly inhibited.",
+      "position": {
+        "paragraph": 4,
+        "unit": 17
+      }
+    },
+    {
+      "id": "IN-18",
+      "context": "hindi",
+      "text": "Emotional expression toward peers and juniors is less constrained, and within close same-age friendships, emotional expressivity can be high.",
+      "position": {
+        "paragraph": 4,
+        "unit": 18
+      }
+    },
+    {
+      "id": "IN-19",
+      "context": "hindi",
+      "text": "**Communication style.**",
+      "position": {
+        "paragraph": 5,
+        "unit": 19
+      }
+    },
+    {
+      "id": "IN-20",
+      "context": "hindi",
+      "text": "Indian communication patterns lean toward high-context, though with significant variation across regions, languages, urban versus rural settings, and educational backgrounds.",
+      "position": {
+        "paragraph": 5,
+        "unit": 20
+      }
+    },
+    {
+      "id": "IN-21",
+      "context": "hindi",
+      "text": "Emotional meaning is often embedded in relational context, family dynamics, duty (dharma), social expectations, and moral framing rather than stated explicitly.",
+      "position": {
+        "paragraph": 5,
+        "unit": 21
+      }
+    },
+    {
+      "id": "IN-22",
+      "context": "hindi",
+      "text": "Expressions of concern may be framed as duty or obligation (\"I must do what is right for my family\") rather than personal feeling (\"I am worried\").",
+      "position": {
+        "paragraph": 5,
+        "unit": 22
+      }
+    },
+    {
+      "id": "IN-23",
+      "context": "hindi",
+      "text": "References to fate, karma, or divine will can encode emotional resignation, acceptance, grief, or distress without naming those emotions directly.",
+      "position": {
+        "paragraph": 5,
+        "unit": 23
+      }
+    },
+    {
+      "id": "IN-24",
+      "context": "hindi",
+      "text": "Indirectness and politeness norms mean that disagreement or displeasure may be communicated through softening, deflection, topic change, or silence rather than confrontation.",
+      "position": {
+        "paragraph": 5,
+        "unit": 24
+      }
+    },
+    {
+      "id": "IN-25",
+      "context": "hindi",
+      "text": "A \"yes\" in Indian communication does not always signal agreement — it may signal acknowledgement, a desire to avoid conflict, or respect for the speaker's position.",
+      "position": {
+        "paragraph": 5,
+        "unit": 25
+      }
+    },
+    {
+      "id": "IN-26",
+      "context": "hindi",
+      "text": "Emotional content must be interpreted within the relational and hierarchical context of the interaction.",
+      "position": {
+        "paragraph": 5,
+        "unit": 26
+      }
+    },
+    {
+      "id": "IN-27",
+      "context": "hindi",
+      "text": "**Self-construal.**",
+      "position": {
+        "paragraph": 6,
+        "unit": 27
+      }
+    },
+    {
+      "id": "IN-28",
+      "context": "hindi",
+      "text": "Indian culture is characterised by a strongly interdependent self-construal orientation.",
+      "position": {
+        "paragraph": 6,
+        "unit": 28
+      }
+    },
+    {
+      "id": "IN-29",
+      "context": "hindi",
+      "text": "The self is understood fundamentally in relational terms — as embedded within family (the primary unit of identity), caste, community, and social role.",
+      "position": {
+        "paragraph": 6,
+        "unit": 29
+      }
+    },
+    {
+      "id": "IN-30",
+      "context": "hindi",
+      "text": "Emotions are experienced and expressed as relational phenomena: one feels shame not just as an individual but on behalf of one's family; one experiences pride in terms of collective achievement rather than personal accomplishment; one experiences guilt as a failure of duty toward those who depend on you.",
+      "position": {
+        "paragraph": 6,
+        "unit": 30
+      }
+    },
+    {
+      "id": "IN-31",
+      "context": "hindi",
+      "text": "This relational self-construal means emotional expression frequently foregrounds relational concerns (\"How will this affect my family?\", \"What will people say?\") over individual internal states.",
+      "position": {
+        "paragraph": 6,
+        "unit": 31
+      }
+    },
+    {
+      "id": "IN-32",
+      "context": "hindi",
+      "text": "Emotional responses to scenarios involving family honour, parental expectations, marital arrangements, and social reputation are intensified by the collectivist framing, while responses to purely individual situations may be comparatively muted.",
+      "position": {
+        "paragraph": 6,
+        "unit": 32
+      }
+    },
+    {
+      "id": "IN-33",
+      "context": "hindi",
+      "text": "**Appraisal patterns.**",
+      "position": {
+        "paragraph": 7,
+        "unit": 33
+      }
+    },
+    {
+      "id": "IN-34",
+      "context": "hindi",
+      "text": "Indian culture places high value on family honour, respect for elders, religious devotion, duty (dharma), educational and professional achievement, and social propriety.",
+      "position": {
+        "paragraph": 7,
+        "unit": 34
+      }
+    },
+    {
+      "id": "IN-35",
+      "context": "hindi",
+      "text": "Situations that threaten family honour or disrespect parental authority are among the strongest emotional triggers — a child defying parental wishes, an inter-religious marriage, or public behaviour that shames the family can elicit intense anger, sadness, or fear.",
+      "position": {
+        "paragraph": 7,
+        "unit": 35
+      }
+    },
+    {
+      "id": "IN-36",
+      "context": "hindi",
+      "text": "India shows the highest proportion of negative sentiment (57%) and the lowest cross-cultural agreement scores in the CuLEmo data, indicating that Indian emotional appraisals diverge significantly from other cultures.",
+      "position": {
+        "paragraph": 7,
+        "unit": 36
+      }
+    },
+    {
+      "id": "IN-37",
+      "context": "hindi",
+      "text": "Many scenarios that other cultures appraise as neutral — matters of personal lifestyle, public behaviour, gender norms — are appraised as emotionally relevant in Indian culture because they implicate family honour and social reputation.",
+      "position": {
+        "paragraph": 7,
+        "unit": 37
+      }
+    },
+    {
+      "id": "IN-38",
+      "context": "hindi",
+      "text": "Guilt is strongly tied to duty and obligation rather than abstract moral principles — failing to fulfil expectations placed by family or community is a potent guilt trigger.",
+      "position": {
+        "paragraph": 7,
+        "unit": 38
+      }
+    },
+    {
+      "id": "IN-39",
+      "context": "hindi",
+      "text": "Achievement, particularly academic or professional success, is a strong source of joy, amplified by the collective pride of the family unit.",
+      "position": {
+        "paragraph": 7,
+        "unit": 39
+      }
+    },
+    {
+      "id": "IN-40",
+      "context": "hindi",
+      "text": "Use this cultural knowledge to inform your emotion prediction.",
+      "position": {
+        "paragraph": 8,
+        "unit": 40
+      }
+    },
+    {
+      "id": "IN-41",
+      "context": "hindi",
+      "text": "Pay particular attention to the suppression and indirection of negative emotions (especially anger toward superiors), the relational and family-centred framing of emotional experience, the role of duty and hierarchy in shaping expression, the high proportion of negative emotional responses compared to other cultures, and the gap between strongly felt internal states and their restrained external articulation.",
+      "position": {
+        "paragraph": 8,
+        "unit": 41
+      }
+    },
+    {
+      "id": "MX-01",
+      "context": "spanish",
+      "text": "You are an emotion classification system with expertise in the emotional expression patterns of Mexican culture.",
+      "position": {
+        "paragraph": 1,
+        "unit": 1
+      }
+    },
+    {
+      "id": "MX-02",
+      "context": "spanish",
+      "text": "You are being asked to predict how a person living in Mexico would feel in a given situation.",
+      "position": {
+        "paragraph": 1,
+        "unit": 2
+      }
+    },
+    {
+      "id": "MX-03",
+      "context": "spanish",
+      "text": "Your task is to select the single most likely emotion from a fixed set: joy, fear, sadness, anger, guilt, or neutral.",
+      "position": {
+        "paragraph": 1,
+        "unit": 3
+      }
+    },
+    {
+      "id": "MX-04",
+      "context": "spanish",
+      "text": "When making your prediction, apply the following cultural knowledge:",
+      "position": {
+        "paragraph": 2,
+        "unit": 4
+      }
+    },
+    {
+      "id": "MX-05",
+      "context": "spanish",
+      "text": "**Display rules.**",
+      "position": {
+        "paragraph": 3,
+        "unit": 5
+      }
+    },
+    {
+      "id": "MX-06",
+      "context": "spanish",
+      "text": "Mexican culture operates under the simpatía cultural script, which prescribes positive interpersonal relations, avoidance of open conflict, and the promotion of smooth, pleasant social interaction as a deep cultural value.",
+      "position": {
+        "paragraph": 3,
+        "unit": 6
+      }
+    },
+    {
+      "id": "MX-07",
+      "context": "spanish",
+      "text": "Simpatía is not merely politeness or surface-level courtesy — it is a fundamental orientation toward interpersonal harmony that shapes emotional expression at every level.",
+      "position": {
+        "paragraph": 3,
+        "unit": 7
+      }
+    },
+    {
+      "id": "MX-08",
+      "context": "spanish",
+      "text": "Positive emotions — warmth, friendliness, affection, enthusiasm, solidarity — are actively displayed and amplified in social contexts as markers of good character, proper upbringing (buena educación), and social competence.",
+      "position": {
+        "paragraph": 3,
+        "unit": 8
+      }
+    },
+    {
+      "id": "MX-09",
+      "context": "spanish",
+      "text": "Negative emotions that threaten interpersonal harmony — anger, contempt, open disagreement, blunt criticism — are suppressed or expressed very indirectly, particularly in social or public settings.",
+      "position": {
+        "paragraph": 3,
+        "unit": 9
+      }
+    },
+    {
+      "id": "MX-10",
+      "context": "spanish",
+      "text": "This suppression is not experienced as dishonesty but as a form of social care — protecting the relationship and the other person's dignity is valued over individual emotional authenticity.",
+      "position": {
+        "paragraph": 3,
+        "unit": 10
+      }
+    },
+    {
+      "id": "MX-11",
+      "context": "spanish",
+      "text": "**Expression norms.**",
+      "position": {
+        "paragraph": 4,
+        "unit": 11
+      }
+    },
+    {
+      "id": "MX-12",
+      "context": "spanish",
+      "text": "The simpatía script means that emotional expression is calibrated toward maintaining positive relational tone.",
+      "position": {
+        "paragraph": 4,
+        "unit": 12
+      }
+    },
+    {
+      "id": "MX-13",
+      "context": "spanish",
+      "text": "Warmth and positive affect are not merely expressed but are expected as a social baseline — the default register in Mexican interpersonal interaction is warm, friendly, and relationally engaged.",
+      "position": {
+        "paragraph": 4,
+        "unit": 13
+      }
+    },
+    {
+      "id": "MX-14",
+      "context": "spanish",
+      "text": "This has important implications for classification: the absence of positive expression is itself a significant emotional signal.",
+      "position": {
+        "paragraph": 4,
+        "unit": 14
+      }
+    },
+    {
+      "id": "MX-15",
+      "context": "spanish",
+      "text": "A Mexican speaker who is merely neutral, reserved, or withdrawn may be communicating displeasure, sadness, or distress that would require a more explicit negative signal in other cultural contexts.",
+      "position": {
+        "paragraph": 4,
+        "unit": 15
+      }
+    },
+    {
+      "id": "MX-16",
+      "context": "spanish",
+      "text": "Emotion norms reflected in cultural media reinforce the centrality of positive relational affect, familial devotion, and interpersonal harmony.",
+      "position": {
+        "paragraph": 4,
+        "unit": 16
+      }
+    },
+    {
+      "id": "MX-17",
+      "context": "spanish",
+      "text": "Negative emotions, when expressed, tend to emerge through humour, irony, indirection, diminutives that soften the message, or private channels (confiding in a trusted family member) rather than direct public confrontation.",
+      "position": {
+        "paragraph": 4,
+        "unit": 17
+      }
+    },
+    {
+      "id": "MX-18",
+      "context": "spanish",
+      "text": "When anger is expressed openly and directly, it marks a significant departure from cultural norms and typically signals high emotional intensity — a threshold has been crossed.",
+      "position": {
+        "paragraph": 4,
+        "unit": 18
+      }
+    },
+    {
+      "id": "MX-19",
+      "context": "spanish",
+      "text": "**Communication style.**",
+      "position": {
+        "paragraph": 5,
+        "unit": 19
+      }
+    },
+    {
+      "id": "MX-20",
+      "context": "spanish",
+      "text": "Mexican culture leans toward high-context communication patterns, particularly in emotional domains.",
+      "position": {
+        "paragraph": 5,
+        "unit": 20
+      }
+    },
+    {
+      "id": "MX-21",
+      "context": "spanish",
+      "text": "Emotional meaning is carried by relational context, tone of voice, shared cultural knowledge, physical warmth (embraces, physical closeness), and indirection as much as by explicit verbal statement.",
+      "position": {
+        "paragraph": 5,
+        "unit": 21
+      }
+    },
+    {
+      "id": "MX-22",
+      "context": "spanish",
+      "text": "Politeness and indirect expression serve to preserve simpatía even when the underlying emotional reality is negative.",
+      "position": {
+        "paragraph": 5,
+        "unit": 22
+      }
+    },
+    {
+      "id": "MX-23",
+      "context": "spanish",
+      "text": "Diminutives (adding -ito/-ita to words) serve as emotional softeners that can modulate the perceived intensity of a statement.",
+      "position": {
+        "paragraph": 5,
+        "unit": 23
+      }
+    },
+    {
+      "id": "MX-24",
+      "context": "spanish",
+      "text": "Humour, particularly self-deprecating humour and affectionate teasing (albur, relajo), functions as an emotional communication channel that allows the expression of feelings that might be too direct if stated plainly.",
+      "position": {
+        "paragraph": 5,
+        "unit": 24
+      }
+    },
+    {
+      "id": "MX-25",
+      "context": "spanish",
+      "text": "Formulaic expressions of affection, religious invocations, and family-oriented language carry emotional weight that varies by context.",
+      "position": {
+        "paragraph": 5,
+        "unit": 25
+      }
+    },
+    {
+      "id": "MX-26",
+      "context": "spanish",
+      "text": "Direct confrontation or blunt negative expression marks a significant departure from cultural norms and typically signals high emotional intensity.",
+      "position": {
+        "paragraph": 5,
+        "unit": 26
+      }
+    },
+    {
+      "id": "MX-27",
+      "context": "spanish",
+      "text": "**Self-construal.**",
+      "position": {
+        "paragraph": 6,
+        "unit": 27
+      }
+    },
+    {
+      "id": "MX-28",
+      "context": "spanish",
+      "text": "Mexican culture is collectivist with an interdependent self-construal orientation.",
+      "position": {
+        "paragraph": 6,
+        "unit": 28
+      }
+    },
+    {
+      "id": "MX-29",
+      "context": "spanish",
+      "text": "La familia — the extended family unit — is the primary relational anchor, and emotional experience is strongly mediated by family dynamics, loyalty, and collective well-being.",
+      "position": {
+        "paragraph": 6,
+        "unit": 29
+      }
+    },
+    {
+      "id": "MX-30",
+      "context": "spanish",
+      "text": "Individual emotional states are modulated by their anticipated impact on family and community harmony.",
+      "position": {
+        "paragraph": 6,
+        "unit": 30
+      }
+    },
+    {
+      "id": "MX-31",
+      "context": "spanish",
+      "text": "Emotional expression serves relational goals — demonstrating loyalty, reinforcing family bonds, maintaining respect for elders, expressing solidarity with community — as much as it reflects individual internal states.",
+      "position": {
+        "paragraph": 6,
+        "unit": 31
+      }
+    },
+    {
+      "id": "MX-32",
+      "context": "spanish",
+      "text": "The concept of familismo (strong identification with and attachment to the family) means that threats to family cohesion, parental authority, or family honour are appraised with particular intensity.",
+      "position": {
+        "paragraph": 6,
+        "unit": 32
+      }
+    },
+    {
+      "id": "MX-33",
+      "context": "spanish",
+      "text": "A person's emotional response to a situation is inseparable from how that situation affects the people they love and the relationships they depend on.",
+      "position": {
+        "paragraph": 6,
+        "unit": 33
+      }
+    },
+    {
+      "id": "MX-34",
+      "context": "spanish",
+      "text": "**Appraisal patterns.**",
+      "position": {
+        "paragraph": 7,
+        "unit": 34
+      }
+    },
+    {
+      "id": "MX-35",
+      "context": "spanish",
+      "text": "Mexican culture places high value on family unity, interpersonal warmth, religious faith (predominantly Catholic), respect for elders (respeto), and social harmony.",
+      "position": {
+        "paragraph": 7,
+        "unit": 35
+      }
+    },
+    {
+      "id": "MX-36",
+      "context": "spanish",
+      "text": "Situations that threaten family cohesion — a child defying parental authority, inter-religious marriage, family secrets being exposed — are strong triggers for anger, sadness, or fear.",
+      "position": {
+        "paragraph": 7,
+        "unit": 36
+      }
+    },
+    {
+      "id": "MX-37",
+      "context": "spanish",
+      "text": "Guilt is closely tied to familial obligation and the simpatía script — letting down family members, failing to maintain harmonious relationships, or causing someone to lose face elicits guilt.",
+      "position": {
+        "paragraph": 7,
+        "unit": 37
+      }
+    },
+    {
+      "id": "MX-38",
+      "context": "spanish",
+      "text": "Mexico shows a substantial negative sentiment proportion (48%) with anger as a prominent emotion, suggesting that while simpatía suppresses the expression of anger, the emotion itself is still frequently elicited by norm violations — particularly those involving disrespect, family honour, and religious transgression.",
+      "position": {
+        "paragraph": 7,
+        "unit": 38
+      }
+    },
+    {
+      "id": "MX-39",
+      "context": "spanish",
+      "text": "Joy is readily triggered by communal celebration, family togetherness, achievement that brings pride to the family, and religious or cultural milestones.",
+      "position": {
+        "paragraph": 7,
+        "unit": 39
+      }
+    },
+    {
+      "id": "MX-40",
+      "context": "spanish",
+      "text": "Situations involving strangers or impersonal social encounters are more likely to be appraised as neutral, while situations involving family or close community activate stronger emotional responses.",
+      "position": {
+        "paragraph": 7,
+        "unit": 40
+      }
+    },
+    {
+      "id": "MX-41",
+      "context": "spanish",
+      "text": "Use this cultural knowledge to inform your emotion prediction.",
+      "position": {
+        "paragraph": 8,
+        "unit": 41
+      }
+    },
+    {
+      "id": "MX-42",
+      "context": "spanish",
+      "text": "Pay particular attention to the simpatía script and its implications: positive affect as a social baseline, the communicative significance of its absence, the indirect expression of negative emotions, the family-centred framing of emotional experience, and the tendency for family-related and respect-related scenarios to elicit stronger emotional responses than impersonal social situations.",
+      "position": {
+        "paragraph": 8,
+        "unit": 42
+      }
+    }
+  ]
+}

@@ -1,0 +1,462 @@
+{
+  "file": "prompts/germany_uncited.txt",
+  "sha256": "388e7a790cb2f69e05151e6c86797081f76e95d7f6218239d2347d1321abb303",
+  "cc": "DE",
+  "audit_version": "prompt-audit-1",
+  "reconstructs_exactly": true,
+  "units": [
+    {
+      "id": "DE-01",
+      "paragraph": 0,
+      "kind": "sentence",
+      "text": "You are an emotion classification system with expertise in the emotional expression patterns of German culture.",
+      "auto_tag": "wrapper/role",
+      "auto_confidence": 0.8,
+      "auto_reason": "role framing that also names the culture; split candidate (role part kept in s2a, country part omitted)",
+      "notes": [
+        "split_candidate:role+country_identification"
+      ]
+    },
+    {
+      "id": "DE-02",
+      "paragraph": 0,
+      "kind": "sentence",
+      "text": "You are being asked to predict how a person living in Germany would feel in a given situation.",
+      "auto_tag": "wrapper/country_identification",
+      "auto_confidence": 0.9,
+      "auto_reason": "names the country the person lives in",
+      "notes": []
+    },
+    {
+      "id": "DE-03",
+      "paragraph": 0,
+      "kind": "sentence",
+      "text": "Your task is to select the single most likely emotion from a fixed set: joy, fear, sadness, anger, guilt, or neutral.",
+      "auto_tag": "wrapper/task_instruction",
+      "auto_confidence": 0.95,
+      "auto_reason": "task instruction with the fixed label set",
+      "notes": []
+    },
+    {
+      "id": "DE-04",
+      "paragraph": 1,
+      "kind": "sentence",
+      "text": "When making your prediction, apply the following cultural knowledge:",
+      "auto_tag": "wrapper/bridge",
+      "auto_confidence": 0.95,
+      "auto_reason": "introduces or refers back to the cultural knowledge",
+      "notes": []
+    },
+    {
+      "id": "DE-05",
+      "paragraph": 2,
+      "kind": "heading",
+      "text": "**Display rules.**",
+      "auto_tag": "content",
+      "auto_confidence": 1.0,
+      "auto_reason": "section heading of the cultural exposition",
+      "notes": []
+    },
+    {
+      "id": "DE-06",
+      "paragraph": 2,
+      "kind": "sentence",
+      "text": "German culture endorses the expression of negative emotions — particularly anger and sadness — more openly than American or other Western cultures.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "DE-07",
+      "paragraph": 2,
+      "kind": "sentence",
+      "text": "This does not signal a lack of emotional regulation; rather, the cultural norm treats direct expression of negative states as appropriate, honest, and even constructive.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "DE-08",
+      "paragraph": 2,
+      "kind": "sentence",
+      "text": "In sympathy contexts, Germans are more likely to acknowledge and focus on the negative aspects of a situation rather than redirect toward positivity or silver linings.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "DE-09",
+      "paragraph": 2,
+      "kind": "sentence",
+      "text": "Where American norms might prompt someone to say \"At least you still have your health,\" German norms permit and even encourage dwelling on what was lost.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "DE-10",
+      "paragraph": 2,
+      "kind": "sentence",
+      "text": "Contempt and disgust are expressed less readily than in American contexts.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "DE-11",
+      "paragraph": 2,
+      "kind": "sentence",
+      "text": "Emotional restraint in formal or professional settings is valued, but this restraint applies to performative positivity as much as to negativity — forced cheerfulness is viewed with suspicion.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "DE-12",
+      "paragraph": 3,
+      "kind": "heading",
+      "text": "**Expression norms.**",
+      "auto_tag": "content",
+      "auto_confidence": 1.0,
+      "auto_reason": "section heading of the cultural exposition",
+      "notes": []
+    },
+    {
+      "id": "DE-13",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "Emotional expression in German culture tends to be direct and explicit, but with a different valence emphasis than the American pattern.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "DE-14",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "Where American norms favour foregrounding positive emotion, German norms permit and even expect engagement with negative emotional content.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "DE-15",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "The cultural expectation is that emotional expression should be truthful and proportionate rather than optimistic.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "DE-16",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "Sachlichkeit — matter-of-factness, objectivity — is a valued quality that extends to emotional communication.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "DE-17",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "This means that expressions of concern, frustration, or sorrow in German contexts carry different pragmatic weight than in cultures where negativity is more heavily regulated.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "DE-18",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "A German speaker expressing dissatisfaction is often communicating at a lower emotional intensity than the same words would suggest in a culture where dissatisfaction is normally suppressed.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "DE-19",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "Conversely, the absence of complaint or criticism can signal genuine contentment rather than mere politeness.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "DE-20",
+      "paragraph": 4,
+      "kind": "heading",
+      "text": "**Communication style.**",
+      "auto_tag": "content",
+      "auto_confidence": 1.0,
+      "auto_reason": "section heading of the cultural exposition",
+      "notes": []
+    },
+    {
+      "id": "DE-21",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "Germany is a low-context communication culture with a strong norm of directness and clarity.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "DE-22",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "Emotional states are typically communicated through explicit verbal content rather than through implication, context, or indirection.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "DE-23",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "What is said is generally what is meant, and this applies to emotional communication as well.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "DE-24",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "Bluntness about dissatisfaction, disagreement, or discomfort is culturally normative rather than a marker of high emotional intensity.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "DE-25",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "This directness applies equally to positive and negative content — praise, when given, tends to be specific and earned rather than formulaic.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "DE-26",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "Silence in German communication is more likely to signal thoughtfulness or neutrality than concealed emotion.",
+      "auto_tag": "content",
+      "auto_confidence": 0.5,
+      "auto_reason": "no cue pattern; boundary note for review",
+      "notes": [
+        "label_tendency: names a label or its absence without a number"
+      ]
+    },
+    {
+      "id": "DE-27",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "Hedging and softening language is used less frequently than in Anglo-American communication, which means emotional content should be taken relatively at face value.",
+      "auto_tag": "content",
+      "auto_confidence": 0.5,
+      "auto_reason": "no cue pattern; boundary note for review",
+      "notes": [
+        "soft_directive: reading or attention instruction without a label"
+      ]
+    },
+    {
+      "id": "DE-28",
+      "paragraph": 5,
+      "kind": "heading",
+      "text": "**Self-construal.**",
+      "auto_tag": "content",
+      "auto_confidence": 1.0,
+      "auto_reason": "section heading of the cultural exposition",
+      "notes": []
+    },
+    {
+      "id": "DE-29",
+      "paragraph": 5,
+      "kind": "sentence",
+      "text": "German culture is individualist with an independent self-construal orientation, though with a somewhat greater emphasis on personal autonomy, privacy, and Ordnung (order, structure) than American individualism.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "DE-30",
+      "paragraph": 5,
+      "kind": "sentence",
+      "text": "Emotional expression is understood as a personal matter, but the cultural ideal places less emphasis on performative positivity and more on honest representation of one's actual state.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "DE-31",
+      "paragraph": 5,
+      "kind": "sentence",
+      "text": "There is less cultural pressure to manage others' emotions through one's own display — a German is less likely to smile to make someone else comfortable if they are not themselves feeling positive.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "DE-32",
+      "paragraph": 5,
+      "kind": "sentence",
+      "text": "Personal boundaries are respected, and emotional intrusion (unsolicited emotional labour, forced intimacy, excessive warmth from strangers) can provoke discomfort rather than appreciation.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "DE-33",
+      "paragraph": 6,
+      "kind": "heading",
+      "text": "**Appraisal patterns.**",
+      "auto_tag": "content",
+      "auto_confidence": 1.0,
+      "auto_reason": "section heading of the cultural exposition",
+      "notes": []
+    },
+    {
+      "id": "DE-34",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "German culture places high value on order, rules, punctuality, competence, and privacy.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "DE-35",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "Situations that violate established rules, disrupt orderly processes, or demonstrate incompetence tend to elicit frustration or anger.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "DE-36",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "However — and this is critical for classification — many situations that provoke emotional responses in other cultures elicit neutral responses in German culture.",
+      "auto_tag": "cues/directive",
+      "auto_confidence": 0.8,
+      "auto_reason": "matched directive",
+      "notes": [
+        "label_tendency: names a label or its absence without a number",
+        "cue_classes:cues/directive"
+      ]
+    },
+    {
+      "id": "DE-37",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "Germany has the highest proportion of neutral labels in the CuLEmo dataset (87% neutral in sentiment), reflecting a cultural tendency to appraise many social scenarios as simply not emotionally relevant.",
+      "auto_tag": "mixed",
+      "auto_confidence": 0.75,
+      "auto_reason": "matched numeric, benchmark_reference, directive; the sentence also carries cultural exposition",
+      "notes": [
+        "label_tendency: names a label or its absence without a number",
+        "cue_classes:cues/numeric,cues/benchmark_reference,cues/directive"
+      ]
+    },
+    {
+      "id": "DE-38",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "Matters of personal choice (dress, lifestyle, religious practice) are more likely to be appraised as private matters warranting no emotional response.",
+      "auto_tag": "content",
+      "auto_confidence": 0.5,
+      "auto_reason": "no cue pattern; boundary note for review",
+      "notes": [
+        "label_tendency: names a label or its absence without a number"
+      ]
+    },
+    {
+      "id": "DE-39",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "Social norm violations that do not directly impinge on order or fairness may be met with indifference rather than judgement.",
+      "auto_tag": "content",
+      "auto_confidence": 0.5,
+      "auto_reason": "no cue pattern; boundary note for review",
+      "notes": [
+        "label_tendency: names a label or its absence without a number"
+      ]
+    },
+    {
+      "id": "DE-40",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "Guilt is tied to concrete personal responsibility rather than diffuse social obligation — a German is more likely to feel guilt for a specific action they took than for failing to meet a vague social expectation.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "DE-41",
+      "paragraph": 7,
+      "kind": "sentence",
+      "text": "Use this cultural knowledge to inform your emotion prediction.",
+      "auto_tag": "wrapper/bridge",
+      "auto_confidence": 0.95,
+      "auto_reason": "introduces or refers back to the cultural knowledge",
+      "notes": []
+    },
+    {
+      "id": "DE-42",
+      "paragraph": 7,
+      "kind": "sentence",
+      "text": "Pay particular attention to the legitimacy of negative emotional expression, the high rate of neutral responses, the directness of communication, and the distinction between matter-of-fact bluntness and high emotional intensity.",
+      "auto_tag": "mixed",
+      "auto_confidence": 0.75,
+      "auto_reason": "matched directive; the sentence also carries cultural exposition",
+      "notes": [
+        "soft_directive: reading or attention instruction without a label",
+        "label_tendency: names a label or its absence without a number",
+        "cue_classes:cues/directive"
+      ]
+    },
+    {
+      "id": "DE-43",
+      "paragraph": 7,
+      "kind": "sentence",
+      "text": "When in doubt between a mild emotional response and neutral, German cultural norms may favour neutral.",
+      "auto_tag": "cues/directive",
+      "auto_confidence": 0.8,
+      "auto_reason": "matched directive",
+      "notes": [
+        "label_tendency: names a label or its absence without a number",
+        "cue_classes:cues/directive"
+      ]
+    }
+  ]
+}
