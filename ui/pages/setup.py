@@ -191,7 +191,8 @@ class SetupPage(Page):
         head.addWidget(serif("API keys", 21))
         head.addWidget(label("Needed only for a new paid run. Keys stay on this computer.", 13, colour=T.MUTED, wrap=True))
         card.lay.addLayout(head)
-        self.key_edits, self.key_status = {}, {}
+        self.key_edits, self.key_status, self.key_tests = {}, {}, {}
+        self._key_jobs = {}
         for provider, title, name in (("anthropic", "Anthropic", "setup_key_anthropic"),
                                       ("openrouter", "OpenRouter", "setup_key_openrouter")):
             edit = QLineEdit()
@@ -206,19 +207,25 @@ class SetupPage(Page):
             status.text = label("", 13, 600, T.PRIMARY)
             sl.addWidget(status.icon)
             sl.addWidget(status.text)
+            sl.addStretch(1)
+            test = button("Test", "outline", name=f"setup_test_{provider}",
+                          tip=f"Saves the {title} key and checks it with a free call; nothing is billed")
+            test.setAccessibleName(f"Test the {title} key, free")
+            test.clicked.connect(lambda _=False, p=provider: self.test_key(p))
             row = hbox(spacing=8)
             row.addWidget(edit, 1)
-            row.addWidget(status)
-            card.lay.addWidget(field(title, row))
+            row.addWidget(test)
+            col = vbox(spacing=6)
+            col.addLayout(row)
+            col.addWidget(status)
+            card.lay.addWidget(field(title, col))
             edit.setObjectName(name)
             self.key_edits[provider] = edit
             self.key_status[provider] = status
-        self.test_keys = button("Test both keys, free", "outline", name="setup_test_keys",
-                                tip="Checks each key with a free call (a model listing); nothing is billed")
-        self.test_keys.clicked.connect(self.test_both_keys)
-        card.lay.addWidget(self.test_keys, 0, Qt.AlignLeft)
-        self.key_task = TaskProgress()
-        card.lay.addWidget(self.key_task)
+            self.key_tests[provider] = test
+        card.lay.addWidget(label("Each key is saved as you type it and tested on its own with a free call "
+                                 "(Anthropic: model list; OpenRouter: key information).", 12.5, colour=T.MUTED,
+                                 wrap=True))
         return card
 
     # ----- model and limits -----
@@ -383,34 +390,37 @@ class SetupPage(Page):
             w.text.setStyleSheet(f"color: {colour}; background: transparent;")
             w.setAccessibleName(f"{provider} key: {WORDS.get(word, word)}")
 
-    def test_both_keys(self, anthropic_check=check_anthropic, openrouter_check=check_openrouter):
-        keys = {p: S.api_key(p) for p in ("anthropic", "openrouter")}
-        self.test_keys.setEnabled(False)
-        self.key_task.step("Testing the keys with free calls")
+    def test_key(self, provider: str, check=None):
+        """Save this key, then test it alone with its free call (PI request: one Test per key)."""
+        if check is None:
+            check = check_openrouter if provider == "openrouter" else check_anthropic
+        self._key_edited(provider)            # the key is kept even if the test fails
+        key = S.api_key(provider)
+        button_ = self.key_tests[provider]
+        status = self.key_status[provider]
+        button_.setEnabled(False)
+        status.icon.setPixmap(theme.icon_pixmap("clock", T.MUTED, 16))
+        status.text.setText("Testing with a free call")
+        status.text.setStyleSheet(f"color: {T.MUTED}; background: transparent;")
 
         def work(progress):
-            out = {}
-            progress("Testing the Anthropic key (model listing, free)", 0, 2)
-            out["anthropic"] = anthropic_check(keys["anthropic"])
-            progress("Testing the OpenRouter key (key information, free)", 1, 2)
-            out["openrouter"] = openrouter_check(keys["openrouter"])
-            return out
+            progress("Testing the key with a free call")
+            return check(key)
 
         def done(result):
-            S.set_json(S.KEY_STATUS, result)
-            self.test_keys.setEnabled(True)
-            words = ", ".join(f"{p.capitalize() if p == 'anthropic' else 'OpenRouter'}: {WORDS[r].lower()}"
-                              for p, r in result.items())
-            self.key_task.finish(f"Tested. {words}.")
+            st = S.get_json(S.KEY_STATUS, {}) or {}
+            st[provider] = result
+            S.set_json(S.KEY_STATUS, st)
+            button_.setEnabled(True)
             self._refresh_key_status()
             self.state.settings_changed.emit()
 
         def failed(msg, _detail):
-            self.test_keys.setEnabled(True)
-            self.key_task.finish(msg)
+            button_.setEnabled(True)
+            status.text.setText(msg)
 
-        self._key_job = run_task(work, on_step=self.key_task.step, on_done=done, on_failed=failed)
-        return self._key_job
+        self._key_jobs[provider] = run_task(work, on_done=done, on_failed=failed)
+        return self._key_jobs[provider]
 
     def _fill_models(self):
         self._loading_models = True

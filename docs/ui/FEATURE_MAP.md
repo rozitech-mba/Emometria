@@ -52,7 +52,7 @@ Source: `app.py` at `v1.1.0-rc5` (the 1.0.0 window with the 1.1 guard check). Th
 | 1 | Navigation rail with seven screens, shortcuts Ctrl+1 to Ctrl+6 | every screen | `tests/test_ui_shell.py::test_navigation_and_shortcuts` |
 | 2 | Step states, workflow bar and sentence; run card in the rail; run percentage in the window title | rail | `tests/test_ui_shell.py::test_step_states_from_fixture_state`, `test_run_card_on_every_screen` |
 | 3 | Start modes (explore, practice, live) | Setup | `tests/test_ui_pages.py::test_start_modes_lock_the_run_screen` |
-| 4 | Free key test (model listing only) with a result per key | Setup | `tests/test_ui_pages.py::test_key_test_uses_only_free_calls` |
+| 4 | A Test button beside each API key: the key is saved, then tested alone with a free call (Anthropic model list, OpenRouter key information), result shown beside it (PI request, replaces the combined "Test both keys, free") | Setup | `tests/test_ui_pages.py::test_key_test_uses_only_free_calls` |
 | 5 | Spending ceiling, pause at 90 percent, unknown price disables the ceiling, live mode needs a ceiling | Setup, Run | `tests/test_ui_pages.py::test_ceiling_pauses_simulated_run_at_90_percent`, `test_unknown_price_disables_ceiling`, `test_live_mode_refuses_without_ceiling` |
 | 6 | Sentence view of every prompt with tags and ids | Prompts | `tests/test_ui_pages.py::test_displayed_prompt_equals_built_file` |
 | 7 | Prompt sets: archived prompts read only, a new set written outside `prompts/` | Prompts | `tests/test_ui_pages.py::test_archived_prompts_read_only`, `test_new_prompt_set_outside_prompts` |

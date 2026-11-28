@@ -103,15 +103,25 @@ def test_key_test_uses_only_free_calls(window, qapp):
     assert keycheck.check_openrouter("sk-or-test", get=lambda url, **kw: got.append(url) or Resp()) == "rejected"
     assert calls == [("models.list", {"limit": 1})] and got == [keycheck.OPENROUTER_KEY_URL]
     assert keycheck.check_anthropic("") == "not set"
-    # The page runs the checks in the background and shows a word per key.
-    S.set(S.API_KEY, "sk-ant-test-0000")
+    # Each key has its own Test button: the key is saved first and stays saved, then tested alone.
     page = window.pages["setup"]
     page.load()
-    job = page.test_both_keys(anthropic_check=lambda k: "works", openrouter_check=lambda k: "not set")
-    assert wait_until(qapp, lambda: page.test_keys.isEnabled())
+    page.key_edits["anthropic"].setText("sk-ant-test-0000")
+    seen = []
+    page.test_key("anthropic", check=lambda k: seen.append(k) or "works")
+    assert wait_until(qapp, lambda: page.key_tests["anthropic"].isEnabled())
+    assert S.get(S.API_KEY) == "sk-ant-test-0000" and seen == ["sk-ant-test-0000"]
     assert page.key_status["anthropic"].text.text() == "Works"
-    assert page.key_status["openrouter"].text.text() == "Not set"
-    assert "sk-ant" not in page.key_task.text.text()
+    assert page.key_status["openrouter"].text.text() == "Not set"   # the other key was not touched
+    page.key_edits["openrouter"].setText("sk-or-test-1111")
+    page.test_key("openrouter", check=lambda k: "rejected")
+    assert wait_until(qapp, lambda: page.key_tests["openrouter"].isEnabled())
+    assert page.key_status["openrouter"].text.text() == "Rejected"
+    assert page.key_status["anthropic"].text.text() == "Works"       # still saved and still tested
+    assert S.get(S.OPENROUTER_KEY) == "sk-or-test-1111"
+    assert window.findChild(QWidget, "setup_test_keys") is None       # no combined test any more
+    texts = [w.text() for w in page.findChildren(type(page.key_status["anthropic"].text))]
+    assert not any("sk-ant" in t or "sk-or" in t for t in texts)
 
 
 def test_guarded_output_folder_is_refused(window, qapp):
