@@ -49,11 +49,11 @@ Source: `app.py` at `v1.1.0-rc5` (the 1.0.0 window with the 1.1 guard check). Th
 
 | # | addition | place | test |
 |---|---|---|---|
-| 1 | Navigation rail with seven screens, shortcuts Ctrl+1 to Ctrl+6 | every screen | `tests/test_ui_shell.py::test_navigation_and_shortcuts` |
-| 2 | Step states, workflow bar and sentence; run card in the rail; run percentage in the window title | rail | `tests/test_ui_shell.py::test_step_states_from_fixture_state`, `test_run_card_on_every_screen` |
+| 1 | Navigation rail with seven screens, shortcuts Ctrl+1 to Ctrl+6, every control reachable by Tab and named | every screen | `tests/test_ui_shell.py::test_navigation_and_shortcuts`, `tests/test_ui_shell.py::test_every_control_is_reachable_by_tab_and_named` |
+| 2 | Step states, workflow bar and sentence; run card in the rail; run percentage in the window title | rail | `tests/test_ui_data.py::test_step_states_from_fixture_state`, `tests/test_ui_pages.py::test_step_states_in_the_rail`, `tests/test_ui_pages.py::test_run_card_on_every_screen` |
 | 3 | Start modes (explore, practice, live) | Setup | `tests/test_ui_pages.py::test_start_modes_lock_the_run_screen` |
 | 4 | A Test button beside each API key: the key is saved, then tested alone with a free call (Anthropic model list, OpenRouter key information), result shown beside it (PI request, replaces the combined "Test both keys, free") | Setup | `tests/test_ui_pages.py::test_key_test_uses_only_free_calls` |
-| 5 | Spending ceiling, pause at 90 percent, unknown price disables the ceiling, live mode needs a ceiling | Setup, Run | `tests/test_ui_pages.py::test_ceiling_pauses_simulated_run_at_90_percent`, `test_unknown_price_disables_ceiling`, `test_live_mode_refuses_without_ceiling` |
+| 5 | Spending ceiling, pause at 90 percent, unknown price disables the ceiling, live mode needs a ceiling | Setup, Run | `tests/test_ui_pages.py::test_ceiling_pauses_simulated_run_at_90_percent`, `test_unknown_price_disables_ceiling`, `test_live_mode_refuses_to_start_without_ceiling`, `test_unknown_price_blocks_paid_run_and_says_so` |
 | 6 | Sentence view of every prompt with tags and ids | Prompts | `tests/test_ui_pages.py::test_displayed_prompt_equals_built_file` |
 | 7 | Prompt sets: archived prompts read only, a new set written outside `prompts/` | Prompts | `tests/test_ui_pages.py::test_archived_prompts_read_only`, `test_new_prompt_set_outside_prompts` |
 | 8 | Cell matrix with states in words | Run | `tests/test_ui_pages.py::test_cell_states_from_fixture_files` |
@@ -62,11 +62,21 @@ Source: `app.py` at `v1.1.0-rc5` (the 1.0.0 window with the 1.1 guard check). Th
 | 11 | Pause and resume | Run | `tests/test_ui_pages.py::test_ceiling_pauses_simulated_run_at_90_percent` |
 | 12 | Headline findings computed from the records, cached by data hash | Results, Overview | `tests/test_ui_pages.py::test_headlines_equal_reproduction_record` |
 | 13 | Six Results tabs with every 1.0.0 output in the new chart style | Results | `tests/test_ui_pages.py::test_output_inventory_has_view_and_download` |
-| 14 | Chart download (PNG 300 dpi, SVG, PDF) and table download (Excel, CSV) on every card | Results | `tests/test_ui_export.py::test_chart_and_table_downloads` |
+| 14 | Chart download (PNG 300 dpi, SVG, PDF) and table download (Excel, CSV) on every card | Results | `tests/test_ui_export.py::test_chart_and_table_downloads`, `tests/test_ui_pages.py::test_every_tab_builds_from_a_fixture_source` |
 | 15 | Reports as formatted sections, downloadable as PDF, Word, text and JSON | Results, Reports tab | `tests/test_ui_export.py::test_report_downloads` |
 | 16 | "Download all results" for the selected source | Results | `tests/test_ui_export.py::test_download_all_results` |
-| 17 | Project bundle (`export_bundle.py`) with checksums, redaction check, deterministic tables | Export, rail | `tests/test_ui_export.py::test_bundle_structure_and_checksums`, `test_bundle_is_deterministic`, `test_bundle_redaction_refuses_key` |
+| 17 | Project bundle (`export_bundle.py`) with checksums, redaction check, deterministic tables | Export, rail | `tests/test_ui_export.py::test_bundle_structure_and_checksums`, `test_bundle_is_deterministic`, `test_bundle_redaction_refuses_key`, `test_bundle_has_no_key_like_string_and_no_private_path`, `tests/test_ui_pages.py::test_export_screen_builds_the_project_file` |
 | 18 | "Or take just one part" downloads and "How to cite" | Export | `tests/test_ui_export.py::test_single_part_downloads` |
 | 19 | Study 2 screen (read only: freeze, registration, progress, conditions, questions, models) | Study 2 | `tests/test_ui_pages.py::test_study2_screen_missing_file_states` |
 | 20 | Redesigned About with figures at a glance and citation | About | `tests/test_ui_pages.py::test_about_texts_from_about_module` |
 | 21 | Study 1 runner sends sampling settings the pinned SDK accepts (Section 10 item 2) | `run_experiment.py` | `tests/test_ui_data.py::test_study1_request_unchanged_field_by_field` |
+
+## Table 3: what 1.0.0 did that 1.1 does differently, on purpose
+
+| 1.0.0 | 1.1 | reason |
+|---|---|---|
+| "Save Prompts" wrote into `prompts/` | edits are saved only into a prompt set under `prompt_sets/` | Section 6.2; `prompts/` is guarded |
+| the classification instruction box was editable but never used by the runner | shown read only, with that sentence | an edit must not appear to change a run (DECISIONS_LOG 20) |
+| the first 8 characters of the API key were written to the run log | the log says "set" or "(empty)" | keys are never shown or logged (Section 6.1) |
+| a call that failed after its retries ended a worker thread silently | the run pauses and asks the call again on Resume | DECISIONS_LOG 21 |
+| default folder for new runs `results/` | `runs/` | Section 10 item 1 |

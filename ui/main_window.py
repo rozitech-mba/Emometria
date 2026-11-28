@@ -26,6 +26,13 @@ PAGES = [
 
 
 class MainWindow(QMainWindow):
+    # The 1.0.0 run entry point, kept by name: the run engine's loop, which checks the archive guard first
+    # (tests/test_study2_runner.py::test_legacy_gui_refuses_archive_output calls it directly).
+    @staticmethod
+    def _run_experiment(self, config):
+        from ui.run_engine import RunController
+        return RunController._run_experiment(self, config)
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setMinimumSize(*T.WINDOW_MIN)
