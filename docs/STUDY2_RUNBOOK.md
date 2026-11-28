@@ -27,6 +27,9 @@ python3.12 -m venv .venv
 ## 3. Prompts (Gate A)
 
 ```bash
+# Unit list for the independent blind codings (no tags; prompts/study2/SENTENCES.json)
+.venv/bin/python prompt_audit.py --sentences
+
 # Candidate finder on the six uncited profiles (writes prompts/study2/audit/)
 .venv/bin/python prompt_audit.py --all
 
@@ -79,7 +82,7 @@ Twenty synthetic scenarios, context Germany, all conditions, replicate 1, one pr
 
 ## 6. Research run S2-2026 (live, paid; after the OSF registration)
 
-Two concurrent detached processes, one per model. Each process runs replicate 1 of every built condition in the manuscript's context order (the USA runs s2a, s2b and s2x only when it has no cue package), then replicate 2 of the four factorial conditions in the five cue contexts.
+Two concurrent detached processes, one per model. Each process runs replicate 1 of every built condition (seven per cue context, s2m included) in the manuscript's context order (the USA runs s2a, s2b and s2x only when it has no cue package), then replicate 2 of the four factorial conditions in the five cue contexts.
 
 ```bash
 mkdir -p study2_runs/S2-2026/logs
@@ -126,6 +129,12 @@ Exit codes: 0 finished, 2 refused or verification failed (nothing was sent), 3 p
 ## 8. Analysis (offline, no network)
 
 ```bash
+# Every Study 1 table, rebuilt offline from results/ into a scratch folder (see REPRODUCIBILITY.md)
+mkdir -p /tmp/emometria_repro && cd /tmp/emometria_repro && ln -sf "$OLDPWD/results" results
+PYTHONPATH="$OLDPWD" "$OLDPWD/.venv/bin/python" "$OLDPWD/build_dissertation_export.py"
+PYTHONPATH="$OLDPWD" "$OLDPWD/.venv/bin/python" "$OLDPWD/build_severity_analysis.py"
+diff -r "$OLDPWD/dissertation_ch4_export" ./dissertation_ch4_export; cd "$OLDPWD"
+
 # Study 1 reproduction with the reference method (writes analysis_study2/STUDY1_REPRODUCTION.md)
 .venv/bin/python study2_analysis.py reproduce-study1
 

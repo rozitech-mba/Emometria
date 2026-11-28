@@ -87,3 +87,27 @@ The `appendix_d_probe/` directory uses different, newer models (e.g. claude-opus
 ## Note on model drift
 
 Model outputs may drift over time as providers update their models. Unless exact model snapshots are available from the provider, a live re-run may not reproduce the original per-item predictions. The included raw data and consolidated exports are the fixed record of what the studied model versions produced at the time of the experiment.
+
+## Study 1: offline reproduction of every table (Emometria 1.1.0-dev)
+
+When the manuscript's 72 result files are present under `results/` (three folders, 24 files each; identity in `study1_manifest.json`), every Study 1 table can be rebuilt without an API call. The export scripts write into `dissertation_ch4_export/` relative to the working directory, so run them from an empty folder that links to `results/`, and compare with the committed tables:
+
+```bash
+python study2_guard.py verify                      # the 72 files match the manifest
+mkdir -p /tmp/emometria_repro && cd /tmp/emometria_repro
+ln -s <repository>/results results
+PYTHONPATH=<repository> python <repository>/build_dissertation_export.py
+PYTHONPATH=<repository> python <repository>/build_severity_analysis.py
+diff -r <repository>/dissertation_ch4_export ./dissertation_ch4_export
+```
+
+Checked on 28 November 2026: `accuracy_matrix.csv`, `accuracy_aggregate.csv`, `accuracy_by_culture.csv`, `statistical_tests.csv`, `effect_sizes.csv`, `error_severity.csv`, `error_severity_aggregate.csv`, `analysis_summary.md` and `figure_captions.txt` are byte-identical. `run_metadata.csv` differs only in the sub-second part of the run start and end times, which the script reads from file modification times (the archive of `results/` keeps whole seconds).
+
+The manuscript's interval estimates use the reference method in `tools/study1_reference.py` (the original `audit_recovered.py` is not in the repository); `python study2_analysis.py reproduce-study1` writes the comparison with the published numbers to `analysis_study2/STUDY1_REPRODUCTION.md`.
+
+## Study 2 reproducibility
+
+- Identity: `study1_manifest.json` (Study 1 archive), `prompts/study2/PROMPT_MANIFEST.json` (built prompts), `docs/STUDY2_FREEZE.md` (models, decoding, code tag, all hashes; written at the freeze).
+- Modes: offline (no network, dry-run records only) and live (paid; explicit confirmation). Reproducing a Study 2 table never calls an API: `python study2_analysis.py analyse --study-id S2-2026` reads the stored records.
+- Requests: the exact JSON body of every call is stored (redacted) with its sha256; the parser is the Study 1 normalisation, recorded as `parser_version`.
+- Commands: [docs/STUDY2_RUNBOOK.md](docs/STUDY2_RUNBOOK.md).
