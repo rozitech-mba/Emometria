@@ -46,41 +46,52 @@ class ScriptedProvider:
         return type("R", (), {"status_code": 200, "text": "", "json": lambda self: payload})()
 
 
+N_ITEMS = 40
+
+
 @pytest.fixture(scope="module")
 def pipeline(tmp_path_factory):
     tmp = tmp_path_factory.mktemp("integration")
     prompts = tmp / "prompts"
     builder.build(REPO_ROOT / "prompts/study2/decisions.yaml", prompts, provisional=True)
+    # A 40-row data folder (the first 40 archived rows of each context), so that every cell is complete.
+    data = tmp / "data"
+    data.mkdir()
     gold = {}
     for culture in ("german", "spanish"):
-        for row in json.loads((REPO_ROOT / f"data/{culture}_eng.json").read_text(encoding="utf-8")):
+        rows = json.loads((REPO_ROOT / f"data/{culture}_eng.json").read_text(encoding="utf-8"))[:N_ITEMS]
+        (data / f"{culture}_eng.json").write_text(json.dumps(rows), encoding="utf-8")
+        for row in rows:
             gold[row["text_eng"]] = row["emotion_eng"].strip().lower()
     mp = pytest.MonkeyPatch()
-    mp.setattr(rs, "live_problems", lambda *a, **k: [])
-    mp.setattr(rs, "load_dotenv", lambda *a, **k: None)
-    mp.setitem(s2cfg.MODELS, MODEL, {"provider": "openrouter",
-                                     "decoding": {"temperature": 0, "max_tokens": 16, "extra": {}},
-                                     "prices_usd_per_m": {"input": 1.0, "output": 1.0}})
-    provider = ScriptedProvider(gold)
-    runs = tmp / "runs"
-    for rep, codes in ((1, list(s2cfg.CONDITION_CODES)), (2, list(s2cfg.REPLICATE_2_CODES))):
-        args = rs.build_parser().parse_args([
-            "--study-id", "S2-2026", "--run-id", "run-int", "--model", MODEL, "--provider", "openrouter",
-            "--contexts", "german", "spanish", "--conditions", *codes, "--replicate", str(rep),
-            "--prompts-dir", str(prompts), "--max-items", "40", "--runs-root", str(runs),
-            "--mode", "live", "--confirm-live", "--confirm-study", "S2-2026", "--budget-ceiling", "100"])
-        args.contexts = [c for c in s2cfg.CONTEXT_ORDER if c in set(args.contexts)]
-        assert rs.run(args, client=provider, sleep=lambda s: None, env={"OPENROUTER_API_KEY": "sk-or-v1-x" * 3},
-                      out=lambda *a: None) == rs.EXIT_OK
-    out = tmp / "analysis"
-    report = sa.analyse_study("S2-2026", runs, out, REPO_ROOT / "results", n_boot=300, n_perm=299)
-    yield {"tmp": tmp, "runs": runs, "out": out, "report": report, "provider": provider, "prompts": prompts}
-    mp.undo()
+    try:
+        mp.setattr(rs, "live_problems", lambda *a, **k: [])
+        mp.setattr(rs, "load_dotenv", lambda *a, **k: None)
+        mp.setitem(s2cfg.MODELS, MODEL, {"provider": "openrouter", "role": "confirmatory",
+                                         "decoding": {"temperature": 0, "max_tokens": 16, "extra": {}},
+                                         "prices_usd_per_m": {"input": 1.0, "output": 1.0}})
+        provider = ScriptedProvider(gold)
+        runs = tmp / "runs"
+        for rep, codes in ((1, list(s2cfg.CONDITION_CODES)), (2, list(s2cfg.REPLICATE_2_CODES))):
+            args = rs.build_parser().parse_args([
+                "--study-id", "S2-2026", "--run-id", "run-int", "--model", MODEL, "--provider", "openrouter",
+                "--contexts", "german", "spanish", "--conditions", *codes, "--replicate", str(rep),
+                "--prompts-dir", str(prompts), "--data-dir", str(data), "--runs-root", str(runs),
+                "--mode", "live", "--confirm-live", "--confirm-study", "S2-2026", "--budget-ceiling", "100"])
+            args.contexts = [c for c in s2cfg.CONTEXT_ORDER if c in set(args.contexts)]
+            assert rs.run(args, client=provider, sleep=lambda s: None,
+                          env={"OPENROUTER_API_KEY": "sk-or-v1-x" * 3}, out=lambda *a: None) == rs.EXIT_OK
+        out = tmp / "analysis"
+        report = sa.analyse_study("S2-2026", runs, out, REPO_ROOT / "results", data, n_boot=300, n_perm=299)
+        yield {"tmp": tmp, "runs": runs, "out": out, "report": report, "provider": provider, "prompts": prompts,
+               "data": data}
+    finally:
+        mp.undo()
 
 
 def test_volumes(pipeline):
     # 40 items x (7 rep-1 codes + 4 rep-2 codes) x 2 contexts
-    assert pipeline["provider"].calls == 40 * 11 * 2
+    assert pipeline["provider"].calls == N_ITEMS * 11 * 2
     d = pipeline["runs"] / "S2-2026/run-int" / rs.model_subdir(MODEL)
     assert len(list(d.glob("*_rep1.json"))) == 14 and len(list(d.glob("*_rep2.json"))) == 8
 
@@ -101,7 +112,8 @@ def test_analysis_covers_the_registered_plan(pipeline):
                for r in g["primary"] if r["mode"] == "complete")
     assert {r["contrast"] for r in g["secondary"]} == {sa.contrast_name(a, b) for a, b in sa.SECONDARY}
     assert len(g["interaction"]) == 2 and len(g["stability"]) == 8
-    assert all(s["n_pairs"] == 40 for s in g["stability"])
+    assert all(s["n_pairs"] == N_ITEMS for s in g["stability"])
+    assert g["role"] == "confirmatory"
     assert g["drift"] == []  # the test model is not a Study 1 model string
 
 
@@ -130,3 +142,24 @@ def test_offline_dry_run_is_refused_by_the_analysis(pipeline, tmp_path):
 
 def test_archive_unchanged_after_the_pipeline(pipeline):
     assert guard.verify_study1_manifest(REPO_ROOT) == []
+
+
+def test_a_partial_run_is_refused_by_the_missing_gate(pipeline, tmp_path, monkeypatch):
+    """A 5-item run on the real 400-row data leaves 395 missing items and no resume pass: the analysis
+    refuses (PI ruling on Codex finding 7). A run on another data file is refused on its data hash."""
+    with pytest.raises(sa.AnalysisRefused, match="does not match the data hash"):
+        sa.analyse_study("S2-2026", pipeline["runs"], tmp_path / "x", REPO_ROOT / "results", n_boot=50, n_perm=49)
+    monkeypatch.setattr(rs, "live_problems", lambda *a, **k: [])
+    monkeypatch.setitem(s2cfg.MODELS, MODEL, {"provider": "openrouter", "role": "confirmatory",
+                                              "decoding": {"temperature": 0, "max_tokens": 16, "extra": {}}})
+    gold = {r["text_eng"]: r["emotion_eng"].strip().lower()
+            for r in json.loads((REPO_ROOT / "data/german_eng.json").read_text(encoding="utf-8"))}
+    args = rs.build_parser().parse_args([
+        "--study-id", "S2-2026", "--run-id", "run-part", "--model", MODEL, "--provider", "openrouter",
+        "--contexts", "german", "--conditions", "s2b", "--prompts-dir", str(pipeline["prompts"]),
+        "--max-items", "5", "--runs-root", str(tmp_path / "runs"), "--mode", "live", "--confirm-live",
+        "--confirm-study", "S2-2026", "--budget-ceiling", "100"])
+    assert rs.run(args, client=ScriptedProvider(gold), sleep=lambda s: None,
+                  env={"OPENROUTER_API_KEY": "sk-or-v1-x" * 3}, out=lambda *a: None) == rs.EXIT_OK
+    with pytest.raises(sa.AnalysisRefused, match="395 missing items of 400"):
+        sa.analyse_study("S2-2026", tmp_path / "runs", tmp_path / "y", REPO_ROOT / "results", n_boot=50, n_perm=49)

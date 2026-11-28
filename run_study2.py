@@ -505,14 +505,14 @@ def render_progress_md(study_dir: Path):
              f"Updated {utc_now()}. Costs are computed from returned usage and the prices in "
              f"study2_config.py; the ceiling covers the pilot and the research run together.", ""]
     for run in runs:
-        lines.append(f"- run `{run['run_id']}`, model `{run['model_id']}`, PID {run['pid']}, "
-                     f"state **{run['state']}**, mode {run['mode']}, cost so far "
-                     f"{run['running_cost_usd']:.4f} USD, ceiling {run.get('budget_ceiling_usd')}")
+        lines.append(f"- run `{run.get('run_id')}`, model `{run.get('model_id')}`, PID {run.get('pid')}, "
+                     f"state **{run.get('state')}**, mode {run.get('mode')}, cost so far "
+                     f"{float(run.get('running_cost_usd') or 0):.4f} USD, ceiling {run.get('budget_ceiling_usd')}")
     lines += ["", "| model | context | condition | replicate | items done | valid | invalid | "
               "retries | transport failures | missing | cost so far (USD) | ceiling (USD) | state |",
               "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for run in runs:
-        for key, c in run["cells"].items():
+        for key, c in (run.get("cells") or {}).items():
             culture, code, rep = key.split("|")
             lines.append(f"| {run['model_id']} | {culture} | {code} | {rep[3:]} | {c['items_done']} | "
                          f"{c['valid']} | {c['invalid']} | {c['retries']} | {c['transport_failures']} | "
@@ -528,17 +528,21 @@ def render_progress_md(study_dir: Path):
     atomic_write(Path(study_dir) / "PROGRESS.md", "\n".join(lines) + "\n")
 
 
-def other_runs_cost(runs_root: Path, exclude_run_dir: Path) -> float:
-    """Cost recorded by every other live run of the pilot and the research study."""
+def other_runs_cost(runs_root: Path, exclude_run_dir: Path, study_id: str, model_id: str) -> float:
+    """Cost recorded by the other live runs that share this run's budget (CP1 reply Section 7).
+
+    Pilot (S2-PILOT): the ceiling covers every pilot run together, so all other pilot runs count.
+    Research run: each model has its own ceiling, so only other runs of the same model count."""
     total = 0.0
-    for study in s2cfg.STUDY_IDS:
-        for p in (Path(runs_root) / study).glob("*/progress.json"):
-            if p.parent.resolve() == Path(exclude_run_dir).resolve():
-                continue
-            try:
-                total += float(json.loads(p.read_text(encoding="utf-8")).get("running_cost_usd") or 0)
-            except (OSError, ValueError, json.JSONDecodeError):
-                continue
+    for p in (Path(runs_root) / study_id).glob("*/progress.json"):
+        if p.parent.resolve() == Path(exclude_run_dir).resolve():
+            continue
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, ValueError, json.JSONDecodeError):
+            continue
+        if study_id == s2cfg.PILOT_STUDY_ID or data.get("model_id") == model_id:
+            total += float(data.get("running_cost_usd") or 0)
     return total
 
 
@@ -711,6 +715,7 @@ def run(args, *, client=None, sleep=time.sleep, env=None, out=print) -> int:
             "mode": mode, "dry_run": mode == "offline", "decoding": decoding,
             "prices_usd_per_m": prices, "package_version": package_version(),
             "python_version": platform.python_version(),
+            "role": model_cfg.get("role"),
             "user_message_template": "CLASSIFICATION_INSTRUCTION + blank line + question (Study 1 C3)",
             "classification_instruction_sha256": sha256_text(CLASSIFICATION_INSTRUCTION),
             "parser_version": PARSER_VERSION,
@@ -754,7 +759,8 @@ def run(args, *, client=None, sleep=time.sleep, env=None, out=print) -> int:
                   else s2cfg.PAUSE_CONSECUTIVE_TRANSPORT_FAILURES)
 
     def total_cost():
-        return cost["own"] + (other_runs_cost(runs_root, state.run_dir) if mode == "live" else 0.0)
+        return cost["own"] + (other_runs_cost(runs_root, state.run_dir, args.study_id, args.model)
+                              if mode == "live" else 0.0)
 
     def pause(reason: str, message: str, culture=None, records_by_code=None, paths=None):
         if records_by_code is not None:
@@ -904,6 +910,10 @@ def run(args, *, client=None, sleep=time.sleep, env=None, out=print) -> int:
                 state.cells[key]["state"] = "complete" if len(recs) >= len(items) else "incomplete"
                 still = [r["index"] for r in recs if r["transport_failure"]]
                 state.missing_items[key] = still
+                if complete and mode == "live":
+                    # The end-of-cell pass over transport failures ran (the resume pass the analysis
+                    # requires before it accepts a cell with more than 4 missing items).
+                    state.cells[key]["resume_pass"] = {"done": True, "utc": utc_now(), "missing_after": len(still)}
                 if mode == "offline":
                     est = [r["token_estimate"]["estimated_input_tokens"] for r in recs]
                     m["token_counts"][key] = {

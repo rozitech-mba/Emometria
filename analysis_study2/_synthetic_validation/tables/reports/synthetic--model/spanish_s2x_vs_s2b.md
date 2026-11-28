@@ -1,37 +1,41 @@
 # s2x - s2b: synthetic/model, spanish
 
-Study SYNTHETIC-VALIDATION, run synthetic. Comparison type: primary. Replicate 1. Differences are s2x minus s2b in percentage points; items pairwise complete.
+Study SYNTHETIC-VALIDATION, run synthetic. Model role: confirmatory. Estimand: primary family. Replicate 1. Differences are s2x minus s2b in percentage points; items pairwise complete.
 
 ## Prompts compared
 
 | condition | file | sha256 | words |
 |---|---|---|---|
-| s2x | n/a | n/a | n/a |
-| s2b | n/a | n/a | n/a |
+| s2x | mexico_s2x.txt | 520ef586676d172bf1c04e73d71f276995cc73b79330af1c5430a68d8f313690 | 823 |
+| s2b | mexico_s2b.txt | 269376dff6556d0701b21c7471c385a3463358a5408095761d1fff43167ca168 | 55 |
 
 Data source: synthetic records built by study2_analysis.synthetic_cells (not CuLEmo data)
 
 ## Metrics
 
-| condition | items | missing | invalid | accuracy | balanced accuracy | macro-F1 | majority-label share |
-|---|---|---|---|---|---|---|---|
-| s2x | 400 | 0 | 0 | 60.00 | 60.00 | 60.00 | 16.50 (anger) |
-| s2b | 400 | 0 | 0 | 50.00 | 50.00 | 50.00 | 16.75 (anger) |
+Accuracy, balanced accuracy, macro-F1 and neutral share are computed on recorded responses; balanced accuracy and macro-F1 divide by six. Missing is counted against the archived rows; the last column is the sensitivity line with missing counted as incorrect.
+
+| condition | expected | recorded | missing | invalid | accuracy | balanced accuracy | macro-F1 | neutral share | accuracy, missing as incorrect |
+|---|---|---|---|---|---|---|---|---|---|
+| s2x | 400 | 400 | 0 | 0 | 60.00 | 60.00 | 60.00 | 16.50 | 60.00 |
+| s2b | 400 | 400 | 0 | 0 | 50.00 | 50.00 | 50.00 | 16.50 | 50.00 |
 
 ## Differences and uncertainty
 
 | metric | difference | 95% interval |
 |---|---|---|
 | accuracy | +10.00 | +7.25 to +13.00 |
-| balanced accuracy | +10.00 | +7.32 to +13.02 |
-| macro f1 | +10.00 | +7.32 to +13.01 |
-| majority share | -0.25 | -2.00 to +1.50 |
+| balanced accuracy | +10.00 | +7.15 to +13.04 |
+| macro f1 | +10.00 | +7.18 to +13.05 |
+| neutral share | +0.00 | -1.75 to +1.75 |
 
-Primary family: family-adjusted interval +6.50 to +13.88 (alpha 0.0125); cluster-swap p = 0.0005; Bonferroni-adjusted p = 0.0020.
+Bootstrap draws in which a label had no gold support (balanced accuracy and macro-F1 count it as recall 0 and F1 0): 0 of 10000; labels without gold support in the sample: none.
+
+Primary family: family-adjusted interval +6.50 to +14.00 (alpha 0.0125); cluster-swap p = 0.0001; Bonferroni-adjusted p = 0.0002.
 
 The 95 percent interval excludes zero.
 
-Pairs: 400 items in 400 scenario clusters; 0 items excluded because a response was missing.
+Pairs: 400 of 400 items in 400 scenario clusters; 0 items excluded because a response was missing.
 
 ## Labels gained and lost
 

@@ -1,37 +1,41 @@
 # s2m - s2b: synthetic/model, spanish
 
-Study SYNTHETIC-VALIDATION, run synthetic. Comparison type: secondary. Replicate 1. Differences are s2m minus s2b in percentage points; items pairwise complete.
+Study SYNTHETIC-VALIDATION, run synthetic. Model role: confirmatory. Estimand: mismatched content. Replicate 1. Differences are s2m minus s2b in percentage points; items pairwise complete.
 
 ## Prompts compared
 
 | condition | file | sha256 | words |
 |---|---|---|---|
-| s2m | n/a | n/a | n/a |
-| s2b | n/a | n/a | n/a |
+| s2m | mexico_s2m.txt | 766e28c05847d43792d14439e74b4524ba4bd75169b8070fc915cfa26a666d53 | 716 |
+| s2b | mexico_s2b.txt | 269376dff6556d0701b21c7471c385a3463358a5408095761d1fff43167ca168 | 55 |
 
 Data source: synthetic records built by study2_analysis.synthetic_cells (not CuLEmo data)
 
 ## Metrics
 
-| condition | items | missing | invalid | accuracy | balanced accuracy | macro-F1 | majority-label share |
-|---|---|---|---|---|---|---|---|
-| s2m | 400 | 0 | 0 | 52.50 | 52.50 | 52.50 | 16.50 (anger) |
-| s2b | 400 | 0 | 0 | 50.00 | 50.00 | 50.00 | 16.75 (anger) |
+Accuracy, balanced accuracy, macro-F1 and neutral share are computed on recorded responses; balanced accuracy and macro-F1 divide by six. Missing is counted against the archived rows; the last column is the sensitivity line with missing counted as incorrect.
+
+| condition | expected | recorded | missing | invalid | accuracy | balanced accuracy | macro-F1 | neutral share | accuracy, missing as incorrect |
+|---|---|---|---|---|---|---|---|---|---|
+| s2m | 400 | 400 | 0 | 0 | 52.50 | 52.50 | 52.50 | 16.50 | 52.50 |
+| s2b | 400 | 400 | 0 | 0 | 50.00 | 50.00 | 50.00 | 16.50 | 50.00 |
 
 ## Differences and uncertainty
 
 | metric | difference | 95% interval |
 |---|---|---|
-| accuracy | +2.50 | +1.00 to +4.25 |
-| balanced accuracy | +2.50 | +1.03 to +4.20 |
-| macro f1 | +2.50 | +1.04 to +4.16 |
-| majority share | -0.25 | -1.01 to +0.50 |
+| accuracy | +2.50 | +1.00 to +4.00 |
+| balanced accuracy | +2.50 | +1.03 to +4.12 |
+| macro f1 | +2.50 | +1.03 to +4.11 |
+| neutral share | +0.00 | -1.00 to +1.00 |
 
-Descriptive comparison (secondary estimand); no p-value is reported.
+Bootstrap draws in which a label had no gold support (balanced accuracy and macro-F1 count it as recall 0 and F1 0): 0 of 10000; labels without gold support in the sample: none.
+
+Secondary estimand; no p-value is reported.
 
 The 95 percent interval excludes zero.
 
-Pairs: 400 items in 400 scenario clusters; 0 items excluded because a response was missing.
+Pairs: 400 of 400 items in 400 scenario clusters; 0 items excluded because a response was missing.
 
 ## Labels gained and lost
 

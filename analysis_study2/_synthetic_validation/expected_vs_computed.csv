@@ -18,3 +18,4 @@ C_missing_items,s2x - s2b (missing as incorrect),0.075,0.075,True
 C_missing_items,s2x - s2b n_pairs,390,390,True
 C_missing_items,interaction,0.0,0.0,True
 C_missing_items,s2x n_missing,10,10,True
+C_missing_items,s2x accuracy on recorded responses,0.589744,0.589744,True

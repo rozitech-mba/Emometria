@@ -56,7 +56,7 @@ def accuracy_figure(rows: list, model: str, out: Path) -> list:
         xs, ys = [], []
         for i, c in enumerate(contexts):
             hit = [r for r in rows if r["context"] == c and r["condition"] == code]
-            if hit:
+            if hit and hit[0]["accuracy"] not in ("", None):
                 xs.append(i - 0.4 + width * (j + 0.5))
                 ys.append(100 * float(hit[0]["accuracy"]))
         if xs:
@@ -88,10 +88,13 @@ def forest_figure(rows: list, model: str, out: Path) -> list:
             if not hit:
                 continue
             r = hit[0]
+            if r.get("accuracy_diff") in ("", None):
+                continue  # empty contrast (no complete pairs): nothing to draw
             yy = y - 0.18 * k
             est = 100 * float(r["accuracy_diff"])
-            ax.plot([100 * float(r["accuracy_ci_family_low"]), 100 * float(r["accuracy_ci_family_high"])],
-                    [yy, yy], color="black", linewidth=0.6, linestyle=":")
+            if r.get("accuracy_ci_family_low") not in ("", None):  # primary family rows only
+                ax.plot([100 * float(r["accuracy_ci_family_low"]), 100 * float(r["accuracy_ci_family_high"])],
+                        [yy, yy], color="black", linewidth=0.6, linestyle=":")
             ax.plot([100 * float(r["accuracy_ci95_low"]), 100 * float(r["accuracy_ci95_high"])], [yy, yy],
                     color="black", linewidth=1.2)
             ax.plot([est], [yy], marker=MARKERS[name], color="black", markerfacecolor="white", markersize=5,
@@ -102,7 +105,8 @@ def forest_figure(rows: list, model: str, out: Path) -> list:
     ax.axvline(0, color="0.5", linewidth=0.6)
     ax.set_yticks(ticks)
     ax.set_yticklabels(labels)
-    ax.set_xlabel("difference in accuracy (percentage points)\nsolid: 95% interval; dotted: family-adjusted interval")
+    ax.set_xlabel("difference in accuracy (percentage points)\nsolid: 95% interval; dotted: family-adjusted "
+                  "interval (primary family only)")
     ax.legend(fontsize=7, frameon=False, loc="lower right")
     ax.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()
@@ -118,7 +122,9 @@ def make_figures(tables: Path) -> list:
     out = tables / "figures"
     out.mkdir(parents=True, exist_ok=True)
     conditions = read_csv(tables / "conditions.csv")
-    primary = read_csv(tables / "primary.csv")
+    # The four primary contrasts: from primary.csv for confirmatory models, from secondary.csv for the others.
+    primary = [r for name in ("primary.csv", "secondary.csv") if (tables / name).stat().st_size > 0
+               for r in read_csv(tables / name) if r["contrast"] in PRIMARY]
     written = []
     for model in sorted({r["model_id"] for r in conditions}):
         written += accuracy_figure(conditions, model, out)

@@ -4,9 +4,9 @@ Status: `tools/audit_recovered.py` was not found (searched the repository, `tool
 
 - Method: study1-reference-1 (cluster = trimmed question; percentile bootstrap 10,000; cluster swap 19,999, plus one); seed 42.
 - `tools/study1_reference.py` sha256 `804abb4bc38b762b589e551ee6b87590f70f0c4b4e109a5393b3abe856fd1308`.
-- Inputs: the 72 files under `results`, identity fixed by `study1_manifest.json` (sha256 `26dce2e977bae62132c376c8a98bf1b43b8c74040a06de80404fc6cec712d484`).
+- Inputs: the 72 files under `results`, identity fixed by `study1_manifest.json` (sha256 `35ed66362a54278036060e52f984a02942d0fd8eebe60dd12ff38e1065eb3af5`).
 
-Point estimates and counts are reported as PASS or FAIL (exact match at the published precision). Intervals and p-values depend on the random stream; they are reported as computed value next to published value, with the absolute difference. The acceptance tolerance is a CP1 decision.
+Point estimates and counts are reported as PASS or FAIL (exact match at the published precision). Intervals and p-values depend on the random stream; they are reported as computed value next to published value, with the absolute difference. Accepted by the PI at Checkpoint 1 (CP1 reply Section 2; protocol 1.2 Section 4.3): every later re-run must give the published point estimates and counts and exactly these intervals and p-values (recorded in STUDY1_REPRODUCTION.json); anything else is a stop.
 
 | quantity | published | computed | result |
 |---|---|---|---|

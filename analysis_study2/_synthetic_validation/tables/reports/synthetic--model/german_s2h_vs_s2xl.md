@@ -1,37 +1,43 @@
 # s2h - s2xl: synthetic/model, german
 
-Study SYNTHETIC-VALIDATION, run synthetic. Comparison type: secondary. Replicate 1. Differences are s2h minus s2xl in percentage points; items pairwise complete.
+Study SYNTHETIC-VALIDATION, run synthetic. Model role: confirmatory. Estimand: wrapper rebuild. Replicate 1. Differences are s2h minus s2xl in percentage points; items pairwise complete.
 
 ## Prompts compared
 
 | condition | file | sha256 | words |
 |---|---|---|---|
-| s2h | n/a | n/a | n/a |
-| s2xl | n/a | n/a | n/a |
+| s2h | germany_s2h.txt | 388e7a790cb2f69e05151e6c86797081f76e95d7f6218239d2347d1321abb303 | 792 |
+| s2xl | germany_s2xl.txt | c3d4d76263f527a97133e116ec7cb6096fa00d0c42cd3a5f8fdaae13031af5cc | 796 |
 
 Data source: synthetic records built by study2_analysis.synthetic_cells (not CuLEmo data)
 
+Cue dose (german, CUE_DOSE.md): 4 cue units (numeric 1, directive 3, benchmark reference 0; DE-36, DE-37, DE-42b, DE-43); cues slot 80 words, 98 tokens (count_tokens), 134 (characters / 4).
+
 ## Metrics
 
-| condition | items | missing | invalid | accuracy | balanced accuracy | macro-F1 | majority-label share |
-|---|---|---|---|---|---|---|---|
-| s2h | 400 | 0 | 0 | 62.50 | 62.50 | 62.50 | 16.75 (anger) |
-| s2xl | 400 | 0 | 0 | 65.00 | 65.00 | 65.00 | 16.75 (anger) |
+Accuracy, balanced accuracy, macro-F1 and neutral share are computed on recorded responses; balanced accuracy and macro-F1 divide by six. Missing is counted against the archived rows; the last column is the sensitivity line with missing counted as incorrect.
+
+| condition | expected | recorded | missing | invalid | accuracy | balanced accuracy | macro-F1 | neutral share | accuracy, missing as incorrect |
+|---|---|---|---|---|---|---|---|---|---|
+| s2h | 400 | 400 | 0 | 0 | 62.50 | 62.50 | 62.50 | 16.50 | 62.50 |
+| s2xl | 400 | 400 | 0 | 0 | 65.00 | 65.00 | 65.00 | 16.50 | 65.00 |
 
 ## Differences and uncertainty
 
 | metric | difference | 95% interval |
 |---|---|---|
-| accuracy | -2.50 | -4.25 to -1.00 |
-| balanced accuracy | -2.50 | -4.21 to -1.03 |
-| macro f1 | -2.50 | -4.20 to -1.03 |
-| majority share | +0.00 | -1.00 to +1.00 |
+| accuracy | -2.50 | -4.00 to -1.00 |
+| balanced accuracy | -2.50 | -4.17 to -1.05 |
+| macro f1 | -2.50 | -4.16 to -1.04 |
+| neutral share | +0.00 | -1.00 to +1.00 |
 
-Descriptive comparison (secondary estimand); no p-value is reported.
+Bootstrap draws in which a label had no gold support (balanced accuracy and macro-F1 count it as recall 0 and F1 0): 0 of 10000; labels without gold support in the sample: none.
+
+Secondary estimand; no p-value is reported.
 
 The 95 percent interval excludes zero.
 
-Pairs: 400 items in 400 scenario clusters; 0 items excluded because a response was missing.
+Pairs: 400 of 400 items in 400 scenario clusters; 0 items excluded because a response was missing.
 
 ## Labels gained and lost
 

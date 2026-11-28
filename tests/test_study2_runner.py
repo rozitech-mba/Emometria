@@ -680,3 +680,56 @@ def test_record_cost():
     o = rs.record_cost({"input_tokens": 1100, "output_tokens": 2, "cache_read_input_tokens": 1000},
                        "openrouter", prices)
     assert o == pytest.approx((100 * 5 + 2 * 25 + 1000 * 0.5) / 1e6)
+
+
+# ---------------------------------------------------------------------------
+# CP1 reply: budget basis, resume pass, role, usage accounting
+# ---------------------------------------------------------------------------
+
+def _progress(root, study, run, model, cost):
+    d = root / study / run
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "progress.json").write_text(json.dumps({"run_id": run, "model_id": model, "running_cost_usd": cost}))
+
+
+def test_budget_basis_pilot_shared_research_per_model(tmp_path):
+    runs = tmp_path / "runs"
+    _progress(runs, "S2-PILOT", "run-a", "m/a", 1.0)
+    _progress(runs, "S2-PILOT", "run-b", "m/b", 2.0)
+    _progress(runs, "S2-2026", "run-c", "m/a", 10.0)
+    _progress(runs, "S2-2026", "run-d", "m/b", 20.0)
+    me = runs / "S2-PILOT" / "run-me"
+    assert rs.other_runs_cost(runs, me, "S2-PILOT", "m/a") == 3.0      # every pilot run counts
+    me = runs / "S2-2026" / "run-me"
+    assert rs.other_runs_cost(runs, me, "S2-2026", "m/a") == 10.0      # only the same model
+    assert rs.other_runs_cost(runs, me, "S2-2026", "m/z") == 0.0
+
+
+def test_research_budget_ignores_other_models(tmp_path, synthetic_prompts, synthetic_data, live_env):
+    _progress(tmp_path / "runs", "S2-TEST", "run-other", "other/model", 1000.0)
+    args = make_args(tmp_path, synthetic_prompts, synthetic_data, "--max-items", "3", "--budget-ceiling", "1")
+    assert run_live(args, live_env, FakeSession()) == rs.EXIT_OK
+
+
+def test_resume_pass_and_role_recorded(tmp_path, synthetic_prompts, synthetic_data, live_env, monkeypatch):
+    monkeypatch.setitem(s2cfg.MODELS[TEST_MODEL], "role", "confirmatory")
+    args = make_args(tmp_path, synthetic_prompts, synthetic_data, conditions=("s2b", "s2x"))
+    assert run_live(args, live_env, FakeSession()) == rs.EXIT_OK
+    m = json.loads((tmp_path / "runs/S2-TEST/run-test/run_manifest.json").read_text())
+    assert m["role"] == "confirmatory"
+    assert m["cells"]["german|s2x|rep1"]["resume_pass"]["done"] is True
+    assert m["cells"]["german|s2x|rep1"]["resume_pass"]["missing_after"] == 0
+
+
+def test_incomplete_cell_has_no_resume_pass(tmp_path, synthetic_prompts, synthetic_data, live_env):
+    args = make_args(tmp_path, synthetic_prompts, synthetic_data, "--max-items", "5", conditions=("s2b",))
+    assert run_live(args, live_env, FakeSession()) == rs.EXIT_OK
+    m = json.loads((tmp_path / "runs/S2-TEST/run-test/run_manifest.json").read_text())
+    assert "resume_pass" not in m["cells"]["german|s2b|rep1"]
+
+
+def test_openrouter_requests_usage_accounting():
+    body = providers.build_request_body("openrouter", "m", "S", "U", {"temperature": None, "max_tokens": 16,
+                                                                        "extra": {"reasoning": {"effort": "none"}}})
+    assert body["usage"] == {"include": True} and body["reasoning"] == {"effort": "none"}
+    assert "temperature" not in body  # provider default sampling: no sampling parameter sent

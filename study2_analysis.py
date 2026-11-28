@@ -1,23 +1,30 @@
 """
-Emometria, Study 2 analysis (protocol 1.1 Sections 4.1 to 4.4), offline only.
+Emometria, Study 2 analysis (protocol 1.2 Sections 4.1 to 4.4), offline only.
 
 Commands:
-    python study2_analysis.py reproduce-study1       analysis_study2/STUDY1_REPRODUCTION.md
-    python study2_analysis.py validate-synthetic     analysis_study2/_synthetic_validation/
+    python study2_analysis.py reproduce-study1 [--check]   analysis_study2/STUDY1_REPRODUCTION.md (+ .json)
+    python study2_analysis.py validate-synthetic           analysis_study2/_synthetic_validation/
     python study2_analysis.py analyse --study-id S2-2026 [--runs-root study2_runs]
 
-Resampling comes from tools/study1_reference.py (the Study 1 reference method,
-written from the manuscript because audit_recovered.py was not found): cluster =
-exact question string after trimming; percentile bootstrap, 10,000 resamples;
-cluster-swap permutation, 19,999 assignments, plus-one correction; fixed seed.
+Resampling comes from tools/study1_reference.py (protocol 1.2 Section 4.3, decision 14): cluster =
+exact question string after trimming; percentile bootstrap, 10,000 resamples; cluster-swap
+permutation, 19,999 assignments, plus-one correction; seed 42.
 
-Handling (protocol Section 4.1, Mission Section 4 item 15): invalid outputs count
-as incorrect and as false negatives of the gold class; transport failures are
-missing. Primary estimates use pairwise-complete items (a recorded response in
-every condition of the contrast); a sensitivity line treats missing as incorrect.
+Handling (protocol Section 4.1; Mission Section 4 item 15; PI rulings at CP1):
+- The expected item set of a cell is the archived data rows of its context (400 per context). Missing
+  (no record, or a transport failure) is counted against that set.
+- Cell accuracy uses the recorded responses and shows the missing count; missing-as-incorrect appears
+  only in the sensitivity line. Invalid outputs count as incorrect and as false negatives of the gold class.
+- Primary estimates use pairwise-complete items; family-adjusted intervals and p-values belong to those
+  rows only.
+- A cell with more than 4 missing items is refused until its run manifest records the resume pass.
+- Balanced accuracy and macro-F1 always divide by six; a label without gold support in the evaluated
+  sample (or bootstrap draw) contributes recall 0 and F1 0, and the number of such draws is reported.
+- The majority-label measure is the share of neutral predictions, in every context and subset.
+- At every index, every record must carry the same trimmed question and gold label as the data file.
 
-The loader refuses any record file with dry_run true, synthetic true, study id
-S2-PILOT, or a path under study2_runs/_dryrun/.
+The loaders refuse records with dry_run true, synthetic true or study id S2-PILOT, and paths under
+study2_runs/_dryrun/, for Study 2 files and for the Study 1 archive side alike.
 """
 
 from __future__ import annotations
@@ -39,17 +46,22 @@ LABELS = ("anger", "fear", "sadness", "joy", "guilt", "neutral")
 PRED_COLS = LABELS + ("invalid", "missing")
 NL, NP = len(LABELS), len(PRED_COLS)
 NF = NL * NP  # features per condition: one cell of the gold x prediction table
+NEUTRAL = LABELS.index("neutral")
 
 PRIMARY = (("s2x", "s2b"), ("s2l", "s2b"), ("s2xl", "s2x"), ("s2x", "s2m"))
 FAMILY_SIZE = 4
 SECONDARY = (("s2x", "s2a"), ("s2b", "s2a"), ("s2m", "s2b"), ("s2h", "s2xl"))
+USA_CHECK = (("s2x", "s2b"),)
 INTERACTION = ("s2xl", "s2l", "s2x", "s2b")  # (xl - l) - (x - b)
 FACTORIAL = ("s2b", "s2x", "s2l", "s2xl")
 CODES = ("s2a", "s2b", "s2x", "s2l", "s2xl", "s2m", "s2h")
 CONTEXT_ORDER = ("english", "german", "arabic", "amharic", "hindi", "spanish")
+CUE_CONTEXTS = ("german", "arabic", "amharic", "hindi", "spanish")
+ROLE_ORDER = ("confirmatory", "generalisation", "continuity", "unassigned")
 RERUN_THRESHOLD = 4
 STUDY1_FOLDERS = ("anthropic--claude-opus-4.6", "openai--gpt-4o", "google--gemini-3-flash-preview")
 STUDY1_CULTURES = CONTEXT_ORDER
+METRICS = ("accuracy", "balanced_accuracy", "macro_f1", "neutral_share")
 
 
 class AnalysisRefused(RuntimeError):
@@ -92,18 +104,39 @@ def load_study2(runs_root: Path, study_id: str) -> dict:
         run_id = f.parent.parent.name
         records = json.loads(f.read_text(encoding="utf-8"))
         check_records(records, f, study_id)
-        if not records:
-            continue
         culture, code, rep = f.stem.rsplit("_", 2)
-        key = (run_id, records[0]["model_id"], culture, code, int(rep[3:]))
-        cells[key] = {r["index"]: r for r in records}
+        model_id = records[0]["model_id"] if records else None
+        if model_id is None:
+            manifest = f.parent.parent / "run_manifest.json"
+            model_id = json.loads(manifest.read_text(encoding="utf-8"))["model_id"] if manifest.is_file() else f.parent.name
+        cells[(run_id, model_id, culture, code, int(rep[3:]))] = {r["index"]: r for r in records}
     if not cells:
         raise AnalysisRefused(f"No record files found under {base}.")
     return cells
 
 
+def load_manifests(runs_root: Path, study_id: str) -> dict:
+    out = {}
+    for p in sorted((Path(runs_root) / study_id).glob("*/run_manifest.json")):
+        out[p.parent.name] = json.loads(p.read_text(encoding="utf-8"))
+    return out
+
+
+def load_items(data_dir: Path, culture: str, expected_sha256: str = None) -> dict:
+    """{index: (trimmed question, gold label)} for the archived data rows of a context."""
+    p = Path(data_dir) / f"{culture}_eng.json"
+    raw = p.read_bytes()
+    if expected_sha256 and hashlib.sha256(raw).hexdigest() != expected_sha256:
+        raise AnalysisRefused(f"Refused: {p} does not match the data hash recorded in the run manifest.")
+    rows = json.loads(raw.decode("utf-8"))
+    return {i: (r["text_eng"].strip(), r["emotion_eng"].strip().lower()) for i, r in enumerate(rows)}
+
+
 def load_study1(results_dir: Path, folder: str, culture: str, k: int) -> dict:
-    recs = json.loads((Path(results_dir) / folder / f"{culture}_condition{k}.json").read_text(encoding="utf-8"))
+    """Archived Study 1 records; the same eligibility checks as for Study 2 files (Codex finding 11)."""
+    p = Path(results_dir) / folder / f"{culture}_condition{k}.json"
+    recs = json.loads(p.read_text(encoding="utf-8"))
+    check_records(recs, p)
     return {r["index"]: r for r in recs}
 
 
@@ -120,20 +153,33 @@ def status_of(rec) -> str:
     return rec["predicted_emotion"]
 
 
-def align(cells: list, mode: str = "complete") -> list:
-    """Rows over items present in the cells. mode 'complete' keeps items with a recorded
-    response in every cell; 'missing_as_incorrect' keeps every item and counts missing
-    as an incorrect 'missing' prediction."""
-    indices = sorted(set().union(*[c.keys() for c in cells]))
+def item_table(cells: list, items: dict = None) -> dict:
+    """The reference identity of every index; every record must agree with it (Codex finding 10)."""
+    table = dict(items) if items is not None else {}
+    for cell in cells:
+        for i, r in cell.items():
+            ident = (r["question"].strip(), r["gold_emotion"].strip().lower())
+            if i not in table:
+                if items is not None:
+                    raise AnalysisRefused(f"Refused: a record has index {i}, which is not an archived row.")
+                table[i] = ident
+            elif table[i] != ident:
+                raise AnalysisRefused(f"Refused: conflicting question or gold label at index {i} "
+                                      f"({table[i][0][:50]!r} against {ident[0][:50]!r}).")
+    return table
+
+
+def align(cells: list, mode: str = "complete", items: dict = None) -> list:
+    """Rows over the expected item set (the archived rows when items is given). mode 'complete' keeps
+    items with a recorded response in every cell; 'missing_as_incorrect' keeps every expected item."""
+    table = item_table(cells, items)
     rows = []
-    for i in indices:
-        recs = [c.get(i) for c in cells]
-        statuses = [status_of(r) for r in recs]
+    for i in sorted(table):
+        statuses = [status_of(c.get(i)) for c in cells]
         if mode == "complete" and "missing" in statuses:
             continue
-        ref_rec = next(r for r in recs if r is not None)
-        rows.append({"index": i, "question": ref_rec["question"], "gold": ref_rec["gold_emotion"],
-                     "status": statuses})
+        q, gold = table[i]
+        rows.append({"index": i, "question": q, "gold": gold, "status": statuses})
     return rows
 
 
@@ -151,128 +197,161 @@ def features(rows: list, n_conditions: int) -> np.ndarray:
 # Metrics (vectorised over bootstrap draws)
 # ---------------------------------------------------------------------------
 
-def metric_arrays(cm: np.ndarray, majority: int) -> dict:
-    """cm has shape (..., NL, NP): gold rows, prediction columns (labels, invalid, missing)."""
+def metric_arrays(cm: np.ndarray) -> dict:
+    """cm has shape (..., NL, NP): gold rows, prediction columns (labels, invalid, missing).
+
+    Balanced accuracy and macro-F1 divide by six in every sample and draw; a label without gold
+    support contributes recall 0 and F1 0 (Codex finding 12). The majority-label measure is the
+    share of neutral predictions (finding 13)."""
     cm = np.asarray(cm, dtype=float)
     total = cm.sum(axis=(-2, -1))
     diag = np.stack([cm[..., i, i] for i in range(NL)], axis=-1)
-    support = cm.sum(axis=-1)                      # gold counts per class
-    predicted = cm[..., :, :NL].sum(axis=-2)       # predictions per label (valid only)
+    support = cm.sum(axis=-1)
+    predicted = cm[..., :, :NL].sum(axis=-2)
     with np.errstate(invalid="ignore", divide="ignore"):
-        recall = np.where(support > 0, diag / support, np.nan)
-        precision = np.where(predicted > 0, diag / predicted, np.where(support > 0, 0.0, np.nan))
-        f1 = np.where(np.isnan(recall) & (predicted == 0), np.nan,
-                      np.where((np.nan_to_num(precision) + np.nan_to_num(recall)) > 0,
-                               2 * np.nan_to_num(precision) * np.nan_to_num(recall)
-                               / (np.nan_to_num(precision) + np.nan_to_num(recall)), 0.0))
-        accuracy = diag.sum(axis=-1) / total
-        balanced = np.nanmean(recall, axis=-1)
-        macro_f1 = np.nanmean(f1, axis=-1)
-        majority_share = cm[..., :, majority].sum(axis=-1) / total
-    return {"accuracy": accuracy, "balanced_accuracy": balanced, "macro_f1": macro_f1,
-            "majority_share": majority_share, "recall": recall, "precision": precision}
+        recall = np.where(support > 0, diag / np.where(support > 0, support, 1), 0.0)
+        precision = np.where(predicted > 0, diag / np.where(predicted > 0, predicted, 1), 0.0)
+        denom = precision + recall
+        f1 = np.where(denom > 0, 2 * precision * recall / np.where(denom > 0, denom, 1), 0.0)
+        accuracy = np.where(total > 0, diag.sum(axis=-1) / np.where(total > 0, total, 1), np.nan)
+        neutral_share = np.where(total > 0, cm[..., :, NEUTRAL].sum(axis=-1) / np.where(total > 0, total, 1), np.nan)
+    return {"accuracy": accuracy, "balanced_accuracy": recall.sum(axis=-1) / NL, "macro_f1": f1.sum(axis=-1) / NL,
+            "neutral_share": neutral_share, "recall": recall, "precision": precision, "support": support,
+            "unsupported": (support == 0).any(axis=-1)}
 
 
-def confusion_from_rows(rows: list, c_i: int = 0) -> np.ndarray:
-    return features(rows, len(rows[0]["status"]) if rows else 1)[:, c_i * NF:(c_i + 1) * NF].sum(axis=0).reshape(NL, NP)
-
-
-def majority_label(golds) -> int:
-    counts = [sum(1 for g in golds if g == lab) for lab in LABELS]
-    return int(np.argmax(counts))
+def confusion(rows: list, c_i: int = 0, n_conditions: int = None) -> np.ndarray:
+    n = n_conditions if n_conditions is not None else (len(rows[0]["status"]) if rows else 1)
+    return features(rows, n)[:, c_i * NF:(c_i + 1) * NF].sum(axis=0).reshape(NL, NP)
 
 
 # ---------------------------------------------------------------------------
 # Estimators
 # ---------------------------------------------------------------------------
 
-def _bootstrap_draws(per_cluster: np.ndarray, statistic, n_boot=ref.N_BOOT, seed=ref.SEED):
+def _bootstrap(per_cluster: np.ndarray, statistic, n_boot=ref.N_BOOT, seed=ref.SEED):
     point = statistic(per_cluster.sum(axis=0)[None, :])
     w = ref.bootstrap_weights(per_cluster.shape[0], n_boot, seed)
-    return point, statistic(w @ per_cluster)
+    return point, statistic(w @ per_cluster), w
 
 
 def _interval(draws, alpha):
     d = np.asarray(draws, dtype=float)
     d = d[np.isfinite(d)]
+    if d.size == 0:
+        return None, None
     lo, hi = np.percentile(d, [100 * alpha / 2, 100 * (1 - alpha / 2)])
     return float(lo), float(hi)
 
 
+def _num(x):
+    return None if x is None or not np.isfinite(x) else float(x)
+
+
 def contrast(cells: dict, minuend: str, subtrahend: str, mode: str = "complete", family: int = None,
-             pvalue: bool = False, n_boot=ref.N_BOOT, n_perm=ref.N_PERM, seed=ref.SEED) -> dict:
+             pvalue: bool = False, items: dict = None, n_boot=ref.N_BOOT, n_perm=ref.N_PERM,
+             seed=ref.SEED) -> dict:
     """Paired difference minuend minus subtrahend for accuracy, balanced accuracy, macro-F1 and
-    majority-label share, with 95 percent cluster-bootstrap intervals (and the family-adjusted
-    interval and cluster-swap p-value for the primary family)."""
-    rows = align([cells[minuend], cells[subtrahend]], mode)
-    excluded = len(set(cells[minuend]) | set(cells[subtrahend])) - len(rows)
-    maj = majority_label([r["gold"] for r in rows])
+    neutral share, with 95 percent cluster-bootstrap intervals. Family-adjusted intervals and the
+    cluster-swap p-value are attached only to pairwise-complete rows (Codex finding 14)."""
+    expected = align([cells[minuend], cells[subtrahend]], "missing_as_incorrect", items)
+    rows = align([cells[minuend], cells[subtrahend]], mode, items)
+    out = {"contrast": contrast_name(minuend, subtrahend), "mode": mode, "n_expected": len(expected),
+           "n_pairs": len(rows), "n_excluded_missing": len(expected) - len(rows), "majority_label": "neutral"}
+    if not rows:
+        out.update({"note": "no pairs with a recorded response in both conditions",
+                    **{f"{k}_diff": None for k in METRICS},
+                    **{f"{k}_ci95_{e}": None for k in METRICS for e in ("low", "high")}})
+        return out
     idx, g = ref.cluster_index([r["question"] for r in rows])
     per = ref.cluster_sums(features(rows, 2), idx, g)
 
     def stat(s):
-        cm = s.reshape(s.shape[0], 2, NL, NP)
-        m = metric_arrays(cm, maj)
-        return np.stack([m[k][:, 0] - m[k][:, 1]
-                         for k in ("accuracy", "balanced_accuracy", "macro_f1", "majority_share")], axis=1)
+        m = metric_arrays(s.reshape(s.shape[0], 2, NL, NP))
+        return np.stack([m[k][:, 0] - m[k][:, 1] for k in METRICS] + [m["unsupported"][:, 0].astype(float)], axis=1)
 
-    point, draws = _bootstrap_draws(per, stat, n_boot, seed)
-    out = {"contrast": contrast_name(minuend, subtrahend), "mode": mode, "n_pairs": len(rows),
-           "n_excluded_missing": excluded, "n_clusters": g, "majority_label": LABELS[maj]}
-    for j, k in enumerate(("accuracy", "balanced_accuracy", "macro_f1", "majority_share")):
-        out[f"{k}_diff"] = float(point[0, j])
+    point, draws, _ = _bootstrap(per, stat, n_boot, seed)
+    out["n_clusters"] = g
+    for j, k in enumerate(METRICS):
+        out[f"{k}_diff"] = _num(point[0, j])
         out[f"{k}_ci95_low"], out[f"{k}_ci95_high"] = _interval(draws[:, j], 0.05)
-    if family:
+    out["labels_without_gold_support"] = ",".join(
+        lab for lab, s in zip(LABELS, metric_arrays(confusion(rows, 0, 2))["support"]) if s == 0)
+    out["draws_with_label_without_gold_support"] = int(draws[:, len(METRICS)].sum())
+    out["n_boot"] = n_boot
+    if family and mode == "complete":
         out["accuracy_ci_family_low"], out["accuracy_ci_family_high"] = _interval(draws[:, 0], 0.05 / family)
         out["family_alpha"] = 0.05 / family
-    if pvalue:
+    if pvalue and mode == "complete":
         a = [1.0 if r["status"][1] == r["gold"] else 0.0 for r in rows]
         b = [1.0 if r["status"][0] == r["gold"] else 0.0 for r in rows]
         p = ref.cluster_swap_pvalue(a, b, [r["question"] for r in rows], n_perm, seed)
         out["p_value"] = p["p_value"]
         out["p_bonferroni"] = min(1.0, p["p_value"] * (family or 1))
+        out["n_perm"] = n_perm
     return out
 
 
-def interaction(cells: dict, mode: str = "complete", n_boot=ref.N_BOOT, seed=ref.SEED) -> dict:
-    """(s2xl - s2l) - (s2x - s2b), all four conditions kept together within each cluster."""
-    order = INTERACTION
-    rows = align([cells[c] for c in order], mode)
-    maj = majority_label([r["gold"] for r in rows])
+def interaction(cells: dict, mode: str = "complete", items: dict = None, n_boot=ref.N_BOOT, seed=ref.SEED) -> dict:
+    """(s2xl - s2l) - (s2x - s2b), all four conditions kept together within each cluster, with the
+    neutral-share interaction and the transitions of both component changes on the common sample
+    (Codex finding 15)."""
+    rows = align([cells[c] for c in INTERACTION], mode, items)
+    out = {"contrast": "(s2xl - s2l) - (s2x - s2b)", "mode": mode, "n_pairs": len(rows)}
+    if not rows:
+        out.update({"note": "no items with a recorded response in all four conditions",
+                    **{f"{k}_diff": None for k in METRICS}})
+        return out
     idx, g = ref.cluster_index([r["question"] for r in rows])
     per = ref.cluster_sums(features(rows, 4), idx, g)
 
     def stat(s):
-        m = metric_arrays(s.reshape(s.shape[0], 4, NL, NP), maj)
-        return np.stack([(m[k][:, 0] - m[k][:, 1]) - (m[k][:, 2] - m[k][:, 3])
-                         for k in ("accuracy", "balanced_accuracy", "macro_f1")], axis=1)
+        m = metric_arrays(s.reshape(s.shape[0], 4, NL, NP))
+        return np.stack([(m[k][:, 0] - m[k][:, 1]) - (m[k][:, 2] - m[k][:, 3]) for k in METRICS]
+                        + [m["unsupported"][:, 0].astype(float)], axis=1)
 
-    point, draws = _bootstrap_draws(per, stat, n_boot, seed)
-    out = {"contrast": "(s2xl - s2l) - (s2x - s2b)", "mode": mode, "n_pairs": len(rows), "n_clusters": g}
-    for j, k in enumerate(("accuracy", "balanced_accuracy", "macro_f1")):
-        out[f"{k}_diff"] = float(point[0, j])
+    point, draws, _ = _bootstrap(per, stat, n_boot, seed)
+    out["n_clusters"] = g
+    for j, k in enumerate(METRICS):
+        out[f"{k}_diff"] = _num(point[0, j])
         out[f"{k}_ci95_low"], out[f"{k}_ci95_high"] = _interval(draws[:, j], 0.05)
+    out["draws_with_label_without_gold_support"] = int(draws[:, len(METRICS)].sum())
+    out["n_boot"] = n_boot
+    out["component_transitions"] = {
+        "s2l to s2xl": _transitions_from_rows([{**r, "status": [r["status"][1], r["status"][0]]} for r in rows]),
+        "s2b to s2x": _transitions_from_rows([{**r, "status": [r["status"][3], r["status"][2]]} for r in rows]),
+    }
     return out
 
 
-def condition_metrics(cell: dict, mode_rows=None) -> dict:
-    rows = mode_rows if mode_rows is not None else align([cell], "missing_as_incorrect")
-    cm = confusion_from_rows(rows)
-    maj = majority_label([r["gold"] for r in rows])
-    m = metric_arrays(cm[None], maj)
-    out = {"n_items": len(rows), "n_missing": int(cm[:, PRED_COLS.index("missing")].sum()),
-           "n_invalid": int(cm[:, PRED_COLS.index("invalid")].sum()), "majority_label": LABELS[maj]}
-    for k in ("accuracy", "balanced_accuracy", "macro_f1", "majority_share"):
+def condition_metrics(cell: dict, items: dict = None) -> dict:
+    """Metrics on recorded responses, with the missing count against the expected set and the
+    missing-as-incorrect accuracy for the sensitivity line only (Codex findings 6 and 9)."""
+    all_rows = align([cell], "missing_as_incorrect", items)
+    recorded = [r for r in all_rows if r["status"][0] != "missing"]
+    out = {"n_expected": len(all_rows), "n_recorded": len(recorded), "n_missing": len(all_rows) - len(recorded),
+           "majority_label": "neutral"}
+    out["n_items"] = out["n_recorded"]
+    if not recorded:
+        out.update({k: None for k in METRICS})
+        out.update({"n_invalid": 0, "accuracy_missing_as_incorrect": 0.0 if all_rows else None,
+                    "recall": {}, "precision": {}, "confusion": [], "gold_support": {}})
+        return out
+    cm = confusion(recorded, 0, 1)
+    m = metric_arrays(cm[None])
+    out["n_invalid"] = int(cm[:, PRED_COLS.index("invalid")].sum())
+    for k in METRICS:
         out[k] = float(m[k][0])
-    out["recall"] = {lab: (None if np.isnan(v) else float(v)) for lab, v in zip(LABELS, m["recall"][0])}
-    out["precision"] = {lab: (None if np.isnan(v) else float(v)) for lab, v in zip(LABELS, m["precision"][0])}
+    out["accuracy_missing_as_incorrect"] = float(np.trace(cm[:, :NL])) / len(all_rows)
+    out["recall"] = {lab: float(v) for lab, v in zip(LABELS, m["recall"][0])}
+    out["precision"] = {lab: float(v) for lab, v in zip(LABELS, m["precision"][0])}
+    out["gold_support"] = {lab: int(v) for lab, v in zip(LABELS, m["support"][0])}
     out["confusion"] = cm.astype(int).tolist()
     return out
 
 
-def transitions(cell_from: dict, cell_to: dict) -> dict:
-    """Item-level decomposition between two conditions over pairwise-complete items."""
-    rows = align([cell_from, cell_to], "complete")
+def _transitions_from_rows(rows: list) -> dict:
+    """rows carry status [from, to]."""
     out = {"n_pairs": len(rows), "correct_to_correct": 0, "gained": 0, "lost": 0,
            "wrong_to_other_wrong": 0, "wrong_unchanged": 0, "per_label": {}}
     for lab in LABELS + ("invalid",):
@@ -292,30 +371,55 @@ def transitions(cell_from: dict, cell_to: dict) -> dict:
         else:
             out["wrong_unchanged"] += 1
         if a != b:
-            tin, tout = out["per_label"][b], out["per_label"][a]
-            tin["in"] += 1
-            tin["in_correct" if cb else "in_incorrect"] += 1
-            tout["out"] += 1
-            tout["out_was_correct" if ca else "out_was_incorrect"] += 1
+            out["per_label"][b]["in"] += 1
+            out["per_label"][b]["in_correct" if cb else "in_incorrect"] += 1
+            out["per_label"][a]["out"] += 1
+            out["per_label"][a]["out_was_correct" if ca else "out_was_incorrect"] += 1
     out["changed"] = out["gained"] + out["lost"] + out["wrong_to_other_wrong"]
     return out
 
 
-def stability(rep1: dict, rep2: dict) -> dict:
-    rows = align([rep1, rep2], "complete")
-    agree = sum(1 for r in rows if r["status"][0] == r["status"][1])
-    acc1 = sum(1 for r in rows if r["status"][0] == r["gold"]) / len(rows) if rows else float("nan")
-    acc2 = sum(1 for r in rows if r["status"][1] == r["gold"]) / len(rows) if rows else float("nan")
-    return {"n_pairs": len(rows), "item_agreement": agree / len(rows) if rows else float("nan"),
-            "accuracy_rep1": acc1, "accuracy_rep2": acc2, "accuracy_spread": acc2 - acc1}
+def transitions(cell_from: dict, cell_to: dict, items: dict = None) -> dict:
+    """Item-level decomposition between two conditions over pairwise-complete items."""
+    return _transitions_from_rows(align([cell_from, cell_to], "complete", items))
 
 
-def drift(s2h: dict, study1_c3: dict) -> dict:
+def stability(rep1: dict, rep2: dict, items: dict = None, n_boot=ref.N_BOOT, seed=ref.SEED) -> dict:
+    """Item agreement and accuracy spread between replicates, with cluster-bootstrap intervals
+    (Codex finding 16)."""
+    rows = align([rep1, rep2], "complete", items)
+    out = {"n_pairs": len(rows)}
+    if not rows:
+        out.update({"note": "no items recorded in both replicates", "item_agreement": None, "accuracy_rep1": None,
+                    "accuracy_rep2": None, "accuracy_spread": None})
+        return out
+    x = np.array([[float(r["status"][0] == r["status"][1]), float(r["status"][0] == r["gold"]),
+                   float(r["status"][1] == r["gold"]), 1.0] for r in rows])
+    idx, g = ref.cluster_index([r["question"] for r in rows])
+    per = ref.cluster_sums(x, idx, g)
+
+    def stat(s):
+        return np.stack([s[:, 0] / s[:, 3], (s[:, 2] - s[:, 1]) / s[:, 3]], axis=1)
+
+    point, draws, _ = _bootstrap(per, stat, n_boot, seed)
+    s = per.sum(axis=0)
+    out.update({"item_agreement": float(point[0, 0]), "accuracy_rep1": float(s[1] / s[3]),
+                "accuracy_rep2": float(s[2] / s[3]), "accuracy_spread": float(point[0, 1]), "n_clusters": g,
+                "n_boot": n_boot})
+    out["item_agreement_ci95_low"], out["item_agreement_ci95_high"] = _interval(draws[:, 0], 0.05)
+    out["accuracy_spread_ci95_low"], out["accuracy_spread_ci95_high"] = _interval(draws[:, 1], 0.05)
+    return out
+
+
+def drift(s2h: dict, study1_c3: dict, items: dict = None) -> dict:
     """Descriptive only: s2h on a Study 2 model versus the archived Study 1 C3 records."""
-    rows = align([s2h, study1_c3], "complete")
-    disagree = sum(1 for r in rows if r["status"][0] != r["status"][1])
+    rows = align([s2h, study1_c3], "complete", items)
+    if not rows:
+        return {"n_pairs": 0, "note": "no items recorded in both", "accuracy_s2h": None,
+                "accuracy_study1_c3": None, "accuracy_difference": None, "item_disagreement": None}
     a = sum(1 for r in rows if r["status"][0] == r["gold"]) / len(rows)
     b = sum(1 for r in rows if r["status"][1] == r["gold"]) / len(rows)
+    disagree = sum(1 for r in rows if r["status"][0] != r["status"][1])
     return {"n_pairs": len(rows), "accuracy_s2h": a, "accuracy_study1_c3": b, "accuracy_difference": a - b,
             "item_disagreement": disagree / len(rows)}
 
@@ -324,76 +428,93 @@ def drift(s2h: dict, study1_c3: dict) -> dict:
 # Study 2 analysis driver
 # ---------------------------------------------------------------------------
 
-def _pooled_cells(cells_by_context: dict, codes) -> dict:
-    """Combine contexts into one cell per code; indices become (context, index) pairs."""
-    pooled = {}
-    for code in codes:
-        merged = {}
-        for culture, cells in cells_by_context.items():
+def _pooled(cells_by_context: dict, items_by_context: dict, codes) -> tuple:
+    """Combine contexts into one cell per code; indices become (context number, index)."""
+    pooled, items = {}, {}
+    for culture, cells in cells_by_context.items():
+        k = CONTEXT_ORDER.index(culture)
+        for i, ident in (items_by_context.get(culture) or item_table(list(cells.values()))).items():
+            items[(k, i)] = ident
+        for code in codes:
             if code in cells:
-                for i, r in cells[code].items():
-                    merged[(CONTEXT_ORDER.index(culture), i)] = r
-        pooled[code] = merged
-    return pooled
+                pooled.setdefault(code, {}).update({(k, i): r for i, r in cells[code].items()})
+    return pooled, items
 
 
-def analyse_group(cells_by_context: dict, results_dir: Path = None, model_id: str = None,
-                  n_boot=ref.N_BOOT, n_perm=ref.N_PERM) -> dict:
+def analyse_group(cells_by_context: dict, role: str = "confirmatory", items_by_context: dict = None,
+                  results_dir: Path = None, model_id: str = None, n_boot=ref.N_BOOT, n_perm=ref.N_PERM) -> dict:
     """cells_by_context: {culture: {code: {index: record}}} for replicate 1, plus key '_rep2'."""
+    items_by_context = items_by_context or {}
     rep2 = cells_by_context.pop("_rep2", {})
-    out = {"conditions": [], "primary": [], "secondary": [], "interaction": [], "transitions": [],
-           "stability": [], "drift": [], "pooled_exploratory": [], "missing_cells_over_threshold": []}
+    out = {"role": role, "stability": [], "conditions": [], "primary": [], "secondary": [], "interaction": [],
+           "transitions": [], "drift": [], "pooled_exploratory": []}
     for culture in [c for c in CONTEXT_ORDER if c in cells_by_context]:
-        cells = cells_by_context[culture]
+        cells, items = cells_by_context[culture], items_by_context.get(culture)
         for code in [c for c in CODES if c in cells]:
-            m = condition_metrics(cells[code])
+            m = condition_metrics(cells[code], items)
             m.update({"context": culture, "condition": code, "replicate": 1})
             out["conditions"].append(m)
-            if m["n_missing"] > RERUN_THRESHOLD:
-                out["missing_cells_over_threshold"].append(f"{culture} {code} rep1: {m['n_missing']} missing")
-        for a, b in PRIMARY:
+        confirmatory_cell = role == "confirmatory" and culture in CUE_CONTEXTS
+        main = PRIMARY if culture in CUE_CONTEXTS else USA_CHECK
+        for a, b in main:
             if a in cells and b in cells:
                 for mode in ("complete", "missing_as_incorrect"):
-                    r = contrast(cells, a, b, mode, family=FAMILY_SIZE, pvalue=(mode == "complete"),
-                                 n_boot=n_boot, n_perm=n_perm)
-                    r.update({"context": culture})
-                    out["primary"].append(r)
-                out["transitions"].append({"context": culture, "contrast": contrast_name(a, b),
-                                           **transitions(cells[b], cells[a])})
+                    r = contrast(cells, a, b, mode, family=FAMILY_SIZE if confirmatory_cell else None,
+                                 pvalue=confirmatory_cell, items=items, n_boot=n_boot, n_perm=n_perm)
+                    if confirmatory_cell:
+                        r.update({"context": culture, "role": role, "estimand": "primary family"})
+                        out["primary"].append(r)
+                    else:
+                        label = ("USA content check (secondary)" if culture not in CUE_CONTEXTS
+                                 else f"primary contrast on a {role} model (secondary)")
+                        r.update({"context": culture, "role": role, "estimand": label})
+                        out["secondary"].append(r)
+                out["transitions"].append({"context": culture, "role": role, "contrast": contrast_name(a, b),
+                                           **transitions(cells[b], cells[a], items)})
         for a, b in SECONDARY:
             if a in cells and b in cells:
-                r = contrast(cells, a, b, "complete", n_boot=n_boot)
-                r.update({"context": culture})
+                r = contrast(cells, a, b, "complete", items=items, n_boot=n_boot)
+                r.update({"context": culture, "role": role,
+                          "estimand": "anchor" if b == "s2a" else ("mismatched content" if a == "s2m"
+                                                                   else "wrapper rebuild")})
                 out["secondary"].append(r)
-                out["transitions"].append({"context": culture, "contrast": contrast_name(a, b),
-                                           **transitions(cells[b], cells[a])})
+                out["transitions"].append({"context": culture, "role": role, "contrast": contrast_name(a, b),
+                                           **transitions(cells[b], cells[a], items)})
         if all(c in cells for c in INTERACTION):
-            r = interaction(cells, n_boot=n_boot)
-            r.update({"context": culture})
+            r = interaction(cells, items=items, n_boot=n_boot)
+            r.update({"context": culture, "role": role})
             out["interaction"].append(r)
         for code in FACTORIAL:
             if code in cells and code in rep2.get(culture, {}):
-                s = stability(cells[code], rep2[culture][code])
-                s.update({"context": culture, "condition": code})
+                s = stability(cells[code], rep2[culture][code], items, n_boot)
+                s.update({"context": culture, "condition": code, "role": role})
                 out["stability"].append(s)
-                m = condition_metrics(rep2[culture][code])
+                m = condition_metrics(rep2[culture][code], items)
                 m.update({"context": culture, "condition": code, "replicate": 2})
                 out["conditions"].append(m)
         if results_dir is not None and model_id and "s2h" in cells:
             folder = model_id.replace("/", "--").replace(":", "-")
             if folder in STUDY1_FOLDERS:
-                d = drift(cells["s2h"], load_study1(results_dir, folder, culture, 3))
-                d.update({"context": culture, "study1_folder": folder})
+                d = drift(cells["s2h"], load_study1(results_dir, folder, culture, 3), items)
+                d.update({"context": culture, "study1_folder": folder, "role": role,
+                          "estimand": "direct drift comparison" if role == "continuity" else "drift"})
                 out["drift"].append(d)
-    cue_contexts = {c: v for c, v in cells_by_context.items() if all(k in v for k in FACTORIAL)}
-    if len(cue_contexts) > 1:
-        pooled = _pooled_cells(cue_contexts, CODES)
+    cue = {c: v for c, v in cells_by_context.items() if c in CUE_CONTEXTS and all(k in v for k in FACTORIAL)}
+    if len(cue) > 1:
+        pooled, items = _pooled(cue, items_by_context, CODES)
         for a, b in PRIMARY + SECONDARY:
             if pooled.get(a) and pooled.get(b):
-                r = contrast(pooled, a, b, "complete", n_boot=n_boot)
-                r.update({"context": "pooled (exploratory): " + ", ".join(cue_contexts)})
+                r = contrast(pooled, a, b, "complete", items=items, n_boot=n_boot)
+                r.update({"context": "pooled (exploratory): " + ", ".join(cue), "role": role})
                 out["pooled_exploratory"].append(r)
     return out
+
+
+def role_of(model_id: str, manifest: dict = None) -> str:
+    if manifest and manifest.get("role"):
+        return manifest["role"]
+    import study2_config as s2cfg
+    return (s2cfg.MODELS.get(model_id) or {}).get("role") or "unassigned"
 
 
 def write_csv(path: Path, rows: list, fields=None):
@@ -401,7 +522,7 @@ def write_csv(path: Path, rows: list, fields=None):
     if not rows:
         path.write_text("", encoding="utf-8")
         return
-    fields = fields or [k for k in rows[0] if not isinstance(rows[0][k], (dict, list))]
+    fields = fields or list(dict.fromkeys(k for r in rows for k in r if not isinstance(r[k], (dict, list))))
     with open(path, "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=fields, extrasaction="ignore")
         w.writeheader()
@@ -409,60 +530,180 @@ def write_csv(path: Path, rows: list, fields=None):
             w.writerow({k: (round(v, 6) if isinstance(v, float) else v) for k, v in r.items()})
 
 
-def analyse_study(study_id: str, runs_root: Path, out_dir: Path, results_dir: Path,
+TABLES = ("stability", "conditions", "primary", "secondary", "interaction", "transitions", "drift",
+          "pooled_exploratory")
+
+
+def check_missing_gate(cells: dict, manifests: dict, items_by_context: dict):
+    """Refuse a cell with more than 4 missing items unless its manifest records the resume pass
+    (PI ruling on Codex finding 7)."""
+    for (run_id, model_id, culture, code, rep), cell in cells.items():
+        items = items_by_context[culture]
+        missing = sum(1 for i in items if status_of(cell.get(i)) == "missing")
+        if missing > RERUN_THRESHOLD:
+            key = f"{culture}|{code}|rep{rep}"
+            done = (((manifests.get(run_id) or {}).get("cells") or {}).get(key) or {}).get("resume_pass", {}).get("done")
+            if not done:
+                raise AnalysisRefused(
+                    f"Refused: {model_id} {key} has {missing} missing items of {len(items)} and the run manifest "
+                    f"records no resume pass for it. Run the same run_study2.py command again (resume) first.")
+
+
+def analyse_study(study_id: str, runs_root: Path, out_dir: Path, results_dir: Path, data_dir: Path = None,
                   n_boot=ref.N_BOOT, n_perm=ref.N_PERM) -> dict:
+    data_dir = Path(data_dir) if data_dir else REPO_ROOT / "data"
     cells = load_study2(runs_root, study_id)
+    manifests = load_manifests(runs_root, study_id)
+    items_by_context = {}
+    for (run_id, _, culture, _, _) in cells:
+        if culture not in items_by_context:
+            sha = (((manifests.get(run_id) or {}).get("data_files") or {}).get(culture) or {}).get("sha256")
+            items_by_context[culture] = load_items(data_dir, culture, sha)
+    check_missing_gate(cells, manifests, items_by_context)
     groups = {}
     for (run_id, model_id, culture, code, rep), cell in cells.items():
         g = groups.setdefault((run_id, model_id), {})
         target = g if rep == 1 else g.setdefault("_rep2", {})
         target.setdefault(culture, {})[code] = cell
-    report = {"study_id": study_id, "method": ref.METHOD_ID, "groups": []}
-    for (run_id, model_id), g in sorted(groups.items()):
-        res = analyse_group(g, results_dir, model_id, n_boot, n_perm)
-        res.update({"run_id": run_id, "model_id": model_id,
-                    "continuity": run_id.endswith("continuity")})
+    report = {"study_id": study_id, "method": ref.METHOD_ID,
+              "resampling": {"n_boot": n_boot, "n_perm": n_perm, "seed": ref.SEED}, "groups": []}
+    for (run_id, model_id), g in sorted(groups.items(), key=lambda kv: (ROLE_ORDER.index(
+            role_of(kv[0][1], manifests.get(kv[0][0]))) if role_of(kv[0][1], manifests.get(kv[0][0])) in ROLE_ORDER
+            else 9, kv[0])):
+        role = role_of(model_id, manifests.get(run_id))
+        res = analyse_group(g, role, items_by_context, results_dir, model_id, n_boot, n_perm)
+        res.update({"run_id": run_id, "model_id": model_id})
         report["groups"].append(res)
+    write_outputs(report, out_dir)
+    return report
+
+
+def write_outputs(report: dict, out_dir: Path):
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    for table in ("conditions", "primary", "secondary", "interaction", "transitions", "stability", "drift",
-                  "pooled_exploratory"):
-        rows = [dict(r, run_id=g["run_id"], model_id=g["model_id"]) for g in report["groups"] for r in g[table]]
+    for table in TABLES:
+        rows = [dict(r, run_id=g["run_id"], model_id=g["model_id"], role=g["role"])
+                for g in report["groups"] for r in g[table]]
         write_csv(out_dir / f"{table}.csv", rows)
     (out_dir / "summary.md").write_text(summary_markdown(report), encoding="utf-8")
-    return report
+    (out_dir / "SCENARIO_TABLE.md").write_text(scenario_table(report), encoding="utf-8")
 
 
 def fmt_pp(x):
     return "n/a" if x is None or (isinstance(x, float) and np.isnan(x)) else f"{100 * x:+.2f}"
 
 
+def _ci(r, k="accuracy"):
+    return f"{fmt_pp(r.get(f'{k}_ci95_low'))} to {fmt_pp(r.get(f'{k}_ci95_high'))}"
+
+
 def summary_markdown(report: dict) -> str:
+    rs = report.get("resampling", {})
     lines = [f"# Study 2 summary: {report['study_id']}", "",
-             f"Method: {report['method']}. Differences in percentage points. Primary family: "
-             f"{', '.join(contrast_name(a, b) for a, b in PRIMARY)}; accuracy; replicate 1; two-sided; "
-             f"Bonferroni over {FAMILY_SIZE}. A non-significant contrast is not evidence of no effect.", ""]
-    for g in report["groups"]:
-        lines += [f"## {g['model_id']} (run {g['run_id']}{', continuity run' if g['continuity'] else ''})", "",
-                  "| context | contrast | accuracy diff | 95% CI | family CI | p | p (Bonferroni) | n pairs | "
-                  "missing as incorrect |", "|---|---|---|---|---|---|---|---|---|"]
-        prim = [r for r in g["primary"] if r["mode"] == "complete"]
-        sens = {(r["context"], r["contrast"]): r for r in g["primary"] if r["mode"] == "missing_as_incorrect"}
-        for r in prim:
-            s = sens.get((r["context"], r["contrast"]))
-            lines.append(f"| {r['context']} | {r['contrast']} | {fmt_pp(r['accuracy_diff'])} | "
-                         f"{fmt_pp(r['accuracy_ci95_low'])} to {fmt_pp(r['accuracy_ci95_high'])} | "
-                         f"{fmt_pp(r['accuracy_ci_family_low'])} to {fmt_pp(r['accuracy_ci_family_high'])} | "
-                         f"{r['p_value']:.4f} | {r['p_bonferroni']:.4f} | {r['n_pairs']} | "
-                         f"{fmt_pp(s['accuracy_diff']) if s else 'n/a'} |")
-        if g["missing_cells_over_threshold"]:
-            lines += ["", "Cells with more than 4 missing items (re-run through the resume path before "
-                          "analysis): " + "; ".join(g["missing_cells_over_threshold"])]
-        lines.append("")
+             f"Resampling actually used for these tables: cluster bootstrap with {rs.get('n_boot')} resamples and "
+             f"cluster-swap permutation with {rs.get('n_perm')} assignments, seed {rs.get('seed')} "
+             f"({'the registered counts' if (rs.get('n_boot'), rs.get('n_perm')) == (ref.N_BOOT, ref.N_PERM) else 'NOT the registered 10,000 and 19,999'}). "
+             f"Differences in percentage points. Primary family: confirmatory models, five cue contexts, "
+             f"{', '.join(contrast_name(a, b) for a, b in PRIMARY)}; accuracy; replicate 1; two-sided; Bonferroni "
+             f"over {FAMILY_SIZE}. Every other row is secondary and carries no p-value. A non-significant contrast "
+             "is not evidence of no effect.", ""]
+    for role in ROLE_ORDER:
+        for g in [g for g in report["groups"] if g["role"] == role]:
+            lines += [f"## {g['model_id']} ({role}, run {g['run_id']})", ""]
+            if role == "generalisation" and g["stability"]:
+                lines += ["Replicate agreement (shown first for models at the provider default sampling):", "",
+                          "| context | condition | items | agreement | 95% CI | spread | 95% CI |", "|---|---|---|---|---|---|---|"]
+                for s in g["stability"]:
+                    lines.append(f"| {s['context']} | {s['condition']} | {s['n_pairs']} | {fmt_pp(s.get('item_agreement'))} | "
+                                 f"{fmt_pp(s.get('item_agreement_ci95_low'))} to {fmt_pp(s.get('item_agreement_ci95_high'))} | "
+                                 f"{fmt_pp(s.get('accuracy_spread'))} | {fmt_pp(s.get('accuracy_spread_ci95_low'))} to "
+                                 f"{fmt_pp(s.get('accuracy_spread_ci95_high'))} |")
+                lines.append("")
+            if g["primary"]:
+                lines += ["| context | contrast | accuracy diff | 95% CI | family CI | p | p (Bonferroni) | pairs | "
+                          "missing as incorrect |", "|---|---|---|---|---|---|---|---|---|"]
+                sens = {(r["context"], r["contrast"]): r for r in g["primary"] if r["mode"] == "missing_as_incorrect"}
+                for r in [r for r in g["primary"] if r["mode"] == "complete"]:
+                    s = sens.get((r["context"], r["contrast"]))
+                    p = f"{r['p_value']:.4f}" if r.get("p_value") is not None else "n/a"
+                    pb = f"{r['p_bonferroni']:.4f}" if r.get("p_bonferroni") is not None else "n/a"
+                    lines.append(f"| {r['context']} | {r['contrast']} | {fmt_pp(r['accuracy_diff'])} | {_ci(r)} | "
+                                 f"{fmt_pp(r.get('accuracy_ci_family_low'))} to {fmt_pp(r.get('accuracy_ci_family_high'))} | "
+                                 f"{p} | {pb} | {r['n_pairs']} | {fmt_pp(s['accuracy_diff']) if s else 'n/a'} |")
+                lines.append("")
+            sec = [r for r in g["secondary"] if r["mode"] == "complete"]
+            if sec:
+                lines += ["| context | estimand | contrast | accuracy diff | 95% CI | pairs |", "|---|---|---|---|---|---|"]
+                for r in sec:
+                    lines.append(f"| {r['context']} | {r['estimand']} | {r['contrast']} | {fmt_pp(r['accuracy_diff'])} | "
+                                 f"{_ci(r)} | {r['n_pairs']} |")
+                lines.append("")
+            over = [f"{m['context']} {m['condition']} rep{m['replicate']}: {m['n_missing']} missing"
+                    for m in g["conditions"] if m["n_missing"] > 0]
+            if over:
+                lines += ["Missing items (against the archived rows): " + "; ".join(over), ""]
     return "\n".join(lines)
 
 
-# ---------------------------------------------------------------------------
+def scenario_table(report: dict) -> str:
+    """Observed patterns for each competing scenario (protocol Section 4.6), per model, grouped by role.
+    Numbers and criterion checks only; no verdict sentence."""
+    def excl(r):
+        lo, hi = r.get("accuracy_ci95_low"), r.get("accuracy_ci95_high")
+        return None if lo is None else (lo > 0 or hi < 0)
+
+    def yn(x):
+        return "n/a" if x is None else ("yes" if x else "no")
+
+    lines = ["# Scenario table", "", f"Study {report['study_id']}. For each competing scenario of protocol Section 4.6, "
+             "the criteria with the observed numbers (accuracy differences in percentage points, 95% cluster-bootstrap "
+             "intervals) and whether each criterion holds. Grouped by role; no verdict is given.", ""]
+    for role in ROLE_ORDER:
+        for g in [g for g in report["groups"] if g["role"] == role]:
+            lines += [f"## {g['model_id']} ({role})", ""]
+            rows = {(r["context"], r["contrast"]): r for r in g["primary"] + g["secondary"] if r["mode"] == "complete"}
+            inter = {r["context"]: r for r in g["interaction"]}
+            for culture in [c for c in CONTEXT_ORDER if any(k[0] == c for k in rows)]:
+                x_b, l_b, xl_x = rows.get((culture, "s2x - s2b")), rows.get((culture, "s2l - s2b")), rows.get((culture, "s2xl - s2x"))
+                x_m, m_b = rows.get((culture, "s2x - s2m")), rows.get((culture, "s2m - s2b"))
+                cond = {m["condition"]: m for m in g["conditions"] if m["context"] == culture and m["replicate"] == 1}
+                xl_b = (cond["s2xl"]["accuracy"] - cond["s2b"]["accuracy"]
+                        if "s2xl" in cond and "s2b" in cond and cond["s2xl"]["accuracy"] is not None
+                        and cond["s2b"]["accuracy"] is not None else None)
+                lines += [f"### {culture}", "", "| scenario | criterion | observed | holds |", "|---|---|---|---|"]
+                if x_b:
+                    lines.append(f"| matched content helps | s2x - s2b positive, interval excludes zero | "
+                                 f"{fmt_pp(x_b['accuracy_diff'])} ({_ci(x_b)}) | {yn(excl(x_b) and x_b['accuracy_diff'] > 0)} |")
+                    lines.append(f"| matched content helps | balanced accuracy s2x - s2b not falling | "
+                                 f"{fmt_pp(x_b['balanced_accuracy_diff'])} ({_ci(x_b, 'balanced_accuracy')}) | "
+                                 f"{yn(None if x_b['balanced_accuracy_diff'] is None else x_b['balanced_accuracy_diff'] >= 0)} |")
+                if x_m:
+                    lines.append(f"| matched content helps | s2x - s2m positive, interval excludes zero | "
+                                 f"{fmt_pp(x_m['accuracy_diff'])} ({_ci(x_m)}) | {yn(excl(x_m) and x_m['accuracy_diff'] > 0)} |")
+                if x_b and m_b and x_m:
+                    lines.append(f"| added exposition irrespective of match | s2x - s2b and s2m - s2b positive; s2x - s2m "
+                                 f"interval spans zero | {fmt_pp(x_b['accuracy_diff'])}; {fmt_pp(m_b['accuracy_diff'])}; "
+                                 f"{_ci(x_m)} | {yn(x_b['accuracy_diff'] > 0 and m_b['accuracy_diff'] > 0 and excl(x_m) is False)} |")
+                if l_b:
+                    lines.append(f"| cues account for most of the change | s2l - s2b next to s2xl - s2b (condition "
+                                 f"accuracies); s2x - s2b near zero | {fmt_pp(l_b['accuracy_diff'])} vs {fmt_pp(xl_b)}; "
+                                 f"s2x - s2b {fmt_pp(x_b['accuracy_diff']) if x_b else 'n/a'} | see numbers |")
+                    shares = "; ".join(f"{r['contrast']} {fmt_pp(r['neutral_share_diff'])}"
+                                       for r in (x_b, l_b, xl_x) if r)
+                    lines.append(f"| cues account for most of the change | neutral share change where cues are added "
+                                 f"vs where content is added | {shares} | see numbers |")
+                if culture in inter:
+                    i = inter[culture]
+                    lines.append(f"| content and cues interact | interaction interval excludes zero | "
+                                 f"{fmt_pp(i['accuracy_diff'])} ({_ci(i)}) | {yn(excl(i))} |")
+                prim = [r for r in (x_b, l_b, xl_x, x_m) if r]
+                lines.append(f"| nothing detectable | every primary-contrast interval spans zero | "
+                             f"{len(prim)} contrasts | {yn(all(excl(r) is False for r in prim) if prim else None)} |")
+                lines.append("")
+    lines += ["Model-dependent: compare the blocks above across models of the same role.", ""]
+    return "\n".join(lines)
+
+
 # Study 1 reproduction
 # ---------------------------------------------------------------------------
 
@@ -528,7 +769,10 @@ def reproduction_markdown(rep: dict, results_dir: Path) -> str:
              f"(sha256 `{h(REPO_ROOT / 'study1_manifest.json')}`).", "",
              "Point estimates and counts are reported as PASS or FAIL (exact match at the published precision). "
              "Intervals and p-values depend on the random stream; they are reported as computed value next to "
-             "published value, with the absolute difference. The acceptance tolerance is a CP1 decision.", "",
+             "published value, with the absolute difference. Accepted by the PI at Checkpoint 1 (CP1 reply "
+             "Section 2; protocol 1.2 Section 4.3): every later re-run must give the published point estimates "
+             "and counts and exactly these intervals and p-values (recorded in STUDY1_REPRODUCTION.json); "
+             "anything else is a stop.", "",
              "| quantity | published | computed | result |", "|---|---|---|---|"]
     for name, pub in PUBLISHED.items():
         c = rep[name]
@@ -562,6 +806,16 @@ def reproduction_markdown(rep: dict, results_dir: Path) -> str:
               "neutral in C3 but not in C2, 'correct' = the C3 prediction is correct. 'Out' = predicted neutral "
               "in C2 but not in C3, 'correct' = the C2 prediction was correct (so the item was lost)."]
     return "\n".join(lines) + "\n"
+
+
+REPRODUCTION_RECORD = REPO_ROOT / "analysis_study2" / "STUDY1_REPRODUCTION.json"
+
+
+def check_reproduction(rep: dict, record_path: Path = REPRODUCTION_RECORD) -> list:
+    """Differences between a re-run and the accepted record (CP1 reply Section 2); empty means equal."""
+    record = json.loads(Path(record_path).read_text(encoding="utf-8"))
+    current = json.loads(json.dumps(rep))
+    return [k for k in sorted(set(record) | set(current)) if record.get(k) != current.get(k)]
 
 
 # ---------------------------------------------------------------------------
@@ -605,11 +859,11 @@ SYNTHETIC_CASES = {
         "missing": {"s2x": list(range(10))},
         "expected": {"s2x - s2b": 40 / 390, "s2x - s2b (missing as incorrect)": 0.075,
                      "s2x - s2b n_pairs": 390, "interaction": (260 - 220) / 390 - 40 / 390,
-                     "s2x n_missing": 10}},
+                     "s2x n_missing": 10, "s2x accuracy on recorded responses": 230 / 390}},
 }
 
 
-def validate_synthetic(out_dir: Path, n_boot=2000, n_perm=1999) -> list:
+def validate_synthetic(out_dir: Path, n_boot=ref.N_BOOT, n_perm=ref.N_PERM) -> list:
     rows = []
     for case, spec in SYNTHETIC_CASES.items():
         cells = synthetic_cells(thresholds=spec["thresholds"], missing=spec.get("missing"))
@@ -620,6 +874,8 @@ def validate_synthetic(out_dir: Path, n_boot=2000, n_perm=1999) -> list:
                 computed = contrast(cells, "s2x", "s2b", n_boot=n_boot)["n_pairs"]
             elif key.endswith("n_missing"):
                 computed = condition_metrics(cells["s2x"])["n_missing"]
+            elif key.endswith("recorded responses"):
+                computed = condition_metrics(cells["s2x"])["accuracy"]
             elif key.endswith("(missing as incorrect)"):
                 computed = contrast(cells, "s2x", "s2b", "missing_as_incorrect", n_boot=n_boot)["accuracy_diff"]
             else:
@@ -633,29 +889,25 @@ def validate_synthetic(out_dir: Path, n_boot=2000, n_perm=1999) -> list:
              "Exact accuracies are built into synthetic records (item i is correct in a condition when i is "
              "below that condition's threshold; 400 items). Case A has main effects and no interaction, case B "
              "an interaction of +0.10, case C ten transport failures in s2x (pairwise-complete estimate on 390 "
-             "items, sensitivity line with missing counted as incorrect). These records never pass through the "
-             "file loader, which refuses synthetic data.", "",
+             "items, cell accuracy on the 390 recorded responses, sensitivity line with missing counted as "
+             "incorrect). These records never pass through the file loader, which refuses synthetic data. "
+             f"Resampling used: {n_boot} bootstrap resamples, {n_perm} permutation assignments, seed {ref.SEED}.", "",
              "| case | quantity | expected | computed | match |", "|---|---|---|---|---|"]
     for r in rows:
         lines.append(f"| {r['case']} | {r['quantity']} | {r['expected']:.6f} | {r['computed']:.6f} | "
                      f"{'yes' if r['match'] else 'NO'} |")
     (out_dir / "EXPECTED_VS_COMPUTED.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    # Full tables for a synthetic two-context group, so that the figure and report scripts
+    # Full tables for a synthetic two-context confirmatory group, so that the figure and report scripts
     # can be exercised offline. Labelled synthetic; never Study 2 results.
     group = {"german": synthetic_cells(thresholds=SYNTHETIC_CASES["A_main_effects_no_interaction"]["thresholds"],
                                        context="synthetic-a"),
              "spanish": synthetic_cells(thresholds=SYNTHETIC_CASES["B_interaction"]["thresholds"],
                                         context="synthetic-b")}
-    res = analyse_group(group, n_boot=n_boot, n_perm=n_perm)
-    res.update({"run_id": "synthetic", "model_id": "synthetic/model", "continuity": False})
-    report = {"study_id": "SYNTHETIC-VALIDATION", "method": ref.METHOD_ID, "groups": [res]}
-    tables = out_dir / "tables"
-    tables.mkdir(parents=True, exist_ok=True)
-    (tables / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    for table in ("conditions", "primary", "secondary", "interaction", "transitions", "pooled_exploratory"):
-        write_csv(tables / f"{table}.csv", [dict(r, run_id="synthetic", model_id="synthetic/model")
-                                           for r in res[table]])
-    (tables / "summary.md").write_text(summary_markdown(report), encoding="utf-8")
+    res = analyse_group(group, "confirmatory", n_boot=n_boot, n_perm=n_perm)
+    res.update({"run_id": "synthetic", "model_id": "synthetic/model"})
+    report = {"study_id": "SYNTHETIC-VALIDATION", "method": ref.METHOD_ID,
+              "resampling": {"n_boot": n_boot, "n_perm": n_perm, "seed": ref.SEED}, "groups": [res]}
+    write_outputs(report, out_dir / "tables")
     return rows
 
 
@@ -664,21 +916,36 @@ def main(argv=None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("reproduce-study1")
     r.add_argument("--results-dir", default=str(REPO_ROOT / "results"))
+    r.add_argument("--check", action="store_true", help="compare with the accepted record; exit 1 on any difference")
     sub.add_parser("validate-synthetic")
     a = sub.add_parser("analyse")
     a.add_argument("--study-id", required=True)
     a.add_argument("--runs-root", default=str(REPO_ROOT / "study2_runs"))
     a.add_argument("--results-dir", default=str(REPO_ROOT / "results"))
+    a.add_argument("--data-dir", default=str(REPO_ROOT / "data"))
     a.add_argument("--out-dir", default=None)
     args = ap.parse_args(argv)
     if args.cmd == "reproduce-study1":
+        from study2_guard import verify_study1_manifest
+        problems = verify_study1_manifest(REPO_ROOT, Path(args.results_dir))
+        if problems:
+            print("Refused: the Study 1 archive does not match study1_manifest.json: " + "; ".join(problems[:5]))
+            return 2
         rep = reproduce_study1(Path(args.results_dir))
+        if args.check:
+            diff = check_reproduction(rep)
+            if diff:
+                print("STOP: the Study 1 reproduction differs from the accepted record in: " + ", ".join(diff))
+                return 1
+            print("Study 1 reproduction equals the accepted record exactly.")
+            return 0
         out = REPO_ROOT / "analysis_study2" / "STUDY1_REPRODUCTION.md"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(reproduction_markdown(rep, Path(args.results_dir).relative_to(REPO_ROOT)
                                              if Path(args.results_dir).is_relative_to(REPO_ROOT)
                                              else Path(args.results_dir)), encoding="utf-8")
-        print(f"Wrote {out}")
+        REPRODUCTION_RECORD.write_text(json.dumps(rep, indent=2) + "\n", encoding="utf-8")
+        print(f"Wrote {out} and {REPRODUCTION_RECORD.name}")
         return 0
     if args.cmd == "validate-synthetic":
         rows = validate_synthetic(REPO_ROOT / "analysis_study2" / "_synthetic_validation")
@@ -687,7 +954,7 @@ def main(argv=None) -> int:
         return 1 if bad else 0
     try:
         out_dir = Path(args.out_dir) if args.out_dir else REPO_ROOT / "analysis_study2" / args.study_id
-        analyse_study(args.study_id, Path(args.runs_root), out_dir, Path(args.results_dir))
+        analyse_study(args.study_id, Path(args.runs_root), out_dir, Path(args.results_dir), Path(args.data_dir))
     except AnalysisRefused as e:
         print(str(e))
         return 2

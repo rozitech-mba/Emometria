@@ -1,3 +1,3 @@
-contrast,mode,n_pairs,n_clusters,accuracy_diff,accuracy_ci95_low,accuracy_ci95_high,balanced_accuracy_diff,balanced_accuracy_ci95_low,balanced_accuracy_ci95_high,macro_f1_diff,macro_f1_ci95_low,macro_f1_ci95_high,context,run_id,model_id
-(s2xl - s2l) - (s2x - s2b),complete,400,400,0.0,-0.0325,0.0325,0.0,-0.031735,0.031688,-1e-05,-0.031543,0.031634,german,synthetic,synthetic/model
-(s2xl - s2l) - (s2x - s2b),complete,400,400,0.1,0.0575,0.1425,0.10003,0.056398,0.143435,0.100018,0.056697,0.142841,spanish,synthetic,synthetic/model
+contrast,mode,n_pairs,n_clusters,accuracy_diff,accuracy_ci95_low,accuracy_ci95_high,balanced_accuracy_diff,balanced_accuracy_ci95_low,balanced_accuracy_ci95_high,macro_f1_diff,macro_f1_ci95_low,macro_f1_ci95_high,neutral_share_diff,neutral_share_ci95_low,neutral_share_ci95_high,draws_with_label_without_gold_support,n_boot,context,role,run_id,model_id
+(s2xl - s2l) - (s2x - s2b),complete,400,400,0.0,-0.03,0.030062,0.0,-0.030788,0.031703,-1e-05,-0.030691,0.031622,0.0,-0.0175,0.0175,0,10000,german,confirmatory,synthetic,synthetic/model
+(s2xl - s2l) - (s2x - s2b),complete,400,400,0.1,0.0575,0.1425,0.10003,0.057739,0.143434,0.100018,0.05831,0.143351,0.0,-0.025,0.025,0,10000,spanish,confirmatory,synthetic,synthetic/model

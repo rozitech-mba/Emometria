@@ -80,7 +80,8 @@ def build_request_body(provider: str, model: str, system: Optional[str], user_me
         if system:
             oai_messages.append({"role": "system", "content": system})
         oai_messages.extend(messages)
-        body = {"model": model, "messages": oai_messages, "max_tokens": decoding["max_tokens"], **sampling}
+        body = {"model": model, "messages": oai_messages, "max_tokens": decoding["max_tokens"], **sampling,
+                "usage": {"include": True}}  # usage accounting: reasoning tokens and cost on every response
         body.update(extra)
         return body
     body = {"model": model, "max_tokens": decoding["max_tokens"], **sampling, "messages": messages}
