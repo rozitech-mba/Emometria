@@ -59,6 +59,7 @@ class PromptsPage(Page):
         self.ctx = "german"
         self.code = "c3"
         self.dirty = {}        # (culture, variant) -> edited text not yet saved
+        app_state.save_prompts = self.save_all
         self.editing = False
         self.lay.addWidget(PageHeader("STEP 2 OF 6", "What the model is told",
                                       "Pick a country and a condition. Every sentence shows the part it plays."))

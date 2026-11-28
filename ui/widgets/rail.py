@@ -120,8 +120,10 @@ class StepButton(QAbstractButton):
                 p.drawRoundedRect(br.adjusted(0.5, 0.5, -0.5, -0.5), 5, 5)
                 p.setPen(QColor(T.ON_INK_SUBTLE))
             p.drawText(br, Qt.AlignCenter, self.badge)
-        # Icon at the right
-        if self.icon_name:
+        # Icon at the right (left out when a long state word needs the room)
+        badge_end = x + (QFontMetrics(theme.font("sans", 10.5, 700)).horizontalAdvance(self.badge) + 12
+                         if self.badge and self.state != "done" else 14)
+        if self.icon_name and badge_end < r.width() - 12 - 17 - 4:
             p.drawPixmap(int(r.width() - 12 - 17), int((r.height() - 17) / 2),
                          theme.icon_pixmap(self.icon_name, T.WHITE if self.current else T.ON_INK_MUTED, 17))
 
@@ -165,7 +167,7 @@ class RunCard(QFrame):
         self.setFocusPolicy(Qt.StrongFocus)
         lay = vbox(self, 8, (14, 14, 14, 14))
         top = hbox(spacing=8)
-        self.state = label("RUN IN PROGRESS", 11, 600, T.ACCENT_ON_DARK, letter_spacing=1.2, wrap=True)
+        self.state = label("RUN IN PROGRESS", 11, 600, T.ACCENT_ON_DARK, letter_spacing=1.0)
         self.pct = label("", 22, 600, T.WHITE, kind="serif")
         self.close = button("", "onInk", icon="close", name="run_card_dismiss", tip="Dismiss the run card")
         self.close.setFixedSize(28, 28)

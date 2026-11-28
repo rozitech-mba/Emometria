@@ -239,3 +239,184 @@ def no_modal_boxes(monkeypatch):
     for name in ("warning", "question", "information", "critical"):
         monkeypatch.setattr(QMessageBox, name, staticmethod(refuse))
     monkeypatch.setattr(QInputDialog, "getText", staticmethod(refuse))
+
+
+# ---------------------------------------------------------------------------
+# Run
+# ---------------------------------------------------------------------------
+PRICED = "claude-sonnet-4-6"   # listed in study2_config.py with prices
+
+
+def live_settings(tmp_path, ceiling="1.00", n=20):
+    from ui import settings as S
+    data = make_data_dir(tmp_path, n=n)
+    S.set(S.DATA_DIR, str(data))
+    S.set(S.START_MODE, "live")
+    S.set(S.PROVIDER, "anthropic")
+    S.set(S.ANTHROPIC_MODEL, PRICED)
+    S.set(S.API_KEY, "fixture-key-not-a-real-key")
+    S.set(S.CEILING, ceiling)
+    return data
+
+
+def fake_call(input_tokens=10000, delay=0.003):
+    def call(client, system, messages, provider, model):
+        time.sleep(delay)
+        return "joy", {"input_tokens": input_tokens, "output_tokens": 2, "cache_creation_input_tokens": 0,
+                       "cache_read_input_tokens": 0}
+    return call
+
+
+def test_cell_states_from_fixture_files(window, qapp, tmp_path):
+    from ui import settings as S
+    from ui.data.runs import write_json
+    live_settings(tmp_path)
+    folder = Path(S.get(S.OUTPUT_DIR)) / PRICED
+    folder.mkdir(parents=True)
+    write_json(folder / "german_condition1.json", make_records(20))
+    write_json(folder / "german_condition2.json", make_records(5, invalid=(1,)))
+    window.show_page("run")
+    page = window.pages["run"]
+    page.refresh_all()
+    words = {k: w.state.text() for k, w in page.cell_widgets.items()}
+    counts = {k: w.count.text() for k, w in page.cell_widgets.items()}
+    assert words[("german", 1)] == "Done" and counts[("german", 1)] == "20/20"
+    assert words[("german", 2)] == "Incomplete" and counts[("german", 2)] == "5/20"
+    assert words[("english", 1)] == "Queued" and counts[("english", 1)] == "0/20"
+    assert len(page.cell_widgets) == 24
+
+
+def test_live_mode_refuses_to_start_without_ceiling(window, qapp, tmp_path):
+    live_settings(tmp_path, ceiling="")
+    page = window.pages["run"]
+    page.confirm = lambda *a: True
+    page.refresh_all()
+    assert not page.start_btn.isEnabled()
+    assert "spending ceiling" in page.why.text()
+    assert page.start({"call_fn": fake_call(), "client_factory": lambda: None}) is False
+    assert window.state.run.state == "idle"
+
+
+def test_unknown_price_blocks_paid_run_and_says_so(window, qapp, tmp_path):
+    from ui import settings as S
+    live_settings(tmp_path)
+    S.set(S.ANTHROPIC_MODEL, "claude-opus-4-6")
+    page = window.pages["run"]
+    page.refresh_all()
+    assert "Cost not available for this model" in page.spend_line.text()
+    assert not page.start_btn.isEnabled() and "Cost not available" in page.why.text()
+
+
+def test_guarded_output_folder_refused_by_the_run(window, qapp, tmp_path):
+    from ui import settings as S
+    from ui.data import APP_DIR
+    live_settings(tmp_path)
+    S.set(S.OUTPUT_DIR, str(APP_DIR / "results"))   # set behind the Setup screen's back
+    page = window.pages["run"]
+    page.refresh_all()
+    assert "Refused" in page.why.text() and not page.start_btn.isEnabled()
+    # The engine refuses on its own as well (1.0.0 guard check kept).
+    run = window.state.run
+    cfg_ = page.build_config()
+    cfg_.update(dry_run=True)
+    run.start(cfg_)
+    assert run.wait(10)
+    qapp.processEvents()
+    assert run.state == "error" and "Refused" in run.end_text
+    assert not (APP_DIR / "results").exists() or not any((APP_DIR / "results").rglob("*claude-sonnet*"))
+
+
+def test_ceiling_pauses_simulated_run_at_90_percent(window, qapp, tmp_path):
+    from ui import settings as S
+    live_settings(tmp_path, ceiling="0.30", n=40)
+    page = window.pages["run"]
+    page.confirm = lambda *a: True
+    page.context.setCurrentIndex(page.context.findData("german"))
+    assert page.start({"call_fn": fake_call(), "client_factory": lambda: None})
+    run = window.state.run
+    assert wait_until(qapp, lambda: run.state == "paused", 30)
+    st = run.status()
+    assert st["pause_reason"] == "ceiling"
+    assert st["spent"] >= 0.9 * 0.30
+    assert st["spent"] < 0.30 + 0.05                      # at most the calls already in flight
+    assert wait_until(qapp, lambda: any(e["word"] == "PAUSED" and "of the $0.30 ceiling (90 percent)" in e["text"]
+                                        for e in run.events), 5)
+    # Every answer so far is on disk, in scenario order.
+    folder = Path(S.get(S.OUTPUT_DIR)) / PRICED
+    saved = sum(len(json.loads(f.read_text())) for f in folder.glob("*.json"))
+    assert wait_until(qapp, lambda: sum(len(json.loads(f.read_text())) for f in folder.glob("*.json")) == run.done, 5)
+    for f in folder.glob("*.json"):
+        idx = [r["index"] for r in json.loads(f.read_text())]
+        assert idx == list(range(len(idx)))
+    # Resume is refused while the ceiling is still reached, then works after raising it.
+    assert run.resume(ceiling=0.30) is False and run.state == "paused"
+    S.set(S.CEILING, "100")
+    page.toggle_pause()
+    assert run.state == "running"
+    assert wait_until(qapp, lambda: run.state == "finished", 60)
+    assert sum(len(json.loads(f.read_text())) for f in folder.glob("*.json")) == 160
+
+
+def test_run_card_on_every_screen(window, qapp, tmp_path):
+    from ui import settings as S
+    live_settings(tmp_path, ceiling="50", n=60)
+    page = window.pages["run"]
+    page.confirm = lambda *a: True
+    page.context.setCurrentIndex(page.context.findData("german"))
+    slow = fake_call(input_tokens=100, delay=0.05)
+    assert page.start({"call_fn": slow, "client_factory": lambda: None})
+    run = window.state.run
+    assert wait_until(qapp, lambda: run.done >= 1, 20)
+    window.refresh_progress()
+    card = window.rail.run_card
+    assert card.isVisible()
+    assert "Estimating" in card.lines.text()                  # fewer than ten calls so far
+    for key in ("setup", "prompts", "results", "study2", "export", "about", "run"):
+        window.show_page(key)
+        qapp.processEvents()
+        assert card.isVisible(), key
+    assert wait_until(qapp, lambda: run.done >= 15, 30)
+    window.refresh_progress()
+    text = card.lines.text()
+    assert "of 240 calls" in text and "of $50.00" in text and "left" in text
+    assert card.pct.text().endswith("%")
+    assert "run " in window.windowTitle() and window.windowTitle().endswith("%")
+    assert window.rail.buttons["run"].badge.endswith("%")
+    assert "Cell " in find(window, "run_progress_line").text()
+    run.stop()
+    assert run.wait(20)
+    qapp.processEvents()
+    window.refresh_progress()
+    assert card.isVisible() and "STOPPED BY YOU" in card.state.text()
+    card.dismissed.emit()
+    window.state.run.dismiss_card()
+    window.refresh_progress()
+    assert not card.isVisible()
+
+
+def test_step_states_in_the_rail(window, qapp):
+    from ui import settings as S
+    S.set(S.START_MODE, "archive")
+    window.state.settings_changed.emit()
+    assert window.rail.buttons["run"].state == "not_needed" and window.rail.buttons["run"].badge == "Not needed"
+    S.set(S.START_MODE, "live")
+    S.set(S.API_KEY, "")
+    window.state.settings_changed.emit()
+    assert window.rail.buttons["setup"].state == "attention"
+    assert window.rail.buttons["setup"].badge == "Key missing"
+    assert "Next: enter an API key in Setup" in window.rail.sentence.text()
+
+
+def test_start_modes_lock_the_run_screen(window, qapp, tmp_path):
+    from ui import settings as S
+    live_settings(tmp_path)
+    page = window.pages["run"]
+    for mode in ("archive", "practice"):
+        S.set(S.START_MODE, mode)
+        page.refresh_all()
+        assert page.dry.isChecked() and not page.dry.isEnabled()
+        assert "dry run" in page.lock_note.text()
+    S.set(S.START_MODE, "live")
+    page.refresh_all()
+    assert page.dry.isEnabled() and not page.dry.isChecked()
+    assert page.mode_pill.text.text() == "Live mode: paid calls"
