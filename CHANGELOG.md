@@ -2,6 +2,10 @@
 
 All notable changes to Emometria are documented in this file.
 
+## 1.1.0-rc4 (28 November 2026)
+
+- Pilot reporting tool tools/pilot_summary.py (summary per model, cost table from measured usage, proposed per-model ceilings) and its test. No runtime change.
+
 ## 1.1.0-rc3 (28 November 2026)
 
 - Pilot rules applied (docs/STUDY2_FREEZE.md): Gemini 4 Neon runs at reasoning effort low with a 512-token output limit (reasoning cannot be disabled on Gemini 4); Gemini 4 Hydrogen (reserve) and GPT-6.2 Sol (generalisation) dropped. New tool: tools/output_limit_probe.py.

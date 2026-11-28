@@ -1,10 +1,10 @@
-# Study 2 freeze (Emometria 1.1.0-rc3)
+# Study 2 freeze (Emometria 1.1.0-rc4)
 
-Code tag: v1.1.0-rc3
+Code tag: v1.1.0-rc4
 
 **Gemini 4 Neon runs at reasoning effort low with the output limit raised to 512 tokens (replacement rule 1, last branch): reasoning cannot be disabled on Gemini 4, and neither Neon nor its reserve Hydrogen passed the zero-reasoning test.**
 
-Freeze date: 28 November 2026. Protocol version 1.2. Package version 1.1.0-rc3. The tag `v1.1.0-rc3` points at the commit that updates this file; the code it freezes is commit `512ad94e218319e695ec37ee3aff321c5e03f5dd` (the freeze commit is its child and changes only documentation and the version string). The runner refuses live runs of S2-PILOT and S2-2026 unless the tag is in the current history and no code, prompt, data or requirements file differs from the tag.
+Freeze date: 28 November 2026. Protocol version 1.2. Package version 1.1.0-rc4. The tag `v1.1.0-rc4` points at the commit that updates this file; the code it freezes is commit `edd676f1bb573d8d222ef44a2d9b5c42840d34d5` (the freeze commit is its child and changes only documentation and the version string). The runner refuses live runs of S2-PILOT and S2-2026 unless the tag is in the current history and no code, prompt, data or requirements file differs from the tag.
 
 ## Release history before registration
 
@@ -13,6 +13,7 @@ Freeze date: 28 November 2026. Protocol version 1.2. Package version 1.1.0-rc3. 
 | v1.1.0-rc1 | `c1548ad4af2289db713a977046606413ee193592` | first freeze, six models |
 | v1.1.0-rc2 | `fce666297d2a8d774b3ae41e32d124a4d50b8039` | pilot cost rule compares the mean cost per call (operational defect; docs/DEVIATIONS.md) |
 | v1.1.0-rc3 | `512ad94e218319e695ec37ee3aff321c5e03f5dd` | the rules below applied to the pilot results: Neon decoding set, two models dropped |
+| v1.1.0-rc4 | `edd676f1bb573d8d222ef44a2d9b5c42840d34d5` | adds the pilot reporting tool tools/pilot_summary.py and its test; no runtime change (run_study2.py, providers, configuration, prompts and analysis identical to rc3) |
 
 Prompts, prices of the remaining models, analysis and every hash in the tables below are unchanged from rc1 unless the table shows otherwise.
 
