@@ -793,3 +793,19 @@ def test_pilot_summary_cost_split():
     inp, out = ps.split_cost({"input_tokens": 1100, "output_tokens": 200, "cache_read_input_tokens": 1000},
                              "openrouter", prices)
     assert inp == pytest.approx((100 * 3 + 1000 * 0.3) / 1e6) and out == pytest.approx(200 * 15 / 1e6)
+
+
+def test_length_stops_counted_in_progress(tmp_path, synthetic_prompts, synthetic_data, live_env):
+    """CP2 reply: replies that end on the output limit are counted per cell; they stay invalid."""
+    def handler(body, n):
+        payload = ok_payload("I am", n)
+        payload["choices"][0]["finish_reason"] = "length" if n % 2 else "stop"
+        return 200, payload
+    args = make_args(tmp_path, synthetic_prompts, synthetic_data, "--max-items", "4", conditions=("s2b",))
+    assert run_live(args, live_env, FakeSession(handler)) == rs.EXIT_OK
+    progress = json.loads((tmp_path / "runs/S2-TEST/run-test/progress.json").read_text())
+    cell = progress["cells"]["german|s2b|rep1"]
+    assert cell["length_stops"] == 2 and cell["invalid"] == 4
+    md = (tmp_path / "runs/S2-TEST/PROGRESS.md").read_text()
+    assert "ended on output limit" in md and "| 2 |" in md
+    assert rs.cell_counts([{"finish_reason": "max_tokens", "valid": False}], "anthropic", {})["length_stops"] == 1

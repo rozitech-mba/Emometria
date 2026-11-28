@@ -87,13 +87,14 @@ MODELS: dict = {
     },
     "google/gemini-4-neon": {
         "provider": "openrouter", "role": "confirmatory",
-        "decoding": {"temperature": 0, "max_tokens": 512, "extra": {"reasoning": {"effort": "low"}}},
+        "decoding": {"temperature": 0, "max_tokens": 2048, "extra": {"reasoning": {"effort": "low"}}},
         "prices_usd_per_m": {"input": 3.00, "output": 15.00, "cache_write": 0.0833, "cache_read": 0.15},
         "price_source": OPENROUTER_PRICES,
         "notes": "replacement rule 1, last branch (pilot, 28 November 2026): reasoning cannot be disabled (HTTP 400 "
                  "'Reasoning is mandatory'); smallest documented Gemini 4 level 'low'; output limit 512, the first rung "
-                 "of the probe ladder at which every probe call returned a label (tools/output_limit_probe.py). "
-                 "Reasoning tokens are billed and recorded per call.",
+                 "of the probe ladder at which every probe call returned a label (tools/output_limit_probe.py); raised to "
+                 "2048 at CP2 (PI decision: one pilot call used 488 of 512, and a reply cut off by the limit is "
+                 "scored invalid). Reasoning tokens are billed and recorded per call.",
         "estimated_cost_per_call_usd": 0.004758, "budget_ceiling_usd": None,
     },
     "anthropic/claude-opus-4.6": {

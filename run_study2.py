@@ -480,7 +480,11 @@ def cell_key(culture_key, code, replicate):
 
 def empty_cell():
     return {"items_done": 0, "valid": 0, "invalid": 0, "retries": 0, "transport_failures": 0,
-            "missing": 0, "cost_usd": 0.0, "state": "pending"}
+            "missing": 0, "length_stops": 0, "cost_usd": 0.0, "state": "pending"}
+
+
+# Finish reasons that mean the reply ended on the output limit (Anthropic, OpenRouter, Google spellings).
+LENGTH_STOP_REASONS = ("max_tokens", "length", "MAX_TOKENS")
 
 
 def cell_counts(records: list, provider: str, prices: dict) -> dict:
@@ -497,6 +501,10 @@ def cell_counts(records: list, provider: str, prices: dict) -> dict:
         else:
             c["invalid"] += 1
         c["retries"] += r.get("retry_count") or 0
+        if r.get("finish_reason") in LENGTH_STOP_REASONS:
+            # Counted for the operator and the run report (CP2 reply); such a reply stays as parsed,
+            # usually invalid, as the protocol says.
+            c["length_stops"] += 1
         c["cost_usd"] += record_cost(r.get("usage") or {}, provider, prices)
     return c
 
@@ -534,14 +542,16 @@ def render_progress_md(study_dir: Path):
                      f"state **{run.get('state')}**, mode {run.get('mode')}, cost so far "
                      f"{float(run.get('running_cost_usd') or 0):.4f} USD, ceiling {run.get('budget_ceiling_usd')}")
     lines += ["", "| model | context | condition | replicate | items done | valid | invalid | "
-              "retries | transport failures | missing | cost so far (USD) | ceiling (USD) | state |",
-              "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+              "retries | transport failures | missing | ended on output limit | cost so far (USD) | ceiling (USD) | "
+              "state |",
+              "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for run in runs:
         for key, c in (run.get("cells") or {}).items():
             culture, code, rep = key.split("|")
             lines.append(f"| {run['model_id']} | {culture} | {code} | {rep[3:]} | {c['items_done']} | "
                          f"{c['valid']} | {c['invalid']} | {c['retries']} | {c['transport_failures']} | "
-                         f"{c['missing']} | {c['cost_usd']:.4f} | {run.get('budget_ceiling_usd')} | "
+                         f"{c['missing']} | {c.get('length_stops', 0)} | {c['cost_usd']:.4f} | "
+                         f"{run.get('budget_ceiling_usd')} | "
                          f"{c['state']} |")
     missing_lines = []
     for run in runs:
@@ -958,7 +968,8 @@ def run(args, *, client=None, sleep=time.sleep, env=None, out=print) -> int:
                 out(f"CELL {state.cells[key]['state'].upper()}: {args.model} {culture} {code} "
                     f"rep{args.replicate}, {c['items_done']}/{len(items)} items, valid {c['valid']}, "
                     f"invalid {c['invalid']}, transport failures {c['transport_failures']}, "
-                    f"still missing {len(still)}, cost {c['cost_usd']:.4f} USD")
+                    f"still missing {len(still)}, ended on output limit {c['length_stops']}, "
+                    f"cost {c['cost_usd']:.4f} USD")
                 state.event("cell_complete" if c["state"] == "complete" else "cell_incomplete",
                             cell=key, counts=c)
             m["cells"] = state.cells
