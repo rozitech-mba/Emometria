@@ -40,7 +40,7 @@ PROTECTED_DIRS = (
 
 MANIFEST_NAME = "study1_manifest.json"
 PROTOCOL_PATH = "docs/STUDY2_PROTOCOL.md"
-PROTOCOL_SHA256 = "83d9b674ce745c453986450cfb1dd0dce1c76183989f591d743323c8f8360957"  # protocol version 1.1
+PROTOCOL_SHA256 = "96b95800f4a455c69d219f308626365ea881c262bc601071ded35c21b654e9df"  # protocol version 1.2
 
 STUDY1_MODEL_FOLDERS = (
     "anthropic--claude-opus-4.6",

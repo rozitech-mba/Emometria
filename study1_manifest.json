@@ -10,7 +10,7 @@
     "data/german_eng.json": "ba99fbc6b0cc93db5ab0ba3cf7800d598efc9d4abc620887ff9eef9f9ac65951",
     "data/hindi_eng.json": "ad74e6b2380d4b0a7eb935e4d5ab42e751d22e15e8977e5cddeac62ff61793c2",
     "data/spanish_eng.json": "0fc487d41cffaefd3d166521eb27ae6b7d7822bed63f6ae6ee3333c5aed5948f",
-    "docs/STUDY2_PROTOCOL.md": "83d9b674ce745c453986450cfb1dd0dce1c76183989f591d743323c8f8360957",
+    "docs/STUDY2_PROTOCOL.md": "96b95800f4a455c69d219f308626365ea881c262bc601071ded35c21b654e9df",
     "prompts/ethiopia_cited.txt": "c632a433a8a3c57151ce090b41bfb58c8b4aef3d65f45843b9c4738a158c5062",
     "prompts/ethiopia_uncited.txt": "305ff3ce07ecda49b44f84a006315c524128cabe738f8481b5aa9a93f620f58f",
     "prompts/germany_cited.txt": "099b76408d0182235f8b00f2373393f4bb8476d3349c5c8107b08ba1d47de841",
@@ -103,6 +103,13 @@
       "from_sha256": "e44f35d306f30873627bbfd4ec9fba77ab37830e8b28c10589f21ab6e807b521",
       "to_sha256": "83d9b674ce745c453986450cfb1dd0dce1c76183989f591d743323c8f8360957",
       "reason": "PI design amendment: protocol version 1.0 replaced by version 1.1 before the freeze and the registration; every other entry unchanged."
+    },
+    {
+      "date": "2026-11-28",
+      "entry": "docs/STUDY2_PROTOCOL.md",
+      "from_sha256": "83d9b674ce745c453986450cfb1dd0dce1c76183989f591d743323c8f8360957",
+      "to_sha256": "96b95800f4a455c69d219f308626365ea881c262bc601071ded35c21b654e9df",
+      "reason": "PI decision at Checkpoint 1: protocol version 1.1 replaced by version 1.2 before the freeze, before any paid call and before registration; every other entry unchanged."
     }
   ]
 }
