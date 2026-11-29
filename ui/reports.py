@@ -35,66 +35,126 @@ def _pct(v):
     return None if v is None else round(100 * v, 2)
 
 
+MAX_COLS = 7        # what an A4 page in portrait holds without breaking a word or a number
+
+
+def fit(t: Table, max_cols: int = MAX_COLS) -> list:
+    """E1: a table that fits an A4 page without breaking a word or a number: wide tables are split into blocks
+    of at most max_cols columns, each repeating the first column (the same in Word)."""
+    if len(t.columns) <= max_cols:
+        return [t]
+    from dataclasses import replace
+    keep = 1 if len(t.columns) < 3 or t.kind(t.columns[1]) != "text" else 2   # the label columns stay
+    rest = list(range(keep, len(t.columns)))
+    step = max_cols - keep
+    out = []
+    for i in range(0, len(rest), step):
+        idx = list(range(keep)) + rest[i:i + step]
+        out.append(replace(t, columns=[t.columns[j] for j in idx], rows=[[r[j] for j in idx] for r in t.rows]))
+    return out
+
+
+def tables(t: Table) -> list:
+    return [("table", x) for x in fit(t)]
+
+
+def contrast_blocks(d, model) -> list:
+    """E1: the planned contrasts as one block per contrast, contexts as rows."""
+    t = CSt.table_tests(d, model)
+    out = []
+    for step in dict.fromkeys(r[1] for r in t.rows):
+        rows = [[r[0], r[4], r[10], r[11], r[6], r[7], r[9]] for r in t.rows if r[1] == step]
+        cols = ["Scope", "Difference", "CI low", "CI high", "p", "Bonferroni p", "Cohen's h"]
+        out += [("h3", step), ("table", Table("planned_contrasts", step, cols, rows,
+                                               kinds={"Difference": "points_prop", "CI low": "points_prop",
+                                                      "CI high": "points_prop", "p": "p", "Bonferroni p": "p",
+                                                      "Cohen's h": "stat"}))]
+    return out
+
+
+def author_block() -> list:
+    """E2: the author line of house standard Section 7 and the citation, on the first page."""
+    from ui.data import identity as I
+    from ui.data.about import citation
+    return [("small", f"{I.AUTHOR}. {I.AFFILIATION_LINE}."), ("small", f"Cite as: {citation()}")]
+
+
+def _contexts_loaded(s) -> str:
+    from ui.data.contexts import ctx_short, order_contexts
+    return ", ".join(ctx_short(c) for c in order_contexts(s["cultures_loaded"]))
+
+
 def analysis_doc(d, model) -> list:
+    from ui.data.contexts import cond_name
     a = d.analysis(model)
     name = d.name(model)
-    doc = [("h1", f"Analysis report: {name}"), ("p", f"{d.source_line()}. Made by Analyse Results (analyse_results.py), "
-                                                     "the same numbers as analysis_report.txt.")]
+    doc = [("h1", f"Analysis report: {name}")] + author_block() + \
+          [("p", f"{d.source_line()}, model {model.replace('--', '/', 1)}. Made by Analyse Results "
+                 "(analyse_results.py), the same numbers as analysis_report.txt.")]
     if a.get("empty"):
-        return doc + [("p", f"No result files were found in {a['dir']}.")]
+        return doc + [("p", "No result files were found for this model.")]
     s = a["report"]["summary"]
-    doc += [("p", f"Cultures loaded: {', '.join(s['cultures_loaded'])}. Conditions loaded: "
-                  f"{', '.join(str(c) for c in s['conditions_loaded'])}.")]
-    if a["warnings"]:
-        doc += [("h2", "Data warnings"), ("p", "; ".join(a["warnings"]))]
-    doc += [("h2", "Overall accuracy and macro-F1 by condition"), ("table", CA.table_by_condition(d, model)),
-            ("h2", "Marginal gains by culture"), ("table", CA.table_marginal(d, model)),
-            ("h2", "Accuracy by culture and condition"), ("table", CA.table_grouped(d, model)),
-            ("h2", "Error severity by condition"), ("p", "Mild: the same sentiment as the gold label; severe: the "
-                                                         "sentiment crossed."),
-            ("table", CE.table_severity(d, model)),
-            ("h2", "Completeness"), ("table", CA.table_completeness(d, model))]
+    doc += [("p", f"Contexts loaded: {_contexts_loaded(s)}. Conditions loaded: "
+                  f"{'; '.join(cond_name(c) for c in s['conditions_loaded'])}.")]
+    doc += [("h2", "Accuracy, macro-F1, sentiment accuracy and validity by condition")] + \
+        tables(CA.table_by_condition(d, model)) + \
+        [("h2", "Change between adjacent conditions, by context")] + tables(CA.table_marginal(d, model)) + \
+        [("h2", "Accuracy by context and condition")] + tables(CA.table_grouped(d, model)) + \
+        [("h2", "Error severity by condition"), ("p", "Mild: the same sentiment as the gold label; severe: the "
+                                                      "sentiment crossed.")] + \
+        tables(CE.table_severity(d, model)) + \
+        [("h2", "Completeness and replies outside the six labels")] + tables(CA.table_completeness(d, model))
     return doc
 
 
 def statistical_doc(d, model) -> list:
     s = d.stats(model)
     name = d.name(model)
-    doc = [("h1", f"Statistical report: {name}"),
-           ("p", f"{d.source_line()}. Made by Statistical Analysis (statistical_analysis.py): Cochran's Q, McNemar "
-                 "tests with Bonferroni correction, Cohen's h, bootstrap intervals of the differences (10,000 "
-                 "resamples, seed 42) and Page's trend test; the same numbers as statistical_report.txt and "
-                 "stats_report.json.")]
+    doc = [("h1", f"Statistical report: {name}")] + author_block() + \
+          [("p", CSt.NOTE_1_0),
+           ("p", f"{d.source_line()}, model {model.replace('--', '/', 1)}. Made by Statistical Analysis "
+                 "(statistical_analysis.py): Cochran's Q, McNemar tests with Bonferroni correction, Cohen's h, "
+                 "bootstrap intervals of the differences (10,000 resamples, seed 42) and Page's trend test; the same "
+                 "numbers as statistical_report.txt and stats_report.json.")]
     if s.get("empty"):
         return doc + [("p", s.get("error", "No result files were found."))]
-    doc += [("h2", "Summary"), ("table", CSt.table_summary(d, model)),
-            ("h2", "Accuracy per condition"), ("table", CSt.table_accuracies(d, model)),
-            ("h2", "Normality check"), ("table", CSt.table_normality(d, model)),
-            ("h2", "Omnibus test (Cochran's Q)"), ("table", CSt.table_omnibus(d, model)),
-            ("h2", "Planned contrasts"), ("table", CSt.table_tests(d, model)),
-            ("h2", "Monotonic trend (Page's L)"), ("table", CSt.table_trend(d, model))]
+    doc += [("h2", "Summary")] + tables(CSt.table_summary(d, model)) + \
+        [("h2", "Accuracy per condition")] + tables(CSt.accuracies_display(d, model)) + \
+        [("h2", "Normality check")] + tables(CSt.table_normality(d, model)) + \
+        [("h2", "Omnibus test (Cochran's Q)")] + tables(CSt.table_omnibus(d, model)) + \
+        [("h2", f"Planned contrasts ({CSt.LEVEL_MCNEMAR})"),
+         ("p", "Differences and interval bounds in percentage points.")] + contrast_blocks(d, model) + \
+        [("h2", "Monotonic trend (Page's L)")] + tables(CSt.table_trend(d, model))
     return doc
 
 
 def comparison_doc(d, model=None) -> list:
     c = d.comparison()
-    doc = [("h1", "Model comparison report"),
-           ("p", f"{d.source_line()}. Made by Compare Models (compare_models.py); the same numbers as "
-                 "comparison_report.json and the console report.")]
+    doc = [("h1", "Model comparison report")] + author_block() + \
+          [("p", f"{d.source_line()}; models {', '.join(m.replace('--', '/', 1) for m in d.models)}. Made by "
+                 "Compare Models (compare_models.py); the same numbers as comparison_report.json and the console "
+                 "report.")]
     if c.get("empty"):
         return doc + [("p", "No model folders with result files were found.")]
-    doc += [("h2", "Completeness grid"), ("table", CM.table_completeness(d)),
-            ("h2", "Cost summary in tokens"), ("table", CM.table_tokens(d)),
-            ("h2", "Rankings"), ("table", CM.table_rankings(d)),
-            ("h2", "Summary per model"), ("table", CM.table_summary(d)),
-            ("h2", "Model agreement"), ("table", CM.table_agreement(d)),
-            ("h2", "Condition interaction"), ("table", CM.table_interaction(d)),
-            ("h2", "Best model per culture and condition"), ("table", CM.table_best(d))]
+    doc += [("h2", "Completeness grid")] + tables(CM.table_completeness(d)) + \
+        [("h2", "Token usage")] + tables(CM.table_tokens(d)) + \
+        [("h2", "Rankings")] + tables(CM.table_rankings(d)) + \
+        [("h2", "Summary per model")] + tables(CM.table_summary(d)) + \
+        [("h2", "Model agreement")] + tables(CM.table_agreement(d)) + \
+        [("h2", "Condition interaction")] + tables(CM.table_interaction(d)) + \
+        [("h2", "Model with the highest accuracy per context and condition")] + tables(CM.table_best(d))
     return doc
 
 
 def document(kind: str, d, model=None) -> list:
     return {"analysis": analysis_doc, "statistical": statistical_doc, "comparison": comparison_doc}[kind](d, model)
+
+
+def footer_text(d=None, date: str = None) -> str:
+    """E2: Emometria version, study and date (the page numbers are added per page)."""
+    study = "Study 1" if (d is not None and d.kind == "archive" and d.is_study1()) else \
+        (d.source["label"] if d is not None else "Emometria")
+    return f"Emometria {VERSION}, {study}, {date or datetime.now().strftime('%Y-%m-%d')}"
 
 
 def legacy_text(kind: str, d, model=None) -> str:
@@ -135,74 +195,120 @@ def _fmt(v):
     return str(v)
 
 
+def _rows(t: Table):
+    return t.headers(), t.display_rows()
+
+
 def to_html(doc: list, title_family: str = T.SERIF, body_family: str = T.SANS) -> str:
     css = (f"body {{ font-family: '{body_family}'; color: {T.TEXT}; font-size: 10pt; }}"
            f"h1 {{ font-family: '{title_family}'; color: {T.INK}; font-size: 18pt; font-weight: 600; margin: 0 0 6px 0; }}"
            f"h2 {{ font-family: '{title_family}'; color: {T.INK}; font-size: 13pt; font-weight: 600; margin: 16px 0 6px 0; }}"
+           f"h3 {{ font-family: '{body_family}'; color: {T.INK}; font-size: 10pt; font-weight: 600; margin: 8px 0 4px 0; }}"
            f"p {{ margin: 4px 0 8px 0; line-height: 140%; }}"
-           f"table {{ border-collapse: collapse; margin: 4px 0 10px 0; }}"
-           f"th {{ background: {T.INK}; color: {T.WHITE}; font-weight: 600; padding: 4px 6px; text-align: left; }}"
-           f"td {{ border-bottom: 1px solid {T.HAIRLINE}; padding: 3px 6px; }}")
+           f"p.small {{ color: {T.MUTED}; font-size: 8.5pt; margin: 0 0 4px 0; }}"
+           f"table {{ border-collapse: collapse; margin: 4px 0 10px 0; font-size: 8.5pt; }}"
+           f"th {{ background: {T.INK}; color: {T.WHITE}; font-weight: 600; padding: 4px 6px; }}"
+           f"td {{ border-bottom: 1px solid {T.HAIRLINE}; padding: 3px 6px; white-space: nowrap; }}")
     out = [f"<html><head><style>{css}</style></head><body>"]
     for kind, val in doc:
-        if kind in ("h1", "h2"):
+        if kind in ("h1", "h2", "h3"):
             out.append(f"<{kind}>{html.escape(val)}</{kind}>")
         elif kind == "p":
             out.append(f"<p>{html.escape(val)}</p>")
+        elif kind == "small":
+            out.append(f'<p class="small">{html.escape(val)}</p>')
         elif kind == "table":
+            cols, rows = _rows(val)
+            num = [val.kind(c) not in ("text", None) for c in val.columns]
+            align = ["right" if n else "left" for n in num]
             out.append('<table cellspacing="0" cellpadding="3" width="100%">')
-            out.append("<tr>" + "".join(f"<th>{html.escape(str(c))}</th>" for c in val.columns) + "</tr>")
-            for r in val.rows:
-                out.append("<tr>" + "".join(f"<td>{html.escape(_fmt(v))}</td>" for v in r) + "</tr>")
+            out.append("<thead><tr>" + "".join(f'<th align="{a}">{html.escape(str(c))}</th>'
+                                               for c, a in zip(cols, align)) + "</tr></thead>")
+            for r in rows:
+                out.append("<tr>" + "".join(f'<td align="{a}">{html.escape(v)}</td>' for v, a in zip(r, align))
+                           + "</tr>")
             out.append("</table>")
     out.append("</body></html>")
     return "".join(out)
 
 
-def to_docx(doc: list, path: Path) -> Path:
-    """Word file with headings and tables; document properties fixed so the file depends on the content only."""
+def to_docx(doc: list, path: Path, footer: str = "") -> Path:
+    """Word file with headings, tables and a footer (version, study, date, page x of y); fixed properties."""
     import docx
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
     from docx.shared import Pt, RGBColor
+    from ui.data import identity as I
 
     def rgb(hex_colour):
         h = hex_colour.lstrip("#")
         return RGBColor(int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
 
+    def field(par, code):
+        run = par.add_run()
+        for tag, attr in (("w:fldChar", "begin"), ("w:instrText", code), ("w:fldChar", "end")):
+            el = OxmlElement(tag)
+            if tag == "w:fldChar":
+                el.set(qn("w:fldCharType"), attr)
+            else:
+                el.set(qn("xml:space"), "preserve")
+                el.text = attr
+            run._r.append(el)
+
     d = docx.Document()
     cp = d.core_properties
-    cp.author = "Emometria"
-    cp.last_modified_by = "Emometria"
+    cp.author = I.AUTHOR
+    cp.last_modified_by = I.AUTHOR
     cp.created = FIXED_DOCX_TIME
     cp.modified = FIXED_DOCX_TIME
     cp.revision = 1
     styles = d.styles
     styles["Normal"].font.name = "Calibri"
     styles["Normal"].font.size = Pt(10)
+    sec = d.sections[0]
+    fp = sec.footer.paragraphs[0]
+    fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    fp.add_run(f"{footer or f'Emometria {VERSION}'}, page ")
+    field(fp, "PAGE")
+    fp.add_run(" of ")
+    field(fp, "NUMPAGES")
+    for r in fp.runs:
+        r.font.size = Pt(8)
     for kind, val in doc:
-        if kind == "h1":
-            h = d.add_heading(val, level=1)
-            for r in h.runs:
-                r.font.color.rgb = rgb(T.INK)
-        elif kind == "h2":
-            h = d.add_heading(val, level=2)
+        if kind in ("h1", "h2", "h3"):
+            h = d.add_heading(val, level={"h1": 1, "h2": 2, "h3": 3}[kind])
             for r in h.runs:
                 r.font.color.rgb = rgb(T.INK)
         elif kind == "p":
             d.add_paragraph(val)
+        elif kind == "small":
+            p = d.add_paragraph(val)
+            for r in p.runs:
+                r.font.size = Pt(8.5)
         elif kind == "table":
-            t = d.add_table(rows=1, cols=len(val.columns))
+            cols, rows = _rows(val)
+            num = [val.kind(c) not in ("text", None) for c in val.columns]
+            t = d.add_table(rows=1, cols=len(cols))
             t.style = "Light Grid Accent 1"
-            for i, c in enumerate(val.columns):
+            t.autofit = True
+            for i, c in enumerate(cols):
                 t.rows[0].cells[i].text = str(c)
-            for r in val.rows:
+            for r in rows:
                 cells = t.add_row().cells
-                for i, v in enumerate(r[:len(val.columns)]):
-                    cells[i].text = _fmt(v)
+                for i, v in enumerate(r[:len(cols)]):
+                    cells[i].text = v
             for row in t.rows:
-                for cell in row.cells:
+                for i, cell in enumerate(row.cells):
                     for p in cell.paragraphs:
+                        if num[i]:
+                            p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
                         for run in p.runs:
                             run.font.size = Pt(8)
+                    if num[i]:                                   # numbers never break across lines
+                        tcpr = cell._tc.get_or_add_tcPr()
+                        nw = OxmlElement("w:noWrap")
+                        tcpr.append(nw)
             d.add_paragraph("")
     d.save(str(path))
     from ui.data.tables import _normalise_zip
@@ -220,9 +326,14 @@ def to_text(doc: list) -> str:
             lines += ["", val, "-" * len(val)]
         elif kind == "p":
             lines += [val, ""]
+        elif kind == "h3":
+            lines += ["", val]
+        elif kind == "small":
+            lines += [val]
         elif kind == "table":
-            lines.append(" | ".join(str(c) for c in val.columns))
-            for r in val.rows:
-                lines.append(" | ".join(_fmt(v) for v in r))
+            cols, rows = _rows(val)
+            lines.append(" | ".join(str(c) for c in cols))
+            for r in rows:
+                lines.append(" | ".join(r))
             lines.append("")
     return "\n".join(lines) + "\n"

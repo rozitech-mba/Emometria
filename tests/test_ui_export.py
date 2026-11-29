@@ -66,7 +66,7 @@ def test_chart_and_table_downloads(qapp, data, tmp_path):
             out = card.download_table(fmt, tmp_path / f"{card_id}.{fmt}")
             check_file(Path(out), fmt)
         wb = load_workbook(tmp_path / f"{card_id}.xlsx")
-        assert wb.sheetnames[0] == "About" and len(wb.sheetnames) == 2
+        assert wb.sheetnames[:2] == ["Index", "About"] and len(wb.sheetnames) == 3
     # The exported figure carries the card title and the source line.
     svg = (tmp_path / "acc_grouped.svg").read_text(encoding="utf-8")
     assert "Fixture source" in svg or "<path" in svg   # text is drawn as paths (svg.fonttype path)
@@ -123,7 +123,7 @@ def test_download_all_results(qapp, data, tmp_path):
     assert sum(1 for n in names if n.startswith("tables/csv/")) == n_tables
     from openpyxl import load_workbook
     wb = load_workbook(tmp_path / "work" / "tables" / "results.xlsx")
-    assert wb.sheetnames[0] == "About" and len(wb.sheetnames) == n_tables + 1
+    assert wb.sheetnames[:2] == ["Index", "About"] and len(wb.sheetnames) == n_tables + 2
 
 
 # ---------------------------------------------------------------------------

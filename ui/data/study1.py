@@ -13,6 +13,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from ui import format as F
+
 from ui.data import APP_DIR
 from ui.data.contexts import model_display_name
 
@@ -99,12 +101,13 @@ def headline_texts(values: dict) -> list:
     for key, caption, flag, short in HEADLINES:
         v = values[key]
         est, lo, hi = v["estimate"], v["ci"][0], v["ci"][1]
-        line = f"95% interval {lo:.2f} to {hi:.2f}"
+        line = f"95% interval {F.interval(lo, hi)}"
         if "p" in v:
-            line += f", p = {v['p']:.3f}"
+            line += f", {F.p(v['p'])}"        # four decimals, as STUDY1_REPRODUCTION.md prints it (round 2, A6)
         out.append({"key": key, "caption": caption, "flag": flag, "short": short,
-                    "estimate": est, "figure": f"{est:+.2f}", "interval": line, "lo": lo, "hi": hi,
-                    "p": v.get("p")})
+                    "estimate": est, "figure": F.points(est, unit=False), "interval": line, "lo": lo, "hi": hi,
+                    "p": v.get("p"), "p_text": F.p(v["p"]) if "p" in v else None,
+                    "with_interval": F.points_with_interval(est, lo, hi)})
     return out
 
 
@@ -116,12 +119,20 @@ def _load(results_dir, folder, culture, k):
 def germany_neutral(results_dir, folders=STUDY1_FOLDERS) -> dict:
     """Germany, C2 then C3, pooled over the models: neutral predictions and what changed.
 
-    new_correct: predicted neutral in C3 but not in C2, and correct in C3.
-    new_wrong: predicted neutral in C3 but not in C2, and wrong in C3.
-    lost_other: correct in C2 on an emotion other than neutral, and no longer correct in C3.
-    net: correct answers in C3 minus correct answers in C2.
+    Every scenario pair is one scenario of one model, answered in C2 and in C3.
+
+    Correct-answer account (each pair whose correctness changed is in exactly one line; the lines add up to net):
+      new_correct: wrong in C2, correct in C3 with a new neutral answer (predicted neutral in C3, not in C2).
+      gain_other:  wrong in C2, correct in C3 with an answer other than a new neutral answer.
+      lost_other:  correct in C2 on an emotion other than neutral (gold not neutral), wrong in C3.
+      lost_neutral: correct in C2 on neutral (gold neutral), wrong in C3.
+      net: correct answers in C3 minus correct answers in C2 = new_correct + gain_other - lost_other - lost_neutral.
+    Neutral-answer account (neutral_c2 + new_correct + new_wrong - left_neutral = neutral_c3):
+      new_wrong: predicted neutral in C3 but not in C2, and wrong in C3.
+      left_neutral: predicted neutral in C2 but not in C3.
     """
     n = neutral2 = neutral3 = new_correct = new_wrong = lost_other = c2 = c3 = 0
+    gain_other = lost_neutral = left_neutral = 0
     for f in folders:
         a, b = _load(results_dir, f, "german", 2), _load(results_dir, f, "german", 3)
         for i in sorted(a):
@@ -139,8 +150,30 @@ def germany_neutral(results_dir, folders=STUDY1_FOLDERS) -> dict:
                     new_wrong += 1
             if x["correct"] and x.get("gold_emotion") != "neutral" and not y["correct"]:
                 lost_other += 1
+            if x["correct"] and x.get("gold_emotion") == "neutral" and not y["correct"]:
+                lost_neutral += 1
+            if not x["correct"] and y["correct"] and not (py == "neutral" and px != "neutral"):
+                gain_other += 1
+            if px == "neutral" and py != "neutral":
+                left_neutral += 1
     return {"n": n, "neutral_c2": neutral2, "neutral_c3": neutral3, "new_correct": new_correct,
-            "new_wrong": new_wrong, "lost_other": lost_other, "net": c3 - c2}
+            "new_wrong": new_wrong, "lost_other": lost_other, "net": c3 - c2, "gain_other": gain_other,
+            "lost_neutral": lost_neutral, "left_neutral": left_neutral, "correct_c2": c2, "correct_c3": c3}
+
+
+def germany_accounts(g: dict) -> dict:
+    """The two accounts of the Germany card, each adding up (round 2, G1)."""
+    correct = [("Wrong in C2, correct in C3 with a new neutral answer", g["new_correct"]),
+               ("Wrong in C2, correct in C3 with another answer", g["gain_other"]),
+               ("Correct in C2 on an emotion other than neutral, wrong in C3", -g["lost_other"]),
+               ("Correct in C2 on neutral, wrong in C3", -g["lost_neutral"])]
+    neutral = [("Neutral answers in C2", g["neutral_c2"]),
+               ("New neutral answers in C3 that were correct", g["new_correct"]),
+               ("New neutral answers in C3 that were wrong", g["new_wrong"]),
+               ("Neutral answers in C2 that were not neutral in C3", -g["left_neutral"])]
+    assert sum(v for _, v in correct) == g["net"], "the correct-answer account does not add up"
+    assert sum(v for _, v in neutral) == g["neutral_c3"], "the neutral-answer account does not add up"
+    return {"correct": correct, "net": g["net"], "neutral": neutral, "neutral_c3": g["neutral_c3"]}
 
 
 def accuracy_table(root, folders=None) -> dict:

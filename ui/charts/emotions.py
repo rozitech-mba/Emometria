@@ -1,39 +1,50 @@
-"""Emotions and errors tab: V4, V5, V6 and A5 to A9, in the shared style."""
+"""Emotions and errors tab: V4, V5, V6 and A5 to A9, in the shared style.
+
+Round 2: one panel per emotion with the six contexts on the axis and the four conditions as the ordered blues;
+confusion matrices with shares to one decimal next to the counts; contexts in the order of the house standard.
+"""
 
 from __future__ import annotations
 
 import numpy as np
 
 import visualize_results as V
-from ui import chart_style as CS, tokens as T
+from ui import chart_style as CS, format as F, tokens as T
+from ui.charts.accuracy import _conds, _cultures, _res, n_text
 from ui.charts.base import COND_NAME, COND_SHORT, CardSpec, grouped_bars, heatmap, no_data
-from ui.charts.accuracy import _cultures, _conds, _res
+from ui.data.contexts import cond_number, ctx_short, order_contexts
 from ui.data.tables import Table
 
 
-# V6 / A7
+def _emo_counts(items, emotion):
+    sel = [r for r in items if r["gold_emotion"] == emotion]
+    return sum(1 for r in sel if r["correct"]), len(sel)
+
+
+# V6 / A7: one panel per emotion; contexts on the axis; the conditions as the ordered blues
 def draw_per_emotion(fig, d, model):
     res = _res(d, model)
     cultures, conds = _cultures(res), _conds(res)
     if not cultures:
         return no_data(fig)
-    axes = CS.subplots(fig, 2, 3, sharey=True)
-    colours = CS.contexts_palette(len(cultures))
-    x = np.arange(len(conds))
-    w = 0.8 / len(cultures)
-    handles = None
+    axes = CS.subplots(fig, 3, 2, sharey=True)
     for idx, emotion in enumerate(V.EMOTIONS):
         ax = axes.flat[idx]
-        for j, (c, colour) in enumerate(zip(cultures, colours)):
-            vals = [V.per_emotion_acc(res[c][k]).get(emotion, 0) if V.has_condition(res, c, k) else 0 for k in conds]
-            ax.bar(x + (j - (len(cultures) - 1) / 2) * w, vals, w * 0.9, color=colour, label=V.CULTURE_LABELS[c],
-                   linewidth=0)
-        ax.set_title(emotion.capitalize(), loc="left")
-        ax.set_xticks(x)
-        ax.set_xticklabels([COND_SHORT[k] for k in conds])
-        CS.pct_axis(ax, 1.0)
+        series = []
+        for k in conds:
+            cn = [_emo_counts(res[c][k], emotion) if V.has_condition(res, c, k) else None for c in cultures]
+            series.append((COND_NAME[k], [(100 * x[0] / x[1]) if x and x[1] else None for x in cn], T.RAMP[k - 1],
+                           [F.share(count=x[0], total=x[1]) if x and x[1] else None for x in cn]))
+        grouped_bars(ax, [ctx_short(c) for c in cultures], series, label_size=5.0)
+        ax.tick_params(axis="x", labelsize=7)
+        n_by = [(_emo_counts(res[c][conds[0]], emotion)[1] if V.has_condition(res, c, conds[0]) else 0)
+                for c in cultures]
+        ax.set_title(f"{emotion.capitalize()}, n = {F.count(min(n_by))} to {F.count(max(n_by))} per bar",
+                     loc="left", fontsize=8)
         if idx == 0:
             handles = ax.get_legend_handles_labels()
+    for row in axes:
+        row[0].set_ylabel("Accuracy (%)", fontsize=7.5)
     CS.fig_legend(fig, *handles)
 
 
@@ -43,15 +54,26 @@ def table_per_emotion(d, model):
     rows = []
     for emotion in V.EMOTIONS:
         for c in _cultures(res):
-            rows.append([emotion, V.CULTURE_LABELS[c]] + [V.per_emotion_acc(res[c][k]).get(emotion, 0)
-                                                          if V.has_condition(res, c, k) else None for k in conds])
-    return Table("accuracy_per_emotion", "Accuracy per emotion, culture and condition",
-                 ["Emotion", "Culture"] + [COND_NAME[k] for k in conds], rows)
+            line = [emotion, ctx_short(c)]
+            ns = []
+            for k in conds:
+                if V.has_condition(res, c, k):
+                    cc, n = _emo_counts(res[c][k], emotion)
+                    line.append(cc / n if n else None)
+                    ns.append(n)
+                else:
+                    line.append(None)
+            line.append(ns[0] if ns else None)
+            rows.append(line)
+    cols = ["Emotion", "Context"] + [COND_NAME[k] for k in conds] + ["n per condition"]
+    return Table("acc_per_emotion", "Accuracy per emotion, context and condition", cols, rows,
+                 kinds={**{COND_NAME[k]: "share" for k in conds}, "n per condition": "count"},
+                 meta={"unit": "percent", "n": "n per emotion and context in the last column"})
 
 
 # V4 / A8
 def _confusion(res, k):
-    items = [r for c in V.CULTURES_ORDER if V.has_condition(res, c, k) for r in res[c][k]]
+    items = [r for c in order_contexts(V.CULTURES_ORDER) if V.has_condition(res, c, k) for r in res[c][k]]
     return V.confusion_counts(items) if items else None
 
 
@@ -65,17 +87,23 @@ def make_confusion(k):
         norm = m / rs
         ax = CS.subplots(fig)[0][0]
         CS.style_axes(ax, grid_axis="")
-        heatmap(ax, norm, V.EMOTIONS, V.EMOTIONS, lambda v: f"{v:.0%}", CS.sequential_cmap(), vmin=0, vmax=1,
-                sub=[[f"({int(n)})" for n in row] for row in m], size=7.5)
+        sub = [[f"({F.count(int(n))})" for n in row] for row in m]
+        shares = [[F.share(count=int(m[i][j]), total=int(m[i].sum())) if m[i].sum() else "n/a"
+                   for j in range(m.shape[1])] for i in range(m.shape[0])]
+        heatmap(ax, norm, V.EMOTIONS, V.EMOTIONS, None, CS.sequential_cmap(), vmin=0, vmax=1, size=6.5,
+                texts=[[f"{shares[i][j]}\n{sub[i][j]}" for j in range(m.shape[1])] for i in range(m.shape[0])])
         ax.set_xlabel("Predicted")
         ax.set_ylabel("Gold")
         ax.tick_params(axis="x", rotation=30)
 
     def table(d, model):
         m = _confusion(_res(d, model), k)
-        rows = [] if m is None else [[V.EMOTIONS[i]] + [int(v) for v in m[i]] for i in range(len(V.EMOTIONS))]
-        return Table(f"confusion_matrix_c{k}", f"Confusion matrix, {COND_NAME[k]} (counts; rows gold, columns predicted)",
-                     ["Gold"] + V.EMOTIONS, rows)
+        rows = [] if m is None else [[V.EMOTIONS[i]] + [int(v) for v in m[i]] + [int(m[i].sum())]
+                                     for i in range(len(V.EMOTIONS))]
+        cols = ["Gold"] + V.EMOTIONS + ["n (gold)"]
+        return Table(f"confusion_c{k}", f"Confusion matrix, {COND_NAME[k]} (counts; rows gold, columns predicted)",
+                     cols, rows, kinds={c: "count" for c in cols[1:]},
+                     meta={"unit": "counts", "n": "n per gold label in the last column"})
     return draw, table
 
 
@@ -93,17 +121,20 @@ def draw_severity(fig, d, model):
         severe.append(s)
     ax = CS.subplots(fig)[0][0]
     x = np.arange(len(conds))
-    b1 = ax.bar(x, severe, 0.5, color=T.ACCENT, label="Severe: wrong sentiment", linewidth=0)
-    b2 = ax.bar(x, mild, 0.5, bottom=severe, color=T.RAMP[1], label="Mild: right sentiment, wrong emotion", linewidth=0)
+    ax.bar(x, severe, 0.5, color=T.ACCENT, label="Severe: wrong sentiment", linewidth=0)
+    ax.bar(x, mild, 0.5, bottom=severe, color=T.RAMP[1], label="Mild: right sentiment, wrong emotion", linewidth=0)
     for i in range(len(conds)):
-        ax.annotate(f"{mild[i] + severe[i]:,}", (x[i], mild[i] + severe[i]), xytext=(0, 4), textcoords="offset points",
-                    ha="center", fontsize=8.5, color=T.TEXT)
-        ax.annotate(f"{severe[i]:,}", (x[i], severe[i] / 2), ha="center", va="center", fontsize=8, color=T.INK)
-        ax.annotate(f"{mild[i]:,}", (x[i], severe[i] + mild[i] / 2), ha="center", va="center", fontsize=8, color=T.INK)
+        ax.annotate(F.count(mild[i] + severe[i]), (x[i], mild[i] + severe[i]), xytext=(0, 4),
+                    textcoords="offset points", ha="center", fontsize=8, color=T.TEXT)
+        for y, v in ((severe[i] / 2, severe[i]), (severe[i] + mild[i] / 2, mild[i])):
+            t = ax.annotate(F.count(v), (x[i], y), ha="center", va="center", fontsize=7.5, color=T.INK)
+            t.set_gid("inside")
     ax.set_xticks(x)
-    ax.set_xticklabels([COND_NAME[k] for k in conds])
+    ax.set_xticklabels([COND_NAME[k] for k in conds], fontsize=7.5)
     ax.set_ylabel("Number of errors")
-    ax.set_ylim(0, max(m + s for m, s in zip(mild, severe)) * 1.15)
+    ax.yaxis.set_major_formatter(F.axis_count())
+    top = max(m + s for m, s in zip(mild, severe))
+    ax.set_ylim(0, max(top, 1) * 1.18)
     CS.legend(ax)
 
 
@@ -111,70 +142,97 @@ def table_severity(d, model):
     a = d.analysis(model)
     rows = []
     if not a.get("empty"):
-        for label, v in a["report"]["per_condition"].items():
+        pcond = sorted(a["report"]["per_condition"].items(), key=lambda kv: cond_number(kv[0]) or 9)
+        for label, v in pcond:
             es = v["error_severity"]
-            rows.append(["All cultures", label, es["mild"], es["severe"], es["total_errors"]])
-        for country, cr in a["report"]["per_culture"].items():
-            for label, v in cr.items():
+            rows.append(["All contexts", COND_NAME.get(cond_number(label), label), es["mild"], es["severe"],
+                         es["total_errors"]])
+        for country in order_contexts(a["report"]["per_culture"].keys()):
+            cr = a["report"]["per_culture"][country]
+            for label, v in sorted(cr.items(), key=lambda kv: cond_number(kv[0]) or 9):
                 es = v["error_severity"]
-                rows.append([country, label, es["mild"], es["severe"], es["total_errors"]])
-    return Table("error_severity", "Error severity (mild = same sentiment, severe = crossed sentiment)",
-                 ["Scope", "Condition", "Mild", "Severe", "Total errors"], rows)
+                rows.append([ctx_short(country), COND_NAME.get(cond_number(label), label), es["mild"], es["severe"],
+                             es["total_errors"]])
+    cols = ["Scope", "Condition", "Mild", "Severe", "Total errors"]
+    return Table("error_severity", "Error severity (mild = same sentiment, severe = crossed sentiment)", cols, rows,
+                 kinds={c: "count" for c in cols[2:]}, meta={"unit": "errors", "n": "errors per cell"})
 
 
 # A5 / A6
-def _per_culture_metric(a, key):
-    pc = a["report"]["per_culture"]
-    labels = list(next(iter(pc.values())).keys()) if pc else []
-    return pc, labels
-
-
 def make_metric(key, title, name):
     def draw(fig, d, model):
         a = d.analysis(model)
         if a.get("empty"):
             return no_data(fig)
-        pc, labels = _per_culture_metric(a, key)
+        pc = a["report"]["per_culture"]
+        countries = order_contexts(pc.keys())
+        labels = sorted(next(iter(pc.values())).keys(), key=lambda lab: cond_number(lab) or 9) if pc else []
         ax = CS.subplots(fig)[0][0]
-        countries = list(pc.keys())
-        grouped_bars(ax, countries, [(lab, [pc[c].get(lab, {}).get(key) for c in countries], T.RAMP[i])
-                                     for i, lab in enumerate(labels)], label_size=6.0, labels=key != "validity_rate")
-        ax.set_ylabel(title)
+        series = []
+        for lab in labels:
+            vals = [pc[c].get(lab, {}).get(key) for c in countries]
+            k = cond_number(lab) or 1
+            series.append((COND_NAME.get(k, lab), [None if v is None else 100 * v for v in vals], T.RAMP[k - 1],
+                           [F.share(v) if v is not None else None for v in vals]))
+        grouped_bars(ax, [ctx_short(c) for c in countries], series, label_size=5.5)
+        ax.set_ylabel(f"{title} (%)")
         CS.legend(ax)
 
     def table(d, model):
         a = d.analysis(model)
         rows = []
         if not a.get("empty"):
-            for label, v in a["report"]["per_condition"].items():
-                rows.append(["All cultures", label, v[key], v["macro_f1"], v["validity_rate"], v["n_items"]])
-            for country, cr in a["report"]["per_culture"].items():
-                for label, v in cr.items():
-                    rows.append([country, label, v[key], v["macro_f1"], v["validity_rate"], v["n_items"]])
-        return Table(name, f"{title}, macro-F1 and validity by culture and condition",
-                     ["Scope", "Condition", title, "Macro-F1", "Validity rate", "Items"], rows)
+            for label, v in sorted(a["report"]["per_condition"].items(), key=lambda kv: cond_number(kv[0]) or 9):
+                rows.append(["All contexts", COND_NAME.get(cond_number(label), label), v[key], v["macro_f1"],
+                             v["validity_rate"], v["n_items"]])
+            for country in order_contexts(a["report"]["per_culture"].keys()):
+                cr = a["report"]["per_culture"][country]
+                for label, v in sorted(cr.items(), key=lambda kv: cond_number(kv[0]) or 9):
+                    rows.append([ctx_short(country), COND_NAME.get(cond_number(label), label), v[key], v["macro_f1"],
+                                 v["validity_rate"], v["n_items"]])
+        cols = ["Scope", "Condition", title, "Macro-F1", "Validity rate", "Items"]
+        return Table(name, f"{title}, macro-F1 and validity by context and condition", cols, rows,
+                     kinds={title: "share", "Macro-F1": "share", "Validity rate": "share", "Items": "count"},
+                     meta={"unit": "percent", "n": "items per cell in the last column"})
     return draw, table
 
 
 _conf = {k: make_confusion(k) for k in (1, 2, 3, 4)}
-_sent = make_metric("sentiment_accuracy", "Sentiment accuracy", "sentiment_accuracy")
-_val = make_metric("validity_rate", "Validity rate", "validity_and_f1")
+_sent = make_metric("sentiment_accuracy", "Sentiment accuracy", "sentiment_acc")
+_val = make_metric("validity_rate", "Validity rate", "validity_f1")
+
+
+def _sub(text, what="scenarios per bar"):
+    def f(d, m):
+        try:
+            n = n_text(_res(d, m), what)
+        except Exception:  # noqa: BLE001
+            n = ""
+        return f"{text}; {n}." if n else text
+    return f
+
 
 CARDS = [
-    CardSpec("emo_per_emotion", "emotions", "Accuracy per emotion", "By culture and condition, one panel per emotion",
-             draw_per_emotion, table_per_emotion,
-             legacy=("visualize_results.plot_per_emotion_accuracy", "analyse_results.per_emotion_accuracy"), height=480),
+    CardSpec("emo_per_emotion", "emotions", "Accuracy per emotion",
+             "Percent correct; one panel per emotion, the six contexts on the axis, the four conditions as bars; n "
+             "per emotion and context in each panel title and in the table", draw_per_emotion, table_per_emotion,
+             legacy=("visualize_results.plot_per_emotion_accuracy", "analyse_results.per_emotion_accuracy"), height=620),
 ] + [
     CardSpec(f"emo_confusion_{k}", "emotions", f"Confusion matrix, {COND_NAME[k]}",
-             "Share of each gold label predicted as each label, with counts", _conf[k][0], _conf[k][1],
-             legacy=("visualize_results.plot_confusion_matrix", "analyse_results.confusion_matrix"), height=330, span=1)
+             _sub("Share of each gold label predicted as each label (percent of the row), with counts",
+                  "scenarios per context and condition"), _conf[k][0], _conf[k][1],
+             legacy=("visualize_results.plot_confusion_matrix", "analyse_results.confusion_matrix"), height=340, span=1)
     for k in (1, 2, 3, 4)
 ] + [
-    CardSpec("emo_severity", "emotions", "Error severity", "Errors that keep the sentiment (mild) or cross it (severe)",
+    CardSpec("emo_severity", "emotions", "Error severity",
+             _sub("Number of errors that keep the sentiment (mild) or cross it (severe)",
+                  "scenarios per context and condition"),
              draw_severity, table_severity, legacy=("visualize_results.plot_error_severity",
                                                      "analyse_results.error_severity"), height=300),
-    CardSpec("emo_sentiment", "emotions", "Sentiment accuracy", "Positive, negative or neutral read correctly",
-             _sent[0], _sent[1], legacy=("analyse_results.sentiment_accuracy",), height=300),
-    CardSpec("emo_validity", "emotions", "Validity", "Share of replies that are one of the six labels",
-             _val[0], _val[1], legacy=("analyse_results.validity_rate", "analyse_results.macro_f1"), height=300),
+    CardSpec("emo_sentiment", "emotions", "Sentiment accuracy",
+             _sub("Positive, negative or neutral read correctly, percent"),
+             _sent[0], _sent[1], legacy=("analyse_results.sentiment_accuracy",), height=320),
+    CardSpec("emo_validity", "emotions", "Validity",
+             _sub("Share of replies that are one of the six labels, percent"),
+             _val[0], _val[1], legacy=("analyse_results.validity_rate", "analyse_results.macro_f1"), height=320),
 ]

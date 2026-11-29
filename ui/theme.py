@@ -12,7 +12,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from PySide6.QtCore import QByteArray, QEvent, QObject, QRectF, QSize, Qt
-from PySide6.QtWidgets import QAbstractButton
+from PySide6.QtWidgets import QAbstractButton, QAbstractSpinBox, QWidget
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QIcon, QImage, QPainter, QPixmap
 from PySide6.QtSvg import QSvgRenderer
 
@@ -61,8 +61,16 @@ def font(kind: str = "sans", px: float = 14, weight: int = 400) -> QFont:
     f.setWeight(QFont.Weight(weight))
     if kind == "mono":
         f.setStyleHint(QFont.Monospace)
+        no_ligatures(f)
     elif kind == "serif":
         f.setStyleHint(QFont.Serif)
+    return f
+
+
+def no_ligatures(f: QFont) -> QFont:
+    """Every character shown as typed: no ligatures and no contextual alternates (round 2, H7)."""
+    for tag in ("liga", "calt", "dlig"):
+        f.setFeature(QFont.Tag(tag), 0)
     return f
 
 
@@ -79,9 +87,15 @@ class _KeyboardFocusOnly(QObject):
     """D13: buttons take focus from the keyboard (Tab) only, so a focus ring never follows a mouse click."""
 
     def eventFilter(self, obj, event):
-        if event.type() == QEvent.Polish and isinstance(obj, QAbstractButton):
-            if obj.focusPolicy() != Qt.NoFocus:
+        if event.type() == QEvent.Polish:
+            if isinstance(obj, QAbstractButton) and obj.focusPolicy() != Qt.NoFocus:
                 obj.setFocusPolicy(Qt.TabFocus)
+            if isinstance(obj, QAbstractSpinBox) and obj.lineEdit() is not None:
+                obj.lineEdit().setTextMargins(10, 0, 0, 0)   # H2: the style sheet padding does not reach the number
+            if isinstance(obj, QWidget) and obj.font().family() == T.MONO:
+                f = obj.font()
+                if f.featureValue(QFont.Tag("liga")) != 0:      # H7: no ligature in JetBrains Mono anywhere
+                    obj.setFont(no_ligatures(f))
         return False
 
 

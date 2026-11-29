@@ -11,7 +11,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ui import settings as S, theme, tokens as T
+from ui import format as F, settings as S, theme, tokens as T
 from ui.charts import TABS, cards_for
 from ui.data import results as R, study1, study2 as S2
 from ui.data.paths import show as show_path
@@ -293,13 +293,13 @@ class ResultsPage(Page):
                 from ui.data.messages import describe_exception
                 card = Card()
                 card.setObjectName(spec.id)
-                card.lay.addWidget(card_header(spec.title, spec.subtitle))
+                card.lay.addWidget(card_header(spec.title, spec.subtitle if isinstance(spec.subtitle, str) else ""))
                 card.lay.addWidget(EmptyState(f"This view could not be drawn: {describe_exception(e)}."))
             span = 2 if spec.span == 2 else 1
             if span == 2 and pos["col"] == 1:
                 pos["row"] += 1
                 pos["col"] = 0
-            grid.addWidget(card, pos["row"], pos["col"], 1, span)
+            grid.addWidget(card, pos["row"], pos["col"], 1, span, Qt.AlignTop)   # cards take their content height
             if span == 2:
                 pos["row"] += 1
             else:
@@ -319,7 +319,7 @@ class ResultsPage(Page):
         band.setObjectName("results_headlines")
         size = d.size()
         top = hbox(spacing=10)
-        top.addWidget(label(f"STUDY 1  /  {size['predictions']:,} PREDICTIONS  /  {size['models']} MODELS  /  "
+        top.addWidget(label(f"STUDY 1  /  {F.count(size['predictions'])} PREDICTIONS  /  {size['models']} MODELS  /  "
                             f"{size['contexts']} CULTURAL CONTEXTS", 12, 600, T.ON_INK_SUBTLE, letter_spacing=1.2), 1)
         ic = label("")
         ic.setPixmap(theme.icon_pixmap("check", T.ACCENT_ON_DARK, 14))
@@ -329,10 +329,11 @@ class ResultsPage(Page):
         row = hbox(spacing=0)
         h = d.headlines()
         notes = {"pooled C3 - C2": "A small overall gain." if h["values"]["pooled C3 - C2"]["estimate"] > 0 else "",
-                 "Germany C4 - C1": "The largest gain in the study.",
-                 "Mexico C4 - C1": "The same kind of prompt made it worse."}
+                 "Germany C4 - C1": "A large gain in one context." if h["values"]["Germany C4 - C1"]["estimate"] > 0
+                 else "",
+                 "Mexico C4 - C1": "Accuracy was lower with the same kind of prompt."
+                 if h["values"]["Mexico C4 - C1"]["estimate"] < 0 else ""}   # round 2, B8
         texts = study1.headline_texts(h["values"])
-        largest = max(texts, key=lambda t: t["estimate"])["key"]
         self.headline_labels = []
         for i, t in enumerate(texts):
             col = QWidget()
@@ -352,8 +353,6 @@ class ResultsPage(Page):
             cl.addLayout(fig)
             cl.addWidget(label(t["interval"], 12.5, colour=T.ON_INK_TEXT, kind="mono", name=f"headline_interval_{i}"))
             note = notes.get(t["key"], "")
-            if t["key"] == "Germany C4 - C1" and largest != t["key"]:
-                note = ""
             cl.addWidget(label(note, 13.5, colour=T.WHITE, wrap=True))
             cl.addStretch(1)
             row.addWidget(col, 1)
@@ -366,25 +365,11 @@ class ResultsPage(Page):
         return band
 
     def _germany_boxes(self, card, d):
-        g = d.germany()
-        row = hbox(spacing=10)
-        for value, text, bg, fg in ((f"+{g['new_correct']}", "new neutral answers that were correct", T.PRIMARY_SOFT,
-                                     T.PRIMARY),
-                                    (f"+{g['new_wrong']}", "new neutral answers that were wrong", T.ACCENT_SOFT,
-                                     T.ACCENT_TEXT),
-                                    (f"-{g['lost_other']}", "correct answers lost on other emotions", T.NEUTRAL_SOFT,
-                                     T.TEXT)):
-            box = QFrame()
-            box.setObjectName("gbox")
-            box.setAttribute(Qt.WA_StyledBackground, True)
-            box.setStyleSheet(f"QFrame#gbox {{ background: {bg}; border-radius: 10px; }}")
-            bl = vbox(box, 2, (12, 10, 12, 10))
-            bl.addWidget(label(value, 24, 600, fg, kind="serif"))
-            bl.addWidget(label(text, 12, wrap=True))
-            row.addWidget(box, 1)
-        card.lay.insertLayout(card.lay.count() - 1, row)
-        net = label(f"Net result: <b>{g['net']:+,} correct answers</b> in C3 against C2 (Germany, three models "
-                    "together).", 13.5, wrap=True, name="ov_germany_net")
+        """G1: the chart above draws the whole account; the card adds the net result in one sentence."""
+        acc = study1.germany_accounts(d.germany())
+        net = label(f"Net result: <b>{F.signed_count(acc['net'])} correct answers</b> in C3 against C2 (Germany, three "
+                    "models together); the four lines of the account add up to it.", 13, wrap=True,
+                    name="ov_germany_net")
         card.lay.insertWidget(card.lay.count() - 1, net)
 
     # ----- reports -----
@@ -431,9 +416,10 @@ class ResultsPage(Page):
         try:
             guarded_path(path)
             if fmt == "pdf":
-                html_to_pdf(RP.to_html(RP.document(kind, d, m)), path, title=f"Emometria {kind} report")
+                html_to_pdf(RP.to_html(RP.document(kind, d, m)), path, title=f"Emometria {kind} report",
+                            footer=RP.footer_text(d))
             elif fmt == "docx":
-                RP.to_docx(RP.document(kind, d, m), path)
+                RP.to_docx(RP.document(kind, d, m), path, footer=RP.footer_text(d))
             elif fmt == "txt":
                 Path(path).write_text(RP.legacy_text(kind, d, m), encoding="utf-8")
             else:

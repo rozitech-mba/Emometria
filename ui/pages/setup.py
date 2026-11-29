@@ -19,6 +19,7 @@ from ui.data.paths import expand as expand_path, show as show_path
 from ui.pages.base import Page
 from ui.tasks import run_task
 from ui.widgets.base import (
+    PathEdit,
     Band, Card, Chip, FlagLabel, Note, RoundedPixmap, Swatch, TaskProgress, button, caps, clear_layout, hbox, label,
     serif, vbox,
 )
@@ -259,7 +260,7 @@ class SetupPage(Page):
         self.ceiling.setPlaceholderText("For example 42.00")
         self.ceiling.editingFinished.connect(self._ceiling_changed)
         row.addWidget(field("Spending ceiling, USD", self.ceiling, "setup_ceiling"), 1)
-        self.output_dir = QLineEdit()
+        self.output_dir = PathEdit()
         self.output_dir.setProperty("mono", True)
         self.output_dir.editingFinished.connect(self._output_changed)
         out_row = hbox(spacing=6)
@@ -306,7 +307,7 @@ class SetupPage(Page):
                                                 (S.VIZ_DIR, "Folder for the 1.0 figure files", "setup_viz_dir"),
                                                 (S.RESULTS_DIR, "Study 1 archive folder (read only)",
                                                  "setup_archive_dir")), start=1):
-            e = QLineEdit()
+            e = PathEdit()
             e.setProperty("mono", True)
             e.editingFinished.connect(lambda k=key, ed=e: self._dir_changed(k, ed))
             r = hbox(spacing=6)

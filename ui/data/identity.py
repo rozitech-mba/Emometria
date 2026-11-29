@@ -32,6 +32,15 @@ AI_DISCLOSURE = (
     "investigator's was taken by the investigator."
 )
 
+# H7: the registration's own description of the three roles, so that the paragraph can be read alone.
+ROLES_SOURCE = "docs/STUDY2_PREREGISTRATION.md (branch study2), Section 3 (Disclosures), line 21"
+ROLES = (
+    "The sentence partition was proposed by an automatic detector and the development agent and decided by the "
+    "investigator at Checkpoint 1. Two blind codings were made, each without knowledge of the automatic proposal "
+    "and of the other coding: one by a model-assisted advisor, on its own segmentation of 221 units, before any "
+    "proposal existed; one by Codex, from the unit list, under the definitions of protocol version 1.1."
+)
+
 # B4
 REGISTRATIONS = (
     ("Study 2", "https://doi.org/10.17605/OSF.IO/HETK3"),

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from PySide6.QtCore import QUrl, Qt
 from PySide6.QtGui import QDesktopServices, QGuiApplication
-from PySide6.QtWidgets import QWidget
+from PySide6.QtWidgets import QGridLayout, QWidget
 
 import __about__ as A
 from ui import settings as S, tokens as T
@@ -104,11 +104,13 @@ class AboutPage(Page):
         left.lay.addWidget(hairline())
         c = vbox(spacing=6)
         c.addWidget(caps_accent("AI ASSISTANCE"))
+        c.addWidget(label(I.ROLES, 14, wrap=True, name="about_ai_roles"))
         c.addWidget(label(I.AI_DISCLOSURE, 14, wrap=True, name="about_ai_note"))
-        c.addWidget(label(f"Wording of the Study 2 registration, {I.AI_SOURCE}.", 12.5, colour=T.MUTED, wrap=True))
+        c.addWidget(label("Both paragraphs in the words of the Study 2 registration, docs/STUDY2_PREREGISTRATION.md "
+                          "(branch study2), Section 3 (Disclosures), lines 21 and 27.", 12.5, colour=T.MUTED,
+                          wrap=True, name="about_ai_source"))
         left.lay.addLayout(c)
-        left.lay.addStretch(1)
-        cols.addWidget(left, 6)
+        cols.addWidget(left, 6, Qt.AlignTop)        # H7: cards take the height of their content
         right = vbox(spacing=14)
         bench = Card(padding=(22, 18, 22, 18), spacing=6)
         bench.lay.addWidget(caps_accent("BENCHMARK CREDIT"))
@@ -118,15 +120,18 @@ class AboutPage(Page):
         reg = Card(padding=(22, 18, 22, 18), spacing=8)
         reg.setObjectName("about_registrations")
         reg.lay.addWidget(caps_accent("REGISTRATIONS"))
-        for study, url in I.REGISTRATIONS:
-            r = hbox(spacing=12)
-            r.addWidget(label(study, 14.5, 600, T.INK), 0)
+        rg = QGridLayout()                       # H7: two columns, so the two DOI lines start at one position
+        rg.setHorizontalSpacing(14)
+        rg.setVerticalSpacing(6)
+        for i, (study, url) in enumerate(I.REGISTRATIONS):
+            rg.addWidget(label(study, 14.5, 600, T.INK), i, 0)
             link = label(f'<a href="{url}" style="color:{T.PRIMARY};">{url}</a>', 13.5, kind="mono",
                          name=f"about_registration_{study.replace(' ', '_').lower()}")
             link.setOpenExternalLinks(True)
             link.setTextInteractionFlags(Qt.TextBrowserInteraction)
-            r.addWidget(link, 1)
-            reg.lay.addLayout(r)
+            rg.addWidget(link, i, 1)
+        rg.setColumnStretch(1, 1)
+        reg.lay.addLayout(rg)
         right.addWidget(reg)
         lic = Card(padding=(22, 18, 22, 18), spacing=12)
         lic.lay.addWidget(caps_accent("LICENCE"))
@@ -169,6 +174,7 @@ class AboutPage(Page):
         right.addWidget(cite)
         right.addStretch(1)
         cols.addLayout(right, 5)
+        cols.setAlignment(right, Qt.AlignTop)
         self.lay.addLayout(cols)
         self.lay.addStretch(1)
         self.refresh()

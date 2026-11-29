@@ -220,7 +220,7 @@ def test_headlines_equal_the_accepted_reproduction_record(tmp_path):
     assert h["values"] == study1.accepted_record()
     texts = study1.headline_texts(h["values"])
     assert [t["figure"] for t in texts] == ["+2.10", "+21.92", "-10.25"]
-    assert texts[0]["interval"] == "95% interval 0.69 to 3.54, p = 0.005"
+    assert texts[0]["interval"] == "95% interval [0.69, 3.54], p = 0.0050"
     again = study1.headlines(ARCHIVE, cache_dir=tmp_path)
     assert again["cached"] and again["values"] == h["values"]
 

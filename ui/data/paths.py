@@ -13,6 +13,16 @@ from pathlib import Path
 from ui.data import APP_DIR
 
 
+# Folders shown as the application folder (relative). Empty in the application; the screenshot tool adds its
+# temporary installation and the folder of the Study 1 archive, so that a screenshot reads as a normal
+# installation (round 2, I1).
+ALIASES: list = []
+
+
+def _bases():
+    return [APP_DIR, APP_DIR.resolve()] + [Path(a) for a in ALIASES] + [Path(a).resolve() for a in ALIASES]
+
+
 def _home() -> str:
     return str(Path.home())
 
@@ -21,7 +31,7 @@ def show(path) -> str:
     if path in (None, ""):
         return ""
     p = Path(str(path)).expanduser()
-    for base in {APP_DIR, APP_DIR.resolve()}:
+    for base in sorted(set(_bases()), key=lambda b: len(str(b)), reverse=True):
         try:
             rel = p.relative_to(base)
             return str(rel) if str(rel) != "." else "."
@@ -39,7 +49,7 @@ def scrub(text) -> str:
     if not text:
         return text or ""
     s = str(text)
-    for base in sorted({str(APP_DIR), str(APP_DIR.resolve())}, key=len, reverse=True):
+    for base in sorted({str(b) for b in _bases()}, key=len, reverse=True):
         s = s.replace(base + os.sep, "").replace(base, ".")
     home = _home()
     if home:

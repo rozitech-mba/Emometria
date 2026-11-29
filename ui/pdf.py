@@ -40,21 +40,45 @@ def _plain_glyphs(doc) -> None:
     cur.mergeCharFormat(cf)
 
 
-def html_to_pdf(html_text: str, path, title: str = "Emometria") -> Path:
+def html_to_pdf(html_text: str, path, title: str = "Emometria", footer: str = None, author: str = None) -> Path:
+    """A4 PDF with the author in the metadata and, on every page, a footer: version, study, date, page x of y."""
     _ensure_app()
-    from PySide6.QtCore import QMarginsF, QSizeF
-    from PySide6.QtGui import QPageLayout, QPageSize, QPdfWriter, QTextDocument
+    from PySide6.QtCore import QMarginsF, QRectF, QSizeF, Qt
+    from PySide6.QtGui import QColor, QPageLayout, QPageSize, QPainter, QPdfWriter, QTextDocument
+    from ui import theme, tokens as T
+    from ui.data import identity as I
     path = Path(path)
     writer = QPdfWriter(str(path))
     writer.setTitle(title)
     writer.setCreator("Emometria")
+    writer.setAuthor(author or I.AUTHOR)
     writer.setResolution(96)
-    writer.setPageLayout(QPageLayout(QPageSize(QPageSize.A4), QPageLayout.Portrait, QMarginsF(18, 18, 18, 18),
+    writer.setPageLayout(QPageLayout(QPageSize(QPageSize.A4), QPageLayout.Portrait, QMarginsF(18, 16, 18, 16),
                                      QPageLayout.Millimeter))
     doc = QTextDocument()
     doc.setHtml(html_text)
     _plain_glyphs(doc)
     rect = writer.pageLayout().paintRectPixels(writer.resolution())
-    doc.setPageSize(QSizeF(rect.width(), rect.height()))
-    doc.print_(writer)
+    foot_h = 28
+    body = QSizeF(rect.width(), rect.height() - foot_h)
+    doc.setPageSize(body)
+    pages = doc.pageCount()
+    footer = footer or "Emometria"
+    painter = QPainter(writer)
+    font = theme.font("sans", 8)
+    from PySide6.QtGui import QFont
+    for tag in ("calt", "case"):                      # the footer copies out as written (see _plain_glyphs)
+        font.setFeature(QFont.Tag(tag), 0)
+    for i in range(pages):
+        if i:
+            writer.newPage()
+        painter.save()
+        painter.translate(0, -i * body.height())
+        doc.drawContents(painter, QRectF(0, i * body.height(), body.width(), body.height()))
+        painter.restore()
+        painter.setFont(font)
+        painter.setPen(QColor(T.MUTED))
+        painter.drawText(QRectF(0, rect.height() - foot_h + 8, rect.width(), foot_h - 8),
+                         Qt.AlignHCenter | Qt.AlignVCenter, f"{footer}, page {i + 1} of {pages}")
+    painter.end()
     return path

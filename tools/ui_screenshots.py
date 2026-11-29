@@ -98,6 +98,8 @@ def main(argv=None) -> int:
     theme.apply(app)
     runs = Path(tempfile.mkdtemp(prefix="emometria_runs_")) / "runs"
     prepare_run_folder(runs)
+    from ui.data import paths as PATHS
+    PATHS.ALIASES += [str(runs.parent), str(Path(args.results_dir).parent)]   # I1: paths as in an installation
     S.set(S.RESULTS_DIR, args.results_dir)
     S.set(S.OUTPUT_DIR, str(runs))
     S.set(S.START_MODE, "live")
@@ -227,11 +229,15 @@ def review(results_dir: Path) -> Path:
     shots = pack / "screenshots"
     shots.mkdir(parents=True)
 
+    from ui.data import paths as PATHS
+
     def new_runs(name):
         d = tmp / name / "runs"
         d.mkdir(parents=True)
+        PATHS.ALIASES.append(str(tmp / name))        # I1: shown as "runs/..." as in a normal installation
         return d
 
+    PATHS.ALIASES.append(str(Path(results_dir).parent))   # the archive reads "results"
     S.set(S.RESULTS_DIR, str(results_dir))
     S.set(S.OUTPUT_DIR, str(new_runs("main")))
     S.set(S.START_MODE, "live")
@@ -373,8 +379,8 @@ def review(results_dir: Path) -> Path:
         for kind in ("analysis", "statistical"):
             doc = REP.document(kind, d, m)
             stem = f"{kind}_report_{m}"
-            html_to_pdf(REP.to_html(doc), rep / f"{stem}.pdf", title=doc[0][1])
-            REP.to_docx(doc, rep / f"{stem}.docx")
+            html_to_pdf(REP.to_html(doc), rep / f"{stem}.pdf", title=doc[0][1], footer=REP.footer_text(d))
+            REP.to_docx(doc, rep / f"{stem}.docx", footer=REP.footer_text(d))
     work = tmp / "outputs"
     build_all(d, work, formats=("png",), png_dpi=150)
     shutil.copytree(work / "figures", pack / "charts")
@@ -382,12 +388,22 @@ def review(results_dir: Path) -> Path:
     shutil.copyfile(work / "tables" / "results.xlsx", pack / "tables" / "results.xlsx")
     w.state.run.shutdown()
 
-    # No key and no raw answer: the pack holds images, reports, one workbook and charts only.
-    allowed = {".png", ".pdf", ".docx", ".xlsx"}
+    # I2: one line per item of the round 2 list; I3: every number shown in more than one place.
+    report = APP_DIR / "docs" / "ui" / "UI_ROUND2_REPORT.md"
+    if report.is_file():
+        text = report.read_text(encoding="utf-8")
+        table = text[text.index("| item |"):] if "| item |" in text else text
+        (pack / "CHANGES.md").write_text("# Changes, UI corrections round 2\n\n" + table, encoding="utf-8")
+    from ui.data import crosscheck as X
+    rows_ = X.rows(d)
+    (pack / "NUMBERS.md").write_text(X.markdown(rows_), encoding="utf-8")
+    assert all(r["agree"] for r in rows_), [r for r in rows_ if not r["agree"]][:3]
+    # No key and no raw answer: the pack holds images, reports, one workbook, charts and two Markdown files.
+    allowed = {".png", ".pdf", ".docx", ".xlsx", ".md"}
     stray = [p for p in pack.rglob("*") if p.is_file() and p.suffix not in allowed]
     assert not stray, stray
     REVIEW.mkdir(parents=True, exist_ok=True)
-    zpath = REVIEW / f"ui_review_round1_{time.strftime('%Y%m%d_%H%M')}.zip"
+    zpath = REVIEW / f"ui_review_round2_{time.strftime('%Y%m%d_%H%M')}.zip"
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
         for f in sorted(pack.rglob("*")):
             if f.is_file():

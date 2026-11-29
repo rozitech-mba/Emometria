@@ -10,13 +10,15 @@ from __about__ import VERSION
 from ui import chart_style as CS
 from ui.charts import CARDS, TABS, cards_for
 from ui.data import tables as TB
+from dataclasses import replace
+
 from ui.data.tables import Table
 
 CHART_FORMATS = ("png", "svg", "pdf")
 
 
 def subtitle_for(spec, data, model) -> str:
-    s = spec.subtitle
+    s = spec.subtitle(data, model) if callable(spec.subtitle) else spec.subtitle
     if spec.per_model and model:
         s = f"{data.name(model)}. {s}" if s else data.name(model)
     return s
@@ -25,39 +27,79 @@ def subtitle_for(spec, data, model) -> str:
 def file_stem(spec, data, model) -> str:
     stem = spec.id
     if spec.per_model and model:
-        stem += "_" + TB.safe_name(data.name(model), 30)
+        from ui.data.contexts import sheet_model
+        stem += "_" + sheet_model(model)
     return stem
 
 
+def models_of(spec, data, model) -> list:
+    """The model folders a chart or table draws from."""
+    return [model] if (spec.per_model and model) else list(data.models)
+
+
+def study_of(data) -> str:
+    if data.kind == "archive" and data.is_study1():
+        return "Study 1"
+    return data.source["label"]
+
+
+def source_line(spec, data, model, sheet: str = None) -> str:
+    """Study, Emometria version, the table (sheet) drawn from, and the model identifiers as sent (round 2, C3)."""
+    from ui.data.contexts import model_id
+    sheet = sheet or (table_of(spec, data, model).name if spec.table is not None else spec.id)
+    ids = ", ".join(model_id(m) for m in models_of(spec, data, model))
+    line = f"Source: {study_of(data)}, Emometria {VERSION}, table {sheet}"
+    if ids:
+        line += f"; model{'s' if ',' in ids else ''} {ids}"
+    if data.source.get("practice"):
+        from ui.data.runs import PRACTICE_LABEL
+        line += f". {PRACTICE_LABEL}"
+    return line
+
+
 def save_chart(spec, data, model, path, fmt: str, png_dpi: int = 300):
-    """One chart as PNG (300 dpi), SVG or PDF, with its title, subtitle and source line inside."""
+    """One chart as PNG (300 dpi), SVG or PDF, with its title, subtitle and full source line inside."""
     return CS.export(lambda fig: spec.draw(fig, data, model), path, fmt, spec.title, subtitle_for(spec, data, model),
-                     data.source_line(), height_px=max(260, spec.height), png_dpi=png_dpi)
+                     source_line(spec, data, model), height_px=max(260, spec.height), png_dpi=png_dpi)
 
 
 def table_of(spec, data, model) -> Table:
+    """The table of a card; per-model tables get a short model token, so a sheet name is never cut (F2)."""
+    from ui.data.contexts import model_id, sheet_model
     t = spec.table(data, model)
+    meta = dict(t.meta)
+    meta.setdefault("chart", f"{file_stem(spec, data, model)}.png" if spec.draw is not None else "")
+    meta.setdefault("models", ", ".join(model_id(m) for m in models_of(spec, data, model)))
     if spec.per_model and model:
-        t = Table(f"{t.name}_{TB.safe_name(data.name(model), 20)}", f"{t.title} ({data.name(model)})", t.columns,
-                  t.rows, t.note, t.formats)
+        t = replace(t, name=f"{t.name}_{sheet_model(model)}", title=f"{t.title} ({data.name(model)})")
+    t = replace(t, meta=meta)
     if data.source.get("practice"):
         from ui.data.runs import PRACTICE_LABEL
-        t = Table(t.name, t.title, t.columns, t.rows, PRACTICE_LABEL, t.formats)
+        t = replace(t, note=PRACTICE_LABEL)
     return t
 
 
 def about_sheet(data) -> dict:
+    """F1: author line, ORCID iD, citation, licence note for the CuLEmo texts and the model identifiers."""
+    from ui.data import identity as I
+    from ui.data.about import citation
+    from ui.data.contexts import model_id
     from ui.data.runs import PRACTICE_LABEL
     extra = {"Practice run": PRACTICE_LABEL} if data.source.get("practice") else {}
     return {"Source": data.source["label"], **extra, "Application": f"Emometria {VERSION}",
-            "Made with": "Emometria Results screen", "Date": datetime.now().strftime("%Y-%m-%d")}
+            "Made with": "Emometria Results screen", "Date": datetime.now().strftime("%Y-%m-%d"),
+            "Author": f"{I.AUTHOR}, {I.AFFILIATION}", "ORCID iD": I.ORCID, "Citation": citation(),
+            "Licence of the scenario texts": "CuLEmo scenario texts " + dict(I.LICENCES)["CuLEmo scenario texts"],
+            "Models": ", ".join(model_id(m) for m in data.models),
+            "Units": "Shares in percent, differences in percentage points; each column header names its unit; "
+                     "cells hold exact values"}
 
 
 def save_table(spec, data, model, path, fmt: str):
     t = table_of(spec, data, model)
     if fmt == "csv":
         return TB.write_csv(t, path)
-    return TB.write_xlsx([t], path, about=about_sheet(data))
+    return TB.write_xlsx([t], path, about=about_sheet(data), index=True)
 
 
 def all_outputs(data, progress=None, fixed_date: str = None):
@@ -89,7 +131,7 @@ def build_all(data, out_dir: Path, progress=None, formats=CHART_FORMATS, about_d
         if spec.table is not None:
             t = table_of(spec, data, m)
             if prefix:
-                t = Table(f"{prefix}_{t.name}", t.title, t.columns, t.rows, t.note, t.formats)
+                t = replace(t, name=f"{prefix}_{t.name}")
             tables.append(t)
             TB.write_csv(t, out_dir / "tables" / "csv" / f"{t.name}.csv")
         if spec.draw is not None:
@@ -100,7 +142,7 @@ def build_all(data, out_dir: Path, progress=None, formats=CHART_FORMATS, about_d
     if about_date is not None:
         about["Date"] = about_date
     if write_workbook:
-        TB.write_xlsx(tables, out_dir / "tables" / "results.xlsx", about=about)
+        TB.write_xlsx(tables, out_dir / "tables" / "results.xlsx", about=about, index=True)
     if progress:
         progress("Building tables and charts", n, n)
     return {"tables": tables, "figures": figures}

@@ -8,9 +8,10 @@ from typing import Callable, Optional
 import numpy as np
 
 from ui import chart_style as CS, tokens as T
+from ui.data.contexts import COND_NAMES
 
 COND_SHORT = {1: "C1", 2: "C2", 3: "C3", 4: "C4"}
-COND_NAME = {1: "C1 No context", 2: "C2 Country label", 3: "C3 Rich prompt", 4: "C4 Rich prompt, cited"}
+COND_NAME = dict(COND_NAMES)     # C1 No context; C2 Country label; C3 Rich prompt; C4 Rich prompt, cited
 
 
 @dataclass
@@ -30,31 +31,45 @@ class CardSpec:
     extra: dict = field(default_factory=dict)
 
 
-def grouped_bars(ax, groups, series, fmt=None, pct=True, label_size=7.0, width=0.8, rounded=True, labels=True):
-    """groups: x labels; series: [(name, values, colour)]; values None are left out (not drawn as zero)."""
+def counts(items) -> tuple:
+    """(correct, total) of a list of records, as the 1.0.0 accuracy counts them."""
+    return sum(1 for r in items if r["correct"]), len(items)
+
+
+def pct(c, n):
+    return 100.0 * c / n if n else None
+
+
+def grouped_bars(ax, groups, series, width=0.8, rounded=True, label_size=6.5, rotation=90, top=100.0):
+    """groups: x labels; series: [(name, values in percent, colour, label texts)]; None values are left out.
+
+    Label texts come from ui.format; bars start at zero; the axis is a percent axis to `top`.
+    """
     n = len(series)
     x = np.arange(len(groups))
     bw = width / max(n, 1)
-    all_bars = []
-    for j, (name, values, colour) in enumerate(series):
+    for j, (name, values, colour, texts) in enumerate(series):
         offs = (j - (n - 1) / 2) * bw
         vals = [0 if v is None else v for v in values]
-        bars = ax.bar(x + offs, vals, bw * 0.88, color=colour, label=name, linewidth=0)
-        all_bars.append((bars, values))
+        bars = ax.bar(x + offs, vals, bw * 0.86, color=colour, label=name, linewidth=0)
+        if rounded:
+            CS.rounded_bars(ax, bars, 2.0)
+        if texts:
+            for b, v, t in zip(bars, values, texts):
+                if v is None or not t:
+                    continue
+                ax.annotate(t, (b.get_x() + b.get_width() / 2, b.get_height()), xytext=(0, 2),
+                            textcoords="offset points", ha="center", va="bottom", fontsize=label_size,
+                            color=T.TEXT, rotation=rotation)
     ax.set_xticks(x)
     ax.set_xticklabels(groups)
-    if pct:
-        CS.pct_axis(ax, 1.0)
-    if rounded:
-        for bars, _ in all_bars:
-            CS.rounded_bars(ax, bars, 2.0)
-    if labels:
-        for bars, values in all_bars:
-            CS.bar_labels(ax, bars, values, fmt or ("{:.0%}" if pct else "{:.2f}"), size=label_size)
-    return all_bars
+    CS.pct_axis(ax, top)
+    ax.set_ylim(0, top * (1.22 if rotation else 1.1))
+    ax.set_yticks([v for v in (0, 20, 40, 60, 80, 100) if v <= top])
+    return x
 
 
-def heatmap(ax, matrix, rows, cols, fmt, cmap, norm=None, vmin=None, vmax=None, sub=None, size=8.5):
+def heatmap(ax, matrix, rows, cols, fmt, cmap, norm=None, vmin=None, vmax=None, sub=None, size=8.5, texts=None):
     """Annotated heatmap; text in ink or white by cell darkness (never a series colour)."""
     m = np.asarray(matrix, dtype=float)
     im = ax.imshow(np.ma.masked_invalid(m), cmap=cmap, norm=norm, vmin=None if norm else vmin,
@@ -75,7 +90,7 @@ def heatmap(ax, matrix, rows, cols, fmt, cmap, norm=None, vmin=None, vmax=None, 
             rgba = im.cmap(im.norm(v))
             lum = 0.2126 * rgba[0] + 0.7152 * rgba[1] + 0.0722 * rgba[2]
             colour = T.WHITE if lum < 0.5 else T.INK
-            text = fmt(v) if sub is None else f"{fmt(v)}\n{sub[i][j]}"
+            text = texts[i][j] if texts is not None else (fmt(v) if sub is None else f"{fmt(v)}\n{sub[i][j]}")
             ax.text(j, i, text, ha="center", va="center", fontsize=size, color=colour)
     return im
 

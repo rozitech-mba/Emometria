@@ -141,8 +141,14 @@ class RunPage(Page):
         card = Card(padding=(20, 18, 20, 20), spacing=14)
         head = hbox(spacing=10)
         head.addWidget(serif("Where the run stands", 21), 1)
-        for word, colour in (("Done", T.PRIMARY), ("Running", T.ACCENT), ("Queued", T.NEUTRAL_BAR)):
-            head.addWidget(legend_item(word, colour))
+        # H4: every state a cell can show is named in the legend, with the colour of its bar
+        legend = QWidget()
+        legend.setObjectName("run_cells_legend")
+        lg = hbox(legend, 10)
+        for word in ("Done", "Running", "Incomplete", "Queued", "Failed"):
+            bg, _fg, bar, _track = T.CELL_STATES[word]
+            lg.addWidget(legend_item(word, bar))
+        head.addWidget(legend)
         card.lay.addLayout(head)
         self.matrix_box = QWidget()
         self.matrix_box.setObjectName("run_cells")
@@ -360,10 +366,13 @@ class RunPage(Page):
             self.activity.addWidget(label("Nothing is running. Choose the settings and press Run; every step will "
                                           "be listed here in plain words.", 14, colour=T.MUTED, wrap=True))
             return
-        for e in events:
+        for i, e in enumerate(events):
             row_bg, chip_bg, chip_fg = T.ACTIVITY_CHIPS.get(e["word"], (T.GROUND, T.NEUTRAL_CHIP, T.TEXT))
+            if i > 0:                                  # H4: only the newest line is highlighted
+                row_bg, chip_bg, chip_fg = T.GROUND, T.NEUTRAL_CHIP, T.TEXT
             f = QFrame()
             f.setObjectName("act")
+            f.setProperty("newest", i == 0)
             f.setAttribute(Qt.WA_StyledBackground, True)
             f.setStyleSheet(f"QFrame#act {{ background: {row_bg}; border-radius: 9px; }}")
             r = hbox(f, 12, (12, 9, 12, 9))

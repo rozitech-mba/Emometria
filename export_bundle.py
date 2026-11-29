@@ -110,9 +110,13 @@ def _show(path) -> str:
 
 
 def _source_prefix(src, n_sources: int) -> str:
+    """A short prefix, so that a sheet name stays within 31 characters (round 2, F2)."""
     if n_sources == 1:
         return ""
-    return {"archive": "study1", "study2": "study2"}.get(src["kind"], "run_" + "_".join(src["models"]))
+    if src["kind"] in ("archive", "study2"):
+        return {"archive": "s1", "study2": "s2"}[src["kind"]]
+    from ui.data.contexts import sheet_model
+    return "run_" + "_".join(sheet_model(m) for m in src["models"])[:8]
 
 
 def _record_files(src) -> list:
@@ -189,11 +193,27 @@ def write_tables_and_figures(sources_, dest: Path, progress=None, print_quality=
                     CS.export(lambda fig, sp=spec, m=model: sp.draw(fig, s2, m), dest / "figures" / f"{spec.id}.{fmt}",
                               fmt, spec.title, spec.subtitle, s2.source_line(), height_px=max(260, spec.height),
                               png_dpi=300 if print_quality else 96)
-    about = {"Source": ", ".join(s["label"] for s in sources_), "Application": f"{APP_NAME} {VERSION}",
-             "Made with": "export_bundle.py", "Date": data_date(sources_)}
     (dest / "tables").mkdir(parents=True, exist_ok=True)
-    TB.write_xlsx(all_tables, dest / "tables" / "results.xlsx", about=about)
+    TB.write_xlsx(all_tables, dest / "tables" / "results.xlsx", about=_about(sources_, datas), index=True)
     return datas, all_tables
+
+
+def _footer(datas, sources_) -> str:
+    """E2: version, study, date of the data on every report page."""
+    studies = ", ".join(dict.fromkeys("Study 1" if s["kind"] == "archive" else ("Study 2" if s["kind"] == "study2"
+                                                                                else s["label"]) for s in sources_))
+    return f"{APP_NAME} {VERSION}, {studies}, {data_date(sources_)}"
+
+
+def _about(sources_, datas) -> dict:
+    """The About sheet of the bundle workbook: the fields of the Results downloads (F1), for every source."""
+    from ui.charts.export import about_sheet
+    from ui.data.contexts import model_id
+    about = about_sheet(datas[0]) if datas else {}
+    about.update({"Source": ", ".join(s["label"] for s in sources_), "Application": f"{APP_NAME} {VERSION}",
+                  "Made with": "export_bundle.py", "Date": data_date(sources_),
+                  "Models": ", ".join(dict.fromkeys(model_id(m) for d in datas for m in d.models))})
+    return about
 
 
 def write_prompts(dest: Path, prompts_dir, include_study2: bool) -> list:
@@ -292,24 +312,25 @@ def _rel(path) -> str:
 
 def report_doc(datas, sources_) -> list:
     """Findings, intervals and tests for report.pdf and report.docx."""
+    from ui import reports as RP
     from ui.charts import overview as OV
     from ui.charts import statistics as ST
-    doc = [("h1", f"{APP_NAME}: findings, intervals and tests"),
-           ("p", f"{APP_NAME} {VERSION}. Sources: {', '.join(s['label'] for s in sources_)}. Every number below is "
+    doc = [("h1", f"{APP_NAME}: findings, intervals and tests")] + RP.author_block() + \
+          [("p", f"{APP_NAME} {VERSION}. Sources: {', '.join(s['label'] for s in sources_)}. Every number below is "
                  "computed from the record files in results/ by the modules named in each section.")]
     for d in datas:
         doc.append(("h2", d.source["label"]))
         if d.is_study1():
             doc += [("p", "Headline contrasts: tools/study1_reference.py (cluster bootstrap 10,000, cluster swap "
-                          "19,999, seed 42), as analysis_study2/STUDY1_REPRODUCTION.md."),
-                    ("table", OV.table_contrasts(d)), ("table", OV.table_germany(d))]
-        doc.append(("table", OV.table_numbers(d)))
+                          "19,999, seed 42), as analysis_study2/STUDY1_REPRODUCTION.md.")] + \
+                RP.tables(OV.table_contrasts(d)) + RP.tables(OV.table_germany(d))
+        doc += RP.tables(OV.table_numbers(d))
         for m in d.models:
             s = d.stats(m)
             if s.get("empty"):
                 continue
-            doc += [("h2", f"Statistical tests: {d.name(m)}"), ("table", ST.table_summary(d, m)),
-                    ("table", ST.table_tests(d, m))]
+            doc += [("h2", f"Statistical tests: {d.name(m)} ({m.replace('--', '/', 1)})"), ("p", ST.NOTE_1_0)] + \
+                RP.tables(ST.table_summary(d, m)) + RP.contrast_blocks(d, m)
     return doc
 
 
@@ -420,10 +441,12 @@ def build_bundle(scope: str, out_dir, results_dir=None, runs_dir=None, prompts_d
         from ui.pdf import html_to_pdf
         (work / "report").mkdir(exist_ok=True)
         doc = report_doc(datas, sources_)
-        html_to_pdf(RP.to_html(doc), work / "report" / "report.pdf", title=f"{APP_NAME} report")
-        RP.to_docx(doc, work / "report" / "report.docx")
+        foot = _footer(datas, sources_)
+        html_to_pdf(RP.to_html(doc), work / "report" / "report.pdf", title=f"{APP_NAME} report", footer=foot)
+        RP.to_docx(doc, work / "report" / "report.docx", footer=foot)
         say("Writing README.pdf", 6, 8)
-        html_to_pdf(RP.to_html(readme_doc(scope, sources_, options)), work / "README.pdf", title=f"{APP_NAME} README")
+        html_to_pdf(RP.to_html(readme_doc(scope, sources_, options)), work / "README.pdf", title=f"{APP_NAME} README",
+                    footer=foot)
         say("Checking every text file for keys and private paths", 7, 8)
         problems = redaction_problems(work, list(secrets) + known_secrets())
         if problems:
@@ -498,9 +521,9 @@ def build_part(scope: str, part: str, fmt: str, out_dir, results_dir=None, runs_
         dest = out_dir / f"emometria_report_{scope}_{stamp}.{fmt}"
         if fmt == "pdf":
             from ui.pdf import html_to_pdf
-            html_to_pdf(RP.to_html(doc), dest, title=f"{APP_NAME} report")
+            html_to_pdf(RP.to_html(doc), dest, title=f"{APP_NAME} report", footer=_footer(datas, sources_))
         else:
-            RP.to_docx(doc, dest)
+            RP.to_docx(doc, dest, footer=_footer(datas, sources_))
         return dest
     finally:
         shutil.rmtree(work, ignore_errors=True)
@@ -518,9 +541,7 @@ def write_tables_and_figures_tables_only(sources_, work, progress=None):
         datas.append(d)
         tables += build_all(d, work, progress, formats=(), prefix=_source_prefix(src, len(sources_)),
                             write_workbook=False)["tables"]
-    TB.write_xlsx(tables, work / "tables" / "results.xlsx",
-                  about={"Source": ", ".join(s["label"] for s in sources_), "Application": f"{APP_NAME} {VERSION}",
-                         "Made with": "export_bundle.py", "Date": data_date(sources_)})
+    TB.write_xlsx(tables, work / "tables" / "results.xlsx", about=_about(sources_, datas), index=True)
     return datas, tables
 
 

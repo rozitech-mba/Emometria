@@ -700,9 +700,9 @@ class RunController(QObject):
             self._on_result(wr, count, expected)
             if not wr.valid:
                 invalid[0] += 1
-            if count % 5 == 0 or count == expected:
-                self._queue_keyed("RUNNING", M.cell_progress(country, condition, count, expected, invalid[0],
-                                                                    bool(self.config.get("dry_run"))), key)
+            # H4: updated on every answer, so the line counts what the tiles count, also after a pause
+            self._queue_keyed("RUNNING", M.cell_progress(country, condition, count, expected, invalid[0],
+                                                         bool(self.config.get("dry_run"))), key)
         return on_result
 
     def _log_first_prompt(self, first):

@@ -35,33 +35,80 @@ class Downloads:
         return path
 
 
-def make_table_widget(t, max_rows=400) -> QTableWidget:
-    rows = t.display_rows() if hasattr(t, "display_rows") else []
-    w = QTableWidget(min(len(rows), max_rows), len(t.columns))
-    w.setHorizontalHeaderLabels([str(c) for c in t.columns])
-    w.verticalHeader().setVisible(False)
-    w.setEditTriggers(QTableWidget.NoEditTriggers)
-    w.setSelectionMode(QTableWidget.ContiguousSelection)
-    w.setShowGrid(False)
-    w.setAlternatingRowColors(False)
-    from ui.reports import _fmt
-    for i, r in enumerate(t.rows[:max_rows]):
-        for j, v in enumerate(r[:len(t.columns)]):
-            item = QTableWidgetItem(_fmt(v))
-            if isinstance(v, (int, float)) and not isinstance(v, bool):
-                item.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
-            w.setItem(i, j, item)
-    hh = w.horizontalHeader()
-    hh.setSectionResizeMode(QHeaderView.ResizeToContents)
-    hh.setStretchLastSection(True)
-    w.resizeRowsToContents()
-    h = hh.height() + sum(w.rowHeight(i) for i in range(min(w.rowCount(), 12))) + 6
-    w.setMinimumHeight(min(h, 380))
-    w.setMaximumHeight(max(min(h, 380), 120) if w.rowCount() > 12 else h)
-    w.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-    w.setMinimumWidth(0)
-    w.setHorizontalScrollBarPolicy(Qt.ScrollBarAsNeeded)
-    return w
+FIRST_ROWS = 12
+
+
+class AutoTable(QTableWidget):
+    """A table that is never cut and never scrolls inside its card (round 2, D1 to D3).
+
+    Every cell is the display string of ui.format. Numeric columns are sized to their content and right-aligned
+    with their header; the first text column takes the rest of the width and wraps. The height follows the rows;
+    a long table shows its first rows until "Show all rows" is pressed.
+    """
+
+    def __init__(self, t, parent=None):
+        rows = t.display_rows() if hasattr(t, "display_rows") else []
+        cols = t.headers() if hasattr(t, "headers") else [str(c) for c in t.columns]
+        super().__init__(len(rows), len(cols), parent)
+        self.all_rows = False
+        self.setHorizontalHeaderLabels(cols)
+        self.verticalHeader().setVisible(False)
+        self.setEditTriggers(QTableWidget.NoEditTriggers)
+        self.setSelectionMode(QTableWidget.ContiguousSelection)
+        self.setShowGrid(False)
+        self.setWordWrap(True)
+        self.setCornerButtonEnabled(False)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        numeric = []
+        for j, c in enumerate(t.columns):
+            vals = [r[j] for r in t.rows if j < len(r)]
+            numeric.append(bool(vals) and all(v is None or (isinstance(v, (int, float)) and not isinstance(v, bool))
+                                              for v in vals) and any(v is not None for v in vals))
+        self.numeric = numeric
+        for i, r in enumerate(rows):
+            for j, text in enumerate(r[:len(cols)]):
+                item = QTableWidgetItem(text)
+                item.setTextAlignment((Qt.AlignRight if numeric[j] else Qt.AlignLeft) | Qt.AlignVCenter)
+                self.setItem(i, j, item)
+        for j, c in enumerate(cols):
+            h = QTableWidgetItem(c)
+            h.setTextAlignment((Qt.AlignRight if numeric[j] else Qt.AlignLeft) | Qt.AlignVCenter)
+            self.setHorizontalHeaderItem(j, h)
+        hh = self.horizontalHeader()
+        hh.setStretchLastSection(False)
+        self.wrap_col = next((j for j, n in enumerate(numeric) if not n), 0)
+        for j in range(len(cols)):
+            hh.setSectionResizeMode(j, QHeaderView.Stretch if j == self.wrap_col else QHeaderView.ResizeToContents)
+        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.setMinimumWidth(0)
+        self.refit()
+
+    def needs_more(self) -> bool:
+        return self.rowCount() > FIRST_ROWS
+
+    def show_all(self, on: bool = True):
+        self.all_rows = on
+        self.refit()
+
+    def refit(self):
+        self.resizeRowsToContents()
+        shown = self.rowCount() if (self.all_rows or not self.needs_more()) else FIRST_ROWS
+        for i in range(self.rowCount()):
+            self.setRowHidden(i, i >= shown)
+        h = self.horizontalHeader().height() + sum(self.rowHeight(i) for i in range(shown)) + 4
+        self.setFixedHeight(h)
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        self.refit()
+
+    def content_width(self) -> int:
+        return sum(self.horizontalHeader().sectionSize(j) for j in range(self.columnCount()))
+
+
+def make_table_widget(t, max_rows=None) -> QTableWidget:
+    return AutoTable(t)
 
 
 class ResultCard(Card):
@@ -108,8 +155,13 @@ class ResultCard(Card):
             self.table = make_table_widget(show(data, model) if show else spec.table(data, model))
             self.table.setAccessibleName(f"Table: {spec.title}")
             self.lay.addWidget(self.table)
+            if self.table.needs_more():
+                self.more = button(f"Show all rows ({self.table.rowCount():,})", "quiet", name=f"{spec.id}_all_rows")
+                self.more.setCheckable(True)
+                self.more.toggled.connect(lambda on: (self.table.show_all(on), self.more.setText(
+                    "Show the first rows" if on else f"Show all rows ({self.table.rowCount():,})")))
+                self.lay.addWidget(self.more, 0, Qt.AlignLeft)
         self.lay.addWidget(self.message)
-        self.lay.addStretch(1)
 
     def _subtitle(self):
         from ui.charts.export import subtitle_for

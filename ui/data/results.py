@@ -46,7 +46,8 @@ class ResultsData:
 
     @property
     def models(self):
-        return list(self.source["models"])
+        from ui.data.contexts import order_models
+        return order_models(self.source["models"])     # anthropic, openai, google (round 2, B2)
 
     def model_dir(self, model):
         return Path(self.source["root"]) / model

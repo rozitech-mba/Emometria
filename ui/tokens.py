@@ -146,6 +146,11 @@ CHART_AXIS = LINE
 CHART_POSITIVE = PRIMARY
 CHART_NEGATIVE = ACCENT
 CHART_NEUTRAL = OFF_LINE
+# Models (house standard version 4, Section 1): up to three, in the fixed order, each with its own marker;
+# the lightest carries an outline.
+MODEL_SERIES = (INK, RAMP[2], RAMP[0])
+MODEL_OUTLINE = (INK, RAMP[2], RAMP[1])
+MODEL_MARKERS = ("o", "s", "^")
 # Series palette for unordered categories (contexts, models, emotions): the
 # ramp and accent hues of the logo, in an order that keeps neighbours distinct.
 SERIES = (PRIMARY, ACCENT, RAMP[1], ACCENT_TEXT_ON_WHITE, INK, RAMP[0], ACCENT_ON_DARK, RAMP[2])
@@ -242,6 +247,7 @@ QCheckBox {{ font-size: 14px; color: {TEXT}; spacing: 10px; min-height: 36px; }}
 QCheckBox::indicator {{ width: 18px; height: 18px; border: 1.5px solid {OFF_LINE}; border-radius: 4px; background: {CARD}; }}
 QCheckBox::indicator:checked {{ background: {PRIMARY}; border-color: {PRIMARY}; image: url({icon_dir}/check-white.svg); }}
 QCheckBox::indicator:disabled {{ background: {NEUTRAL_SOFT}; border-color: {LINE}; }}
+QCheckBox::indicator:checked:disabled {{ background: {MUTED}; border-color: {MUTED}; image: url({icon_dir}/check-white.svg); }}
 QCheckBox:focus {{ color: {INK}; }}
 QCheckBox[onInk="true"] {{ color: {ON_INK_TEXT}; }}
 

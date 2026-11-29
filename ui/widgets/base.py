@@ -5,7 +5,7 @@ from __future__ import annotations
 from PySide6.QtCore import QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (
-    QFrame, QGraphicsDropShadowEffect, QHBoxLayout, QLabel, QProgressBar, QPushButton, QSizePolicy,
+    QFrame, QGraphicsDropShadowEffect, QHBoxLayout, QLabel, QLineEdit, QProgressBar, QPushButton, QSizePolicy,
     QVBoxLayout, QWidget,
 )
 
@@ -401,3 +401,46 @@ def money(value, decimals: int = 2) -> str:
 
 def fmt_int(n) -> str:
     return f"{int(n):,}"
+
+
+class PathEdit(QLineEdit):
+    """A folder field that is never cut in the middle of a letter (round 2, H1).
+
+    While it is not being edited, a long path is shortened in the middle with an ellipsis; the full path is the
+    tooltip and is what text() returns. While it has focus it shows the full path for editing.
+    """
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._full = ""
+
+    def setText(self, text):  # noqa: N802 (Qt name)
+        self._full = text or ""
+        self.setToolTip(self._full)
+        self._show()
+
+    def text(self):
+        return QLineEdit.text(self) if self.hasFocus() else self._full
+
+    def _show(self):
+        if self.hasFocus():
+            QLineEdit.setText(self, self._full)
+            return
+        m = self.textMargins()
+        avail = max(20, self.width() - 24 - m.left() - m.right() - 8)
+        QLineEdit.setText(self, self.fontMetrics().elidedText(self._full, Qt.ElideMiddle, avail))
+        self.setCursorPosition(0)
+
+    def focusInEvent(self, e):
+        QLineEdit.setText(self, self._full)
+        super().focusInEvent(e)
+
+    def focusOutEvent(self, e):
+        self._full = QLineEdit.text(self)
+        self.setToolTip(self._full)
+        super().focusOutEvent(e)
+        self._show()
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        self._show()

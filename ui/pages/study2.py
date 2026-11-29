@@ -78,19 +78,23 @@ class Study2Page(Page):
             f.setStyleSheet(f"QFrame#study2_cond_{code} {{ border: 1.5px solid {T.PRIMARY if core else T.SOFT_LINE}; "
                             f"border-radius: 12px; background: {T.SELECTED_BG if core else T.CARD}; }}")
             fl = vbox(f, 10, (12, 12, 12, 14))
-            top = vbox(spacing=3)
+            top_box = QWidget()
+            top_box.setFixedHeight(112)            # H6: the same height in every card, so the rows below align
+            top = vbox(top_box, 3)
             top.addWidget(Chip(badge, T.PRIMARY if core else T.PRIMARY_TINT, T.WHITE if core else T.PRIMARY, 10.5),
                           0, Qt.AlignLeft)
             top.addWidget(label(short, 17, 500, T.INK, kind="mono"))
             nm = label(name, 12.5, 600, wrap=True, name=f"study2_cond_{code}_name")
             top.addWidget(nm)
             sub = label(D.SUB_LINES.get(code, ""), 11.5, colour=T.MUTED, wrap=True, name=f"study2_cond_{code}_sub")
-            sub.setMinimumHeight(30)
             top.addWidget(sub)
-            fl.addLayout(top)
+            top.addStretch(1)
+            fl.addWidget(top_box)
             for part, state in parts:
                 fill, line, fg = PART[state]
-                r = hbox(spacing=8)
+                row_box = QWidget()
+                row_box.setFixedHeight(40 if part == "Content" else 24)   # H6: aligned rows across the cards
+                r = hbox(row_box, 8)
                 r.addWidget(Swatch(fill, line, 16, 4))
                 words = {"on": "included", "off": "left out", "other": "from another country"}[state]
                 # C4: "from another country" is a word on the card, never colour alone
@@ -99,7 +103,7 @@ class Study2Page(Page):
                 lab.setToolTip(f"{part}: {words}")
                 lab.setAccessibleName(f"{part}: {words}")
                 r.addWidget(lab, 1)
-                fl.addLayout(r)
+                fl.addWidget(row_box)
             fl.addStretch(1)
             f.setAccessibleName(f"{short} {name}")
             grid.addWidget(f, 0, i)
@@ -197,7 +201,9 @@ class Study2Page(Page):
             chip = Chip(m["role"], bg, fg, 11.5, outline=line)
             chip.setFixedWidth(118)
             r.addWidget(chip)
-            r.addWidget(label(m["id"], 12.5, kind="mono", wrap=True), 3)
+            ident = label(m["id"], 12.5, kind="mono", name=f"study2_model_{m['id'].replace('/', '_')}")
+            ident.setMinimumWidth(ident.sizeHint().width())     # H6: an identifier never breaks
+            r.addWidget(ident, 3)
             r.addWidget(label(m["decoding"], 12.5, colour=T.MUTED, wrap=True), 2)
             r.addWidget(label(f"{m['calls']:,}" if m["calls"] else "n/a", 12.5, kind="mono",
                               align=Qt.AlignRight | Qt.AlignVCenter), 1)

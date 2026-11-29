@@ -164,27 +164,61 @@ def rounded_bars(ax, bars, radius_px: float = 3.0, horizontal: bool = False):
                                         mutation_aspect=dy / dx, linewidth=0.4, edgecolor=colour, facecolor=colour, zorder=z))
             half = abs(w) / 2
             base_x = x if w > 0 else x - half
-            ax.add_patch(Rectangle((base_x, y), half, h, linewidth=0.4, edgecolor=colour, facecolor=colour, zorder=z))
+            ax.add_patch(Rectangle((base_x, y), half, h, linewidth=0, facecolor=colour, zorder=z))
         else:
             r = min(radius_px * dx, abs(w) / 2)
             ax.add_patch(FancyBboxPatch((x, min(y, y + h)), w, abs(h), boxstyle=f"round,pad=0,rounding_size={r}",
                                         mutation_aspect=dy / dx, linewidth=0.4, edgecolor=colour, facecolor=colour, zorder=z))
             half = abs(h) / 2
             base_y = y if h > 0 else y - half
-            ax.add_patch(Rectangle((x, base_y), w, half, linewidth=0.4, edgecolor=colour, facecolor=colour, zorder=z))
+            ax.add_patch(Rectangle((x, base_y), w, half, linewidth=0, facecolor=colour, zorder=z))
         out.append(b)
     return out
 
 
-def bar_labels(ax, bars, values, fmt="{:.1f}", inside=False, colour=T.TEXT, size=8, offset=3):
+def bar_labels(ax, bars, values, fmt, inside=False, colour=T.TEXT, size=8, offset=3, rotation=0):
+    """Value labels on bars; fmt is a function of ui.format (every number passes through it)."""
+    out = []
     for b, v in zip(bars, values):
         if v is None:
             continue
         h = b.get_height()
         x = b.get_x() + b.get_width() / 2
         va = "bottom" if h >= 0 else "top"
-        ax.annotate(fmt.format(v), (x, h if not inside else h / 2), xytext=(0, offset if h >= 0 else -offset),
-                    textcoords="offset points", ha="center", va=va, fontsize=size, color=colour)
+        t = ax.annotate(fmt(v), (x, h if not inside else h / 2), xytext=(0, offset if h >= 0 else -offset),
+                        textcoords="offset points", ha="center", va="center" if inside else va, fontsize=size,
+                        color=colour, rotation=rotation)
+        if inside:
+            t.set_gid("inside")
+        out.append(t)
+    return out
+
+
+def end_labels(ax, items, min_gap_pt: float = 10.0, x_offset_pt: float = 8.0, size: float = 7.5):
+    """Labels at the end of lines, moved apart vertically so that no two touch (items: [(x, y, text)])."""
+    if not items:
+        return []
+    fig = ax.figure
+    fig.canvas.draw() if fig.canvas is not None and hasattr(fig.canvas, "draw") else None
+    to_disp = ax.transData.transform
+    pts = sorted(((to_disp((x, y))[1], x, y, t) for x, y, t in items))
+    scale = fig.dpi / 72.0
+    placed = []
+    for yd, x, y, t in pts:
+        if placed and yd - placed[-1][0] < min_gap_pt * scale:
+            yd = placed[-1][0] + min_gap_pt * scale
+        placed.append((yd, x, y, t))
+    out = []
+    for yd, x, y, t in placed:
+        out.append(ax.annotate(t, (x, y), xytext=(x_offset_pt, (yd - to_disp((x, y))[1]) / scale),
+                               textcoords="offset points", va="center", fontsize=size, color=T.TEXT))
+    return out
+
+
+def model_style(i: int) -> dict:
+    """Colour, marker and outline of the i-th model in the fixed order (house standard Section 1)."""
+    i = min(i, len(T.MODEL_SERIES) - 1)
+    return {"color": T.MODEL_SERIES[i], "marker": T.MODEL_MARKERS[i], "edgecolor": T.MODEL_OUTLINE[i]}
 
 
 def _proxies(handles):
@@ -237,9 +271,8 @@ MARKERS = ("o", "s", "D", "^", "v", "P", "X")
 
 
 def fmt_p(p) -> str:
-    if p is None:
-        return "n/a"
-    return "p < .001" if p < 0.001 else f"p = {p:.3f}"
+    from ui import format as F
+    return F.p(p)
 
 
 def ramp(n: int):
@@ -270,27 +303,36 @@ def text_on(value_fraction: float) -> str:
     return T.WHITE if value_fraction > 0.55 else T.INK
 
 
-def pct_axis(ax, top=1.0):
-    from matplotlib.ticker import PercentFormatter
-    ax.set_ylim(0, top)
-    ax.yaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
+def pct_axis(ax, top=100.0, axis="y"):
+    """A percent axis from zero (values in percent)."""
+    from ui import format as F
+    if axis == "y":
+        ax.set_ylim(0, top)
+        ax.yaxis.set_major_formatter(F.axis_percent())
+    else:
+        ax.set_xlim(0, top)
+        ax.xaxis.set_major_formatter(F.axis_percent())
 
 
 # ---------------------------------------------------------------------------
 # Export: PNG (300 dpi), SVG, PDF, with title, subtitle and source line inside
 # ---------------------------------------------------------------------------
 def export(draw, path, fmt: str, title: str, subtitle: str = "", source: str = "", width_px=900, height_px=420,
-           png_dpi: int = 300):
+           png_dpi: int = 300, inspect=None):
     """Draw a chart into a fresh figure with its card title, subtitle and source line, and save it.
 
     The figure has three stacked sub-figures (title, chart, source line), so legends and
     panel titles of the chart can never cover the title. draw(fig) draws the chart into the
     middle one. The output is deterministic for the same data (fixed SVG salt, no dates).
     """
+    import textwrap
     path = Path(path)
     _fresh_text_metrics()
-    head = 70 if subtitle else 46
-    foot = 24
+    sub_lines = textwrap.wrap(subtitle, 128) if subtitle else []
+    src_lines = textwrap.wrap(source, 165) if source else []
+    subtitle, source = "\n".join(sub_lines), "\n".join(src_lines)
+    head = 46 + 16 * len(sub_lines) + (8 if sub_lines else 0)
+    foot = 12 + 12 * max(1, len(src_lines))
     total = head + height_px + foot
     f = register_fonts()
     with matplotlib.rc_context(rc()):
@@ -304,9 +346,12 @@ def export(draw, path, fmt: str, title: str, subtitle: str = "", source: str = "
             top.text(0.012, 1 - 38 / head, subtitle, ha="left", va="top", fontsize=9.5, color=T.MUTED,
                      family=f["sans"])
         if source:
-            bottom.text(0.012, 0.3, source, ha="left", va="bottom", fontsize=7.5, color=T.MUTED, family=f["sans"])
+            bottom.text(0.012, 4 / foot, source, ha="left", va="bottom", fontsize=7.5, color=T.MUTED,
+                        family=f["sans"], linespacing=1.3)
         draw(main)
         apply_fonts(fig)
+        if inspect is not None:
+            inspect(fig)
         meta = {"png": {"Software": None}, "svg": {"Date": None, "Creator": None},
                 "pdf": {"CreationDate": None, "Creator": None, "Producer": None}}[fmt]
         fig.savefig(path, format=fmt, dpi=png_dpi if fmt == "png" else 96, metadata=meta)
@@ -359,3 +404,118 @@ def apply_fonts(fig):
             continue
         if fam and fam[0] in ("sans-serif", "DejaVu Sans"):
             t.set_fontfamily(f["sans"])
+
+
+# ---------------------------------------------------------------------------
+# Layout check (round 2, C6): no label touches another label, a bar, a line or the frame
+# ---------------------------------------------------------------------------
+def drawn_texts(fig) -> list:
+    """Every text a figure really draws: visible, not empty, and not a tick label of a hidden or switched-off axis."""
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.text import Text
+    root = fig
+    while getattr(root, "figure", root) is not root and hasattr(root, "figure"):
+        root = root.figure
+    if root.canvas is None or not isinstance(root.canvas, FigureCanvasAgg):
+        FigureCanvasAgg(root)
+    root.canvas.draw()
+    r = root.canvas.get_renderer()
+    drawn_ticks, tick_labels = set(), set()
+    for ax in fig.axes:
+        for axis in (ax.xaxis, ax.yaxis):
+            for tk in axis.get_major_ticks() + axis.get_minor_ticks():
+                tick_labels.update({tk.label1, tk.label2})
+            if not ax.axison or not axis.get_visible() or not ax.get_visible():
+                continue
+            for tk in axis._update_ticks():
+                drawn_ticks.update({tk.label1, tk.label2})
+    out = []
+    for t in fig.findobj(Text):
+        if not t.get_visible() or not t.get_text().strip():
+            continue
+        if t in tick_labels and t not in drawn_ticks:
+            continue
+        if t.axes is not None and not t.axes.get_visible():
+            continue
+        bb = t.get_window_extent(r)
+        if bb.width <= 0 or bb.height <= 0:
+            continue
+        out.append(t)
+    return out
+
+
+def text_collisions(fig, tolerance: float = 0.5) -> list:
+    """Problems of a drawn figure: texts that overlap, leave the figure, or sit on a bar or a drawn line.
+
+    Texts with gid "inside" are placed inside their own bar on purpose and are checked against texts and the frame
+    only. Grid lines, tick marks, spines and legend handles are not data and are not checked.
+    """
+    import numpy as np
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.patches import Rectangle
+    from matplotlib.text import Text
+    if fig.canvas is None or not isinstance(fig.canvas, FigureCanvasAgg):
+        FigureCanvasAgg(fig)
+    fig.canvas.draw()
+    r = fig.canvas.get_renderer()
+    fb = fig.bbox
+
+    def visible(a):
+        while a is not None:
+            if hasattr(a, "get_visible") and not a.get_visible():
+                return False
+            a = getattr(a, "axes", None) if a is not getattr(a, "axes", None) else None
+        return True
+
+    texts = [(t, t.get_window_extent(r).expanded(1.0, 1.0)) for t in drawn_texts(fig)]
+    problems = []
+
+    def shrink(bb):
+        return bb.from_extents(bb.x0 + tolerance, bb.y0 + tolerance, bb.x1 - tolerance, bb.y1 - tolerance)
+
+    for i, (t, bb) in enumerate(texts):
+        if bb.x0 < fb.x0 - 1 or bb.y0 < fb.y0 - 1 or bb.x1 > fb.x1 + 1 or bb.y1 > fb.y1 + 1:
+            problems.append(("frame", t.get_text()))
+        for t2, bb2 in texts[i + 1:]:
+            if shrink(bb).overlaps(shrink(bb2)):
+                problems.append(("text", t.get_text(), t2.get_text()))
+    for ax in fig.axes:
+        if not ax.get_visible():
+            continue
+        from matplotlib.patches import FancyBboxPatch as _FB
+        bars = [p for p in ax.patches if isinstance(p, (Rectangle, _FB)) and p.get_visible()
+                and p is not ax.patch and p.get_window_extent(r).width > 0.5 and p.get_window_extent(r).height > 0.5]
+        bar_boxes = [p.get_window_extent(r) for p in bars]
+        lines = [ln for ln in ax.get_lines() if ln.get_visible() and ln not in ax.get_xgridlines()
+                 and ln not in ax.get_ygridlines() and ln.get_linestyle() not in ("None", "")]
+        pts = []
+        for ln in lines:
+            xy = ln.get_xydata()
+            if len(xy) == 0:
+                continue
+            trans = ln.get_transform()
+            disp = trans.transform(xy)
+            for a, b in zip(disp[:-1], disp[1:]):
+                for s_ in np.linspace(0, 1, 25):
+                    pts.append(a + s_ * (b - a))
+            pts.extend(disp)
+        for ln in ax.get_lines():
+            if ln.get_visible() and ln.get_marker() not in (None, "None", "", " ") and ln not in lines:
+                pts.extend(ln.get_transform().transform(ln.get_xydata()))
+        pts = np.array(pts) if pts else np.zeros((0, 2))
+        for t, bb in texts:
+            if t.axes is not ax or t in ax.get_xticklabels() or t in ax.get_yticklabels():
+                continue
+            if t is ax.title or t is getattr(ax, "_left_title", None) or t is getattr(ax, "_right_title", None):
+                continue
+            sb = shrink(bb)
+            if t.get_gid() != "inside":
+                for p, pb in zip(bars, bar_boxes):
+                    if sb.overlaps(pb):
+                        problems.append(("bar", t.get_text()))
+                        break
+            if len(pts):
+                inside = (pts[:, 0] > sb.x0) & (pts[:, 0] < sb.x1) & (pts[:, 1] > sb.y0) & (pts[:, 1] < sb.y1)
+                if inside.any():
+                    problems.append(("line", t.get_text()))
+    return problems
