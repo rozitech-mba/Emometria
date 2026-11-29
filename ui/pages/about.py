@@ -1,13 +1,17 @@
-"""About screen (specification Section 6.7; About mock-up). All text from __about__.py and CITATION.cff."""
+"""About screen (specification Section 6.7; About mock-up).
+
+Text from __about__.py, CITATION.cff and ui/data/identity.py (house standard Section 7, UI corrections B1 to B7).
+"""
 
 from __future__ import annotations
 
 from PySide6.QtCore import QUrl, Qt
 from PySide6.QtGui import QDesktopServices, QGuiApplication
+from PySide6.QtWidgets import QWidget
 
 import __about__ as A
 from ui import settings as S, tokens as T
-from ui.data import about as D
+from ui.data import about as D, identity as I
 from ui.pages.base import Page
 from ui.widgets.base import Band, Card, RoundedPixmap, button, caps, hairline, hbox, label, serif, vbox
 
@@ -59,34 +63,49 @@ class AboutPage(Page):
         self.glance_row = hbox(spacing=14)
         self.lay.addLayout(self.glance_row)
         self.glance = []
-        for _ in range(4):
+        for i in range(4):
             c = Card(padding=(18, 14, 18, 14), spacing=2)
             fig = serif("", 30)
+            fig.setObjectName(f"about_glance_{i}")
             cap = label("", 13, colour=T.MUTED)
+            link = label(f'<a href="#" style="color:{T.PRIMARY};">Choose the folder</a>', 13,
+                         name=f"about_glance_link_{i}")
+            link.setTextInteractionFlags(Qt.TextBrowserInteraction)
+            link.linkActivated.connect(lambda _h, k=i: self.choose_folder(k))
+            link.setVisible(False)
             c.lay.addWidget(fig)
             c.lay.addWidget(cap)
-            self.glance.append((fig, cap))
+            c.lay.addWidget(link)
+            self.glance.append((fig, cap, link))
             self.glance_row.addWidget(c, 1)
         # Two columns
         cols = hbox(spacing=18)
         left = Card(padding=(24, 20, 24, 22), spacing=16)
         a = vbox(spacing=6)
         a.addWidget(caps_accent("AUTHORSHIP"))
-        a.addWidget(serif(A.AUTHOR, 24))
-        a.addWidget(label(A.AUTHORSHIP, 14.5, wrap=True, name="about_authorship"))
+        a.addWidget(serif(I.AUTHOR, 24))
+        orcid = label(f'{I.AFFILIATION}. ORCID <a href="{I.ORCID_URL}" style="color:{T.PRIMARY};">{I.ORCID}</a>',
+                      14, colour=T.MUTED, wrap=True, name="about_affiliation")
+        orcid.setOpenExternalLinks(True)
+        orcid.setTextInteractionFlags(Qt.TextBrowserInteraction)
+        a.addWidget(orcid)
+        a.addWidget(label(I.CREDENTIAL, 14, wrap=True, name="about_credential"))
+        a.addWidget(label(I.DIRECTED, 14.5, wrap=True, name="about_authorship"))
         left.lay.addLayout(a)
         left.lay.addWidget(hairline())
         ac = D.academic_context()
         b = vbox(spacing=6)
         b.addWidget(caps_accent("ACADEMIC CONTEXT"))
-        b.addWidget(label(ac["lead"], 14.5, wrap=True))
+        b.addWidget(label(I.STUDY1_LEAD + ":", 14.5, wrap=True, name="about_study1_lead"))
         b.addWidget(serif(f'"{ac["title"]}"', 16, wrap=True))
-        b.addWidget(label(ac["institution"], 14, colour=T.MUTED, wrap=True, name="about_academic"))
+        b.addWidget(label(I.INSTITUTION, 14, colour=T.MUTED, wrap=True, name="about_academic"))
+        b.addWidget(label(I.NEW_STUDIES, 14.5, wrap=True, name="about_new_studies"))
         left.lay.addLayout(b)
         left.lay.addWidget(hairline())
         c = vbox(spacing=6)
-        c.addWidget(caps_accent("AI-ASSISTED DEVELOPMENT"))
-        c.addWidget(label(A.AI_NOTE, 14, wrap=True, name="about_ai_note"))
+        c.addWidget(caps_accent("AI ASSISTANCE"))
+        c.addWidget(label(I.AI_DISCLOSURE, 14, wrap=True, name="about_ai_note"))
+        c.addWidget(label(f"Wording of the Study 2 registration, {I.AI_SOURCE}.", 12.5, colour=T.MUTED, wrap=True))
         left.lay.addLayout(c)
         left.lay.addStretch(1)
         cols.addWidget(left, 6)
@@ -96,12 +115,33 @@ class AboutPage(Page):
         bench.lay.addWidget(label(f"{A.BENCHMARK_CREDIT} Scenario texts keep their original terms (DATA_NOTICE.md).",
                                   14.5, wrap=True, name="about_benchmark"))
         right.addWidget(bench)
+        reg = Card(padding=(22, 18, 22, 18), spacing=8)
+        reg.setObjectName("about_registrations")
+        reg.lay.addWidget(caps_accent("REGISTRATIONS"))
+        for study, url in I.REGISTRATIONS:
+            r = hbox(spacing=12)
+            r.addWidget(label(study, 14.5, 600, T.INK), 0)
+            link = label(f'<a href="{url}" style="color:{T.PRIMARY};">{url}</a>', 13.5, kind="mono",
+                         name=f"about_registration_{study.replace(' ', '_').lower()}")
+            link.setOpenExternalLinks(True)
+            link.setTextInteractionFlags(Qt.TextBrowserInteraction)
+            r.addWidget(link, 1)
+            reg.lay.addLayout(r)
+        right.addWidget(reg)
         lic = Card(padding=(22, 18, 22, 18), spacing=12)
+        lic.lay.addWidget(caps_accent("LICENCE"))
+        lg = vbox(spacing=6)
+        for what, terms in I.LICENCES:
+            r = hbox(spacing=12)
+            r.addWidget(label(what, 14, colour=T.MUTED, wrap=True), 3, Qt.AlignTop)
+            r.addWidget(label(terms, 14, 600, T.INK, wrap=True), 2, Qt.AlignTop)
+            lg.addLayout(r)
+        holder = QWidget()
+        holder.setObjectName("about_licence")
+        holder.setLayout(lg)
+        lic.lay.addWidget(holder)
+        lic.lay.addWidget(hairline())
         lr = hbox(spacing=28)
-        l1 = vbox(spacing=3)
-        l1.addWidget(caps_accent("LICENCE"))
-        l1.addWidget(label(A.LICENSE, 15, 600, T.INK, name="about_licence"))
-        lr.addLayout(l1)
         l2 = vbox(spacing=3)
         l2.addWidget(caps_accent("REPOSITORY"))
         repo = label(f'<a href="{A.REPOSITORY}" style="color:{T.PRIMARY};">{A.REPOSITORY.replace("https://", "")}</a>',
@@ -138,9 +178,22 @@ class AboutPage(Page):
         self.copied.setText("The citation is on the clipboard.")
 
     def refresh(self):
-        for (fig, cap), (value, text) in zip(self.glance, D.glance(S.get(S.RESULTS_DIR), S.get(S.DATA_DIR))):
+        for (fig, cap, link), (value, text, missing) in zip(self.glance,
+                                                             D.glance(S.get(S.RESULTS_DIR), S.get(S.DATA_DIR))):
             fig.setText(value)
             cap.setText(text)
+            link.setVisible(missing)
+
+    def choose_folder(self, index: int):
+        """B7: the link under a missing tile chooses the folder (the archive, or the scenario data)."""
+        from PySide6.QtWidgets import QFileDialog
+        key, title = ((S.DATA_DIR, "Choose the folder of the scenario files") if index == 1 else
+                      (S.RESULTS_DIR, "Choose the folder of the Study 1 archive"))
+        d = QFileDialog.getExistingDirectory(self, title, str(S.get(key)))
+        if d:
+            S.set(key, d)
+            self.state.settings_changed.emit()
+            self.refresh()
 
     def on_show(self):
         self.refresh()

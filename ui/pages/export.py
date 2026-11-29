@@ -9,6 +9,7 @@ from PySide6.QtGui import QDesktopServices, QGuiApplication
 from PySide6.QtWidgets import QCheckBox, QComboBox, QFileDialog, QFrame, QMessageBox, QProgressDialog
 
 import export_bundle as EB
+from ui.data.paths import show as show_path
 from ui import settings as S, tokens as T
 from ui.data import about as A
 from ui.pages.base import Page
@@ -151,7 +152,7 @@ class ExportPage(Page):
         arch = srcs.get("archive")
         n = archive_size(arch["root"])["predictions"] if arch and arch["available"] else 0
         self.scope.addItem(f"Study 1 archive: {n:,} predictions" if n else "Study 1 archive: not found", "study1")
-        self.scope.addItem(f"The latest run only: {runs[0]['models'][0]}" if runs else "The latest run only: no run yet",
+        self.scope.addItem(f"The latest run only: {runs[0]['models'][0]}" + (" (practice run, no model was called)" if runs[0].get("practice") else "") if runs else "The latest run only: no run yet",
                            "latest-run")
         self.scope.addItem("Study 2" if srcs.get("study2", {}).get("available") else "Study 2: analysis not there yet",
                            "study2")
@@ -206,7 +207,7 @@ class ExportPage(Page):
             dlg.setValue(dlg.maximum())
             dlg.close()
             self.go.setEnabled(True)
-            self.task.finish(f"Saved {Path(path).name} in {Path(path).parent}.")
+            self.task.finish(f"Saved {Path(path).name} in {show_path(Path(path).parent)}.")
             self.state.mark_exported()
             self.notify(Path(path))
 
@@ -238,7 +239,7 @@ class ExportPage(Page):
         scope = self.scope.currentData()
 
         def done(path):
-            self.task.finish(f"Saved {Path(path).name} in {Path(path).parent}.")
+            self.task.finish(f"Saved {Path(path).name} in {show_path(Path(path).parent)}.")
             self.state.mark_exported()
             self.notify(Path(path))
 
@@ -250,7 +251,7 @@ class ExportPage(Page):
     def _notify(self, path: Path):
         box = QMessageBox(self)
         box.setWindowTitle("Saved")
-        box.setText(f"The file is ready:\n{path.name}\n\nin {path.parent}")
+        box.setText(f"The file is ready:\n{path.name}\n\nin {show_path(path.parent)}")
         show = box.addButton("Show in folder", QMessageBox.ActionRole)
         box.addButton(QMessageBox.Close)
         box.exec()

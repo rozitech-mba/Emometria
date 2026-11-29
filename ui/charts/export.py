@@ -38,12 +38,18 @@ def save_chart(spec, data, model, path, fmt: str, png_dpi: int = 300):
 def table_of(spec, data, model) -> Table:
     t = spec.table(data, model)
     if spec.per_model and model:
-        t = Table(f"{t.name}_{TB.safe_name(data.name(model), 20)}", f"{t.title} ({data.name(model)})", t.columns, t.rows)
+        t = Table(f"{t.name}_{TB.safe_name(data.name(model), 20)}", f"{t.title} ({data.name(model)})", t.columns,
+                  t.rows, t.note, t.formats)
+    if data.source.get("practice"):
+        from ui.data.runs import PRACTICE_LABEL
+        t = Table(t.name, t.title, t.columns, t.rows, PRACTICE_LABEL, t.formats)
     return t
 
 
 def about_sheet(data) -> dict:
-    return {"Source": data.source["label"], "Application": f"Emometria {VERSION}",
+    from ui.data.runs import PRACTICE_LABEL
+    extra = {"Practice run": PRACTICE_LABEL} if data.source.get("practice") else {}
+    return {"Source": data.source["label"], **extra, "Application": f"Emometria {VERSION}",
             "Made with": "Emometria Results screen", "Date": datetime.now().strftime("%Y-%m-%d")}
 
 
@@ -83,7 +89,7 @@ def build_all(data, out_dir: Path, progress=None, formats=CHART_FORMATS, about_d
         if spec.table is not None:
             t = table_of(spec, data, m)
             if prefix:
-                t = Table(f"{prefix}_{t.name}", t.title, t.columns, t.rows)
+                t = Table(f"{prefix}_{t.name}", t.title, t.columns, t.rows, t.note, t.formats)
             tables.append(t)
             TB.write_csv(t, out_dir / "tables" / "csv" / f"{t.name}.csv")
         if spec.draw is not None:

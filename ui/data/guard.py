@@ -34,10 +34,12 @@ def refuse_protected_output(path, repo_root: Path = None) -> Path:
         for name in PROTECTED_DIRS:
             protected = root / name
             if resolved == protected or protected in resolved.parents:
+                from ui.data.paths import show   # A2: never a home path on screen
                 raise ArchiveWriteRefused(
-                    f"Refused: the folder {resolved} is inside {name}/ of the Emometria folder {root}, which holds "
-                    f"the Study 1 archive or the prompt files and must not be written to. Choose another output "
-                    f"folder (for example {APP_DIR / 'runs'} or a folder outside the repository) and start again.")
+                    f"Refused: the folder {show(resolved)} is inside {name}/ of the Emometria folder {show(root)}, "
+                    f"which holds the Study 1 archive or the prompt files and must not be written to. Choose another "
+                    f"output folder (for example {show(APP_DIR / 'runs')} or a folder outside the repository) and "
+                    f"start again.")
     return resolved
 
 

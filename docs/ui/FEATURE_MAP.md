@@ -17,7 +17,7 @@ Source: `app.py` at `v1.1.0-rc5` (the 1.0.0 window with the 1.1 guard check). Th
 | 9 | Stop (`_on_stop`) | main window, button | Run, Stop | `run_stop` |
 | 10 | Progress bar (`_update_progress`) | main window | Run, Progress tile (and the run card in the rail) | `run_progress_tile` |
 | 11 | Colour-coded run log (`_append_log`, `LogBridge`) | main window, log | Run, What is happening now, and "Show technical log" | `run_show_log` |
-| 12 | Cost summary at the end of a run | run log | Run, Spend tile, activity panel and technical log | `run_spend_tile` |
+| 12 | Cost summary at the end of a run | run log | Run, Spend tile, activity panel, technical log and the "Cost summary" download (Excel, CSV) | `run_spend_tile`, `run_cost_summary` |
 | 13 | Analyse Results, print to log (`_on_analyse`, `_analyse_worker`) | main window, button | Results, Reports tab, analysis report shown as sections | `report_analysis` |
 | 14 | Analyse Results, export `analysis_report.txt` | message box choice | Results, Reports tab, Save as text (also PDF, Word) | `report_analysis_download` |
 | 15 | Visualize Results: seven figures in png, pdf or svg to a folder (`_on_visualize`, `_visualize_worker`) | main window, button | Results, Accuracy tab, "Save the 1.0 figure files" (the same files, same names) | `legacy_visualize` |
@@ -68,8 +68,16 @@ Source: `app.py` at `v1.1.0-rc5` (the 1.0.0 window with the 1.1 guard check). Th
 | 17 | Project bundle (`export_bundle.py`) with checksums, redaction check, deterministic tables | Export, rail | `tests/test_ui_export.py::test_bundle_structure_and_checksums`, `test_bundle_is_deterministic`, `test_bundle_redaction_refuses_key`, `test_bundle_has_no_key_like_string_and_no_private_path`, `tests/test_ui_pages.py::test_export_screen_builds_the_project_file` |
 | 18 | "Or take just one part" downloads and "How to cite" | Export | `tests/test_ui_export.py::test_single_part_downloads` |
 | 19 | Study 2 screen (read only: freeze, registration, progress, conditions, questions, models) | Study 2 | `tests/test_ui_pages.py::test_study2_screen_missing_file_states` |
-| 20 | Redesigned About with figures at a glance and citation | About | `tests/test_ui_pages.py::test_about_texts_from_about_module` |
+| 20 | Redesigned About with figures at a glance, authorship, registrations, licences and citation (round 1, B1 to B7) | About | `tests/test_ui_pages.py::test_about_texts_from_about_module`, `tests/test_ui_data.py::test_about_identity_follows_the_house_standard`, `test_ai_disclosure_is_the_registration_wording`, `test_glance_tiles_never_show_a_sentence` |
 | 21 | Study 1 runner sends sampling settings the pinned SDK accepts (Section 10 item 2) | `run_experiment.py` | `tests/test_ui_data.py::test_study1_request_unchanged_field_by_field` |
+| 22 | Own settings store; one import of the two keys, provider, OpenRouter model and parallel requests from 1.0.0 (round 1, A1) | start | `tests/test_ui_round1.py::test_import_takes_only_the_two_keys_provider_model_and_parallel`, `test_import_happens_once_and_never_over_own_values`, `test_settings_store_is_its_own`, `test_no_import_without_a_1_0_0_store` |
+| 23 | No home path on any screen or in any exported file (round 1, A2) | every screen, bundle | `tests/test_ui_round1.py::test_no_screen_shows_the_home_path`, `test_no_exported_file_shows_the_home_path` |
+| 24 | Request body unchanged against v1.1.0-rc5 for every Study 1 and Study 2 model (round 1, E1) | `run_experiment.py`, `study2_providers.py` | `tests/test_ui_request_body.py::test_request_body_unchanged_against_v1_1_0_rc5_for_every_model`, `test_study2_request_body_unchanged_against_v1_1_0_rc5` |
+| 25 | Cost summary of a run as Excel and CSV (round 1, E2) | Run | `tests/test_ui_round1.py::test_cost_summary_downloads_next_to_the_log` |
+| 26 | Practice runs labelled "Practice run, no model was called" on screens and in exported files (round 1, E3) | Run, Results, exports | `tests/test_ui_round1.py::test_practice_run_is_labelled_on_run_and_results`, `tests/test_ui_data.py::test_practice_folder_is_labelled_everywhere` |
+| 27 | Sentence tags in the words of the coding rules, legend, Boundary marks, coding in the words of the registration (round 1, D12) | Prompts | `tests/test_ui_data.py::test_tags_are_the_registered_category_names`, `test_legend_lines_come_from_the_coding_rules`, `test_every_boundary_sentence_is_marked`, `test_coding_text_in_the_words_of_the_registration`, `tests/test_ui_round1.py::test_prompts_screen_marks_boundary_sentences_and_has_the_legend` |
+| 28 | Study 2 tiles from the registration record and the run files; the primary confirmatory family as registered (round 1, C1 to C5) | Study 2 | `tests/test_ui_data.py::test_study2_tiles_follow_the_registration_record_and_the_run`, `test_primary_family_is_the_registered_one`, `test_study2_models_table_money_and_names` |
+| 29 | One top-level window; titles in Source Serif 4 (round 1, D15 and D17) | every screen | `tests/test_ui_round1.py::test_one_top_level_window_after_every_screen`, `test_titles_resolve_to_source_serif_semibold` |
 
 ## Table 3: what 1.0.0 did that 1.1 does differently, on purpose
 
@@ -80,3 +88,4 @@ Source: `app.py` at `v1.1.0-rc5` (the 1.0.0 window with the 1.1 guard check). Th
 | the first 8 characters of the API key were written to the run log | the log says "set" or "(empty)" | keys are never shown or logged (Section 6.1) |
 | a call that failed after its retries ended a worker thread silently | the run pauses and asks the call again on Resume | DECISIONS_LOG 21 |
 | default folder for new runs `results/` | `runs/` | Section 10 item 1 |
+| one settings store shared with 1.0.0 | own store "Emometria 1.1"; keys, provider, OpenRouter model and parallel requests imported once | round 1, A1 |

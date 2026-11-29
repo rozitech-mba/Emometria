@@ -11,7 +11,8 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
-from PySide6.QtCore import QByteArray, QRectF, QSize, Qt
+from PySide6.QtCore import QByteArray, QEvent, QObject, QRectF, QSize, Qt
+from PySide6.QtWidgets import QAbstractButton
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QIcon, QImage, QPainter, QPixmap
 from PySide6.QtSvg import QSvgRenderer
 
@@ -74,11 +75,28 @@ def stylesheet() -> str:
     return qss
 
 
+class _KeyboardFocusOnly(QObject):
+    """D13: buttons take focus from the keyboard (Tab) only, so a focus ring never follows a mouse click."""
+
+    def eventFilter(self, obj, event):
+        if event.type() == QEvent.Polish and isinstance(obj, QAbstractButton):
+            if obj.focusPolicy() != Qt.NoFocus:
+                obj.setFocusPolicy(Qt.TabFocus)
+        return False
+
+
+_filter = None
+
+
 def apply(app) -> None:
+    global _filter
     app.setStyle("Fusion")
     load_fonts()
     app.setFont(font("sans", 14))
     app.setStyleSheet(stylesheet())
+    if _filter is None:
+        _filter = _KeyboardFocusOnly()
+        app.installEventFilter(_filter)
 
 
 @lru_cache(maxsize=512)

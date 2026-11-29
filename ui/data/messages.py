@@ -43,7 +43,10 @@ def ceiling_still_reached(spent, ceiling) -> str:
             "Nothing was sent. Raise the ceiling in Setup, then press Resume.")
 
 
-def cell_progress(country: str, condition: int, n: int, total: int, invalid: int) -> str:
+def cell_progress(country: str, condition: int, n: int, total: int, invalid: int, practice: bool = False) -> str:
+    if practice:   # E3: placeholder answers of a practice run are never reported as replies of a model
+        return (f"{country}, {COND.get(condition, condition)}: {n:,} of {total:,} scenarios went through the process. "
+                "Practice run, no model was called.")
     tail = "all valid" if invalid == 0 else f"{invalid} invalid {'reply' if invalid == 1 else 'replies'}"
     return f"{country}, {COND.get(condition, condition)}: {n:,} of {total:,} scenarios answered, {tail}."
 

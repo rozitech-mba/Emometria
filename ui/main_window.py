@@ -14,6 +14,14 @@ from ui.app_state import AppState
 from ui.data import progress as P
 from ui.widgets.rail import NavRail
 
+def newest_run_complete(output_dir, data_dir) -> bool:
+    """D2: the Run tick comes from the files: every cell of the newest run folder is complete."""
+    from ui.data.runs import latest_run_complete, run_folders
+    folders = run_folders(output_dir)
+    return bool(folders) and latest_run_complete(folders[0].parent, folders[0].name.replace("--", "/"), data_dir) \
+        if folders else False
+
+
 PAGES = [
     ("setup", "ui.pages.setup", "SetupPage"),
     ("prompts", "ui.pages.prompts", "PromptsPage"),
@@ -35,6 +43,8 @@ class MainWindow(QMainWindow):
 
     def __init__(self, parent=None):
         super().__init__(parent)
+        from ui import settings as S
+        self.imported_settings = S.import_from_1_0_0()   # once, into this application's own store
         self.setMinimumSize(*T.WINDOW_MIN)
         self.resize(*T.WINDOW_DEFAULT)
         self.state = AppState(self)
@@ -100,7 +110,11 @@ class MainWindow(QMainWindow):
         try:
             from ui.data.runs import results_last_change
             from ui import settings as S
-            self._results_change = results_last_change([S.output_dir()])
+            change = results_last_change([S.output_dir()])
+            if change != self._results_change or not hasattr(self, "_run_done_checked"):
+                self._results_change = change
+                self._run_done_checked = True
+                self.state.latest_run_complete = newest_run_complete(S.output_dir(), S.get(S.DATA_DIR))
         except Exception:  # noqa: BLE001 (a missing folder must never stop the rail)
             pass
         snap = self.state.snapshot(self._results_change)

@@ -22,8 +22,9 @@ class AppState(QObject):
         self.prompts_unsaved = False
         self.prompts_complete = True
         self.prompts_missing = []
-        self.results_shown = False          # results of the selected source calculated and shown
+        self.results_shown = False          # kept for compatibility; the tick uses results_mark
         self.results_source = ""
+        self.results_mark = None            # signature of the source whose results were last shown
         self.study2_state = {"state": "not started", "pct": None}
         self.latest_run_complete = False
         self.settings_changed.connect(self.changed.emit)
@@ -38,6 +39,25 @@ class AppState(QObject):
         status = S.get_json(S.KEY_STATUS, {}) or {}
         word = status.get(provider)
         return {"works": "works", "rejected": "rejected"}.get(word, "untested")
+
+    @staticmethod
+    def source_signature(source: dict):
+        """What a results source is now: its folder, its models and the latest change of its files."""
+        from ui.data.runs import results_last_change
+        return (source.get("key"), str(source.get("root")), tuple(source.get("models") or ()),
+                results_last_change([source.get("root")]) if source.get("models") else None)
+
+    def mark_results_shown(self, source: dict):
+        if source.get("models"):
+            self.results_mark = (source, self.source_signature(source))
+            self.results_shown = True
+
+    def results_done(self) -> bool:
+        """D2: true while the results last shown are still the same data on disk."""
+        if not self.results_mark:
+            return False
+        source, sig = self.results_mark
+        return self.source_signature(source) == sig
 
     def mark_exported(self):
         S.set(S.LAST_EXPORT, str(time.time()))
@@ -64,7 +84,7 @@ class AppState(QObject):
             "run_pct": status.get("pct", 0),
             "run_pause_reason": status.get("pause_need", ""),
             "latest_run_complete": self.latest_run_complete,
-            "results_shown": self.results_shown,
+            "results_shown": self.results_done(),
             "study2": self.study2_state,
             "exported_after_change": last_export > 0 and last_export >= results_last_change,
         }

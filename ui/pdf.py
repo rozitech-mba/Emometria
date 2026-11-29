@@ -22,6 +22,24 @@ def _ensure_app():
     return app
 
 
+def _plain_glyphs(doc) -> None:
+    """Turn off Inter's contextual and case alternates for the whole document.
+
+    With them on, hyphens and brackets next to digits or capitals are drawn with alternate glyphs that the PDF maps
+    to private code points, so text copied from the PDF (an ORCID iD, a year in brackets) comes out wrong. Only
+    the two features are changed; families, sizes and weights stay as the HTML sets them.
+    """
+    from PySide6.QtGui import QFont, QTextCharFormat, QTextCursor
+    f = QFont()
+    for tag in ("calt", "case"):
+        f.setFeature(QFont.Tag(tag), 0)
+    cf = QTextCharFormat()
+    cf.setFont(f, QTextCharFormat.FontPropertiesSpecifiedOnly)
+    cur = QTextCursor(doc)
+    cur.select(QTextCursor.Document)
+    cur.mergeCharFormat(cf)
+
+
 def html_to_pdf(html_text: str, path, title: str = "Emometria") -> Path:
     _ensure_app()
     from PySide6.QtCore import QMarginsF, QSizeF
@@ -35,6 +53,7 @@ def html_to_pdf(html_text: str, path, title: str = "Emometria") -> Path:
                                      QPageLayout.Millimeter))
     doc = QTextDocument()
     doc.setHtml(html_text)
+    _plain_glyphs(doc)
     rect = writer.pageLayout().paintRectPixels(writer.resolution())
     doc.setPageSize(QSizeF(rect.width(), rect.height()))
     doc.print_(writer)

@@ -15,6 +15,7 @@ from ui import settings as S, theme, tokens as T
 from ui.data.contexts import CONTEXTS
 from ui.data.money import price_for
 from ui.keycheck import WORDS, check_anthropic, check_openrouter
+from ui.data.paths import expand as expand_path, show as show_path
 from ui.pages.base import Page
 from ui.tasks import run_task
 from ui.widgets.base import (
@@ -48,7 +49,7 @@ class ModeCard(QFrame):
         self.mode = mode
         self.checked = False
         self.setCursor(Qt.PointingHandCursor)
-        self.setFocusPolicy(Qt.StrongFocus)
+        self.setFocusPolicy(Qt.TabFocus)   # D13: keyboard focus only
         self.setObjectName(f"setup_mode_{mode}")
         self.setAttribute(Qt.WA_StyledBackground, True)
         self.setAccessibleName(f"{title}, {tag.lower()}")
@@ -236,11 +237,18 @@ class SetupPage(Page):
         head.addWidget(label("The settings are saved with every result, so a run can be repeated.", 13,
                              colour=T.MUTED, wrap=True))
         card.lay.addLayout(head)
+        prov_row = hbox(spacing=12)
+        self.provider_combo = QComboBox()
+        self.provider_combo.addItem("Anthropic", "anthropic")
+        self.provider_combo.addItem("OpenRouter", "openrouter")
+        self.provider_combo.currentIndexChanged.connect(self._provider_changed)
+        prov_row.addWidget(field("Provider", self.provider_combo, "setup_provider"), 2)
         self.model_combo = QComboBox()
         self.model_combo.setProperty("mono", True)
         self.model_combo.currentIndexChanged.connect(self._model_changed)
-        card.lay.addWidget(field("Model", self.model_combo, "setup_model"))
-        self.choose_or = button("Choose another OpenRouter model", "quiet", name="setup_choose_openrouter_model",
+        prov_row.addWidget(field("Model", self.model_combo, "setup_model"), 5)
+        card.lay.addLayout(prov_row)
+        self.choose_or = button("Choose an OpenRouter model", "quiet", name="setup_choose_openrouter_model",
                                 tip="Opens the OpenRouter model list (a free call)")
         self.choose_or.clicked.connect(self.choose_openrouter_model)
         card.lay.addWidget(self.choose_or, 0, Qt.AlignLeft)
@@ -265,7 +273,7 @@ class SetupPage(Page):
         self.output_dir.setAccessibleName("Save new runs to")
         row.addWidget(w, 1)
         card.lay.addLayout(row)
-        self.output_note = label("", 12.5, colour=T.ACCENT_TEXT_ON_WHITE, wrap=True, name="setup_output_note")
+        self.output_note = label("", 12.5, colour=T.MUTED, wrap=True, name="setup_output_note")
         self.output_note.setVisible(False)
         card.lay.addWidget(self.output_note)
         self.ceiling_note = Note("The run pauses by itself at 90 percent of the ceiling and waits for you.")
@@ -325,8 +333,8 @@ class SetupPage(Page):
         from ui.data.runs import data_counts
         from ui.data.study1 import archive_size, model_folders
         counts = sorted(set(data_counts(S.get(S.DATA_DIR)).values()))
-        n = f"{counts[0]:,} " if len(counts) == 1 else ""
-        self.band_text.setText(f"Emometria gives the same {n}scenarios to a language model under different "
+        per = f", {counts[0]:,} per cultural context," if len(counts) == 1 else ""
+        self.band_text.setText(f"Emometria gives the same scenarios{per} to a language model under different "
                                "cultural prompts, and measures what changes.")
         archive = S.get(S.RESULTS_DIR)
         preds = archive_size(archive)["predictions"] if model_folders(archive) else None
@@ -344,7 +352,7 @@ class SetupPage(Page):
         self._check_stored_output()
         self.parallel.setValue(int(S.get(S.PARALLEL) or 1))
         for key, e in self.dir_edits.items():
-            e.setText(str(S.get(key)))
+            e.setText(show_path(S.get(key)))
         self._refresh_price()
 
     def _check_stored_output(self):
@@ -353,13 +361,13 @@ class SetupPage(Page):
         stored = str(S.get(S.OUTPUT_DIR))
         try:
             refuse_protected_output(stored)
-            self.output_dir.setText(stored)
+            self.output_dir.setText(show_path(stored))
             self.output_note.setVisible(False)
-        except ArchiveWriteRefused as e:
-            # Not written back: the settings store is shared with other copies of the application.
-            default = S.output_dir()
-            self.output_dir.setText(default)
-            self.output_note.setText(f"{e} New runs of this application go to {default} until you choose a folder.")
+        except ArchiveWriteRefused:
+            # A3: one short muted line; the stored value is not rewritten.
+            self.output_dir.setText(show_path(S.output_dir()))
+            self.output_note.setText(f"The saved folder is inside the Study 1 archive and is not used. New runs go to "
+                                     f"{show_path(S.output_dir())}.")
             self.output_note.setVisible(True)
 
     def set_mode(self, mode: str):
@@ -426,33 +434,52 @@ class SetupPage(Page):
         self._key_jobs[provider] = run_task(work, on_done=done, on_failed=failed)
         return self._key_jobs[provider]
 
+    def _models_for(self, provider: str) -> list:
+        entries = [("anthropic", cfg.DEFAULT_MODEL, f"{cfg.DEFAULT_MODEL} (Study 1 default)")] \
+            if provider == "anthropic" else []
+        entries += [(e["provider"], mid, mid) for mid, e in MODELS.items() if e["provider"] == provider]
+        return entries
+
     def _fill_models(self):
+        """D3: the provider and the model are a visible choice; the model list holds that provider's models."""
         self._loading_models = True
-        self.model_combo.clear()
-        entries = [("anthropic", cfg.DEFAULT_MODEL, f"{cfg.DEFAULT_MODEL} (Anthropic, Study 1 default)")]
-        for mid, e in MODELS.items():
-            prov = e["provider"]
-            entries.append((prov, mid, f"{mid} ({'Anthropic' if prov == 'anthropic' else 'OpenRouter'})"))
         current = S.current_model()
-        if not any(p == current["provider"] and m == current["model"] for p, m, _ in entries):
-            if current["provider"] == "openrouter" and current["model"] in ("", "No model selected"):
-                entries.insert(0, ("openrouter", current["model"], "OpenRouter: no model chosen yet"))
-            else:
-                entries.append((current["provider"], current["model"], f"{current['model']} "
-                                f"({'OpenRouter' if current['provider'] == 'openrouter' else 'Anthropic'})"))
+        provider = current["provider"]
+        self.provider_combo.blockSignals(True)
+        self.provider_combo.setCurrentIndex(self.provider_combo.findData(provider))
+        self.provider_combo.blockSignals(False)
+        self.model_combo.clear()
+        entries = self._models_for(provider)
+        chosen = current["model"] not in ("", "No model selected", None)
+        if chosen and not any(m == current["model"] for _, m, _ in entries):
+            entries.append((provider, current["model"], current["model"]))
+        if not chosen:
+            entries.insert(0, (provider, None, "No model chosen yet"))
         idx = 0
         for i, (p, m, text) in enumerate(entries):
             self.model_combo.addItem(text, (p, m))
-            if p == current["provider"] and m == current["model"]:
+            if m == current["model"] or (m is None and not chosen):
                 idx = i
         self.model_combo.setCurrentIndex(idx)
+        self.choose_or.setVisible(provider == "openrouter")
+        self.choose_or.setText("Choose another OpenRouter model" if chosen else "Choose an OpenRouter model")
         self._loading_models = False
+
+    def _provider_changed(self, _i):
+        if getattr(self, "_loading_models", False) or self._loading:
+            return
+        provider = self.provider_combo.currentData()
+        S.set(S.PROVIDER, provider)
+        self._fill_models()
+        self._refresh_price()
+        self._refresh_key_status()
+        self.state.settings_changed.emit()
 
     def _model_changed(self, _i):
         if getattr(self, "_loading_models", False) or self._loading:
             return
         data = self.model_combo.currentData()
-        if not data:
+        if not data or data[1] is None:
             return
         provider, model = data
         S.set(S.PROVIDER, provider)
@@ -476,7 +503,11 @@ class SetupPage(Page):
     def _refresh_price(self):
         m = S.current_model()
         p = price_for(m["provider"], m["model"], S.get_json(S.OPENROUTER_PRICING))
-        if p is None:
+        if not S.model_chosen():
+            self.price_line.setText("Choose a model to set a spending ceiling.")
+            self.ceiling.setEnabled(False)
+            self.ceiling_note.setVisible(False)
+        elif p is None:
             self.price_line.setText("Cost not available for this model, so a spending ceiling cannot be set. "
                                     "Live runs need a model with a known price; practice runs work with any model.")
             self.ceiling.setEnabled(False)
@@ -503,22 +534,24 @@ class SetupPage(Page):
 
     def _output_changed(self):
         from ui.data.guard import ArchiveWriteRefused, refuse_protected_output
-        text = self.output_dir.text().strip()
-        path = Path(text) if Path(text).is_absolute() else (Path(S.defaults()[S.OUTPUT_DIR]).parent / text)
+        path = expand_path(self.output_dir.text())
         try:
             refuse_protected_output(path)
-        except ArchiveWriteRefused as e:
-            self.output_note.setText(str(e))
+        except ArchiveWriteRefused:
+            self.output_note.setText(f"That folder is inside the Study 1 archive or a prompts folder and is not used. "
+                                     f"New runs go to {show_path(S.output_dir())}.")
             self.output_note.setVisible(True)
-            self.output_dir.setText(S.output_dir())
+            self.output_dir.setText(show_path(S.output_dir()))
             return
         self.output_note.setVisible(False)
         S.set(S.OUTPUT_DIR, str(path))
-        self.output_dir.setText(str(path))
+        self.output_dir.setText(show_path(path))
         self.state.settings_changed.emit()
 
     def _dir_changed(self, key, edit):
-        S.set(key, edit.text().strip())
+        path = expand_path(edit.text())
+        S.set(key, str(path))
+        edit.setText(show_path(path))
         if key == S.PROMPTS_DIR:
             self.state.prompts_changed.emit()
         self.state.settings_changed.emit()

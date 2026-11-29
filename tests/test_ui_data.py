@@ -168,7 +168,7 @@ def test_step_states_from_fixture_state():
     s = by_key(progress.step_states({"start_mode": "live", "key_state": "works", "ceiling_set": False}))
     assert s["setup"]["badge"] == "No ceiling"
     steps = progress.step_states({"start_mode": "live", "key_state": "works", "ceiling_set": False})
-    assert progress.sentence(steps) == "You are at step 1 of 6. Next: set a spending ceiling in Setup"
+    assert progress.sentence(steps) == "Next: set a spending ceiling in Setup"   # D1: only the next action
     s = by_key(progress.step_states({"start_mode": "practice", "run_active": True, "run_pct": 44}))
     assert s["run"]["state"] == "active" and s["run"]["badge"] == "44%"
     s = by_key(progress.step_states({"start_mode": "practice", "prompts_unsaved": True}))
@@ -265,7 +265,9 @@ def test_study2_status_names_missing_files(tmp_path):
 def test_about_texts_come_from_the_sources():
     import __about__
     cite = about.citation()
-    assert __about__.VERSION in cite and "Qzamil, R. (2026)" in cite and about.DOI_PLACEHOLDER in cite
+    assert __about__.VERSION in cite and "Qzamil, R. (2026)" in cite
+    # B5: no bracket placeholder; the citation ends after the repository URL until a software DOI exists
+    assert "[" not in cite.replace("[Software]", "") and cite.endswith(__about__.REPOSITORY)
     assert "—" not in about.name_meaning()["sentence"]
     assert about.academic_context()["title"] in __about__.ACADEMIC_CONTEXT
 
@@ -335,3 +337,241 @@ def test_study1_request_goes_through_the_pinned_sdk():
     import anthropic  # noqa: F401
     with pytest.raises(TypeError):
         _mock_client([]).messages.create(**_request_1_0_0(None, [{"role": "user", "content": "x"}], "m"))
+
+
+# ---------------------------------------------------------------------------
+# UI corrections, round 1
+# ---------------------------------------------------------------------------
+def test_rail_line_keeps_only_the_next_action():
+    """D1: the line under the rail names the next action only, never the step number."""
+    for snap in ({}, {"start_mode": "practice"}, {"start_mode": "live", "key_state": "untested"},
+                 {"start_mode": "practice", "run_active": True, "run_pct": 5},
+                 {"start_mode": "archive", "results_shown": True, "exported_after_change": True}):
+        line = progress.sentence(progress.step_states(snap))
+        assert line.startswith("Next: ") or line.startswith("Nothing is waiting"), line
+        assert "step" not in line.lower().replace("follow the", "").split("next:")[0]
+        assert "of 6" not in line
+
+
+def test_one_rule_for_every_tick():
+    """D2: a tick follows the state of files and settings only; the rule is stated once."""
+    base = {"start_mode": "practice", "latest_run_complete": True, "results_shown": True,
+            "exported_after_change": True}
+    s = by_key(progress.step_states(base))
+    assert all(s[k]["state"] == "done" for k in ("setup", "prompts", "run", "results", "export"))
+    for key, change in (("run", {"latest_run_complete": False}), ("results", {"results_shown": False}),
+                        ("export", {"exported_after_change": False}), ("prompts", {"prompts_unsaved": True}),
+                        ("setup", {"start_mode": ""})):
+        s = by_key(progress.step_states({**base, **change}))
+        assert s[key]["state"] != "done", key
+    assert "Moving between screens never sets or clears a tick" in progress.TICK_RULE
+
+
+@pytest.mark.parametrize("state, text, ok, rail", [
+    ("not registered", "Not registered yet", False, "frozen"),
+    ("registered", "Registered 28 November 2026, DOI 10.17605/OSF.IO/HETK3", True, "registered"),
+    ("run not started", "calls planned, not started", True, "registered"),
+    ("running", "calls, running", True, "running"),
+    ("paused", "calls, paused", True, "paused"),
+    ("complete", "calls, complete", True, "run complete"),
+])
+def test_study2_tiles_follow_the_registration_record_and_the_run(tmp_path, state, text, ok, rail):
+    """C1: the tiles come from the registration record and study2_runs/; the footer never contradicts them."""
+    root = study2_fixture(tmp_path, state)
+    st = study2.status(root)
+    assert st["registration"]["ok"] is ok
+    tile = st["registration"]["value"] if state in ("not registered", "registered") else st["run"]["value"]
+    assert text in tile, tile
+    assert st["rail"]["state"] == rail
+    foot = study2.footer(st)
+    if ok:
+        assert "was registered before the research run (Registered 28 November 2026, DOI 10.17605/OSF.IO/HETK3)" in foot
+    else:
+        assert "not registered yet" in foot and "was registered" not in foot
+    if state == "complete":
+        assert st["run"]["ok"] and st["run"]["value"].startswith(f"{st['planned']:,} of {st['planned']:,}")
+
+
+def study2_fixture(tmp_path, state) -> Path:
+    """A copy of the inputs Study 2 reads, with the registration record and PROGRESS.md of the given state."""
+    import shutil
+    root = tmp_path / "app"
+    (root / "docs").mkdir(parents=True)
+    (root / "prompts").mkdir()
+    shutil.copy(APP_DIR / "docs" / "STUDY2_FREEZE.md", root / "docs" / "STUDY2_FREEZE.md")
+    shutil.copytree(APP_DIR / "prompts" / "study2", root / "prompts" / "study2")
+    prereg = (APP_DIR / "docs" / "STUDY2_PREREGISTRATION.md").read_text(encoding="utf-8")
+    if state != "not registered":
+        record = ("## 11. Registration record\n\nRegistered on OSF on 28 November 2026, in the name of Rozi Qzamil "
+                  "only. URL https://osf.io/hetk3; DOI 10.17605/OSF.IO/HETK3 (https://doi.org/10.17605/OSF.IO/HETK3); "
+                  "licence CC-By Attribution 4.0 International.\n")
+        head = prereg.split("## 11.")[0] if "## 11." in prereg else prereg
+        prereg = head + record
+    (root / "docs" / "STUDY2_PREREGISTRATION.md").write_text(prereg, encoding="utf-8")
+    if state in ("running", "paused", "complete"):
+        planned = study2.planned_calls(root)
+        words = {"running": ("finished", "running"), "paused": ("finished", "paused"),
+                 "complete": ("finished", "finished")}[state]
+        lines = ["# Progress: S2-2026", ""]
+        models = list(planned)
+        for i, m in enumerate(models):
+            w = words[0] if i == 0 else words[1]
+            lines.append(f"- run `run-x-{i}`, model `{m}`, PID 1, state **{w}**, mode live, cost so far 1.5 USD, "
+                         f"ceiling 42.0")
+        lines += ["", "| model | context | condition | replicate | items done | valid | invalid | retries | "
+                      "transport failures | missing | ended on output limit | cost so far (USD) | ceiling (USD) | "
+                      "state |", "|" + "---|" * 14]
+        for i, m in enumerate(models):
+            n = planned[m] if (state == "complete" or i == 0) else planned[m] // 2
+            lines.append(f"| {m} | german | s2a | 1 | {n} | {n} | 0 | 0 | 0 | 0 | 0 | 1.5 | 42.0 | complete |")
+        p = root / "study2_runs" / "S2-2026"
+        p.mkdir(parents=True)
+        (p / "PROGRESS.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return root
+
+
+def test_study2b_record_form_is_read_too(tmp_path):
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "STUDY2_PREREGISTRATION.md").write_text(
+        "# x\n\n## 11. Registration record\n\nURL https://osf.io/nxra9; DOI 10.17605/OSF.IO/NXRA9; registered "
+        "29 November 2026, 10:25 UTC.\n", encoding="utf-8")
+    assert study2.registration(tmp_path)["value"] == "Registered 29 November 2026, DOI 10.17605/OSF.IO/NXRA9"
+
+
+def test_primary_family_is_the_registered_one():
+    """C5: names and order of the registration (Section 8), descriptions of protocol Section 4.3."""
+    protocol = (APP_DIR / "docs" / "STUDY2_PROTOCOL.md").read_text(encoding="utf-8")
+    sec = protocol.split("### 4.3 Primary confirmatory family", 1)[1].split("###", 1)[0]
+    listed = re.findall(r"^\d\. (S2-\w+ minus S2-\w+): (.+)$", sec, re.M)
+    assert [(n, t) for _, n, t in study2.QUESTIONS] == listed
+    assert study2.FAMILY_TITLE == "Primary confirmatory family"
+    assert [c for c, _, _ in study2.QUESTIONS] == ["s2x - s2b", "s2l - s2b", "s2xl - s2x", "s2x - s2m"]
+
+
+def test_study2_models_table_money_and_names():
+    """C2 and C3: ceilings with two decimals and a total of $321.00; S2-H is the historical bridge."""
+    from ui.widgets.base import money as fmt
+    rows = study2.models()
+    assert [fmt(r["ceiling"]) for r in rows] == ["$42.00", "$170.00", "$84.00", "$25.00"]
+    assert fmt(study2.total_ceiling()) == "$321.00"
+    h = [c for c in study2.CONDITION_CARDS if c[0] == "s2h"][0]
+    assert h[2] == "Historical bridge" and study2.SUB_LINES["s2h"] == "the original Study 1 prompt"
+
+
+def test_tags_are_the_registered_category_names():
+    """D12a: every tag carries the category name of the coding rules (docs/STUDY2_PROTOCOL.md 3.1 and 3.2)."""
+    protocol = (APP_DIR / "docs" / "STUDY2_PROTOCOL.md").read_text(encoding="utf-8")
+    for _, lab in prompts.TAG_LABELS.values():
+        head = lab.split(":")[0]
+        assert head in protocol, lab
+        if lab.startswith("CUES: "):
+            assert f"`{lab.split(': ')[1]}`" in protocol, lab      # the three cue classes, as written
+        elif ":" in lab:
+            assert f"WRAPPER opening   (verbatim from the original profile: role framing, country identification, " \
+                   f"task instruction)" in protocol and lab.split(": ")[1] in protocol, lab
+    for lab in prompts.BRIDGE_LABELS.values():
+        assert lab in protocol
+    seen = set()
+    for c in ("english", "german", "arabic", "amharic", "hindi", "spanish"):
+        for code in prompts.built_conditions(c):
+            seen |= {s["label"] for s in prompts.study2_prompt(c, code)["segments"] if s["kind"] != "sep"}
+    assert seen <= {lab for _, lab in prompts.TAG_LABELS.values()} | set(prompts.BRIDGE_LABELS.values()) | \
+        {prompts.DONOR_LABEL}, seen
+
+
+def test_legend_lines_come_from_the_coding_rules():
+    """D12b: each legend line is a phrase of the rules."""
+    protocol = " ".join((APP_DIR / "docs" / "STUDY2_PROTOCOL.md").read_text(encoding="utf-8").split())
+    for kind, name, text in prompts.LEGEND:
+        core = text.split(", resolved by")[0].split(", so that")[0].replace("listed as a boundary sentence",
+                                                                           "listed as boundary sentences")
+        if kind == "cue" and name == "mixed":
+            core = "mix content and cue"
+        if kind == "boundary":
+            core = "kept as content and listed as boundary sentences in the partition record"
+        assert core in protocol, (name, core)
+
+
+def test_every_boundary_sentence_is_marked():
+    """D12c: the 20 units of BOUNDARY_SENTENCES.md carry the mark, and only they do."""
+    ids = prompts.boundary_ids()
+    assert len(ids) == 20 == prompts.boundary_count()
+    marked = set()
+    for c in ("english", "german", "arabic", "amharic", "hindi", "spanish"):
+        for code in prompts.built_conditions(c):
+            for s in prompts.study2_prompt(c, code)["segments"]:
+                if s.get("boundary"):
+                    marked.add(s["id"])
+                    assert s["id"] in ids
+    assert marked == set(ids)
+
+
+def test_coding_text_in_the_words_of_the_registration():
+    """D12: what the two coders were, and that 221 covers all six contexts."""
+    rec = prompts.coding_record()
+    text = prompts.coding_sentences(rec, prompts.boundary_count())
+    assert rec["agreed"] == rec["units"] == 221 and sum(rec["contexts"].values()) == 221 and len(rec["contexts"]) == 6
+    for phrase in ("each without knowledge of the automatic proposal and of the other coding",
+                   "a model-assisted advisor, on its own segmentation of 221 units, before any proposal existed",
+                   "Codex, from the unit list, under the definitions of protocol version 1.1", "all six contexts",
+                   "20 boundary sentences are listed openly in prompts/study2/BOUNDARY_SENTENCES.md"):
+        assert phrase in text, phrase
+    assert "borderline" not in text
+
+
+def test_about_identity_follows_the_house_standard():
+    """B1 to B6."""
+    from ui.data import identity as I
+    assert I.AFFILIATION_LINE == "Independent Researcher, Cascais, Portugal. ORCID 0009-0008-0747-8660"
+    assert I.CREDENTIAL == ("MBA in Artificial Intelligence, awarded with Distinction (University of Cumbria, "
+                            "delivered with Robert Kennedy College, 2026)")
+    assert I.DIRECTED == "Research conceived, designed and directed by Rozi Qzamil."
+    assert dict(I.REGISTRATIONS) == {"Study 2": "https://doi.org/10.17605/OSF.IO/HETK3",
+                                     "Study 2b": "https://doi.org/10.17605/OSF.IO/NXRA9"}
+    lic = dict(I.LICENCES)
+    assert lic["Code"] == "MIT" and lic["Registration texts and presentations"] == "CC BY 4.0"
+    assert "SIL Open Font License 1.1" in lic.values()
+
+
+def test_ai_disclosure_is_the_registration_wording():
+    """B3: docs/STUDY2_PREREGISTRATION.md on branch study2, line 27, word for word (read with git show)."""
+    import shutil
+    import subprocess
+    from ui.data import identity as I
+    if shutil.which("git") is None:
+        pytest.skip("git is not available")
+    r = subprocess.run(["git", "-C", str(APP_DIR), "show", "study2:docs/STUDY2_PREREGISTRATION.md"],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        pytest.skip("branch study2 is not in this repository")
+    line27 = r.stdout.splitlines()[26]
+    assert line27 == "- " + I.AI_DISCLOSURE
+
+
+def test_glance_tiles_never_show_a_sentence(tmp_path):
+    """B7: without the archive the tile reads "Study 1 archive", muted "not on this computer"."""
+    tiles = about.glance(tmp_path / "none", APP_DIR / "data")
+    assert tiles[3] == ("Study 1 archive", "not on this computer", True)
+    for fig, _, _ in tiles:
+        assert len(fig.split()) <= 3
+
+
+def test_practice_folder_is_labelled_everywhere(tmp_path):
+    """E3: a practice run's numbers never travel without the label."""
+    from ui.data import results as RS
+    folder = tmp_path / "runs" / "claude-sonnet-4-6"
+    folder.mkdir(parents=True)
+    rec = [{"id": i, "predicted_emotion": "DRYRUN", "valid": False, "usage": {}} for i in range(3)]
+    runs.write_json(folder / "german_condition1.json", rec)
+    assert runs.is_practice_folder(folder)
+    src = [s for s in RS.sources(tmp_path / "none", tmp_path / "runs", tmp_path) if s["kind"] == "run"][0]
+    assert src["practice"] and src["label"].endswith(runs.PRACTICE_LABEL)
+    t = tables.Table("x", "X", ["a"], [[1]], runs.PRACTICE_LABEL)
+    assert tables.to_csv_bytes(t).decode().startswith(f"# {runs.PRACTICE_LABEL}")
+    out = tables.write_xlsx([t], tmp_path / "x.xlsx")
+    from openpyxl import load_workbook
+    wb = load_workbook(out)
+    assert ["Practice run", runs.PRACTICE_LABEL] in [[c.value for c in r] for r in wb["About"].iter_rows()]
+    rec[0]["predicted_emotion"] = "joy"
+    runs.write_json(folder / "german_condition1.json", rec)
+    assert not runs.is_practice_folder(folder)

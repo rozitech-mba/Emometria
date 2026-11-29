@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PySide6.QtCore import QSize, Qt
+from PySide6.QtCore import QPoint, QSize, Qt, QTimer
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (
     QButtonGroup, QComboBox, QFrame, QInputDialog, QMessageBox, QPlainTextEdit, QPushButton, QWidget,
@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
 from ui import settings as S, theme, tokens as T
 from ui.data import APP_DIR, prompts as D
 from ui.data.contexts import BY_KEY, CONTEXTS, STUDY1_CONDITIONS, STUDY2_CODES, STUDY2_LABELS
+from ui.data.paths import show as show_path
 from ui.pages.base import Page
 from ui.widgets.base import (
     Band, Card, Chip, EmptyState, PageHeader, Swatch, button, caps, clear_layout, hairline, hbox, label, mono, serif,
@@ -38,9 +39,16 @@ class UnitRow(QFrame):
         self.setStyleSheet(f"QFrame#unitRow {{ background: {bg}; border: 1px solid {line}; border-radius: 10px; }}")
         row = hbox(self, 12, (12, 10, 12, 10))
         left = QWidget()
-        left.setFixedWidth(132)
+        left.setFixedWidth(240)   # the longest registered tag, "WRAPPER: country identification", in full
         lv = vbox(left, 4)
         lv.addWidget(Chip(seg["label"] or "Sentence", chip_bg, chip_fg), 0, Qt.AlignLeft)
+        if seg.get("boundary"):
+            # D12c: a boundary sentence (house standard Section 4) carries a visible mark, in words
+            b = Chip(D.BOUNDARY_WORD, T.CARD, T.INK, outline=T.INK)
+            b.setObjectName("prompts_boundary_mark")
+            b.setToolTip("Listed in prompts/study2/BOUNDARY_SENTENCES.md: kept as content, listed so that a reader "
+                         "can judge the line")
+            lv.addWidget(b, 0, Qt.AlignLeft)
         if seg["id"]:
             lv.addWidget(label(seg["id"], 11.5, colour=T.MUTED, kind="mono"))
         lv.addStretch(1)
@@ -48,7 +56,8 @@ class UnitRow(QFrame):
         text = label(seg["text"], 14, wrap=True, selectable=True)
         text.setTextFormat(Qt.PlainText)
         row.addWidget(text, 1)
-        self.setAccessibleName(f"{seg['label']} {seg['id']}: {seg['text']}")
+        mark = f" {D.BOUNDARY_WORD}" if seg.get("boundary") else ""
+        self.setAccessibleName(f"{seg['label']}{mark} {seg['id']}: {seg['text']}")
 
 
 class PromptsPage(Page):
@@ -111,6 +120,8 @@ class PromptsPage(Page):
         self.title.setObjectName("prompts_title")
         self.purpose = label("", 14, colour=T.MUTED, wrap=True)
         head.addWidget(self.title)
+        head.addWidget(label("Text is shown exactly as sent, including Markdown marks.", 12.5, colour=T.MUTED,
+                             wrap=True, name="prompts_exact_note"))   # D11
         head.addWidget(self.purpose)
         tools = hbox(spacing=8)
         self.view_toggle = button("Show the exact text", "quiet", name="prompts_exact_toggle")
@@ -138,16 +149,35 @@ class PromptsPage(Page):
         self.main.lay.addWidget(self.editor)
         self.main.lay.addStretch(1)
         cols.addWidget(self.main, 7)
-        side = vbox(spacing=14)
-        side.addWidget(self._build_inside())
-        side.addWidget(self._build_agreement())
-        side.addWidget(self._build_editing())
-        side.addStretch(1)
-        cols.addLayout(side, 3)
+        # D10: the right column stays in view while the sentences scroll (a sticky column).
+        self.side_box = QWidget()
+        self.side_box.setObjectName("prompts_side")
+        self.side = vbox(self.side_box, 14)
+        self.side.addWidget(self._build_inside())
+        self.side.addWidget(self._build_agreement())
+        self.side.addWidget(self._build_legend())
+        self.side.addWidget(self._build_editing())
+        self._side_offset = 0
+        cols.addWidget(self.side_box, 3, Qt.AlignTop)
         self.lay.addLayout(cols)
         self.lay.addStretch(1)
+        self.verticalScrollBar().valueChanged.connect(lambda _v: self._stick())
         self.refresh_sets()
         self.select()
+
+    def _stick(self):
+        """Keep the side column inside the viewport, never below the end of the sentence card."""
+        top = self.side_box.mapTo(self.body, QPoint(0, 0)).y()
+        own = self.side_box.sizeHint().height() - self._side_offset
+        main_bottom = self.main.mapTo(self.body, QPoint(0, 0)).y() + self.main.height()
+        offset = max(0, min(self.verticalScrollBar().value() + 16 - top, main_bottom - top - own))
+        if offset != self._side_offset:
+            self._side_offset = offset
+            self.side.setContentsMargins(0, offset, 0, 0)
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        self._stick()
 
     def _chip(self, code, text, accessible):
         b = QPushButton(text)
@@ -185,19 +215,33 @@ class PromptsPage(Page):
     def _build_agreement(self):
         band = Band(padding=(18, 16, 18, 18), spacing=8, small=True)
         band.lay.addWidget(label("HOW THE SENTENCES WERE SORTED", T.SIZE_CAPS, 600, T.ON_INK_LABEL, letter_spacing=0.8))
-        agree = D.partition_agreement()
+        rec = D.coding_record()
         n_border = D.boundary_count()
-        if agree:
-            band.lay.addWidget(label(f"{agree[0]} of {agree[1]}", 34, 600, T.ACCENT_ON_DARK, kind="serif",
+        if rec:
+            band.lay.addWidget(label(f"{rec['agreed']} of {rec['units']}", 34, 600, T.ACCENT_ON_DARK, kind="serif",
                                      name="prompts_agreement"))
-            text = "sentences coded the same way by two independent blind coders."
-            if n_border:
-                text += f" {n_border} borderline sentences are listed openly."
+            text = D.coding_sentences(rec, n_border)   # D12: in the words of the registration
         else:
             band.lay.addWidget(label("Not available", 20, 600, T.ACCENT_ON_DARK, kind="serif", name="prompts_agreement"))
             text = "docs/review/PARTITION_AGREEMENT.md is missing, so the agreement figure cannot be shown."
-        band.lay.addWidget(label(text, 13.5, colour=T.ON_INK_TEXT, wrap=True))
+        band.lay.addWidget(label(text, 13.5, colour=T.ON_INK_TEXT, wrap=True, name="prompts_coding_text"))
         return band
+
+    def _build_legend(self):
+        """D12b: each tag with a one-line definition taken from the coding rules."""
+        card = Card(padding=(18, 16, 18, 18), spacing=8)
+        card.setObjectName("prompts_legend")
+        card.lay.addWidget(serif("Tags", 19))
+        card.lay.addWidget(label(f"Definitions from {D.RULES_SOURCE}.", 12, colour=T.MUTED, wrap=True))
+        for kind, name, text in D.LEGEND:
+            if kind == "boundary":
+                chip = Chip(name, T.CARD, T.INK, outline=T.INK)
+            else:
+                _, _, chip_bg, chip_fg = T.PROMPT_KINDS[kind]
+                chip = Chip(name, chip_bg, chip_fg)
+            card.lay.addWidget(chip, 0, Qt.AlignLeft)
+            card.lay.addWidget(label(text, 12.5, colour=T.MUTED, wrap=True))
+        return card
 
     def _build_editing(self):
         card = Card(padding=(18, 16, 18, 18), spacing=10)
@@ -242,7 +286,7 @@ class PromptsPage(Page):
         idx = next((i for i in range(self.set_combo.count())
                     if Path(self.set_combo.itemData(i)).resolve() == current.resolve()), -1)
         if idx < 0:
-            self.set_combo.addItem(f"Folder: {current}", str(current))
+            self.set_combo.addItem(f"Folder: {show_path(current)}", str(current))
             idx = self.set_combo.count() - 1
         self.set_combo.setCurrentIndex(idx)
         self.set_combo.blockSignals(False)
@@ -341,7 +385,7 @@ class PromptsPage(Page):
             return D.tag_study1_text(text, self.ctx), text, path, ""
         r = D.study1_prompt(self.ctx, k, self.prompts_dir())
         if r["missing"]:
-            return [], None, path, f"The file {path.name} was not found in {path.parent}. Restore it or choose " \
+            return [], None, path, f"The file {path.name} was not found in {show_path(path.parent)}. Restore it or choose " \
                                    "another prompt set."
         return r["segments"], r["text"], r["file"], ""
 
@@ -372,6 +416,7 @@ class PromptsPage(Page):
             for s in D.units_only(segs):
                 self.units.addWidget(UnitRow(s))
         self._render_side(text, path)
+        QTimer.singleShot(0, self._stick)
 
     def displayed_text(self) -> str:
         """The text the screen shows, joined exactly as the segments are laid out (tests compare it to the file)."""

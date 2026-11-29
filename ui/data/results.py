@@ -14,7 +14,7 @@ from pathlib import Path
 from __about__ import VERSION
 from ui.data import legacy, study1, study2
 from ui.data.contexts import model_display_name
-from ui.data.runs import run_folders
+from ui.data.runs import PRACTICE_LABEL, is_practice_folder, run_folders
 
 
 def sources(archive_dir, runs_dir, app_dir=None) -> list:
@@ -24,8 +24,10 @@ def sources(archive_dir, runs_dir, app_dir=None) -> list:
     out.append({"kind": "study2", "key": "study2", "label": "Study 2", "root": s2, "models": [],
                 "available": s2.is_dir()})
     for folder in run_folders(runs_dir):
-        out.append({"kind": "run", "key": f"run:{folder.name}", "label": f"Run: {folder.name}",
-                    "root": folder.parent, "models": [folder.name], "available": True})
+        practice = is_practice_folder(folder)   # E3: numbers of a practice run always carry the label
+        out.append({"kind": "run", "key": f"run:{folder.name}",
+                    "label": f"Run: {folder.name}" + (f". {PRACTICE_LABEL}" if practice else ""),
+                    "root": folder.parent, "models": [folder.name], "available": True, "practice": practice})
     return out
 
 

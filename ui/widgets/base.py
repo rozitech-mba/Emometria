@@ -145,10 +145,12 @@ class PageHeader(QWidget):
         if step:
             col.addWidget(label(step, T.SIZE_CAPS, 600, T.ACCENT_TEXT_ON_WHITE, letter_spacing=1.2))
         self.title = serif(title, T.SIZE_SCREEN_TITLE)
+        self.title.setObjectName("pageTitle")
         col.addWidget(self.title)
+        # D17: always in the layout (a parentless label shown later became its own top-level window).
         self.subtitle = label(subtitle, 14.5, colour=T.MUTED, wrap=True)
-        if subtitle:
-            col.addWidget(self.subtitle)
+        col.addWidget(self.subtitle)
+        self.subtitle.setVisible(bool(subtitle))
         row.addLayout(col, 1)
         self.actions = hbox(spacing=10)
         for a in actions:

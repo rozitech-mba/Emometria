@@ -92,7 +92,7 @@ Charts are drawn again by renderers under `ui/charts/` in the shared chart style
 | id | output | produced by | tab | card | downloads |
 |---|---|---|---|---|---|
 | R1 | Result files, one per context and condition, with every answer | `_run_experiment` | Run (cell matrix); Results (run folder as a source) | `run_cells` | Raw answers (JSON, CSV) on Export and in the bundle |
-| R2 | Cost summary of a run (calls, tokens, cost) | `_run_experiment` | Run | `run_spend_tile` | technical log; `run_record.json` in the bundle |
+| R2 | Cost summary of a run (calls, tokens, cost) | `_run_experiment` | Run | `run_spend_tile`, `run_cost_summary` | Table: Excel and CSV (button "Cost summary" next to "Show technical log"; a practice run carries the label "Practice run, no model was called"); technical log; `run_record.json` in the bundle |
 | R3 | Colour-coded run log | `_append_log` | Run | `run_show_log` | Save the technical log as text |
 
 ## Dialog fields

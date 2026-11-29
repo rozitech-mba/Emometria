@@ -327,7 +327,7 @@ class RunController(QObject):
         s = self.status()
         money = M.money(s["spent"])
         if s["dry_run"]:
-            spend = "Dry run, no cost"
+            spend = "Practice run, no model was called"
         elif s["ceiling"] is not None:
             spend = f"{money} of {M.money(s['ceiling'])}"
         elif s["priced"]:
@@ -395,7 +395,8 @@ class RunController(QObject):
             from study2_guard import ArchiveWriteRefused
             self.state = "error"
             if isinstance(e, ArchiveWriteRefused):
-                self.end_text = f"{e} Nothing was sent and nothing was written."
+                from ui.data.paths import scrub
+                self.end_text = f"{scrub(str(e))} Nothing was sent and nothing was written."
             else:
                 self.end_text = (f"The run stopped: {M.describe_exception(e)}. Every answer received before it is "
                                  "saved. The technical log has the details.")
@@ -538,6 +539,7 @@ class RunController(QObject):
         culture_keys = [config["culture"]] if config.get("culture") else list(CULTURES.keys())
         conditions = [config["condition"]] if config.get("condition") else CONDITIONS
         tokens = {"in": 0, "out": 0, "cw": 0, "cr": 0, "calls": 0}
+        self.tokens = tokens
 
         def count_usage(results):
             if config.get("dry_run"):
@@ -557,7 +559,8 @@ class RunController(QObject):
             data_file = data_dir / culture_info["file"]
             if not data_file.exists():
                 log(f"SKIPPING {culture_key}: {data_file} not found")
-                self.bridge.event.emit("SKIPPED", M.no_data_file(country, str(data_file)))
+                from ui.data.paths import show
+                self.bridge.event.emit("SKIPPED", M.no_data_file(country, show(data_file)))
                 continue
             data = read_json(data_file)
             log(f"\n{'=' * 60}")
@@ -684,7 +687,8 @@ class RunController(QObject):
             log(f"  Cache read tokens:      {tokens['cr']:,}")
             if self.meter.prices:
                 log(f"  TOTAL COST (from returned usage and {self.meter.prices.get('source', 'the price table')}): "
-                    f"${self.meter.spent:.2f}")
+                    f"{M.money(self.meter.spent)}"
+                    + (f" of {M.money(self.meter.ceiling)}" if self.meter.ceiling is not None else ""))
             else:
                 log("  Cost not available for this model (no known price).")
         log("\n--- Stopped by user ---" if self._stop else "\n--- Experiment complete ---")
@@ -697,7 +701,8 @@ class RunController(QObject):
             if not wr.valid:
                 invalid[0] += 1
             if count % 5 == 0 or count == expected:
-                self._queue_keyed("RUNNING", M.cell_progress(country, condition, count, expected, invalid[0]), key)
+                self._queue_keyed("RUNNING", M.cell_progress(country, condition, count, expected, invalid[0],
+                                                                    bool(self.config.get("dry_run"))), key)
         return on_result
 
     def _log_first_prompt(self, first):

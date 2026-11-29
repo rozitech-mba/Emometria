@@ -28,18 +28,44 @@ PROMPTS_DIR = APP_DIR / "prompts"
 STUDY2_DIR = PROMPTS_DIR / "study2"
 PROMPT_SETS_DIR = APP_DIR / "prompt_sets"
 STUDY1_VARIANTS = {3: "uncited", 4: "cited"}
+BOUNDARY_FILE = STUDY2_DIR / "BOUNDARY_SENTENCES.md"
+AGREEMENT_FILE = APP_DIR / "docs" / "review" / "PARTITION_AGREEMENT.md"
 
+# D12: every tag carries the category name of the registered coding rules word for word
+# (docs/STUDY2_PROTOCOL.md, Section 3.1 lines 28 to 32 and Section 3.2 line 41).
 TAG_LABELS = {
-    "wrapper/role": ("wrapper", "Wrapper: role"),
-    "wrapper/country_identification": ("wrapper", "Wrapper: country"),
-    "wrapper/task_instruction": ("wrapper", "Wrapper: task"),
-    "wrapper/bridge": ("bridge", "Bridge"),
-    "content": ("content", "Content"),
-    "cues/numeric": ("cue", "Cue: numeric"),
-    "cues/directive": ("cue", "Cue: directive"),
-    "cues/benchmark_reference": ("cue", "Cue: benchmark"),
-    "mixed": ("cue", "Content and cue"),
+    "wrapper/role": ("wrapper", "WRAPPER: role framing"),
+    "wrapper/country_identification": ("wrapper", "WRAPPER: country identification"),
+    "wrapper/task_instruction": ("wrapper", "WRAPPER: task instruction"),
+    "wrapper/bridge": ("bridge", "BRIDGE"),
+    "content": ("content", "CONTENT"),
+    "cues/numeric": ("cue", "CUES: numeric"),
+    "cues/directive": ("cue", "CUES: directive"),
+    "cues/benchmark_reference": ("cue", "CUES: benchmark_reference"),
+    "mixed": ("cue", "mixed"),
 }
+BRIDGE_LABELS = {"open": "BRIDGE opening", "close": "BRIDGE closing"}
+DONOR_LABEL = "CONTENT: from another country"
+BOUNDARY_WORD = "Boundary"
+
+# D12b: one line per tag, taken from the coding rules (file and line given in RULES_SOURCE).
+RULES_SOURCE = "docs/STUDY2_PROTOCOL.md, Section 3.1 (lines 28 to 32) and Section 3.2 (lines 41 and 45)"
+LEGEND = (
+    ("wrapper", "WRAPPER", "verbatim from the original profile: role framing, country identification, task "
+                           "instruction"),
+    ("bridge", "BRIDGE opening", "verbatim sentence that introduces the cultural knowledge; only where a slot is "
+                                 "filled"),
+    ("bridge", "BRIDGE closing", "verbatim sentence that refers back to the cultural knowledge; only where a slot is "
+                                 "filled"),
+    ("content", "CONTENT", "cultural exposition"),
+    ("cue", "CUES: numeric", "explicit label or sentiment proportions"),
+    ("cue", "CUES: directive", "instructions steering label choice, such as favouring neutral in borderline cases"),
+    ("cue", "CUES: benchmark_reference", "references to the dataset, annotators or respondents that convey expected "
+                                         "answers, with or without a number"),
+    ("cue", "mixed", "sentences that mix content and cue, resolved by the PI"),
+    ("boundary", BOUNDARY_WORD, "flagged by a coder or the detector, kept as content and listed as a boundary "
+                                "sentence in the partition record, so that a reader can judge the line"),
+)
 
 
 # ---------------------------------------------------------------------------
@@ -74,11 +100,14 @@ def _row_tag(row: dict) -> str:
     return tag
 
 
-def _unit(uid: str, tag: str, text: str, donor: bool = False) -> dict:
+def _unit(uid: str, tag: str, text: str, donor: bool = False, position: str = None) -> dict:
     kind, lab = TAG_LABELS.get(tag, ("text", tag or "Sentence"))
+    if tag == "wrapper/bridge" and position in BRIDGE_LABELS:
+        lab = BRIDGE_LABELS[position]
     if donor and tag == "content":
-        kind, lab = "donor", "Content: other country"
-    return {"id": uid, "tag": tag, "kind": kind, "label": lab, "text": text}
+        kind, lab = "donor", DONOR_LABEL
+    return {"id": uid, "tag": tag, "kind": kind, "label": lab, "text": text,
+            "boundary": uid in boundary_ids()}
 
 
 # ---------------------------------------------------------------------------
@@ -132,14 +161,14 @@ def study2_prompt(culture: str, code: str, study2_dir: Path = STUDY2_DIR, source
     if not ctx:
         return {"file": path, "text": text, "segments": align(text, []), "donor": donor}
     if code == "s2h":
-        units = [_unit(r["id"], _row_tag(r), r["text"]) for r in ctx["sentences"]]
+        units = [_unit(r["id"], _row_tag(r), r["text"], position=r.get("bridge_position")) for r in ctx["sentences"]]
         return {"file": path, "text": text, "segments": align(text, units), "donor": donor}
     parts = ContextParts(culture, ctx, source_root)
     donor_parts = ContextParts(donor, contexts[donor], source_root) if code == "s2m" and donor else None
     _, ids = parts.compose(code, donor_parts.content if donor_parts else None)
     pool = {}
     for u in parts.opening_for(code) + parts.bridge_open + parts.bridge_close + parts.closing + parts.cues:
-        pool[u["id"]] = _unit(u["id"], u["tag"], u["text"])
+        pool[u["id"]] = _unit(u["id"], u["tag"], u["text"], position=u.get("bridge_position"))
     for u in (donor_parts.content if donor_parts else parts.content):
         pool[u["id"]] = _unit(u["id"], u["tag"], u["text"], donor=bool(donor_parts))
     units = [pool[i] for i in ids if i in pool]
@@ -159,7 +188,7 @@ def tag_study1_text(text: str, culture: str, study2_dir: Path = STUDY2_DIR) -> l
     for u in split_units(text, ctx_info["cc"]):
         r = by_text.get(u["text"])
         if r is not None:
-            units.append(_unit(r["id"], _row_tag(r), r["text"]))
+            units.append(_unit(r["id"], _row_tag(r), r["text"], position=r.get("bridge_position")))
         else:
             units.append({"id": "", "tag": "", "kind": "text", "label": "Not in the partition", "text": u["text"]})
     return align(text, units)
@@ -236,7 +265,7 @@ def measured_tokens(culture: str, code: str, pilot_path: Path = APP_DIR / "docs"
     return None
 
 
-def partition_agreement(path: Path = APP_DIR / "docs" / "review" / "PARTITION_AGREEMENT.md"):
+def partition_agreement(path: Path = AGREEMENT_FILE):
     """(agreed units, units) of the two independent blind coders, or None when the record is absent."""
     if not Path(path).is_file():
         return None
@@ -248,11 +277,67 @@ def partition_agreement(path: Path = APP_DIR / "docs" / "review" / "PARTITION_AG
     return int(round(n * pct / 100)), n
 
 
-def boundary_count(path: Path = STUDY2_DIR / "BOUNDARY_SENTENCES.md"):
+def boundary_ids(path: Path = BOUNDARY_FILE) -> frozenset:
+    """Unit ids listed in prompts/study2/BOUNDARY_SENTENCES.md (house standard Section 4: boundary sentences)."""
+    p = Path(path)
+    if not p.is_file():
+        return frozenset()
+    key = (str(p), p.stat().st_mtime_ns)
+    if _boundary_cache.get("key") != key:
+        ids = [m.group(1) for m in (re.match(r"^\|\s*([A-Z]{2}-\d+)\s*\|", line)
+                                    for line in p.read_text(encoding="utf-8").splitlines()) if m]
+        _boundary_cache.update(key=key, ids=frozenset(ids))
+    return _boundary_cache["ids"]
+
+
+_boundary_cache = {}
+
+
+def boundary_count(path: Path = BOUNDARY_FILE):
     if not Path(path).is_file():
         return None
-    return sum(1 for line in Path(path).read_text(encoding="utf-8").splitlines()
-               if re.match(r"^\|\s*[A-Z]{2}-\d", line))
+    return len(boundary_ids(path))
+
+
+def coding_record(path: Path = AGREEMENT_FILE):
+    """What the Prompts screen says about the coding (D12), read from the agreement record.
+
+    Returns {"agreed", "units", "kappa", "contexts": {context: units}, "headings"} for the pair advisor vs Codex,
+    or None when the record is absent.
+    """
+    p = Path(path)
+    if not p.is_file():
+        return None
+    text = p.read_text(encoding="utf-8")
+    agree = partition_agreement(p)
+    if not agree:
+        return None
+    m = re.search(r"^\|\s*advisor vs Codex\s*\|\s*\d+\s*\|\s*[\d.]+\s*\|\s*([\d.]+)\s*\|", text, re.M)
+    contexts = {c: int(n) for c, n in re.findall(r"^\|\s*advisor vs Codex\s*\|\s*([a-z]+)\s*\|\s*(\d+)\s*\|", text, re.M)}
+    h = re.search(r"the (\d+) heading units", text)
+    return {"agreed": agree[0], "units": agree[1], "kappa": m.group(1) if m else None, "contexts": contexts,
+            "headings": int(h.group(1)) if h else None}
+
+
+def coding_sentences(rec: dict, n_boundary) -> str:
+    """D12: the coding in the words of the registration (docs/STUDY2_PREREGISTRATION.md on branch study2, lines 21
+    to 23: "Two blind codings were made, each without knowledge of the automatic proposal and of the other coding:
+    one by a model-assisted advisor, on its own segmentation of 221 units, before any proposal existed; one by
+    Codex, from the unit list, under the definitions of protocol version 1.1.")."""
+    six = len(rec["contexts"]) == 6 and sum(rec["contexts"].values()) == rec["units"]
+    where = (f" (all six contexts, {min(rec['contexts'].values())} to {max(rec['contexts'].values())} units each)"
+             if six else "")
+    out = (f"{rec['agreed']} of {rec['units']} sentence units{where} were coded the same way by two blind coders, "
+           "each without knowledge of the automatic proposal and of the other coding: a model-assisted advisor, on its "
+           f"own segmentation of {rec['units']} units, before any proposal existed, and Codex, from the unit list, "
+           "under the definitions of protocol version 1.1"
+           + (f" (Cohen's kappa {rec['kappa']})." if rec.get("kappa") else "."))
+    if rec.get("headings"):
+        out += f" The {rec['headings']} heading units are left out."
+    if n_boundary:
+        out += (f" {n_boundary} boundary sentences are listed openly in prompts/study2/BOUNDARY_SENTENCES.md and "
+                "carry the mark Boundary below.")
+    return out
 
 
 # ---------------------------------------------------------------------------

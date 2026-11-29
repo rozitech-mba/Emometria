@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+os.environ["QT_QPA_PLATFORM"] = "offscreen"   # never a window on the desktop
 
 from PySide6.QtWidgets import QApplication, QWidget  # noqa: E402
 
@@ -132,8 +132,7 @@ def test_guarded_output_folder_is_refused(window, qapp):
     page.output_dir.setText(str(APP_DIR / "results"))
     page._output_changed()
     assert S.get(S.OUTPUT_DIR) == before
-    assert page.output_note.isVisible() or page.output_note.text().startswith("Refused")
-    assert "Refused" in page.output_note.text()
+    assert "is not used. New runs go to" in page.output_note.text()
 
 
 def test_stored_1_0_default_falls_back_to_runs(qapp, settings_file):
@@ -145,8 +144,10 @@ def test_stored_1_0_default_falls_back_to_runs(qapp, settings_file):
     page = SetupPage(AppState())
     assert S.output_dir() == str(APP_DIR / "runs")              # new runs go to runs/
     assert S.get(S.OUTPUT_DIR) == str(APP_DIR / "results")      # the shared store is not changed
-    assert page.output_dir.text() == str(APP_DIR / "runs")
-    assert "Refused" in page.output_note.text()
+    assert page.output_dir.text() == "runs"                      # A2: shown relative to the application folder
+    # A3: one short muted line under "Save new runs to"
+    assert page.output_note.text() == ("The saved folder is inside the Study 1 archive and is not used. New runs go "
+                                       "to runs.")
 
 
 def test_unknown_price_disables_ceiling(window, qapp):
@@ -167,12 +168,30 @@ def test_unknown_price_disables_ceiling(window, qapp):
 # ---------------------------------------------------------------------------
 def test_about_texts_from_about_module(window, qapp):
     import __about__ as A
+    from PySide6.QtWidgets import QLabel
+    from ui.data import about as AB, identity as I
     window.show_page("about")
     assert find(window, "about_description").text() == A.DESCRIPTION
-    assert find(window, "about_authorship").text() == A.AUTHORSHIP
-    assert find(window, "about_ai_note").text() == A.AI_NOTE
-    assert A.VERSION in find(window, "about_citation").text()
-    assert find(window, "about_licence").text() == A.LICENSE
+    # B1: authorship in the order of the house standard
+    assert find(window, "about_affiliation").text().startswith("Independent Researcher, Cascais, Portugal. ORCID ")
+    assert "0009-0008-0747-8660" in find(window, "about_affiliation").text()
+    assert find(window, "about_credential").text() == I.CREDENTIAL
+    assert find(window, "about_authorship").text() == "Research conceived, designed and directed by Rozi Qzamil."
+    # B2
+    assert find(window, "about_study1_lead").text().startswith(
+        "Study 1 is the experiment of the author's MBA dissertation (degree awarded with Distinction)")
+    assert find(window, "about_academic").text() == "University of Cumbria, delivered with Robert Kennedy College, 2026"
+    assert find(window, "about_new_studies").text() == "Study 2 and Study 2b are new preregistered studies."
+    # B3, B4, B5, B6
+    assert find(window, "about_ai_note").text() == I.AI_DISCLOSURE
+    assert "HETK3" in find(window, "about_registration_study_2").text()
+    assert "NXRA9" in find(window, "about_registration_study_2b").text()
+    cite = find(window, "about_citation").text()
+    assert A.VERSION in cite and "[" not in cite.replace("[Software]", "") and cite == AB.citation()
+    assert find(window, "export_citation").text() == cite        # one source for About and Export
+    lic = " ".join(w.text() for w in find(window, "about_licence").findChildren(QLabel))
+    for terms in ("MIT", "CC BY 4.0", "SIL Open Font License 1.1", "under their original terms"):
+        assert terms in lic
 
 
 # ---------------------------------------------------------------------------
@@ -486,7 +505,7 @@ def test_output_inventory_has_view_and_download(window, qapp):
     missing = [name for name in sorted(code) if f"`{name}`" not in text]
     assert not missing, f"outputs in the code without an inventory row: {missing}"
     widgets = {"report_analysis", "report_statistical", "report_comparison", "legacy_visualize", "legacy_stat_plots",
-               "legacy_compare_models", "run_cells", "run_spend_tile", "run_show_log"}
+               "legacy_compare_models", "run_cells", "run_spend_tile", "run_show_log", "run_cost_summary"}
     for r in rows:
         assert r["cards"], r["id"]
         for card in r["cards"]:
@@ -503,7 +522,7 @@ def test_output_inventory_has_view_and_download(window, qapp):
     for name in sorted(n for n in code if n.startswith(("plot_", "fig_"))):
         assert name in legacy, f"no renderer for {name}"
     # The widget outputs exist in the window (the report cards once the Reports tab is built).
-    for name in ("run_cells", "run_spend_tile", "run_show_log", "legacy_visualize"):
+    for name in ("run_cells", "run_spend_tile", "run_show_log", "run_cost_summary", "legacy_visualize"):
         if name != "legacy_visualize":
             find(window, name)
 
@@ -570,12 +589,13 @@ def test_study2_screen_missing_file_states(window, qapp, tmp_path):
     assert find(page, "study2_tile_1_value").text() == "docs/STUDY2_FREEZE.md is missing"
     assert find(page, "study2_tile_2_value").text() == "docs/STUDY2_PREREGISTRATION.md is missing"
     assert find(page, "study2_tile_3_value").text() == "Not started"
+    assert "not registered yet" in find(page, "study2_footer").text()
     assert not list(empty.iterdir())             # nothing was created
     page.root = None
     page.refresh()
     assert find(page, "study2_tile_1_value").text().startswith("v1.1.0")
     assert find(page, "study2_tile_2_value").text() == "Not registered yet"
-    assert "84,800 calls, not started" == find(page, "study2_tile_3_value").text()
+    assert "84,800 calls planned, not started" == find(page, "study2_tile_3_value").text()
     assert window.state.study2_state["state"] == "frozen"
     # Read only: no control on this screen starts or changes a run.
     from PySide6.QtWidgets import QPushButton
@@ -683,4 +703,8 @@ def test_model_field_shows_the_real_choice(window, qapp):
     S.set(S.OPENROUTER_MODEL, "No model selected")
     page = window.pages["setup"]
     page.load()
-    assert page.model_combo.currentText() == "OpenRouter: no model chosen yet"
+    assert page.model_combo.currentText() == "No model chosen yet"
+    assert page.provider_combo.currentText().startswith("OpenRouter")          # D3: provider is its own choice
+    assert page.choose_or.isVisible() is page.choose_or.isVisibleTo(page)
+    assert page.choose_or.text() == "Choose an OpenRouter model"
+    assert page.price_line.text() == "Choose a model to set a spending ceiling."   # D4

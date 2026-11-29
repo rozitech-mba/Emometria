@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from ui.data.paths import show as show_path
+
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QFileDialog, QHeaderView, QMenu, QSizePolicy, QTableWidget, QTableWidgetItem
 
@@ -131,7 +133,7 @@ class ResultCard(Card):
                 f"The chart was not saved: {describe_exception(e)}."
             self._say(text)
             return None
-        self._say(f"Saved {Path(out).name} in {Path(out).parent}.")
+        self._say(f"Saved {Path(out).name} in {show_path(Path(out).parent)}.")
         return out
 
     def download_table(self, fmt: str, path=None):
@@ -149,5 +151,5 @@ class ResultCard(Card):
                 f"The table was not saved: {describe_exception(e)}."
             self._say(text)
             return None
-        self._say(f"Saved {Path(out).name} in {Path(out).parent}.")
+        self._say(f"Saved {Path(out).name} in {show_path(Path(out).parent)}.")
         return out

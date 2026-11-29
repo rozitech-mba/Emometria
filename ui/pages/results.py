@@ -14,10 +14,11 @@ from PySide6.QtWidgets import (
 from ui import settings as S, theme, tokens as T
 from ui.charts import TABS, cards_for
 from ui.data import results as R, study1, study2 as S2
+from ui.data.paths import show as show_path
 from ui.pages.base import Page
 from ui.tasks import run_task
 from ui.widgets.base import (
-    Band, Card, EmptyState, FlagLabel, PageHeader, TaskProgress, button, caps, card_header, clear_layout, hairline,
+    Band, Card, EmptyState, FlagLabel, Note, PageHeader, TaskProgress, button, caps, card_header, clear_layout, hairline,
     hbox, label, serif, vbox,
 )
 from ui.widgets.cards import Downloads, ResultCard, guarded_path, make_table_widget
@@ -148,8 +149,6 @@ class ResultsPage(Page):
         self.source_key = key
         self.src.select(key)
         self.model = None
-        self.state.results_shown = False
-        self.state.changed.emit()
         self.show_current()
 
     def pick_tab(self, key):
@@ -209,11 +208,11 @@ class ResultsPage(Page):
 
     def _empty(self, lay, s):
         if s["kind"] == "archive":
-            text = (f"No Study 1 results were found. The archive is expected in {s['root']} (three model folders "
+            text = (f"No Study 1 results were found. The archive is expected in {show_path(s['root'])} (three model folders "
                     "with 24 result files each). Choose its folder below or in Setup, Advanced. No numbers are shown "
                     "without data.")
         else:
-            text = f"No result files were found in {s['root']}."
+            text = f"No result files were found in {show_path(s['root'])}."
         lay.addWidget(EmptyState(text))
         if s["kind"] == "archive":
             b = button("Choose the archive folder", "outline", icon="folder", name="results_choose_archive")
@@ -232,13 +231,19 @@ class ResultsPage(Page):
         self.task.finish(msg)
 
     def _mark_shown(self):
-        if not self.state.results_shown:
-            self.state.results_shown = True
-            self.state.results_source = self.source_key
-            self.state.changed.emit()
+        self.state.mark_results_shown(self.source())
+        self.state.results_source = self.source_key
+        self.state.changed.emit()
 
     def _build_tab(self, container, lay, tab, model):
         d = self.data()
+        if d.source.get("practice"):
+            from ui.data.runs import PRACTICE_LABEL
+            n = Note(f"{PRACTICE_LABEL}. Every record of this source comes from a practice run: the answers are "
+                     "placeholders and no number here describes a model.", icon="alert")
+            n.setObjectName("note")
+            n.setAccessibleName("results_practice_label")
+            lay.addWidget(n)
         if tab == "overview":
             if d.is_study1():
                 lay.addWidget(self._headline_band(d))
@@ -440,7 +445,7 @@ class ResultsPage(Page):
                             f"The report was not saved: {describe_exception(e)}.")
             return None
         if msg:
-            msg.setText(f"Saved {Path(path).name} in {Path(path).parent}.")
+            msg.setText(f"Saved {Path(path).name} in {show_path(Path(path).parent)}.")
         return Path(path)
 
     # ----- legacy figure files -----
@@ -481,7 +486,7 @@ class ResultsPage(Page):
             return L.legacy_figures_compare(d.comparison(), out_dir, fmt, export_report, log=lambda t: progress(t))
 
         def done(files):
-            self.task.finish(f"Saved {len(files)} figure files in {out_dir}.")
+            self.task.finish(f"Saved {len(files)} figure files in {show_path(out_dir)}.")
 
         job = run_task(work, on_step=self.task.step, on_done=done,
                        on_failed=lambda m, _d: self.task.finish(m))
@@ -512,7 +517,7 @@ class ResultsPage(Page):
 
         def done(res):
             self.dl_all.setEnabled(True)
-            self.task.finish(f"Saved {Path(path).name} in {Path(path).parent}: {len(res[1]['tables'])} tables and "
+            self.task.finish(f"Saved {Path(path).name} in {show_path(Path(path).parent)}: {len(res[1]['tables'])} tables and "
                              f"{len(res[1]['figures'])} chart files.")
             self.state.mark_exported()
 
@@ -529,7 +534,7 @@ class ResultsPage(Page):
     def _build_study2(self, lay, s):
         adir = Path(s["root"])
         if not adir.is_dir():
-            lay.addWidget(EmptyState(f"The Study 2 analysis is not there yet. It is expected in {adir} "
+            lay.addWidget(EmptyState(f"The Study 2 analysis is not there yet. It is expected in {show_path(adir)} "
                                      "(written by study2_analysis.py after the research run)."))
             self.task.finish()
             return
@@ -542,7 +547,7 @@ class ResultsPage(Page):
         rows = S2.primary_contrasts(adir)
         dose = S2.cue_dose()
         if not rows:
-            lay.addWidget(EmptyState(f"No primary.csv was found in {adir}."))
+            lay.addWidget(EmptyState(f"No primary.csv was found in {show_path(adir)}."))
         for card in C2.cards(rows, dose, adir):
             lay.addWidget(card)
 

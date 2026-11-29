@@ -47,10 +47,20 @@ Bundled under `ui/fonts/`, each folder with its licence file (SIL Open Font Lice
 
 No other existing file was changed (check: `git diff --stat v1.1.0-rc5 -- . ':!ui' ':!docs/ui' ':!tests/test_ui_*'`).
 
-## 6. Proposed, for the PI to decide
+## 6. Decided by the PI (UI corrections, round 1, item E4)
 
-1. `.gitignore`: add `runs/` (the default folder of new runs), `prompt_sets/` (user prompt sets) and `visuals/` (the 1.0 figure files folder). This package may not change `.gitignore`.
-2. `study2_config.py` (frozen for Study 2, so only after the Study 2 run or by a PI decision): record an Anthropic API version for the Study 1 default model `claude-opus-4-6`, or decide that live Study 1 runs from the interface use a listed model only. Without a recorded version the pinned SDK sends its default version, under which (per `study2_providers.py`) a temperature field is rejected. No live call was made to confirm this.
-3. `docs/ARCHITECTURE.md`: the `app.py` row (1,818 lines) no longer applies; add `ui/` and `export_bundle.py`.
-4. The interface reads the Study 1 archive from the folder set on the Setup screen (Advanced), default `results/` next to `app.py`.
-5. `docs/ui/screenshots/full/` (full-length images of every screen, 11 MB) is review material in the worktree and is not committed.
+1. `.gitignore`: add `runs/`, `prompt_sets/` and `visuals/`. Decided: yes, at the merge.
+2. `study2_config.py`: an Anthropic API version for the Study 1 default model `claude-opus-4-6`. Decided: at the merge, after both studies (Study 2 and Study 2b) are complete, with one live check approved by the PI at that time. No live call was made in this package.
+3. `docs/ARCHITECTURE.md`: replace the `app.py` row; add `ui/` and `export_bundle.py`. Decided: yes, at the merge.
+4. The settings store: replaced by item A1. The interface has its own store (QSettings "Emometria"/"Emometria 1.1"); on the first start it imports from the 1.0.0 store ("Emometria"/"Emometria") only the two API keys, the provider, the OpenRouter model and the number of parallel requests, never a folder, and it never writes to the 1.0.0 store (`ui/settings.py`, `import_from_1_0_0`).
+5. `docs/ui/screenshots/full/` stays uncommitted review material. Decided: agreed.
+6. A `NOTICE` file at the repository root for the bundled font licences (Inter, Source Serif 4, JetBrains Mono: SIL Open Font License 1.1, licence texts in `ui/fonts/*/`). Decided: added at the merge.
+
+## 7. RELEASE items (recorded, not built in this package)
+
+1. C6: a Study 2b view on the Study 2 screen; the ceiling in force where a recorded deviation changed it (study2 branch commit 3db247a records the google/gemini-4-neon ceiling deviation to 200 USD; the screen reads the Budget table of docs/STUDY2_FREEZE.md and shows 170 USD until the deviation record is read); the Results views of Study 2 and Study 2b.
+2. E1: the request-body test (`tests/test_ui_request_body.py`) runs against tag v1.1.0-s2b3 at the merge, as it runs against v1.1.0-rc5 now (change `TAG`).
+3. E4: "Explore the published results" needs the Study 1 archive (`results/`); the release must state where the archive is obtained (README and the Setup screen text).
+4. B1 to B6: the identity, academic context, AI disclosure, registrations and licence texts live in `ui/data/identity.py` because `__about__.py` is outside this package; at the merge they move into `__about__.py` (and `CITATION.cff` gets the ORCID iD and version 1.1.0). The About screen then reads them from there.
+5. B5: the citation ends after the repository URL; when the software DOI exists, set `SOFTWARE_DOI` in `ui/data/about.py` (or `doi` in `CITATION.cff`) and the same citation is used by About, Export and README.pdf.
+6. A2: README.md and REPRODUCIBILITY.md are outside this package; any absolute path in them is for the merge to check.

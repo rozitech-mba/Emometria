@@ -164,7 +164,7 @@ def rgba(hex_colour: str, alpha: float) -> str:
 def stylesheet(icon_dir: str = "") -> str:
     """The application style sheet, generated from the tokens. icon_dir: absolute folder of ui/icons."""
     return f"""
-* {{ font-family: "{SANS}"; color: {TEXT}; }}
+* {{ color: {TEXT}; }}
 QMainWindow, QWidget#page, QScrollArea#pageScroll, QWidget#pageBody {{ background: {GROUND}; }}
 QScrollArea {{ border: none; background: transparent; }}
 QToolTip {{ background: {INK}; color: {WHITE}; border: 1px solid {INK_LINE}; padding: 6px 8px; border-radius: 6px; }}
@@ -230,7 +230,9 @@ QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox {{
 QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus {{ border: 2px solid {PRIMARY}; }}
 QLineEdit:disabled, QComboBox:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled {{ background: {NEUTRAL_SOFT}; color: {MUTED}; }}
 QLineEdit[mono="true"], QComboBox[mono="true"] {{ font-family: "{MONO}"; font-size: 13.5px; }}
-QComboBox::drop-down {{ border: none; width: 28px; }}
+QComboBox::drop-down {{ border: none; width: 30px; }}
+QComboBox::down-arrow {{ image: url({icon_dir}/chevron-down-primary.svg); width: 14px; height: 14px; }}
+QComboBox[onInk="true"]::down-arrow {{ image: url({icon_dir}/chevron-down-white.svg); }}
 QComboBox QAbstractItemView {{ background: {CARD}; border: 1px solid {LINE}; selection-background-color: {PRIMARY_SOFT}; selection-color: {TEXT}; outline: none; }}
 QComboBox[onInk="true"] {{ background: {INK_RAISED}; border: 1px solid {INK_LINE_STRONG}; color: {WHITE}; min-height: 44px; }}
 QSpinBox, QDoubleSpinBox {{ padding-left: 12px; }}

@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+os.environ["QT_QPA_PLATFORM"] = "offscreen"   # never a window on the desktop
 
 from test_ui_data import make_records  # noqa: E402
 from test_ui_pages import make_source  # noqa: E402

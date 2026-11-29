@@ -30,7 +30,7 @@ class StepButton(QAbstractButton):
         self.badge = ""              # "44%", "Key missing", "Not needed"
         self.setCheckable(True)
         self.setCursor(Qt.PointingHandCursor)
-        self.setFocusPolicy(Qt.StrongFocus)
+        self.setFocusPolicy(Qt.TabFocus)      # D13: focus ring for keyboard focus only
         self.setMinimumHeight(46)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.setObjectName(f"nav_{key}")
@@ -164,17 +164,18 @@ class RunCard(QFrame):
         self.setObjectName("bandRaised")
         self.setAttribute(Qt.WA_StyledBackground, True)
         self.setCursor(Qt.PointingHandCursor)
-        self.setFocusPolicy(Qt.StrongFocus)
+        self.setFocusPolicy(Qt.TabFocus)   # D13: keyboard focus only
         lay = vbox(self, 8, (14, 14, 14, 14))
         top = hbox(spacing=8)
-        self.state = label("RUN IN PROGRESS", 11, 600, T.ACCENT_ON_DARK, letter_spacing=1.0)
+        # wraps, so a long state ("PAUSED AFTER A FAILED CALL") is never cut off in the 232 px rail
+        self.state = label("RUN IN PROGRESS", 11, 600, T.ACCENT_ON_DARK, letter_spacing=1.0, wrap=True)
         self.pct = label("", 22, 600, T.WHITE, kind="serif")
         self.close = button("", "onInk", icon="close", name="run_card_dismiss", tip="Dismiss the run card")
         self.close.setFixedSize(28, 28)
         self.close.setMinimumHeight(28)
         self.close.setStyleSheet("min-height: 28px; padding: 0; border: none;")
         self.close.clicked.connect(self.dismissed.emit)
-        top.addWidget(self.state, 1)
+        top.addWidget(self.state, 1, Qt.AlignVCenter)
         top.addWidget(self.pct, 0, Qt.AlignRight | Qt.AlignVCenter)
         top.addWidget(self.close, 0, Qt.AlignRight | Qt.AlignTop)
         lay.addLayout(top)
@@ -263,7 +264,8 @@ class NavRail(QFrame):
         self.run_card.dismissed.connect(lambda: self.run_card.setVisible(False))
         lay.addWidget(self.run_card)
         lay.addSpacing(12)
-        self.download = button("Download project", "accent", icon="download", name="rail_download_project",
+        # D14: an outline button on ink, so that each screen keeps its own single accent action.
+        self.download = button("Download project", "onInk", icon="download", name="rail_download_project",
                                tip="Download the whole project as one file (opens Export)")
         self.download.clicked.connect(lambda: self.navigate.emit("export"))
         lay.addWidget(self.download)

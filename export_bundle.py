@@ -87,12 +87,12 @@ def collect_sources(scope: str, results_dir, runs_dir, app_dir: Path = APP_DIR) 
     s2 = [s for s in all_sources if s["kind"] == "study2" and s["available"]]
     if scope == "study1":
         if not archive:
-            raise BundleError(f"No Study 1 results were found in {results_dir}. Nothing was written. Choose the "
+            raise BundleError(f"No Study 1 results were found in {_show(results_dir)}. Nothing was written. Choose the "
                               "archive folder (Setup, Advanced) and try again.")
         return archive
     if scope == "latest-run":
         if not runs:
-            raise BundleError(f"No run was found in {runs_dir}. Nothing was written. Make a run first.")
+            raise BundleError(f"No run was found in {_show(runs_dir)}. Nothing was written. Make a run first.")
         return runs[:1]
     if scope == "study2":
         if not s2:
@@ -102,6 +102,11 @@ def collect_sources(scope: str, results_dir, runs_dir, app_dir: Path = APP_DIR) 
     if not found:
         raise BundleError("There are no results in this workspace yet. Nothing was written.")
     return found
+
+
+def _show(path) -> str:
+    from ui.data.paths import show
+    return show(path)
 
 
 def _source_prefix(src, n_sources: int) -> str:
@@ -234,6 +239,9 @@ def run_record(sources_, results_dest: Path, include_cost: bool, prompts_dir) ->
               "sources": [], "prompts_folder": _rel(prompts_dir)}
     for src in sources_:
         entry = {"label": src["label"], "kind": src["kind"], "models": []}
+        if src.get("practice"):
+            from ui.data.runs import PRACTICE_LABEL
+            entry["practice_run"] = PRACTICE_LABEL
         if src["kind"] != "study2":
             for m in src["models"]:
                 files, counts, tokens = [], {}, {"input": 0, "output": 0, "cache_write": 0, "cache_read": 0}
@@ -306,6 +314,7 @@ def report_doc(datas, sources_) -> list:
 
 
 def readme_doc(scope: str, sources_, options: dict) -> list:
+    from ui.data import identity as I
     from ui.data.about import benchmark_citation, citation
     inside = [["README.pdf", "This file"], ["results/", "Raw model answers: the record files as they are"],
               ["tables/results.xlsx", "Every table, one sheet each; the first sheet is About"],
@@ -329,6 +338,8 @@ def readme_doc(scope: str, sources_, options: dict) -> list:
                   "statistical_visualization.py, compare_models.py, tools/study1_reference.py); no number is typed "
                   "in. Every file is listed with its SHA-256 in checksums.txt, so a reader can confirm that nothing "
                   "was changed."),
+            ("h2", "Author"), ("p", f"{I.AUTHOR}. {I.AFFILIATION_LINE}. {I.CREDENTIAL}. {I.DIRECTED}"),
+            ("p", "Registrations: " + "; ".join(f"{s} {u}" for s, u in I.REGISTRATIONS) + "."),
             ("h2", "How to cite"), ("p", citation()), ("p", "Cite the benchmark separately: " + benchmark_citation()),
             ("p", "Scenario texts come from the CuLEmo dataset and keep their original terms (DATA_NOTICE.md).")]
 

@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import QRegularExpression, Qt, QTimer
+from PySide6.QtGui import QRegularExpressionValidator
 from PySide6.QtWidgets import (
-    QCheckBox, QComboBox, QFileDialog, QFrame, QGridLayout, QMessageBox, QPlainTextEdit, QSpinBox, QWidget,
+    QCheckBox, QComboBox, QFileDialog, QFrame, QGridLayout, QMenu, QMessageBox, QPlainTextEdit, QWidget,
 )
 
 import config as cfg
@@ -16,6 +17,7 @@ from ui.data import runs as R
 from ui.data.contexts import CONTEXTS, STUDY1_CONDITIONS
 from ui.data.messages import money
 from ui.data.money import price_for
+from ui.data.paths import scrub, show as show_path
 from ui.pages.base import Page
 from ui.widgets.base import (
     Card, Chip, FlagLabel, PageHeader, StatTile, ThinBar, button, caps, clear_layout, hbox, label, legend_item,
@@ -149,7 +151,9 @@ class RunPage(Page):
         self.matrix.setHorizontalSpacing(8)
         self.matrix.setVerticalSpacing(8)
         card.lay.addWidget(self.matrix_box)
-        self.cells_note = label("", 12.5, colour=T.MUTED, wrap=True)
+        card.lay.addWidget(label("All scenarios are in English. The six contexts are the country sets of CuLEmo.",
+                                 12.5, colour=T.MUTED, wrap=True, name="run_contexts_note"))
+        self.cells_note = label("", 12.5, colour=T.MUTED, wrap=True, name="run_counted_from")
         card.lay.addWidget(self.cells_note)
         self.cell_widgets = {}
         return card
@@ -169,7 +173,7 @@ class RunPage(Page):
             r.addWidget(FlagLabel(c["flag"], 32, 22))
             col = vbox(spacing=1)
             col.addWidget(label(c["country"], 14, 600, wrap=True))
-            col.addWidget(label(c["language"], 12, colour=T.MUTED))
+            col.addWidget(label(c["key"], 12, colour=T.MUTED, kind="mono"))   # D7: the context key, not a language
             r.addLayout(col, 1)
             self.matrix.addWidget(w, i, 0)
             for j, k in enumerate(conditions, start=1):
@@ -206,9 +210,13 @@ class RunPage(Page):
             code, name = STUDY1_CONDITIONS[k]
             self.condition.addItem(f"{code} {name}", k)
         field("Condition", self.condition, "run_condition")
-        self.max_items = QSpinBox()
-        self.max_items.setRange(0, 99999)
-        self.max_items.setSpecialValueText("All")
+        # D9 and D3: a dropdown aligned with the fields above it; "All" or a number (editable).
+        self.max_items = QComboBox()
+        self.max_items.setEditable(True)
+        for v in ("All", "5", "10", "20", "50", "100", "200"):
+            self.max_items.addItem(v)
+        self.max_items.lineEdit().setValidator(QRegularExpressionValidator(QRegularExpression("All|[0-9]{0,5}"),
+                                                                            self.max_items))
         field("Scenarios per cell", self.max_items, "run_max_items")
         self.dry = QCheckBox("Dry run, no API calls")
         self.dry.setObjectName("run_dry_run")
@@ -241,7 +249,7 @@ class RunPage(Page):
         card.lay.addWidget(self.instruction_note)
         self.context.currentIndexChanged.connect(self.refresh_all)
         self.condition.currentIndexChanged.connect(self.refresh_all)
-        self.max_items.valueChanged.connect(self.refresh_all)
+        self.max_items.currentTextChanged.connect(lambda _t: self.refresh_all())
         btns = hbox(spacing=10)
         # The one main action: Run, then Pause run while running, then Resume (Main mock-up).
         self.start_btn = button("Run", "accent", icon="play", name="run_start")
@@ -271,6 +279,13 @@ class RunPage(Page):
         self.save_log.clicked.connect(self.save_log_file)
         self.save_log.setVisible(False)
         head.addWidget(self.save_log)
+        self.cost_btn = button("Cost summary", "quiet", icon="table", name="run_cost_summary",
+                               tip="Download the cost summary of the run as Excel or CSV")
+        menu = QMenu(self.cost_btn)
+        menu.addAction("Excel", lambda: self.save_cost_summary("xlsx"))
+        menu.addAction("CSV", lambda: self.save_cost_summary("csv"))
+        self.cost_btn.setMenu(menu)
+        head.addWidget(self.cost_btn)
         card.lay.addLayout(head)
         self.activity_box = QWidget()
         self.activity_box.setObjectName("run_activity")
@@ -297,6 +312,37 @@ class RunPage(Page):
     def _log_line(self, text):
         if self.log_view.isVisible():
             self.log_view.appendPlainText(text)
+
+    def cost_table(self):
+        """E2: the cost summary of the run (1.0.0 printed it to the log) as a table."""
+        from ui.data.tables import Table
+        st = self.run.status() if self.run is not None else {}
+        tok = getattr(self.run, "tokens", None) or {}
+        practice = bool(st.get("dry_run"))
+        rows = [["Provider", st.get("provider") or ""], ["Model", st.get("model") or ""],
+                ["Run state", st.get("state") or "idle"],
+                ["Practice run", R.PRACTICE_LABEL if practice else "no"],
+                ["Calls answered in this run", st.get("done", 0)], ["Calls planned", st.get("planned", 0)],
+                ["Input tokens", tok.get("in", 0)], ["Output tokens", tok.get("out", 0)],
+                ["Cache write tokens", tok.get("cw", 0)], ["Cache read tokens", tok.get("cr", 0)],
+                ["Cost (USD)", None if practice or not st.get("priced") else round(st.get("spent", 0.0), 6)],
+                ["Ceiling (USD)", st.get("ceiling")], ["Invalid replies", st.get("invalid", 0)],
+                ["Retries", st.get("retries", 0)], ["Failed calls", st.get("failed_calls", 0)],
+                ["Elapsed", st.get("elapsed", "")]]
+        return Table("cost_summary", "Cost summary of the run", ["Quantity", "Value"], rows)
+
+    def save_cost_summary(self, fmt: str, path=None):
+        from ui.data import tables as TB
+        from ui.widgets.cards import Downloads, guarded_path
+        t = self.cost_table()
+        path = path or Downloads.ask_save(self, "Save the cost summary", f"cost_summary.{fmt}",
+                                          "Excel (*.xlsx)" if fmt == "xlsx" else "CSV (*.csv)")
+        if not path:
+            return None
+        guarded_path(path)
+        if fmt == "csv":
+            return TB.write_csv(t, path)
+        return TB.write_xlsx([t], path, about={"Source": "Emometria Run screen", "Model": self.run.status().get("model")})
 
     def save_log_file(self):
         path, _ = QFileDialog.getSaveFileName(self, "Save the technical log", "run_log.txt", "Text (*.txt)")
@@ -330,6 +376,10 @@ class RunPage(Page):
     def mode(self) -> str:
         return str(S.get(S.START_MODE) or "archive")
 
+    def max_value(self):
+        text = self.max_items.currentText().strip()
+        return int(text) if text.isdigit() and int(text) > 0 else None
+
     def selection(self):
         cultures = [self.context.currentData()] if self.context.currentData() else [c["key"] for c in CONTEXTS]
         conditions = [self.condition.currentData()] if self.condition.currentData() else list(CONDITIONS)
@@ -357,7 +407,7 @@ class RunPage(Page):
         try:
             refuse_protected_output(S.output_dir())
         except ArchiveWriteRefused as e:
-            return str(e)
+            return scrub(str(e))
         return ""
 
     def refresh_all(self, *_):
@@ -408,12 +458,12 @@ class RunPage(Page):
         active = st["state"] in ("running", "paused")
         model = st.get("model") if active else m["model"]
         provider = st.get("provider") if active else m["provider"]
-        self.t_model.figure.setText(model or "No model selected")
+        self.t_model.figure.setText(model if (model and (active or S.model_chosen())) else "No model selected yet")
         self.t_model_line.setText(f"{'Anthropic' if provider == 'anthropic' else 'OpenRouter'}, temperature "
                                   f"{cfg.TEMPERATURE}, {cfg.MAX_TOKENS} output tokens")
         cultures, conditions = self.selection()
         p = R.plan(S.output_dir(), m["model"], S.get(S.DATA_DIR), cultures, conditions,
-                   self.max_items.value() or None, self.overwrite.isChecked(), self.rerun.isChecked())
+                   self.max_value(), self.overwrite.isChecked(), self.rerun.isChecked())
         if run is not None and st["state"] != "idle":
             planned, done = st["planned"], st["done_total"]
         else:
@@ -440,28 +490,34 @@ class RunPage(Page):
         dry = st.get("dry_run") if st["state"] != "idle" else self.dry.isChecked()
         self.t_spend.figure.setText(money(spent))
         if dry:
-            self.t_spend.unit.setText("dry run")
-            self.spend_bar.set_value(0)
-            self.spend_line.setText("A dry run never counts cost.")
+            self.t_spend.unit.setText("practice run")
+            self.spend_bar.setVisible(False)
+            self.spend_line.setText(R.PRACTICE_LABEL + ".")
         elif prices is None:
             self.t_spend.unit.setText("")
             self.t_spend.figure.setText("n/a")
-            self.spend_bar.set_value(0)
+            self.spend_bar.setVisible(False)
             self.spend_line.setText("Cost not available for this model")
         elif ceiling is None:
             self.t_spend.unit.setText("no ceiling set")
-            self.spend_bar.set_value(0)
+            self.spend_bar.setVisible(False)
             self.spend_line.setText("Set a spending ceiling in Setup before a paid run.")
         else:
             self.t_spend.unit.setText(f"of {money(ceiling)} ceiling")
+            self.spend_bar.setVisible(True)
             self.spend_bar.set_value(spent / ceiling if ceiling else 0)
             self.spend_line.setText(f"Pauses by itself at {money(ceiling * 0.9)}")
-        # Quality
-        self.t_quality.figure.setText(f"{st.get('invalid', 0):,}")
-        self.t_quality.unit.setText("invalid replies")
+        # Quality (E3: a practice run has placeholder answers, never "invalid replies" of a model)
         r_, f_ = st.get("retries", 0), st.get("failed_calls", 0)
-        self.quality_line.setText(f"{r_} {'retry' if r_ == 1 else 'retries'}, {f_} failed "
-                                  f"{'call' if f_ == 1 else 'calls'}")
+        if dry:
+            self.t_quality.figure.setText("n/a")
+            self.t_quality.unit.setText("practice run")
+            self.quality_line.setText(R.PRACTICE_LABEL + ".")
+        else:
+            self.t_quality.figure.setText(f"{st.get('invalid', 0):,}")
+            self.t_quality.unit.setText("invalid replies")
+            self.quality_line.setText(f"{r_} {'retry' if r_ == 1 else 'retries'}, {f_} failed "
+                                      f"{'call' if f_ == 1 else 'calls'}")
         # Cells
         running = st.get("current") if st["state"] == "running" else None
         rows = R.cell_matrix(S.output_dir(), model or m["model"], S.get(S.DATA_DIR), conditions=self._matrix_conditions,
@@ -472,7 +528,12 @@ class RunPage(Page):
                 if w is not None:
                     w.set(cell)
         folder = R.model_folder(S.output_dir(), model or m["model"])
-        self.cells_note.setText(f"Counted from the result files in {folder}.")
+        if not S.model_chosen() and not active:
+            self.cells_note.setText("No model selected yet.")
+        else:
+            practice = R.is_practice_folder(folder)
+            self.cells_note.setText(f"Counted from the result files in {show_path(folder)}."
+                                    + (f" {R.PRACTICE_LABEL}." if practice else ""))
         # Buttons
         why = self.blocked_reason()
         self.why.setText(why)
@@ -496,8 +557,7 @@ class RunPage(Page):
         if active:
             self.dry.setEnabled(False)
         self._render_activity()
-        if run is not None:
-            self.state.latest_run_complete = R.latest_run_complete(S.output_dir(), m["model"], S.get(S.DATA_DIR))
+
 
     # ----- actions -----
     def build_config(self) -> dict:
@@ -507,7 +567,7 @@ class RunPage(Page):
             "provider": m["provider"], "api_key": S.api_key(m["provider"]), "model": m["model"],
             "data_dir": str(S.get(S.DATA_DIR)), "prompts_dir": str(S.get(S.PROMPTS_DIR)),
             "output_dir": S.output_dir(), "culture": self.context.currentData(),
-            "condition": self.condition.currentData(), "max_items": self.max_items.value() or None,
+            "condition": self.condition.currentData(), "max_items": self.max_value(),
             "dry_run": self.dry.isChecked(), "overwrite": self.overwrite.isChecked(),
             "rerun_invalid": self.rerun.isChecked(), "classification_instruction": self.instruction.toPlainText(),
             "parallel_requests": int(S.get(S.PARALLEL) or 1), "ceiling": S.ceiling(),

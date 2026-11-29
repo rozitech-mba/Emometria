@@ -176,3 +176,33 @@ def results_last_change(folders) -> float:
 def write_json(path: Path, records: list) -> None:
     """Same format as 1.0.0 (indent 2, UTF-8, no ASCII escaping)."""
     Path(path).write_text(json.dumps(records, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+PRACTICE_LABEL = "Practice run, no model was called"
+
+
+_practice_cache = {}
+
+
+def is_practice_folder(folder) -> bool:
+    """E3: a run folder whose records all come from a dry run (predicted label DRYRUN, no tokens)."""
+    files = sorted(Path(folder).glob("*_condition*.json")) if Path(folder).is_dir() else []
+    key = (str(folder), tuple((f.name, f.stat().st_mtime_ns, f.stat().st_size) for f in files))
+    if key not in _practice_cache:
+        _practice_cache.clear()
+        _practice_cache[key] = _is_practice(files)
+    return _practice_cache[key]
+
+
+def _is_practice(files) -> bool:
+    seen = False
+    for f in files:
+        try:
+            recs = read_json(f)
+        except (OSError, ValueError):
+            continue
+        for r in recs:
+            seen = True
+            if r.get("predicted_emotion") != "DRYRUN":
+                return False
+    return seen

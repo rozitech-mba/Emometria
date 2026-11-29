@@ -1,11 +1,20 @@
 """
 Settings store of the interface.
 
-Keys are stored as in 1.0.0 (QSettings "Emometria"/"Emometria", the same key
-names), so an existing installation keeps its keys and folders. New keys of 1.1
-are added next to them. Setting EMOMETRIA_SETTINGS_FILE points the store at an
-INI file instead; tests and the screenshot tool use it so that they never read
-or change the user's real settings.
+The 1.1 interface has its own store (QSettings "Emometria"/"Emometria 1.1"),
+separate from the 1.0.0 store (QSettings "Emometria"/"Emometria"), which other
+copies of the application may still use. On the first start, when its own store
+is empty and a 1.0.0 store exists, it imports once the two API keys, the
+provider, the OpenRouter model and the number of parallel requests, and nothing
+else: the folders (data, prompts, new runs, figure files, the Study 1 archive)
+always default to folders of this application's own checkout. The 1.0.0 store
+is only ever read, never written.
+
+EMOMETRIA_SETTINGS_FILE points the store at an INI file, and
+EMOMETRIA_LEGACY_SETTINGS_FILE the 1.0.0 store; tests and the screenshot tool use
+them, so they never read or change the user's real settings. When
+EMOMETRIA_SETTINGS_FILE is set and EMOMETRIA_LEGACY_SETTINGS_FILE is not, no
+1.0.0 store is consulted at all.
 
 API keys are read here and handed to the run engine only; they are never shown,
 logged or exported.
@@ -62,11 +71,49 @@ def defaults() -> dict:
     }
 
 
+STORE_APP = "Emometria 1.1"
+LEGACY_APP = "Emometria"
+IMPORT_KEYS = (API_KEY, OPENROUTER_KEY, PROVIDER, OPENROUTER_MODEL, PARALLEL)   # A1: the only keys imported
+IMPORTED_MARKER = "imported_from_1_0_0"
+
+
 def store() -> QSettings:
     path = os.environ.get("EMOMETRIA_SETTINGS_FILE")
     if path:
         return QSettings(path, QSettings.IniFormat)
-    return QSettings("Emometria", "Emometria")
+    return QSettings("Emometria", STORE_APP)
+
+
+def legacy_store():
+    """The 1.0.0 store, opened for reading only (None when tests use their own store without a 1.0.0 one)."""
+    path = os.environ.get("EMOMETRIA_LEGACY_SETTINGS_FILE")
+    if path:
+        return QSettings(path, QSettings.IniFormat) if Path(path).is_file() else None
+    if os.environ.get("EMOMETRIA_SETTINGS_FILE"):
+        return None
+    return QSettings("Emometria", LEGACY_APP)
+
+
+def import_from_1_0_0() -> list:
+    """Import the keys of IMPORT_KEYS once, when this store is empty and a 1.0.0 store has any of them.
+
+    Returns the keys imported. The 1.0.0 store is read with value() only; nothing is written to it.
+    """
+    own = store()
+    if own.allKeys():
+        return []
+    old = legacy_store()
+    if old is None:
+        return []
+    found = {k: old.value(k) for k in IMPORT_KEYS if old.contains(k)}
+    if not found:
+        return []
+    for k, v in found.items():
+        own.setValue(k, clean_key(v) if k in (API_KEY, OPENROUTER_KEY) else v)
+    from datetime import datetime, timezone
+    own.setValue(IMPORTED_MARKER, datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+    own.sync()
+    return sorted(found)
 
 
 def get(key: str, default=None):
@@ -139,3 +186,7 @@ def output_dir() -> str:
     from ui.data.guard import is_protected
     stored = str(get(OUTPUT_DIR))
     return defaults()[OUTPUT_DIR] if is_protected(stored) else stored
+
+
+def model_chosen() -> bool:
+    return str(current_model()["model"] or "") not in ("", "No model selected", "None")

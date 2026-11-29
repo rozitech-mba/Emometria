@@ -62,6 +62,9 @@ def _cell(v):
 def to_csv_bytes(table: Table) -> bytes:
     buf = io.StringIO(newline="")
     w = csv.writer(buf, lineterminator="\n")
+    from ui.data.runs import PRACTICE_LABEL
+    if table.note == PRACTICE_LABEL:
+        buf.write(f"# {PRACTICE_LABEL}\n")   # E3: a practice table never travels without its label
     w.writerow(table.columns)
     for r in table.rows:
         w.writerow([_cell(v) for v in r])
@@ -95,6 +98,9 @@ def write_xlsx(tables: list, path: Path, about: dict = None) -> Path:
     wb.properties.lastModifiedBy = "Emometria"
     used = set()
     first = wb.active
+    from ui.data.runs import PRACTICE_LABEL
+    if any(t.note == PRACTICE_LABEL for t in tables):
+        about = {**(about or {}), "Practice run": PRACTICE_LABEL}
     if about is not None:
         first.title = _sheet_title("About", used)
         first.append(["Field", "Value"])

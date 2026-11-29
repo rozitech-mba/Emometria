@@ -10,7 +10,7 @@ from ui import tokens as T
 from ui.data import study2 as D
 from ui.pages.base import Page
 from ui.widgets.base import (
-    Band, Card, Chip, PageHeader, Swatch, button, caps, clear_layout, hbox, label, legend_item, serif, vbox,
+    Band, Card, Chip, PageHeader, Swatch, button, caps, clear_layout, hbox, label, legend_item, money, serif, vbox,
 )
 
 PART = {"on": (T.PRIMARY, T.PRIMARY, T.TEXT), "off": (T.WHITE, T.OFF_LINE, T.MUTED),
@@ -55,9 +55,8 @@ class Study2Page(Page):
         self.models_card.setObjectName("study2_models")
         bottom.addWidget(self.models_card, 6, Qt.AlignTop)
         self.lay.addLayout(bottom)
-        self.lay.addWidget(label("Study 2 is registered and run from the command line (run_study2.py; "
-                                 "docs/STUDY2_RUNBOOK.md). This screen only reads its files.", 12.5,
-                                 colour=T.MUTED, wrap=True))
+        self.footer = label("", 12.5, colour=T.MUTED, wrap=True, name="study2_footer")
+        self.lay.addWidget(self.footer)
         self.lay.addStretch(1)
         self.refresh()
 
@@ -83,16 +82,20 @@ class Study2Page(Page):
             top.addWidget(Chip(badge, T.PRIMARY if core else T.PRIMARY_TINT, T.WHITE if core else T.PRIMARY, 10.5),
                           0, Qt.AlignLeft)
             top.addWidget(label(short, 17, 500, T.INK, kind="mono"))
-            nm = label(name, 12.5, 600, wrap=True)
-            nm.setMinimumHeight(32)
+            nm = label(name, 12.5, 600, wrap=True, name=f"study2_cond_{code}_name")
             top.addWidget(nm)
+            sub = label(D.SUB_LINES.get(code, ""), 11.5, colour=T.MUTED, wrap=True, name=f"study2_cond_{code}_sub")
+            sub.setMinimumHeight(30)
+            top.addWidget(sub)
             fl.addLayout(top)
             for part, state in parts:
                 fill, line, fg = PART[state]
                 r = hbox(spacing=8)
                 r.addWidget(Swatch(fill, line, 16, 4))
                 words = {"on": "included", "off": "left out", "other": "from another country"}[state]
-                lab = label(part, 12, colour=fg)
+                # C4: "from another country" is a word on the card, never colour alone
+                lab = label(f"{part}: {words}" if state == "other" else part, 12, 600 if state == "other" else 400,
+                            colour=fg, wrap=True, name=f"study2_cond_{code}_{part.lower().replace(' ', '_')}")
                 lab.setToolTip(f"{part}: {words}")
                 lab.setAccessibleName(f"{part}: {words}")
                 r.addWidget(lab, 1)
@@ -110,7 +113,7 @@ class Study2Page(Page):
         st = D.status(root)
         self.state.study2_state = st["rail"]
         clear_layout(self.tiles_row)
-        tiles = (("CODE FROZEN", st["freeze"], "mono"), ("REGISTERED BEFORE THE RUN", st["registration"], "mono"),
+        tiles = (("CODE FROZEN", st["freeze"], "mono"), ("REGISTERED BEFORE THE RUN", st["registration"], "sans"),
                  ("RESEARCH RUN", st["run"], "sans"))
         first_open = next((i for i, (_, v, _) in enumerate(tiles) if not v["ok"]), None)
         for i, (cap, value, kind) in enumerate(tiles, start=1):
@@ -128,19 +131,23 @@ class Study2Page(Page):
             self.tiles_row.addWidget(c, 1)
         self._questions(D.analysis_exists(root))
         self._models(st, root)
+        self.footer.setText(D.footer(st))
 
     def _questions(self, answered):
         clear_layout(self.questions.lay)
-        self.questions.lay.addWidget(serif("Four questions, fixed before the run", 21, T.WHITE))
+        self.questions.lay.addWidget(serif(D.FAMILY_TITLE, 21, T.WHITE))
+        self.questions.lay.addWidget(label(D.FAMILY_SCOPE, 12.5, colour=T.ON_INK_TEXT, wrap=True,
+                                           name="study2_family_scope"))
         for contrast, short, text in D.QUESTIONS:
             f = QFrame()
             f.setObjectName("bandRow")
             f.setAttribute(Qt.WA_StyledBackground, True)
             r = hbox(f, 12, (12, 10, 12, 10))
-            s = label(short, 12.5, colour=T.ACCENT_ON_DARK, kind="mono")
-            s.setFixedWidth(104)
-            r.addWidget(s)
-            r.addWidget(label(text, 14, colour=T.WHITE, wrap=True), 1)
+            s = label(short, 12.5, colour=T.ACCENT_ON_DARK, kind="mono", wrap=True,
+                      name=f"study2_contrast_{contrast.replace(' - ', '_vs_')}")
+            s.setFixedWidth(136)
+            r.addWidget(s, 0, Qt.AlignTop)
+            r.addWidget(label(text[0].upper() + text[1:], 13.5, colour=T.WHITE, wrap=True), 1)
             if answered:
                 b = button("See the answer", "onInk", name=f"study2_answer_{contrast.replace(' - ', '_vs_')}")
                 b.clicked.connect(self.open_results)
@@ -148,7 +155,7 @@ class Study2Page(Page):
             self.questions.lay.addWidget(f)
         note = ("The answers are on the Results screen, Study 2, each with its interval for every country and model."
                 if answered else "Answers appear here after the run, each with its interval, for every country and "
-                                 "model.")
+                                 "model.") + f" {D.FAMILY_SOURCE}."
         self.questions.lay.addWidget(label(note, 12.5, colour=T.ON_INK_FAINT, wrap=True))
 
     def open_results(self):
@@ -164,11 +171,23 @@ class Study2Page(Page):
         head = hbox(spacing=8)
         head.addWidget(serif("Four models, three roles", 21), 1)
         total = D.total_ceiling(root)
-        head.addWidget(label(f"Spending ceiling in total: ${total:,.0f}" if total else
-                             "Ceilings not set yet (docs/STUDY2_FREEZE.md)", 12.5, colour=T.MUTED))
+        head.addWidget(label(f"Spending ceiling in total: {money(total)}" if total else
+                             "Ceilings not set yet (docs/STUDY2_FREEZE.md)", 12.5, colour=T.MUTED,
+                             name="study2_total_ceiling"))
         lay.addLayout(head)
         rows = D.models(root)
         started = st["progress"]["started"]
+        # C2: column headers
+        hdr = hbox(spacing=12, margins=(12, 0, 12, 0))
+        for text, stretch, width, align in (("role", 0, 118, Qt.AlignLeft), ("model", 3, 0, Qt.AlignLeft),
+                                            ("decoding", 2, 0, Qt.AlignLeft), ("calls", 1, 0, Qt.AlignRight),
+                                            ("spent of ceiling" if started else "ceiling", 1, 0, Qt.AlignRight)):
+            h = label(text, 11.5, 600, T.MUTED, align=align | Qt.AlignVCenter,
+                      name=f"study2_col_{text.split()[-1]}")
+            if width:
+                h.setFixedWidth(width)
+            hdr.addWidget(h, stretch)
+        lay.addLayout(hdr)
         for m in rows:
             f = QFrame()
             f.setObjectName("rowTint")
@@ -182,8 +201,8 @@ class Study2Page(Page):
             r.addWidget(label(m["decoding"], 12.5, colour=T.MUTED, wrap=True), 2)
             r.addWidget(label(f"{m['calls']:,}" if m["calls"] else "n/a", 12.5, kind="mono",
                               align=Qt.AlignRight | Qt.AlignVCenter), 1)
-            ceiling = f"${m['ceiling']:,.0f}" if m["ceiling"] is not None else "not set"
-            text = ceiling if not started else f"{'$%.2f' % m['spent'] if m['spent'] is not None else '$0.00'} of {ceiling}"
+            ceiling = money(m["ceiling"]) if m["ceiling"] is not None else "not set"
+            text = ceiling if not started else f"{money(m['spent'] or 0.0)} of {ceiling}"
             r.addWidget(label(text, 12.5, 500, T.INK, kind="mono", align=Qt.AlignRight | Qt.AlignVCenter), 1)
             f.setAccessibleName(f"{m['role']}, {m['id']}, {m['decoding']}, {m['calls']} calls, ceiling {ceiling}")
             lay.addWidget(f)

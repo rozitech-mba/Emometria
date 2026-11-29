@@ -10,9 +10,18 @@ card on every screen. Writes docs/ui/screenshots/01_setup.png to 07_about.png,
 docs/ui/screenshots/full/.
 
     python tools/ui_screenshots.py --results-dir /path/to/results
+    python tools/ui_screenshots.py --review      # the review pack of UI corrections round 1, item F
+
+The review pack is one zip under docs/ui/review/ (not committed): full-length
+screenshots of every screen; the six Results tabs with the Study 1 archive (read
+only); Setup with the advanced settings open; Run during a practice run, paused
+at a ceiling and with a failure message; Study 2 with the registered texts (read
+with git show from branch study2) and the run progress of the main checkout
+(read only); the analysis and statistical reports as PDF and Word; the tables
+workbook; every chart as PNG. It holds no key and no raw answer.
 
 The settings live in a temporary file; the user's settings and keys are never
-read or changed.
+read or changed. Every provider call is a local fake: nothing is sent anywhere.
 """
 
 from __future__ import annotations
@@ -28,7 +37,7 @@ from pathlib import Path
 
 APP_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(APP_DIR))
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+os.environ["QT_QPA_PLATFORM"] = "offscreen"   # never a window on the desktop
 os.environ["QT_SCALE_FACTOR"] = "2"
 os.environ["EMOMETRIA_SETTINGS_FILE"] = str(Path(tempfile.mkdtemp(prefix="emometria_shots_")) / "settings.ini")
 
@@ -175,5 +184,224 @@ def main(argv=None) -> int:
     return 0
 
 
+# ---------------------------------------------------------------------------
+# Review pack (UI corrections, round 1, item F)
+# ---------------------------------------------------------------------------
+REVIEW = APP_DIR / "docs" / "ui" / "review"
+
+
+def main_checkout() -> Path:
+    state = APP_DIR / "docs" / "ui" / "UI_STATE.md"
+    m = re.search(r"MAIN_CHECKOUT: `([^`]+)`", state.read_text(encoding="utf-8")) if state.is_file() else None
+    return Path(m.group(1)) if m else APP_DIR
+
+
+def study2_root(tmp: Path) -> Path:
+    """A read-only view for the Study 2 screen: the registered texts (git show study2) and the main checkout's
+    PROGRESS.md, copied into a temporary folder. Nothing in the main checkout is written."""
+    import shutil
+    import subprocess
+    root = tmp / "study2_view"
+    (root / "docs").mkdir(parents=True)
+    for rel in ("docs/STUDY2_PREREGISTRATION.md", "docs/STUDY2_FREEZE.md"):
+        r = subprocess.run(["git", "-C", str(APP_DIR), "show", f"study2:{rel}"], capture_output=True)
+        (root / rel).write_bytes(r.stdout if r.returncode == 0 else (APP_DIR / rel).read_bytes())
+    shutil.copytree(APP_DIR / "prompts" / "study2", root / "prompts" / "study2")
+    progress = main_checkout() / "study2_runs" / "S2-2026" / "PROGRESS.md"
+    if progress.is_file():
+        (root / "study2_runs" / "S2-2026").mkdir(parents=True)
+        shutil.copyfile(progress, root / "study2_runs" / "S2-2026" / "PROGRESS.md")
+    return root
+
+
+def review(results_dir: Path) -> Path:
+    import shutil
+    import zipfile
+    from PySide6.QtWidgets import QApplication
+    app = QApplication(["emometria-review"])
+    from ui import settings as S, theme
+    import ui.run_engine as RE_
+    theme.apply(app)
+    tmp = Path(tempfile.mkdtemp(prefix="emometria_review_"))
+    pack = tmp / "review_pack"
+    shots = pack / "screenshots"
+    shots.mkdir(parents=True)
+
+    def new_runs(name):
+        d = tmp / name / "runs"
+        d.mkdir(parents=True)
+        return d
+
+    S.set(S.RESULTS_DIR, str(results_dir))
+    S.set(S.OUTPUT_DIR, str(new_runs("main")))
+    S.set(S.START_MODE, "live")
+    S.set(S.PROVIDER, "anthropic")
+    S.set(S.ANTHROPIC_MODEL, MODEL)
+    S.set(S.API_KEY, "fixture-value-not-a-key")
+    S.set_json(S.KEY_STATUS, {"anthropic": "works"})
+    S.set(S.CEILING, "42.00")
+
+    from ui.main_window import MainWindow
+    w = MainWindow()
+    w.resize(1360, 900)
+    w.show()
+
+    def settle(cond=lambda: False, timeout=2.0):
+        end = time.time() + timeout
+        while time.time() < end:
+            app.processEvents()
+            if cond():
+                break
+            time.sleep(0.02)
+        for _ in range(8):
+            app.processEvents()
+            time.sleep(0.01)
+
+    def full(name, key=None):
+        if key:
+            w.show_page(key)
+        w.refresh_progress()
+        settle()
+        page = w.stack.currentWidget()
+        for _ in range(3):   # the content grows as wrapped text gets its final width; measure until stable
+            body = page.widget()
+            h = max(body.sizeHint().height(), body.minimumSizeHint().height(), body.heightForWidth(page.viewport().width()))
+            w.resize(1360, max(900, min(h + 60, 8000)))
+            settle(timeout=0.6)
+        w.grab().save(str(shots / f"{name}.png"))
+        w.resize(1360, 900)
+        settle(timeout=0.3)
+
+    w.pages["study2"].root = study2_root(tmp)
+    # Every screen, full length
+    full("01_setup", "setup")
+    setup = w.pages["setup"]
+    setup.adv_toggle.setChecked(True)
+    full("02_setup_advanced_open", "setup")
+    setup.adv_toggle.setChecked(False)
+    full("03_prompts", "prompts")
+    w.pages["prompts"].select(ctx="german", code="s2xl")
+    full("04_prompts_germany_s2xl_boundary_marks", "prompts")
+    full("05_run_idle", "run")
+    full("06_study2", "study2")
+    full("07_export", "export")
+    full("08_about", "about")
+    # The six Results tabs with the Study 1 archive (read only)
+    results = w.pages["results"]
+    w.show_page("results")
+    results.pick_source("archive")
+
+    def built():
+        t = results.task
+        return not t.isVisible() or t.text.text() == ""
+
+    for i, tab in enumerate(("overview", "accuracy", "emotions", "statistics", "models", "reports"), start=9):
+        results.pick_tab(tab)
+        settle(built, 240)
+        settle(lambda: not results.task.isVisible(), 60)
+        full(f"{i:02d}_results_{tab}")
+
+    run_page = w.pages["run"]
+    run_page.confirm = lambda *a: True
+
+    scene = [0]
+
+    def fresh_run(mode, ceiling):
+        scene[0] += 1
+        if w.state.run is not None and w.state.run.state in ("running", "paused"):
+            w.state.run.stop()
+            settle(lambda: w.state.run.state not in ("running", "paused"), 20)
+        S.set(S.OUTPUT_DIR, str(new_runs(f"run_{scene[0]}_{mode}")))
+        S.set(S.START_MODE, mode)
+        S.set(S.CEILING, ceiling)
+        w.state.settings_changed.emit()
+        w.show_page("run")
+        run_page.context.setCurrentIndex(run_page.context.findData("german"))
+        run_page.refresh_all()
+        settle()
+
+    # Run during a practice run: the dry path is slowed here, in this process only, so that the screenshot
+    # catches it in progress (nothing is sent; the records say DRYRUN).
+    original = RE_.build_request
+
+    def slow_build(*a, **kw):
+        time.sleep(0.08)
+        return original(*a, **kw)
+    RE_.build_request = slow_build
+    fresh_run("practice", "")
+    run_page.dry.setChecked(True)
+    assert run_page.start({"client_factory": lambda: None}), run_page.why.text()
+    settle(timeout=4.0)
+    full("15_run_practice_in_progress", "run")
+    w.state.run.stop()
+    settle(lambda: w.state.run.state not in ("running", "paused"), 20)
+    RE_.build_request = original
+
+    def fake_call(client, system, messages, provider, model):
+        time.sleep(0.03)
+        return "neutral", {"input_tokens": 1170, "output_tokens": 4, "cache_creation_input_tokens": 0,
+                           "cache_read_input_tokens": 0}
+    fresh_run("live", "0.30")
+    run_page.dry.setChecked(False)
+    assert run_page.start({"call_fn": fake_call, "client_factory": lambda: None}), run_page.why.text()
+    settle(lambda: w.state.run.state == "paused", 60)
+    full("16_run_paused_at_ceiling", "run")
+
+    calls = [0]
+
+    def failing_call(client, system, messages, provider, model):
+        calls[0] += 1
+        if calls[0] > 25:
+            raise ConnectionError("The connection to the provider was closed (local fake for the review pack)")
+        return fake_call(client, system, messages, provider, model)
+    fresh_run("live", "42.00")
+    run_page.dry.setChecked(False)
+    assert run_page.start({"call_fn": failing_call, "client_factory": lambda: None}), run_page.why.text()
+    settle(lambda: w.state.run.state == "paused", 60)
+    full("17_run_failure_message", "run")
+    w.state.run.stop()
+    settle(lambda: w.state.run.state not in ("running", "paused"), 20)
+
+    # Reports (PDF and Word), the tables workbook and every chart as PNG, from the Study 1 archive
+    from ui import reports as REP
+    from ui.charts.export import build_all
+    from ui.pdf import html_to_pdf
+    d = results.data_by_source.get("archive") or results.data()
+    rep = pack / "reports"
+    rep.mkdir()
+    for m in d.models:
+        for kind in ("analysis", "statistical"):
+            doc = REP.document(kind, d, m)
+            stem = f"{kind}_report_{m}"
+            html_to_pdf(REP.to_html(doc), rep / f"{stem}.pdf", title=doc[0][1])
+            REP.to_docx(doc, rep / f"{stem}.docx")
+    work = tmp / "outputs"
+    build_all(d, work, formats=("png",), png_dpi=150)
+    shutil.copytree(work / "figures", pack / "charts")
+    (pack / "tables").mkdir()
+    shutil.copyfile(work / "tables" / "results.xlsx", pack / "tables" / "results.xlsx")
+    w.state.run.shutdown()
+
+    # No key and no raw answer: the pack holds images, reports, one workbook and charts only.
+    allowed = {".png", ".pdf", ".docx", ".xlsx"}
+    stray = [p for p in pack.rglob("*") if p.is_file() and p.suffix not in allowed]
+    assert not stray, stray
+    REVIEW.mkdir(parents=True, exist_ok=True)
+    zpath = REVIEW / f"ui_review_round1_{time.strftime('%Y%m%d_%H%M')}.zip"
+    with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in sorted(pack.rglob("*")):
+            if f.is_file():
+                z.write(f, f.relative_to(pack).as_posix())
+    shutil.rmtree(tmp, ignore_errors=True)
+    print(f"Wrote {zpath} ({zpath.stat().st_size / 1e6:.1f} MB)")
+    return zpath
+
+
 if __name__ == "__main__":
+    if "--review" in sys.argv[1:]:
+        argv = [a for a in sys.argv[1:] if a != "--review"]
+        ap = argparse.ArgumentParser(description="Build the review pack (offscreen)")
+        ap.add_argument("--results-dir", default=str(default_archive()))
+        review(Path(ap.parse_args(argv).results_dir))
+        sys.exit(0)
     sys.exit(main())

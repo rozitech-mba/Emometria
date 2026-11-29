@@ -30,7 +30,8 @@ def step_states(s: dict) -> list:
       run_active: bool   run_paused: bool   run_pct: int   run_pause_reason: str
       latest_run_complete: bool
       results_shown: bool
-      study2: {"state": "not started" | "frozen" | "registered" | "running" | "analysed", "pct": int}
+      study2: {"state": "not started" | "frozen" | "registered" | "running" | "paused" | "run complete" | "analysed",
+               "pct": int}
       exported_after_change: bool
     """
     out = []
@@ -79,8 +80,11 @@ def step_states(s: dict) -> list:
         out.append(_step("study2", "done"))
     elif st == "running":
         out.append(_step("study2", "active", f"{int(pct or 0)}%"))
+    elif st == "paused":
+        out.append(_step("study2", "todo", f"Paused {int(pct or 0)}%", ""))
     else:
-        word = {"not started": "Not started", "frozen": "Frozen", "registered": "Registered"}.get(st, st.capitalize())
+        word = {"not started": "Not started", "frozen": "Frozen", "registered": "Registered",
+                "run complete": "Run complete"}.get(st, st.capitalize())
         out.append(_step("study2", "todo", word, ""))
     # 6 Export
     out.append(_step("export", "done") if s.get("exported_after_change")
@@ -89,19 +93,24 @@ def step_states(s: dict) -> list:
 
 
 def sentence(steps: list) -> str:
-    """'You are at step 3 of 6' plus what the first step that is not done needs."""
-    for i, st in enumerate(steps, start=1):
+    """D1: only the next action (the page header already says which step is shown)."""
+    for st in steps:
         if st["state"] in ("done", "not_needed"):
             continue
         if st["key"] == "study2" and st["state"] == "todo":
             continue  # Study 2 is run from the command line; its state never blocks the workflow
-        text = f"You are at step {i} of 6"
         if st["state"] == "active":
-            return f"{text}: {STEP_NAMES[st['key']]} in progress"
+            return f"Next: follow the {STEP_NAMES[st['key']]} step while it runs"
         if st.get("need"):
-            return f"{text}. Next: {st['need']}"
-        return text
-    return "All steps are done. Download the project in Export at any time."
+            return f"Next: {st['need']}"
+    return "Nothing is waiting. Download the project in Export at any time."
+
+
+TICK_RULE = ("A step shows a tick only when its condition holds on the files and settings at that moment: Setup, a "
+             "start mode is chosen and, for paid runs, a key works and a ceiling is set; Prompts, the prompt set in use "
+             "is complete and has no unsaved change; Run, every cell of the newest run folder is complete; Results, "
+             "the results last shown are still the same data; Study 2, its analysis exists; Export, a download was "
+             "made after the last change of results. Moving between screens never sets or clears a tick.")
 
 
 # ---------------------------------------------------------------------------
