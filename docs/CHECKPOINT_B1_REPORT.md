@@ -150,3 +150,79 @@ BLOCKS: none
 NEXT: PI chooses the size of arm High (full, rep1 or primary; expected total 591.64, 470.53 or 400.39 USD), sets the six ceilings (proposed in Section 5), registers Study 2b on OSF and returns the URL, DOI and timestamp; then I fill the placeholders, record the registration and wait for Study 2's data collection to end before S2B-2026
 SCHEDULE: none from the pilot; the research run waits for the end of Study 2's data collection; the budget needed is 400 to 592 USD expected, depending on the size of arm High
 ```
+
+---
+
+## Third issue: protocol 1.2
+
+29 November 2026. Protocol docs/STUDY2B_PROTOCOL.md version 1.2, sha256 `17d0a76c0640c94264bceda9c1afe4d27e52ed4e1b6a90f079495fbc553641ad` (verified). It was found as `emometria-release/STUDY2B_PROTOCOL_v1.2.md`, in the main repository's root, and copied. No paid call was made in this round. No research call is made before you return the OSF URL, DOI and timestamp.
+
+### What changed
+
+- **Reasoning uptake (protocol 1.2 Section 3.3).** `study2b_reasoning_contrast.py` now reports, on every row of both reasoning-contrast tables, the share of calls that billed at least one reasoning token in each arm (`reasoning_share_high`, `reasoning_share_low`). The share is computed over the answered replicate 1 calls of the cells the estimand uses: s2x and s2b of each arm for "s2x minus s2b", one cell per arm for a condition. A row whose arm High share is below one half is marked "low reasoning uptake" (`low_reasoning_uptake`, `uptake_marking`). Exactly one half is not marked, and the row is kept. The "uninformative about reasoning" mark is unchanged. Transport failures return no usage, so they are not counted as calls (decisions log).
+- **Package version 1.1.0-s2b3.** run_study2.py, study2_providers.py and study2_config.py are not changed (table below). The size of arm High is fixed as full, and the six ceilings are recorded in docs/STUDY2B_FREEZE.md and in the registration text.
+- **Merge notes.** The two wording points found in the pilot (the pause text at the last rung of the ladder; the `--output-limit` help text that omits 16384) are recorded in docs/STUDY2B_MERGE_NOTES.md for the release merge, not fixed.
+- **Registration text and packet.** docs/STUDY2B_PREREGISTRATION.md and docs/osf_packet_s2b/ are rewritten from protocol 1.2 (items 4a to 4i of your message). No placeholder remains except the OSF URL, DOI and timestamp.
+- **Pilot figures, read off the summary of the second issue.** Fable 5.2 arm High billed reasoning on 42 of 140 pilot calls (share 0.30) and Astra on 12 of 140 (0.09), both below one half. Argon arm High billed reasoning on 140 of 140 (1.00), and every arm Low call of all three models billed none (0.00). If the CuLEmo rows behave alike, the Fable 5.2 and Astra reasoning contrasts will carry the mark.
+
+### Tests and identity check
+
+- **Tests:** 366 passed, made of the 159 Study 2 tests unchanged and 207 Study 2b tests. The 12 new tests are:
+  - the share and the mark on synthetic records with a known answer: shares 200/400 (exactly one half, not marked), 199/400 (marked), 201/400, 400/400 and 0/400;
+  - the share counted over the cells of each estimand, with transport failures and replicate 2 left out;
+  - a model with a share of zero, carrying both marks;
+  - a model with low uptake that stays informative;
+  - run_study2.py, study2_providers.py and study2_config.py byte-identical to v1.1.0-s2b2.
+  
+  The protocol hash test now checks version 1.2.
+- **Identity check against v1.1.0-rc5:** unchanged and passing (99 identity tests). No prompt, data, Study 2 analysis or resampling file differs. The Study 1 archive check passes.
+
+| file | sha256 at v1.1.0-s2b2 | sha256 at v1.1.0-s2b3 |
+|---|---|---|
+| run_study2.py | `79c320796a3a94f843726321939437d17a8952afd44d0590fc09f8a65c618f86` | `79c320796a3a94f843726321939437d17a8952afd44d0590fc09f8a65c618f86` |
+| study2_providers.py | `12b5fffeff32db826492723c21d504521ebce4c5c35258dbacdd9f162bf5ac16` | `12b5fffeff32db826492723c21d504521ebce4c5c35258dbacdd9f162bf5ac16` |
+| study2_config.py | `6c08ec2a372f925efdf0058e297cf4d31dd3d18fe2b97b7f14ffa5423ce07c10` | `6c08ec2a372f925efdf0058e297cf4d31dd3d18fe2b97b7f14ffa5423ce07c10` |
+
+Code files that differ between the two tags: `__about__.py` (version string), `study2b_reasoning_contrast.py` (uptake rule) and `tests/test_study2b.py`. This is exactly the list of protocol 1.2 Section 3.6.
+
+### Tag
+
+`v1.1.0-s2b3` (annotated) is commit `a3b5b5f254534c8b87fdf6f1fa9c7344333a146d`, tree `08176c6e494b3f0f49247129d048b83b9246bca4`. `v1.1.0-s2b2` (the pilot, commit `9a9638af...`) and `v1.1.0-s2b1` stay. The documentation commit after the tag changes no code, prompt, data or requirements file, so the runner's freeze check passes. It holds the registration text, the field files, the upload list and this section. Nothing was merged, rebased or pushed.
+
+### Files to upload (sha256)
+
+| file | sha256 |
+|---|---|
+| docs/STUDY2B_PROTOCOL.md (version 1.2) | `17d0a76c0640c94264bceda9c1afe4d27e52ed4e1b6a90f079495fbc553641ad` |
+| docs/STUDY2B_PREREGISTRATION.md | `638f23c960b3bdc87dbfbb4ce17f97ced075c0e909a3aee5f71873b6cf559b14` |
+| docs/STUDY2B_FREEZE.md (as in tag v1.1.0-s2b3) | `a9d0dc1c5799030f2d3cf17ec682bd50f9ab1d8b53b327ed7ac3bfebc41183b6` |
+| docs/STUDY2B_MODELS.md (as in tag v1.1.0-s2b3) | `01e79a94a0b4997bcc3bbadc4fc2d50ac7ee9eab2282e35625d51b3b2f943b78` |
+| docs/CHECKPOINT_B1_REPORT.md | in docs/osf_packet_s2b/FILES_TO_UPLOAD.md (a file cannot contain its own hash) |
+| prompts/study2/PROMPT_MANIFEST.json | `cfdedbe534fd5de0706b80ec3648fb1ad08253002a3dc03ef56ad02caeeafe7e` |
+
+### Field files changed
+
+The 13 field files that changed are listed here. 01, 03, 04, 14, 15, 17, 18, 19 and 20 are unchanged, and so is CHOICES.md.
+
+| file | changes |
+|---|---|
+| 02_description.txt | new research question sentence (item 4b); protocol 1.2; tag v1.1.0-s2b3; both arms run the full design |
+| 05_explanation_of_foreknowledge_and_managing_unintended_influences.txt | protocol 1.1 disclosure (4c); operational counts of Study 2 (4d); tag v1.1.0-s2b3 |
+| 06_additional_blinding_during_research_or_analysis.txt | registered tag named |
+| 07_study_design.txt | arm High runs the full design (4e) |
+| 08_randomization.txt | replicate agreement for both arms (4e) |
+| 09_data_collection_procedures.txt | version 1.1.0-s2b3; both arms full |
+| 10_sample_size.txt | 69,600 calls per arm, 139,200 in total (4f) |
+| 11_sample_size_rationale.txt | sensitivity applies within one arm; none for the reasoning contrast (4f) |
+| 12_starting_and_stopping_rules.txt | the six ceilings (4f) |
+| 13_manipulated_variables.txt | both arms full |
+| 16_statistical_models.txt | reasoning uptake rule (4g) |
+| 21_other_planned_analysis.txt | both arms full |
+| 22_context_and_additional_information.txt | code identity at v1.1.0-s2b3 with v1.1.0-s2b2 as the pilot tag (4h); size and ceilings; the added non-claim (4i); the file list |
+
+```
+COMPLETED: protocol 1.2 adopted (hash verified); reasoning uptake share and mark added to study2b_reasoning_contrast.py with 12 tests (366 pass); runner, provider code and configuration byte-identical to v1.1.0-s2b2; merge notes; freeze and tag v1.1.0-s2b3 (commit a3b5b5f2, tree 08176c6e); size of arm High full and the six ceilings (839.53 USD) recorded; registration text and OSF packet rewritten from protocol 1.2 with no placeholder left except the OSF URL, DOI and timestamp
+BLOCKS: none
+NEXT: PI uploads the six files of FILES_TO_UPLOAD.md, pastes the 22 field files and the choices, registers Study 2b on OSF and returns the URL, DOI and timestamp; then I record the registration and wait for Study 2's data collection to finish before S2B-2026
+SCHEDULE: none; the research run waits for the end of Study 2's data collection
+```
