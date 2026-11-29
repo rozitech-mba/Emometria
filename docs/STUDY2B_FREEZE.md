@@ -1,10 +1,254 @@
-# Study 2b freeze (Emometria 1.1.0-s2b2)
+# Study 2b freeze (Emometria 1.1.0-s2b3)
 
-Code tag: v1.1.0-s2b2
+Code tag: v1.1.0-s2b3
 
-Freeze date: 28 November 2026. Protocol: docs/STUDY2B_PROTOCOL.md version 1.1, sha256 `f308e2ef41b77c34be35f7a12f774cd593e0984cb436937e73a9148b4a870876` (replaces version 1.0, `83eb8d24...0d7700`, which was piloted and not registered). Package version 1.1.0-s2b2. Branch `study2b`, created from tag `v1.1.0-rc5` (commit `cf77fbce8c0e483fc2b353b3a98e48f3f267f589`). The tag `v1.1.0-s2b2` points at the commit that adds this version of the file; its commit id and tree id are cited in docs/CHECKPOINT_B1_REPORT.md and docs/STUDY2B_PREREGISTRATION.md. Tag `v1.1.0-s2b1` (protocol 1.0) stays.
+Freeze date: 29 November 2026. Protocol: docs/STUDY2B_PROTOCOL.md version 1.2, sha256 `17d0a76c0640c94264bceda9c1afe4d27e52ed4e1b6a90f079495fbc553641ad` (replaces version 1.1, `f308e2ef41b77c34be35f7a12f774cd593e0984cb436937e73a9148b4a870876`, under which the pilot ran, and version 1.0, `83eb8d24...0d7700`; neither was registered). Package version 1.1.0-s2b3. Branch `study2b`, created from tag `v1.1.0-rc5` (commit `cf77fbce8c0e483fc2b353b3a98e48f3f267f589`). The tag `v1.1.0-s2b3` (research run) points at the commit that adds this version of the file; its commit id and tree id are cited in docs/CHECKPOINT_B1_REPORT.md and docs/STUDY2B_PREREGISTRATION.md. Tag `v1.1.0-s2b2` (commit `9a9638af81853aef81cf112571e2cf1e3ca54867`) is the tag of the pilot; tags `v1.1.0-s2b1` (protocol 1.0) and `v1.1.0-s2b2` stay.
 
 The runner refuses live runs of S2B-PILOT and S2B-2026 unless the code tag above (pattern `v1.1.0-s2b<n>`, accepted for the Study 2b study ids only) is in the current history and no code, prompt, data or requirements file differs from it. The Study 2 study ids accept only the Study 2 tags of docs/STUDY2_FREEZE.md.
+
+## Changes from v1.1.0-s2b2 (protocol 1.2)
+
+Protocol 1.2 changes the reporting rule of Section 3.3 only (reasoning uptake). Models, arms, reasoning levels, sampling, output limits, sizes and pilot rules are unchanged.
+
+**The pilot ran under v1.1.0-s2b2 and stands.** Every request, record, pause rule and frozen limit is produced by run_study2.py, study2_providers.py and study2_config.py, and these three files are byte-identical between v1.1.0-s2b2 and v1.1.0-s2b3 (test `test_runner_provider_and_configuration_identical_to_the_pilot_tag`):
+
+| file | sha256 at v1.1.0-s2b2 | sha256 at v1.1.0-s2b3 |
+|---|---|---|
+| run_study2.py | `79c320796a3a94f843726321939437d17a8952afd44d0590fc09f8a65c618f86` | `79c320796a3a94f843726321939437d17a8952afd44d0590fc09f8a65c618f86` |
+| study2_providers.py | `12b5fffeff32db826492723c21d504521ebce4c5c35258dbacdd9f162bf5ac16` | `12b5fffeff32db826492723c21d504521ebce4c5c35258dbacdd9f162bf5ac16` |
+| study2_config.py | `6c08ec2a372f925efdf0058e297cf4d31dd3d18fe2b97b7f14ffa5423ce07c10` | `6c08ec2a372f925efdf0058e297cf4d31dd3d18fe2b97b7f14ffa5423ce07c10` |
+
+The only code changes between the two tags are the package version string (`__about__.py`), the reasoning uptake rule in `study2b_reasoning_contrast.py` and its tests (`tests/test_study2b.py`). None of them is run by the pilot or by the runner. Two wording points of the runner found in the pilot are kept unchanged and recorded for the release merge in docs/STUDY2B_MERGE_NOTES.md.
+
+**Size of arm High: full** (23,200 calls per model), fixed by the PI at Checkpoint B1 (third issue).
+
+**Ceilings set by the PI** (USD; the runner pauses at 90 percent; arm Low = expected x 1.3, arm High = expected x 1.5):
+
+| model | account | arm Low | arm High |
+|---|---|---|---|
+| claude-fable-5-2 | Anthropic | 68.26 | 126.54 |
+| openai/gpt-6.2-astra | OpenRouter | 197.98 | 232.28 |
+| google/gemini-4-argon | OpenRouter | 45.33 | 169.14 |
+| sum 839.53 (Anthropic 194.80, OpenRouter 644.73) | | 311.57 | 527.96 |
+
+Diff between v1.1.0-s2b2 and v1.1.0-s2b3 (code files):
+
+```diff
+diff --git a/__about__.py b/__about__.py
+index c25043e..652325d 100644
+--- a/__about__.py
++++ b/__about__.py
+@@ -7,7 +7,7 @@ title so these strings never drift out of sync. Edit them here and nowhere else.
+ """
+ 
+ APP_NAME    = "Emometria"
+-VERSION     = "1.1.0-s2b2"
++VERSION     = "1.1.0-s2b3"
+ AUTHOR      = "Rozi Qzamil"
+ LICENSE     = "MIT"
+ REPOSITORY  = "https://github.com/rozitech-mba/emometria"
+diff --git a/study2b_reasoning_contrast.py b/study2b_reasoning_contrast.py
+index 6f53e93..3e524e3 100644
+--- a/study2b_reasoning_contrast.py
++++ b/study2b_reasoning_contrast.py
+@@ -12,7 +12,10 @@ Intervals: percentile cluster bootstrap, 10,000 resamples, seed 42, through tool
+ across conditions and arms (one row per item carries all the cells of the estimand). Next to every row:
+ the mean reasoning tokens billed per call in each arm and the replicate agreement within each arm (not
+ available for an arm High limited to replicate 1). A model whose arm High bills no more reasoning tokens
+-per call than its arm Low is marked uninformative about reasoning.
++per call than its arm Low is marked uninformative about reasoning. Reasoning uptake (protocol 1.2): next to
++every row, the share of calls that billed at least one reasoning token in each arm, over the replicate 1
++calls of the cells the estimand uses; a row whose arm High share is below one half is marked "low reasoning
++uptake" (exactly one half is not marked; the row is kept).
+ 
+ The study2_analysis functions used here (align, features, metric_arrays, stability, the loaders' record
+ checks) are imported unchanged. Refuses S2B-PILOT, every study other than S2B-2026, and every path of a
+@@ -132,6 +135,24 @@ def condition_high_minus_low(high: dict, low: dict, code: str, items=None, n_boo
+     return r
+ 
+ 
++LOW_UPTAKE = 0.5
++LOW_UPTAKE_MARK = "low reasoning uptake"
++
++
++def reasoning_share(cells):
++    """Share of answered calls (transport failures excluded) that billed at least one reasoning token."""
++    vals = [(r.get("usage") or {}).get("reasoning_tokens") for cell in cells for r in cell.values()
++            if not r.get("transport_failure")]
++    return float(sum(1 for v in vals if (v or 0) >= 1) / len(vals)) if vals else None
++
++
++def uptake(high_cells: list, low_cells: list) -> dict:
++    share_h, share_l = reasoning_share(high_cells), reasoning_share(low_cells)
++    low = share_h is not None and share_h < LOW_UPTAKE
++    return {"reasoning_share_high": share_h, "reasoning_share_low": share_l,
++            "low_reasoning_uptake": low, "uptake_marking": LOW_UPTAKE_MARK if low else ""}
++
++
+ def mean_reasoning(cells) -> float:
+     vals = [(r.get("usage") or {}).get("reasoning_tokens") for cell in cells for r in cell.values()
+             if not r.get("transport_failure")]
+@@ -183,10 +204,12 @@ def analyse_model(model: str, arms: dict, items_by_context: dict = None, n_boot=
+                 "informative_about_reasoning": informative, "marking": res["marking"]}
+         for a, b in PRIMARY:
+             if all(c in hc for c in (a, b)) and all(c in lc for c in (a, b)):
+-                res["contrasts"].append({**side, **contrast_high_minus_low(hc, lc, a, b, items, n_boot)})
++                res["contrasts"].append({**side, **uptake([hc[a], hc[b]], [lc[a], lc[b]]),
++                                         **contrast_high_minus_low(hc, lc, a, b, items, n_boot)})
+         for code in CODES:
+             if code in hc and code in lc:
+-                res["conditions"].append({**side, **condition_high_minus_low(hc, lc, code, items, n_boot)})
++                res["conditions"].append({**side, **uptake([hc[code]], [lc[code]]),
++                                          **condition_high_minus_low(hc, lc, code, items, n_boot)})
+     return res
+ 
+ 
+@@ -211,6 +234,10 @@ def _pp(x):
+     return "n/a" if x is None else f"{100 * x:+.1f}"
+ 
+ 
++def _share(x):
++    return "n/a" if x is None else f"{x:.3f}"
++
++
+ def markdown(report: dict) -> str:
+     lines = ["# Reasoning contrast (Study 2b)", "",
+              "Registered secondary estimand (protocol 1.1 Section 3.3): arm High minus arm Low, per model and cue "
+@@ -222,19 +249,22 @@ def markdown(report: dict) -> str:
+                   f"tokens per call: High {m['mean_reasoning_tokens_high']}, Low {m['mean_reasoning_tokens_low']}."
+                   + (f" **Marked: {m['marking']}.**" if m["marking"] else ""), "",
+                   "| context | contrast | accuracy High - Low (95% CI) | n items | reasoning tokens High / Low | "
+-                  "replicate agreement High / Low |", "|---|---|---|---|---|---|"]
++                  "share of calls with reasoning High / Low | replicate agreement High / Low | mark |",
++                  "|---|---|---|---|---|---|---|---|"]
+         for r in m["contrasts"]:
+             ci = (f"{_pp(r.get('accuracy_diff'))} ({_pp(r.get('accuracy_ci95_low'))} to {_pp(r.get('accuracy_ci95_high'))})")
+             lines.append(f"| {r['context']} | {r['contrast']} | {ci} | {r['n_items']} | "
+                          f"{r['mean_reasoning_tokens_high']} / {r['mean_reasoning_tokens_low']} | "
+-                         f"{r['replicate_agreement_high']} / {r['replicate_agreement_low']} |")
++                         f"{_share(r['reasoning_share_high'])} / {_share(r['reasoning_share_low'])} | "
++                         f"{r['replicate_agreement_high']} / {r['replicate_agreement_low']} | {r['uptake_marking']} |")
+         lines += ["", "| context | condition | accuracy High - Low (95% CI) | balanced accuracy | macro-F1 | "
+-                      "neutral share |", "|---|---|---|---|---|---|"]
++                      "neutral share | share of calls with reasoning High / Low | mark |", "|---|---|---|---|---|---|---|---|"]
+         for r in m["conditions"]:
+             lines.append(f"| {r['context']} | {r['condition']} | {_pp(r.get('accuracy_diff'))} "
+                          f"({_pp(r.get('accuracy_ci95_low'))} to {_pp(r.get('accuracy_ci95_high'))}) | "
+                          f"{_pp(r.get('balanced_accuracy_diff'))} | {_pp(r.get('macro_f1_diff'))} | "
+-                         f"{_pp(r.get('neutral_share_diff'))} |")
++                         f"{_pp(r.get('neutral_share_diff'))} | "
++                         f"{_share(r['reasoning_share_high'])} / {_share(r['reasoning_share_low'])} | {r['uptake_marking']} |")
+         lines.append("")
+     for m in report["models_without_both_arms"]:
+         lines.append(f"- {m['model_id']}: arms {', '.join(m['arms'])} only; no reasoning contrast.")
+diff --git a/tests/test_study2b.py b/tests/test_study2b.py
+index f0ad69c..2168728 100644
+--- a/tests/test_study2b.py
++++ b/tests/test_study2b.py
+@@ -99,9 +99,15 @@ def test_prompt_manifest_hash_matches_protocol():
+         "cfdedbe534fd5de0706b80ec3648fb1ad08253002a3dc03ef56ad02caeeafe7e"
+ 
+ 
+-def test_protocol_is_version_1_1():
++def test_protocol_is_version_1_2():
+     assert sa.hashlib.sha256((REPO_ROOT / "docs/STUDY2B_PROTOCOL.md").read_bytes()).hexdigest() == \
+-        "f308e2ef41b77c34be35f7a12f774cd593e0984cb436937e73a9148b4a870876"
++        "17d0a76c0640c94264bceda9c1afe4d27e52ed4e1b6a90f079495fbc553641ad"
++
++
++@pytest.mark.parametrize("rel", ["run_study2.py", "study2_providers.py", "study2_config.py"])
++def test_runner_provider_and_configuration_identical_to_the_pilot_tag(rel):
++    """Protocol 1.2 Section 3.6: byte-identical between v1.1.0-s2b2 (pilot) and the research tag."""
++    assert (REPO_ROOT / rel).read_bytes() == git_bytes("show", f"v1.1.0-s2b2:{rel}"), rel
+ 
+ 
+ # ---------------------------------------------------------------------------
+@@ -775,3 +781,84 @@ def test_reasoning_contrast_loader_refuses_synthetic_and_duplicate_runs(tmp_path
+         assert go(a, FakeSession(), s2b_env) == rs.EXIT_OK
+     with pytest.raises(sa.AnalysisRefused, match="one run id per model and arm"):
+         rc.load_arms(tmp_path / "r2", "S2B-2026")
++
++
++# ---------------------------------------------------------------------------
++# Reasoning uptake (protocol 1.2 Section 3.3)
++# ---------------------------------------------------------------------------
++
++def set_reasoning(arm, codes, k, tokens=50):
++    """Calls with index < k in the given codes bill `tokens` reasoning tokens; every other call bills 0."""
++    for code in codes:
++        for i, r in arm["cells"][1]["german"][code].items():
++            r["usage"] = {"reasoning_tokens": tokens if i < k else 0}
++
++
++def rows_by(res):
++    return ({r["contrast"]: r for r in res["contrasts"]}, {r["condition"]: r for r in res["conditions"]})
++
++
++@pytest.mark.parametrize("k, share, marked", [(200, 0.5, False), (199, 199 / 400, True), (201, 201 / 400, False),
++                                              (400, 1.0, False), (0, 0.0, True)])
++def test_reasoning_uptake_share_and_mark(k, share, marked):
++    high, low = arm_cells(HIGH_T, 0), arm_cells(LOW_T, 0)
++    set_reasoning(high, sa.CODES, k)
++    res = rc.analyse_model("m", {"high": high, "low": low}, n_boot=N_BOOT)
++    contrasts, conditions = rows_by(res)
++    for r in list(contrasts.values()) + list(conditions.values()):
++        assert r["reasoning_share_high"] == pytest.approx(share) and r["reasoning_share_low"] == 0.0
++        assert r["low_reasoning_uptake"] is marked
++        assert r["uptake_marking"] == ("low reasoning uptake" if marked else "")
++
++
++def test_reasoning_uptake_uses_the_cells_of_the_estimand():
++    """The share of s2x - s2b counts the replicate 1 calls of s2x and s2b in each arm, nothing else."""
++    high, low = arm_cells(HIGH_T, 0), arm_cells(LOW_T, 0)
++    set_reasoning(high, ["s2x"], 400)            # every s2x call reasons, s2b none: share 400 / 800
++    set_reasoning(high, ["s2l", "s2xl"], 100)    # s2xl - s2x: 100 + 400 = 500 of 800; s2l - s2b: 100 of 800
++    set_reasoning(low, ["s2b"], 40)
++    res = rc.analyse_model("m", {"high": high, "low": low}, n_boot=N_BOOT)
++    contrasts, conditions = rows_by(res)
++    assert contrasts["s2x - s2b"]["reasoning_share_high"] == 0.5 and not contrasts["s2x - s2b"]["low_reasoning_uptake"]
++    assert contrasts["s2x - s2b"]["reasoning_share_low"] == pytest.approx(40 / 800)
++    assert contrasts["s2l - s2b"]["reasoning_share_high"] == pytest.approx(100 / 800)
++    assert contrasts["s2l - s2b"]["low_reasoning_uptake"]
++    assert contrasts["s2xl - s2x"]["reasoning_share_high"] == pytest.approx(500 / 800)
++    assert contrasts["s2x - s2m"]["reasoning_share_high"] == 0.5
++    assert conditions["s2x"]["reasoning_share_high"] == 1.0 and conditions["s2b"]["reasoning_share_high"] == 0.0
++    assert conditions["s2b"]["low_reasoning_uptake"] and not conditions["s2x"]["low_reasoning_uptake"]
++    assert conditions["s2b"]["reasoning_share_low"] == pytest.approx(40 / 400)
++
++
++def test_reasoning_uptake_ignores_transport_failures_and_replicate_2():
++    high = arm_cells(HIGH_T, 0, rep2_thresholds=HIGH_T, size="full")
++    low = arm_cells(LOW_T, 0)
++    set_reasoning(high, sa.CODES, 200)
++    for code in sa.CODES:                         # replicate 2 reasons everywhere: must not count
++        for r in high["cells"][2]["german"][code].values():
++            r["usage"] = {"reasoning_tokens": 500}
++    for i in range(200, 210):                     # ten non-reasoning calls fail: 200 of 390 answered
++        high["cells"][1]["german"]["s2a"][i].update(transport_failure=True, valid=False, usage={})
++    res = rc.analyse_model("m", {"high": high, "low": low}, n_boot=N_BOOT)
++    _, conditions = rows_by(res)
++    assert conditions["s2a"]["reasoning_share_high"] == pytest.approx(200 / 390)
++    assert conditions["s2b"]["reasoning_share_high"] == 0.5
++
++
++def test_zero_uptake_model_carries_both_marks():
++    """A model whose arm High never bills reasoning: share 0, low uptake, and uninformative about reasoning."""
++    res = rc.analyse_model("m", {"high": arm_cells(HIGH_T, 0), "low": arm_cells(LOW_T, 0)}, n_boot=N_BOOT)
++    for r in res["contrasts"] + res["conditions"]:
++        assert r["reasoning_share_high"] == 0.0 and r["low_reasoning_uptake"]
++        assert r["marking"].startswith("uninformative about reasoning")
++    md = rc.markdown({"models": [res], "models_without_both_arms": [], "resampling": {"n_boot": N_BOOT, "seed": 42}})
++    assert "low reasoning uptake" in md and "0.000 / 0.000" in md
++
++
++def test_uninformative_mark_unchanged_by_uptake():
++    """High reasons on few calls (share below one half) but bills more per call than Low: low uptake only."""
++    high, low = arm_cells(HIGH_T, 0), arm_cells(LOW_T, 0)
++    set_reasoning(high, sa.CODES, 12, tokens=300)
++    res = rc.analyse_model("m", {"high": high, "low": low}, n_boot=N_BOOT)
++    assert res["informative_about_reasoning"] and res["marking"] == ""
++    assert all(r["low_reasoning_uptake"] for r in res["contrasts"] + res["conditions"])
+```
 
 ## Models, arms and decoding
 
@@ -23,7 +267,7 @@ Anthropic: API version as the pinned SDK sends it (anthropic 2.14.0: 2026-10-21)
 
 ## Size of arm High (protocol 3.2)
 
-Selected at run time by the PI's command, like the ceilings, with `--arm-high-size` (S2B-2026, arm High only) and recorded in the run manifest (`arm_high_size`; arm Low records `full`). A resume with another size is refused.
+Fixed as `full` by the PI (Checkpoint B1, third issue). Selected at run time by the PI's command, like the ceilings, with `--arm-high-size` (S2B-2026, arm High only) and recorded in the run manifest (`arm_high_size`; arm Low records `full`). A resume with another size is refused.
 
 | size | arm High runs | calls per model |
 |---|---|---|
@@ -60,7 +304,7 @@ Arm Low: contexts german, arabic, amharic, hindi, spanish (seven conditions each
 
 ## Reasoning contrast (protocol 3.3)
 
-`study2b_reasoning_contrast.py`: per model and cue context, replicate 1, (1) each of the four primary contrasts in arm High minus arm Low and (2) each condition present in both arms, High minus Low, for accuracy, balanced accuracy, macro-F1 and neutral share; percentile cluster bootstrap, 10,000 resamples, seed 42, through tools/study1_reference.py, with all cells of a cluster kept together across conditions and arms (items recorded in every cell of the estimand). Next to every row: the mean reasoning tokens billed per call in each arm and the replicate agreement within each arm (none for an arm High limited to replicate 1). A model whose arm High bills no more reasoning tokens per call than its arm Low is marked "uninformative about reasoning". It refuses S2B-PILOT, every other study id, synthetic and dry-run records, and every Study 2 path.
+`study2b_reasoning_contrast.py`: per model and cue context, replicate 1, (1) each of the four primary contrasts in arm High minus arm Low and (2) each condition present in both arms, High minus Low, for accuracy, balanced accuracy, macro-F1 and neutral share; percentile cluster bootstrap, 10,000 resamples, seed 42, through tools/study1_reference.py, with all cells of a cluster kept together across conditions and arms (items recorded in every cell of the estimand). Next to every row: the mean reasoning tokens billed per call in each arm and the replicate agreement within each arm (none for an arm High limited to replicate 1). A model whose arm High bills no more reasoning tokens per call than its arm Low is marked "uninformative about reasoning". Reasoning uptake (protocol 1.2): next to every row, the share of calls that billed at least one reasoning token in each arm, over the replicate 1 calls of the cells the estimand uses (transport failures excluded); a row whose arm High share is below one half is marked "low reasoning uptake" (exactly one half is not marked; the row is kept). It refuses S2B-PILOT, every other study id, synthetic and dry-run records, and every Study 2 path.
 
 ## Prompts, analysis and resampling: identical to v1.1.0-rc5
 
@@ -73,24 +317,24 @@ Modified code files: `study2_config.py` (lines appended only; every rc5 line unc
 - `study2_config.py`: the Study 2b ids, freeze file, tag pattern, output-limit ladder to 16384, pilot spend limit, request timeout, arms, sizes of arm High and the twelve entries (model x arm).
 - `run_study2.py`: route the Study 2b ids to their entries (`--arm`), decoding (`--output-limit`) and freeze file; accept tags v1.1.0-s2b<n> for the Study 2b ids only; `--arm-high-size` with its checks, recorded in the manifest and verified on resume; pilot rules for S2B-PILOT (shared spend, 3 consecutive transport failures, the pass stops at the first call over half the limit); model-string stop for both Study 2b ids; refusal of Study 2 paths; the Study 2b request timeout.
 - `study2_providers.py`: record Anthropic thinking tokens (protocol 3.2); pass the request timeout to the OpenRouter call (default 120 seconds, the Study 2 value).
-- `__about__.py`: package version 1.1.0-s2b2.
-- New files: the Study 2b rules (study2b_guard.py), the analysis entry point that refuses S2B-PILOT and Study 2 paths and calls the unchanged analysis (study2b_analyse.py), the reasoning contrast (study2b_reasoning_contrast.py), the pilot summary and cost table (tools/s2b_pilot_summary.py), and the tests.
+- `__about__.py`: package version 1.1.0-s2b3.
+- New files: the Study 2b rules (study2b_guard.py), the analysis entry point that refuses S2B-PILOT and Study 2 paths and calls the unchanged analysis (study2b_analyse.py), the reasoning contrast with its reasoning uptake rule (study2b_reasoning_contrast.py), the pilot summary and cost table (tools/s2b_pilot_summary.py), and the tests.
 
 Added files (full content in the tag), sha256:
 
 ```
 6fdfd9c6010c7b1887dd471519578a162401ed331185543a98df68b35448efda  study2b_guard.py
 ccaded1a8d603416dbc919d030b72831d9000835dcd3138feecbc40ff6b5708e  study2b_analyse.py
-08ec680476501c2aac92b552cb5c39d74f5d25ebd46766b3496152741535aee2  study2b_reasoning_contrast.py
+3073cbd8aec6f8a17acc745c44478e12b98668bedee70ef0b8fd8a87835ef5df  study2b_reasoning_contrast.py
 28c0a4e8bd6f7a8e9acffc39c83af24f138ce2a02d99079120ff4e5d22e5f9c7  tools/s2b_pilot_summary.py
-0c0747cd0bc2fd309b81d24ef636ecc69c09cd13608033e3a79527fe54c340b4  tests/test_study2b.py
+0e6956d62a62a20d89a5779be52bcdec00b2a5b79865608fe833b2d909a7ea4e  tests/test_study2b.py
 ```
 
 Unified diff of the modified files against `v1.1.0-rc5`:
 
 ```diff
 diff --git a/__about__.py b/__about__.py
-index c30ff12..c25043e 100644
+index c30ff12..652325d 100644
 --- a/__about__.py
 +++ b/__about__.py
 @@ -7,7 +7,7 @@ title so these strings never drift out of sync. Edit them here and nowhere else.
@@ -98,7 +342,7 @@ index c30ff12..c25043e 100644
  
  APP_NAME    = "Emometria"
 -VERSION     = "1.1.0-rc5"
-+VERSION     = "1.1.0-s2b2"
++VERSION     = "1.1.0-s2b3"
  AUTHOR      = "Rozi Qzamil"
  LICENSE     = "MIT"
  REPOSITORY  = "https://github.com/rozitech-mba/emometria"

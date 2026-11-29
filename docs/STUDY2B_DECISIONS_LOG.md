@@ -32,3 +32,10 @@ One line per choice the mission or the protocol leaves open (mission, first para
 - 2026-11-28, 1.1 4: pilot ceiling `--budget-ceiling 43.8` (pause at 39.42 USD of shared S2B-PILOT spend, which includes the 1.3355 USD of version 1.0); order Carbon, Astra, Fable (cheapest first), arm High then arm Low per model; run ids `run-20261128-s2b2-<model>-<arm>-L<limit>`.
 - 2026-11-28, 1.1 3a: `high` is taken as documented under that name for all six models (Anthropic effort, OpenAI reasoning effort, Google thinking level); Google temperature 0 is kept in both arms, and its acceptance at level high is confirmed by the pilot.
 - 2026-11-28, 1.1 5d: commit 1c3a588 added no documentation file; it modified docs/DECISIONS_LOG.md and docs/MISSION_STATE.md. Only the lines that commit added were read (git show of the commit), as the note the Study 2 agent committed.
+
+## Protocol 1.2 (PI decision at Checkpoint B1, second issue, 29 November 2026)
+
+- 2026-11-29, 1.2: the file with sha256 17d0a76c...553641ad was found as `emometria-release/STUDY2B_PROTOCOL_v1.2.md`; copied to docs/STUDY2B_PROTOCOL.md; the original stays in place.
+- 2026-11-29, 1.2 3a: the reasoning share counts the answered replicate 1 calls of the cells the estimand uses (two cells per arm for a contrast, one for a condition); transport failures, which return no usage, are not calls that could bill reasoning and are left out; a share with no answered call is reported as none and not marked.
+- 2026-11-29, 1.2 3a: the uptake fields are `reasoning_share_high`, `reasoning_share_low`, `low_reasoning_uptake` and `uptake_marking` ("low reasoning uptake" or empty), on every row of both reasoning-contrast tables; the existing `marking` (uninformative about reasoning) is unchanged.
+- 2026-11-29, 1.2 3b: the protocol hash test now checks version 1.2, and a new test checks run_study2.py, study2_providers.py and study2_config.py against tag v1.1.0-s2b2 byte for byte.

@@ -1,4 +1,4 @@
-# Study 2b Protocol, version 1.1
+# Study 2b Protocol, version 1.2
 
 **Extension of Study 2 to the flagship model of three provider families, at two reasoning levels**
 
@@ -14,6 +14,8 @@ Version 1.0 (sha256 `83eb8d240eb18d6f2389e35c3c7de553f8c0d597ec49d7134f1b8259cf0
 2. At the smallest documented reasoning level, two of the three piloted models billed no reasoning tokens on any call. A study of flagship models at that level alone would say nothing about their answers when they reason. Version 1.1 adds a second reasoning arm on the same models (Section 3.2) and a registered contrast between the two arms (Section 3.3).
 
 The pilot of version 1.0 used synthetic scenarios only. Its records are kept, are ineligible for analysis, and were not used to choose wording.
+
+Version 1.1 (sha256 `f308e2ef41b77c34be35f7a12f774cd593e0984cb436937e73a9148b4a870876`) was piloted on 28 November 2026 on the same synthetic scenarios and was not registered. Its pilot showed that at the level named `high` two of the three models billed reasoning tokens on a minority of calls (42 of 140 and 12 of 140), while the third billed them on every call. Version 1.2 changes one thing in answer: the reporting rule of Section 3.3 now gives the share of calls that billed reasoning tokens next to every reasoning contrast and marks a contrast with low reasoning uptake. Models, arms, reasoning levels, sampling, output limits, sizes and pilot rules are unchanged, and the pilot of version 1.1 stands as the pilot of this version.
 
 ## 1. Why this extension
 
@@ -63,7 +65,9 @@ Reasoning contrast (registered, secondary; intervals, no p-values). Per model an
 
 Intervals: percentile cluster bootstrap, 10,000 resamples, seed 42, through the functions of `tools/study1_reference.py`, with all cells of a scenario cluster kept together across conditions and arms. The mean reasoning tokens billed per call in each arm is reported next to every reasoning contrast, and the replicate agreement within each arm is reported next to it as the scale of run-to-run variation. For a model whose arm High bills no more reasoning tokens per call than its arm Low, the reasoning contrast is reported and marked as uninformative about reasoning.
 
-What can be attributed. Within one model the two arms differ in the reasoning level alone, so a difference between them is a difference due to that setting. A difference between models, or between the models of Study 2 and those of Study 2b, is descriptive: model generation, provider, sampling and output limit differ as well.
+Reasoning uptake. Next to every reasoning contrast the share of calls that billed at least one reasoning token is reported for each arm, computed over the replicate 1 calls of the cells the estimand uses. A reasoning contrast whose arm High share is below one half is marked as low reasoning uptake: in most calls the two arms then did the same thing, and the contrast mainly reflects run-to-run variation. The mark does not remove the row, and a share of exactly one half is not marked.
+
+What can be attributed. Within one model the two arms differ in the reasoning level alone, so a difference between them is a difference due to that setting. Where reasoning uptake is low, the setting changed little of what the model did, and this is stated with the result. A difference between models, or between the models of Study 2 and those of Study 2b, is descriptive: model generation, provider, sampling and output limit differ as well.
 
 ### 3.4 Pilot and its rules (fixed before the pilot)
 
@@ -83,7 +87,7 @@ Study 2b is registered while the data collection of Study 2 is in progress. No o
 
 ### 3.6 Code, data and budget
 
-Code: branch `study2b` created from tag `v1.1.0-rc5`, in its own working folder. The changes are the model entries, what their decoding requires, and one added analysis file for the reasoning contrast; every changed line is listed in the Study 2b freeze file, and prompts, the Study 2 analysis and the resampling code are verified identical to `v1.1.0-rc5` by hash. Frozen as tag `v1.1.0-s2b2` before the pilot report. Data: `study2_runs/S2B-PILOT/` and `study2_runs/S2B-2026/`. Analysis outputs: `analysis_study2/S2B-2026/`.
+Code: branch `study2b` created from tag `v1.1.0-rc5`, in its own working folder. The changes are the model entries, what their decoding requires, and one added analysis file for the reasoning contrast; every changed line is listed in the Study 2b freeze file, and prompts, the Study 2 analysis and the resampling code are verified identical to `v1.1.0-rc5` by hash. The pilot ran under tag `v1.1.0-s2b2`. The research run is frozen as tag `v1.1.0-s2b3`; between the two tags the runner, the provider code and the configuration are byte-identical, and the only code changes are the package version string, the reasoning uptake rule in the added analysis file and its tests, all listed in the freeze file. Data: `study2_runs/S2B-PILOT/` and `study2_runs/S2B-2026/`. Analysis outputs: `analysis_study2/S2B-2026/`.
 
 Budget: ceilings per model and per arm are set by the PI after the pilot, from measured cost, and each run pauses at 90 percent of its ceiling.
 

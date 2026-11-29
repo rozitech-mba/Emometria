@@ -1,6 +1,6 @@
 # Study 2b state
 
-Work package: docs/STUDY2B_MISSION.md (version 1, 28 November 2026). Protocol: docs/STUDY2B_PROTOCOL.md version 1.1, sha256 `f308e2ef41b77c34be35f7a12f774cd593e0984cb436937e73a9148b4a870876` (PI decision at Checkpoint B1; replaces version 1.0, `83eb8d24...0d7700`, verified at launch, piloted, not registered).
+Work package: docs/STUDY2B_MISSION.md (version 1, 28 November 2026). Protocol: docs/STUDY2B_PROTOCOL.md version 1.2, sha256 `17d0a76c0640c94264bceda9c1afe4d27e52ed4e1b6a90f079495fbc553641ad` (PI decision at Checkpoint B1, second issue; replaces 1.1, `f308e2ef...a870876`, under which the pilot ran, and 1.0, `83eb8d24...0d7700`; none registered).
 
 ## Paths
 
@@ -30,4 +30,5 @@ Work package: docs/STUDY2B_MISSION.md (version 1, 28 November 2026). Protocol: d
 | 4 again (protocol 1.1) | done; tag v1.1.0-s2b2 = commit 9a9638af81853aef81cf112571e2cf1e3ca54867, tree 59383ab5a496aaff6babaceb2ed619670bc8a572 |
 | 5 again (protocol 1.1) | done: claude-fable-5-2 2048, openai/gpt-6.2-astra 2048, google/gemini-4-argon 8192 (Carbon replaced); 5.7487 USD in total |
 | 6 again | done; stopped at Checkpoint B1, second issue |
-| 7, 8 | not started; need the PI's reply (size of arm High, ceilings, OSF URL and DOI) |
+| 4 to 6 (protocol 1.2) | reasoning uptake rule, tag v1.1.0-s2b3, registration text and packet; size of arm High full, ceilings set; stopped at Checkpoint B1, third issue |
+| 7, 8 | not started; need the PI's OSF URL, DOI and timestamp |

@@ -12,7 +12,10 @@ Intervals: percentile cluster bootstrap, 10,000 resamples, seed 42, through tool
 across conditions and arms (one row per item carries all the cells of the estimand). Next to every row:
 the mean reasoning tokens billed per call in each arm and the replicate agreement within each arm (not
 available for an arm High limited to replicate 1). A model whose arm High bills no more reasoning tokens
-per call than its arm Low is marked uninformative about reasoning.
+per call than its arm Low is marked uninformative about reasoning. Reasoning uptake (protocol 1.2): next to
+every row, the share of calls that billed at least one reasoning token in each arm, over the replicate 1
+calls of the cells the estimand uses; a row whose arm High share is below one half is marked "low reasoning
+uptake" (exactly one half is not marked; the row is kept).
 
 The study2_analysis functions used here (align, features, metric_arrays, stability, the loaders' record
 checks) are imported unchanged. Refuses S2B-PILOT, every study other than S2B-2026, and every path of a
@@ -132,6 +135,24 @@ def condition_high_minus_low(high: dict, low: dict, code: str, items=None, n_boo
     return r
 
 
+LOW_UPTAKE = 0.5
+LOW_UPTAKE_MARK = "low reasoning uptake"
+
+
+def reasoning_share(cells):
+    """Share of answered calls (transport failures excluded) that billed at least one reasoning token."""
+    vals = [(r.get("usage") or {}).get("reasoning_tokens") for cell in cells for r in cell.values()
+            if not r.get("transport_failure")]
+    return float(sum(1 for v in vals if (v or 0) >= 1) / len(vals)) if vals else None
+
+
+def uptake(high_cells: list, low_cells: list) -> dict:
+    share_h, share_l = reasoning_share(high_cells), reasoning_share(low_cells)
+    low = share_h is not None and share_h < LOW_UPTAKE
+    return {"reasoning_share_high": share_h, "reasoning_share_low": share_l,
+            "low_reasoning_uptake": low, "uptake_marking": LOW_UPTAKE_MARK if low else ""}
+
+
 def mean_reasoning(cells) -> float:
     vals = [(r.get("usage") or {}).get("reasoning_tokens") for cell in cells for r in cell.values()
             if not r.get("transport_failure")]
@@ -183,10 +204,12 @@ def analyse_model(model: str, arms: dict, items_by_context: dict = None, n_boot=
                 "informative_about_reasoning": informative, "marking": res["marking"]}
         for a, b in PRIMARY:
             if all(c in hc for c in (a, b)) and all(c in lc for c in (a, b)):
-                res["contrasts"].append({**side, **contrast_high_minus_low(hc, lc, a, b, items, n_boot)})
+                res["contrasts"].append({**side, **uptake([hc[a], hc[b]], [lc[a], lc[b]]),
+                                         **contrast_high_minus_low(hc, lc, a, b, items, n_boot)})
         for code in CODES:
             if code in hc and code in lc:
-                res["conditions"].append({**side, **condition_high_minus_low(hc, lc, code, items, n_boot)})
+                res["conditions"].append({**side, **uptake([hc[code]], [lc[code]]),
+                                          **condition_high_minus_low(hc, lc, code, items, n_boot)})
     return res
 
 
@@ -211,6 +234,10 @@ def _pp(x):
     return "n/a" if x is None else f"{100 * x:+.1f}"
 
 
+def _share(x):
+    return "n/a" if x is None else f"{x:.3f}"
+
+
 def markdown(report: dict) -> str:
     lines = ["# Reasoning contrast (Study 2b)", "",
              "Registered secondary estimand (protocol 1.1 Section 3.3): arm High minus arm Low, per model and cue "
@@ -222,19 +249,22 @@ def markdown(report: dict) -> str:
                   f"tokens per call: High {m['mean_reasoning_tokens_high']}, Low {m['mean_reasoning_tokens_low']}."
                   + (f" **Marked: {m['marking']}.**" if m["marking"] else ""), "",
                   "| context | contrast | accuracy High - Low (95% CI) | n items | reasoning tokens High / Low | "
-                  "replicate agreement High / Low |", "|---|---|---|---|---|---|"]
+                  "share of calls with reasoning High / Low | replicate agreement High / Low | mark |",
+                  "|---|---|---|---|---|---|---|---|"]
         for r in m["contrasts"]:
             ci = (f"{_pp(r.get('accuracy_diff'))} ({_pp(r.get('accuracy_ci95_low'))} to {_pp(r.get('accuracy_ci95_high'))})")
             lines.append(f"| {r['context']} | {r['contrast']} | {ci} | {r['n_items']} | "
                          f"{r['mean_reasoning_tokens_high']} / {r['mean_reasoning_tokens_low']} | "
-                         f"{r['replicate_agreement_high']} / {r['replicate_agreement_low']} |")
+                         f"{_share(r['reasoning_share_high'])} / {_share(r['reasoning_share_low'])} | "
+                         f"{r['replicate_agreement_high']} / {r['replicate_agreement_low']} | {r['uptake_marking']} |")
         lines += ["", "| context | condition | accuracy High - Low (95% CI) | balanced accuracy | macro-F1 | "
-                      "neutral share |", "|---|---|---|---|---|---|"]
+                      "neutral share | share of calls with reasoning High / Low | mark |", "|---|---|---|---|---|---|---|---|"]
         for r in m["conditions"]:
             lines.append(f"| {r['context']} | {r['condition']} | {_pp(r.get('accuracy_diff'))} "
                          f"({_pp(r.get('accuracy_ci95_low'))} to {_pp(r.get('accuracy_ci95_high'))}) | "
                          f"{_pp(r.get('balanced_accuracy_diff'))} | {_pp(r.get('macro_f1_diff'))} | "
-                         f"{_pp(r.get('neutral_share_diff'))} |")
+                         f"{_pp(r.get('neutral_share_diff'))} | "
+                         f"{_share(r['reasoning_share_high'])} / {_share(r['reasoning_share_low'])} | {r['uptake_marking']} |")
         lines.append("")
     for m in report["models_without_both_arms"]:
         lines.append(f"- {m['model_id']}: arms {', '.join(m['arms'])} only; no reasoning contrast.")

@@ -99,9 +99,15 @@ def test_prompt_manifest_hash_matches_protocol():
         "cfdedbe534fd5de0706b80ec3648fb1ad08253002a3dc03ef56ad02caeeafe7e"
 
 
-def test_protocol_is_version_1_1():
+def test_protocol_is_version_1_2():
     assert sa.hashlib.sha256((REPO_ROOT / "docs/STUDY2B_PROTOCOL.md").read_bytes()).hexdigest() == \
-        "f308e2ef41b77c34be35f7a12f774cd593e0984cb436937e73a9148b4a870876"
+        "17d0a76c0640c94264bceda9c1afe4d27e52ed4e1b6a90f079495fbc553641ad"
+
+
+@pytest.mark.parametrize("rel", ["run_study2.py", "study2_providers.py", "study2_config.py"])
+def test_runner_provider_and_configuration_identical_to_the_pilot_tag(rel):
+    """Protocol 1.2 Section 3.6: byte-identical between v1.1.0-s2b2 (pilot) and the research tag."""
+    assert (REPO_ROOT / rel).read_bytes() == git_bytes("show", f"v1.1.0-s2b2:{rel}"), rel
 
 
 # ---------------------------------------------------------------------------
@@ -775,3 +781,84 @@ def test_reasoning_contrast_loader_refuses_synthetic_and_duplicate_runs(tmp_path
         assert go(a, FakeSession(), s2b_env) == rs.EXIT_OK
     with pytest.raises(sa.AnalysisRefused, match="one run id per model and arm"):
         rc.load_arms(tmp_path / "r2", "S2B-2026")
+
+
+# ---------------------------------------------------------------------------
+# Reasoning uptake (protocol 1.2 Section 3.3)
+# ---------------------------------------------------------------------------
+
+def set_reasoning(arm, codes, k, tokens=50):
+    """Calls with index < k in the given codes bill `tokens` reasoning tokens; every other call bills 0."""
+    for code in codes:
+        for i, r in arm["cells"][1]["german"][code].items():
+            r["usage"] = {"reasoning_tokens": tokens if i < k else 0}
+
+
+def rows_by(res):
+    return ({r["contrast"]: r for r in res["contrasts"]}, {r["condition"]: r for r in res["conditions"]})
+
+
+@pytest.mark.parametrize("k, share, marked", [(200, 0.5, False), (199, 199 / 400, True), (201, 201 / 400, False),
+                                              (400, 1.0, False), (0, 0.0, True)])
+def test_reasoning_uptake_share_and_mark(k, share, marked):
+    high, low = arm_cells(HIGH_T, 0), arm_cells(LOW_T, 0)
+    set_reasoning(high, sa.CODES, k)
+    res = rc.analyse_model("m", {"high": high, "low": low}, n_boot=N_BOOT)
+    contrasts, conditions = rows_by(res)
+    for r in list(contrasts.values()) + list(conditions.values()):
+        assert r["reasoning_share_high"] == pytest.approx(share) and r["reasoning_share_low"] == 0.0
+        assert r["low_reasoning_uptake"] is marked
+        assert r["uptake_marking"] == ("low reasoning uptake" if marked else "")
+
+
+def test_reasoning_uptake_uses_the_cells_of_the_estimand():
+    """The share of s2x - s2b counts the replicate 1 calls of s2x and s2b in each arm, nothing else."""
+    high, low = arm_cells(HIGH_T, 0), arm_cells(LOW_T, 0)
+    set_reasoning(high, ["s2x"], 400)            # every s2x call reasons, s2b none: share 400 / 800
+    set_reasoning(high, ["s2l", "s2xl"], 100)    # s2xl - s2x: 100 + 400 = 500 of 800; s2l - s2b: 100 of 800
+    set_reasoning(low, ["s2b"], 40)
+    res = rc.analyse_model("m", {"high": high, "low": low}, n_boot=N_BOOT)
+    contrasts, conditions = rows_by(res)
+    assert contrasts["s2x - s2b"]["reasoning_share_high"] == 0.5 and not contrasts["s2x - s2b"]["low_reasoning_uptake"]
+    assert contrasts["s2x - s2b"]["reasoning_share_low"] == pytest.approx(40 / 800)
+    assert contrasts["s2l - s2b"]["reasoning_share_high"] == pytest.approx(100 / 800)
+    assert contrasts["s2l - s2b"]["low_reasoning_uptake"]
+    assert contrasts["s2xl - s2x"]["reasoning_share_high"] == pytest.approx(500 / 800)
+    assert contrasts["s2x - s2m"]["reasoning_share_high"] == 0.5
+    assert conditions["s2x"]["reasoning_share_high"] == 1.0 and conditions["s2b"]["reasoning_share_high"] == 0.0
+    assert conditions["s2b"]["low_reasoning_uptake"] and not conditions["s2x"]["low_reasoning_uptake"]
+    assert conditions["s2b"]["reasoning_share_low"] == pytest.approx(40 / 400)
+
+
+def test_reasoning_uptake_ignores_transport_failures_and_replicate_2():
+    high = arm_cells(HIGH_T, 0, rep2_thresholds=HIGH_T, size="full")
+    low = arm_cells(LOW_T, 0)
+    set_reasoning(high, sa.CODES, 200)
+    for code in sa.CODES:                         # replicate 2 reasons everywhere: must not count
+        for r in high["cells"][2]["german"][code].values():
+            r["usage"] = {"reasoning_tokens": 500}
+    for i in range(200, 210):                     # ten non-reasoning calls fail: 200 of 390 answered
+        high["cells"][1]["german"]["s2a"][i].update(transport_failure=True, valid=False, usage={})
+    res = rc.analyse_model("m", {"high": high, "low": low}, n_boot=N_BOOT)
+    _, conditions = rows_by(res)
+    assert conditions["s2a"]["reasoning_share_high"] == pytest.approx(200 / 390)
+    assert conditions["s2b"]["reasoning_share_high"] == 0.5
+
+
+def test_zero_uptake_model_carries_both_marks():
+    """A model whose arm High never bills reasoning: share 0, low uptake, and uninformative about reasoning."""
+    res = rc.analyse_model("m", {"high": arm_cells(HIGH_T, 0), "low": arm_cells(LOW_T, 0)}, n_boot=N_BOOT)
+    for r in res["contrasts"] + res["conditions"]:
+        assert r["reasoning_share_high"] == 0.0 and r["low_reasoning_uptake"]
+        assert r["marking"].startswith("uninformative about reasoning")
+    md = rc.markdown({"models": [res], "models_without_both_arms": [], "resampling": {"n_boot": N_BOOT, "seed": 42}})
+    assert "low reasoning uptake" in md and "0.000 / 0.000" in md
+
+
+def test_uninformative_mark_unchanged_by_uptake():
+    """High reasons on few calls (share below one half) but bills more per call than Low: low uptake only."""
+    high, low = arm_cells(HIGH_T, 0), arm_cells(LOW_T, 0)
+    set_reasoning(high, sa.CODES, 12, tokens=300)
+    res = rc.analyse_model("m", {"high": high, "low": low}, n_boot=N_BOOT)
+    assert res["informative_about_reasoning"] and res["marking"] == ""
+    assert all(r["low_reasoning_uptake"] for r in res["contrasts"] + res["conditions"])
