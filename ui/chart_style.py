@@ -234,6 +234,15 @@ def _proxies(handles):
     return out
 
 
+def reading_order(handles, labels, ncol: int):
+    """matplotlib fills a legend column by column; reorder so that the entries read row by row (C1, C2, C3, C4)
+    at any number of columns. The first n % ncol columns are one entry longer, as matplotlib makes them."""
+    n = len(handles)
+    ncol = max(1, min(ncol, n))
+    order = [r * ncol + c for c in range(ncol) for r in range(-(-n // ncol)) if r * ncol + c < n]
+    return [handles[i] for i in order], [labels[i] for i in order]
+
+
 def legend(ax_or_fig, handles=None, labels=None, loc="upper left", ncol=None, outside=True, **kw):
     """A legend above the axes (outside the plotting area), shown only for two or more series."""
     if handles is None:
@@ -249,6 +258,7 @@ def legend(ax_or_fig, handles=None, labels=None, loc="upper left", ncol=None, ou
     args = {"frameon": False, "fontsize": 8.5, "labelcolor": T.TEXT, "ncol": ncol or min(len(handles), 6),
             "handlelength": 1.0, "handleheight": 0.9, "columnspacing": 1.2}
     args.update(kw)
+    handles, labels = reading_order(list(handles), list(labels), args["ncol"])
     if outside and hasattr(ax_or_fig, "transAxes"):
         return ax_or_fig.legend(handles, labels, loc="lower left", bbox_to_anchor=(0, 1.01), borderaxespad=0.2, **args)
     return ax_or_fig.legend(handles, labels, loc=loc, **args)
@@ -257,7 +267,9 @@ def legend(ax_or_fig, handles=None, labels=None, loc="upper left", ncol=None, ou
 def fig_legend(fig, handles, labels, ncol=None):
     """A legend for a multi-panel chart, above the panels."""
     handles = _proxies(handles)
-    return fig.legend(handles, labels, loc="outside upper center", ncol=ncol or min(len(handles), 6), frameon=False,
+    ncol = ncol or min(len(handles), 6)
+    handles, labels = reading_order(list(handles), list(labels), ncol)
+    return fig.legend(handles, labels, loc="outside upper center", ncol=ncol, frameon=False,
                       fontsize=8.5, handlelength=1.0, labelcolor=T.TEXT)
 
 

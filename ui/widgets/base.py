@@ -315,22 +315,47 @@ class EmptyState(QFrame):
 
 
 class Note(QFrame):
-    """Orange-tinted note with an icon (clarity rules: what happens and what to do)."""
+    """A note with its icon on the line of the text.
 
-    def __init__(self, text: str, icon: str = "info", tone: str = "accent", parent=None):
+    tone "info" (the default): information, in the primary tint with the info icon. tone "accent": a failure or a
+    pause only, in the accent tint (round 3 closing point 4). tone "quote": a neutral grey box.
+    """
+
+    def __init__(self, text: str, icon: str = "", tone: str = "info", parent=None):
         super().__init__(parent)
-        self.setObjectName("note" if tone == "accent" else "quote")
+        self.tone = tone
+        self.setObjectName({"accent": "note", "quote": "quote"}.get(tone, "noteInfo"))
         self.setAttribute(Qt.WA_StyledBackground, True)
-        row = hbox(self, 10, (12, 10, 12, 10))
+        self.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Maximum)
+        row = hbox(self, 10, (14, 11, 14, 11))
+        icon = icon or ("alert" if tone == "accent" else "info")
+        colour = {"accent": T.ACCENT_TEXT, "quote": T.PRIMARY}.get(tone, T.PRIMARY)
         ic = QLabel()
-        colour = T.ACCENT_TEXT if tone == "accent" else T.PRIMARY
         ic.setPixmap(theme.icon_pixmap(icon, colour, 16))
+        ic.setFixedSize(16, 20)
+        ic.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
         row.addWidget(ic, 0, Qt.AlignTop)
-        self.text = label(text, 13, colour=colour if tone == "accent" else T.TEXT, wrap=True)
-        row.addWidget(self.text, 1)
+        self.text = label(text, 13, colour=T.ACCENT_TEXT if tone == "accent" else T.TEXT, wrap=True)
+        self.text.setAlignment(Qt.AlignLeft | Qt.AlignTop)
+        self.text.setMinimumHeight(20)
+        row.addWidget(self.text, 1, Qt.AlignTop)
+
+    def hasHeightForWidth(self):  # noqa: N802 (Qt name)
+        return True
+
+    def heightForWidth(self, w):  # noqa: N802 (Qt name)
+        m = self.layout().contentsMargins()
+        text_w = max(40, w - m.left() - m.right() - 16 - self.layout().spacing())
+        return max(20, self.text.heightForWidth(text_w)) + m.top() + m.bottom()
+
+    def sizeHint(self):  # noqa: N802 (Qt name)
+        from PySide6.QtCore import QSize
+        hint = super().sizeHint()
+        return QSize(hint.width(), self.heightForWidth(self.width() if self.width() > 100 else hint.width()))
 
     def set_text(self, text: str):
         self.text.setText(text)
+        self.updateGeometry()
 
 
 class TaskProgress(QWidget):

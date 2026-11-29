@@ -316,7 +316,8 @@ def table_accuracies(d, model):
 def accuracies_display(d, model):
     t = table_accuracies(d, model)
     cols = ["Scope", "C1", "C2", "C3", "C4", "n"]
-    return Table("accuracies", "", cols, [r for r in t.rows], kinds={c: "share" for c in cols[1:5]} | {"n": "count"})
+    return Table("accuracies", "", cols, [r for r in t.rows],
+                 kinds={c: "share_shown" for c in cols[1:5]} | {"n": "count"})   # the unit in the card subtitle
 
 
 # S2
@@ -394,7 +395,7 @@ CARDS = [
              None, table_tests, legacy=("statistical_analysis.mcnemar_test", "statistical_analysis.bonferroni_correct"),
              extra={"display": tests_display, "chart_of": "stat_forest"}),
     CardSpec("stat_accuracies", "statistics", "Accuracies", "Accuracy per condition (%), pooled and per context",
-             None, table_accuracies, legacy=("statistical_analysis.run_analysis accuracies",), span=1,
+             None, table_accuracies, legacy=("statistical_analysis.run_analysis accuracies",),
              extra={"display": accuracies_display, "chart_of": "acc_by_condition"}),
     CardSpec("stat_normality", "statistics", "Normality check",
              "Shapiro-Wilk on the residuals of the per-item scores (at most 5,000, seed 42)",

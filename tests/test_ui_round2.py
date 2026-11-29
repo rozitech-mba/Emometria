@@ -171,7 +171,7 @@ def test_the_same_share_is_the_same_everywhere(archive_data):
     m = "anthropic--claude-opus-4.6"
     row = [r for r in d.accuracy_table()["rows"] if r["name"] == "Claude Opus 4.6"][0]
     assert row["cells"][4] == (1218, 2400)
-    assert O.numbers_display(d).rows[0][4] == "50.8%"
+    assert O.numbers_display(d).rows[0][4] == "50.8"            # "(%)" in the header (round 3, E6)
     trend = A.table_trend(d, m)
     assert trend.display_rows()[3][1] == "50.8" and trend.headers()[1].endswith("(%)")   # round 3, E6
     summ = A.summary_display(d, m)

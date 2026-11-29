@@ -585,8 +585,8 @@ CARDS = [
              None, table_per_model, per_model=False, legacy=("compare_models.analyse_per_model",),
              extra={"chart_of": "mod_slope"}),
     CardSpec("mod_interaction", "models", "Condition interaction", "Models ranked by the change at each step (points)",
-             None, table_interaction, per_model=False, legacy=("compare_models.condition_interaction",), span=1,
+             None, table_interaction, per_model=False, legacy=("compare_models.condition_interaction",),
              extra={"chart_of": "mod_marginal"}),
     CardSpec("mod_best_slot", "models", "Model with the highest accuracy per context and condition", "Accuracy (%)",
-             None, table_best, per_model=False, legacy=("compare_models.best_model_per_slot",), span=1),
+             None, table_best, per_model=False, legacy=("compare_models.best_model_per_slot",)),
 ]

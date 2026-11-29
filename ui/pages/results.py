@@ -251,8 +251,7 @@ class ResultsPage(Page):
         if d.source.get("practice"):
             from ui.data.runs import PRACTICE_LABEL
             n = Note(f"{PRACTICE_LABEL}. Every record of this source comes from a practice run: the answers are "
-                     "placeholders and no number here describes a model.", icon="alert")
-            n.setObjectName("note")
+                     "placeholders and no number here describes a model.")
             n.setAccessibleName("results_practice_label")
             lay.addWidget(n)
         if tab == "overview":
@@ -337,7 +336,6 @@ class ResultsPage(Page):
         top.addWidget(ic)
         top.addWidget(label("REBUILT FROM THE ARCHIVE", 12, 600, T.ACCENT_ON_DARK, letter_spacing=1.2))
         band.lay.addLayout(top)
-        row = hbox(spacing=0)
         h = d.headlines()
         notes = {"pooled C3 - C2": "A small overall gain." if h["values"]["pooled C3 - C2"]["estimate"] > 0 else "",
                  "Germany C4 - C1": "A large gain in one context." if h["values"]["Germany C4 - C1"]["estimate"] > 0
@@ -346,30 +344,36 @@ class ResultsPage(Page):
                  if h["values"]["Mexico C4 - C1"]["estimate"] < 0 else ""}   # round 2, B8
         texts = study1.headline_texts(h["values"])
         self.headline_labels = []
+        # Closing point 1: one grid, so the captions, the large figures, the interval lines and the sentences of
+        # the three tiles stand on common lines, whatever the length of a caption.
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(26)
+        grid.setVerticalSpacing(6)
         for i, t in enumerate(texts):
-            col = QWidget()
-            cl = vbox(col, 6, (0 if i == 0 else 26, 0, 26 if i < 2 else 0, 0))
-            cap = hbox(spacing=9)
+            col = 2 * i
+            cap_w = QWidget()
+            cap = hbox(cap_w, 9)
             if t["flag"]:
-                cap.addWidget(FlagLabel(t["flag"], 26, 18, border=T.WHITE))
-            cap.addWidget(label(t["caption"], 13.5, colour=T.ON_INK_MUTED, wrap=True), 1)
-            cl.addLayout(cap)
-            fig = hbox(spacing=10)
+                cap.addWidget(FlagLabel(t["flag"], 26, 18, border=T.WHITE), 0, Qt.AlignTop)
+            cap.addWidget(label(t["caption"], 13.5, colour=T.ON_INK_MUTED, wrap=True), 1, Qt.AlignTop)
+            grid.addWidget(cap_w, 0, col, Qt.AlignTop)
+            fig_w = QWidget()
+            fig = hbox(fig_w, 10)
             big = label(t["figure"], 52, 600, T.ACCENT_ON_DARK if t["estimate"] < 0 else T.WHITE, kind="serif",
                         name=f"headline_{i}")
             self.headline_labels.append(big)
             fig.addWidget(big, 0, Qt.AlignBaseline)
             fig.addWidget(label("points", 13.5, colour=T.ON_INK_MUTED), 0, Qt.AlignBaseline)
             fig.addStretch(1)
-            cl.addLayout(fig)
-            cl.addWidget(label(t["interval"], 12.5, colour=T.ON_INK_TEXT, kind="mono", name=f"headline_interval_{i}"))
-            note = notes.get(t["key"], "")
-            cl.addWidget(label(note, 13.5, colour=T.WHITE, wrap=True))
-            cl.addStretch(1)
-            row.addWidget(col, 1)
+            grid.addWidget(fig_w, 1, col, Qt.AlignBottom)
+            grid.addWidget(label(t["interval"], 12.5, colour=T.ON_INK_TEXT, kind="mono", name=f"headline_interval_{i}"),
+                           2, col, Qt.AlignTop)
+            grid.addWidget(label(notes.get(t["key"], ""), 13.5, colour=T.WHITE, wrap=True,
+                                 name=f"headline_note_{i}"), 3, col, Qt.AlignTop)
+            grid.setColumnStretch(col, 1)
             if i < 2:
-                row.addWidget(_vline())
-        band.lay.addLayout(row)
+                grid.addWidget(_vline(), 0, col + 1, 4, 1)
+        band.lay.addLayout(grid)
         cached = "from the cache of this data" if h["cached"] else "just now"
         band.lay.addWidget(label(f"Computed {cached} with tools/study1_reference.py (seed 42), as "
                                  "analysis_study2/STUDY1_REPRODUCTION.md does.", 11.5, colour=T.ON_INK_SUBTLE))

@@ -209,8 +209,8 @@ def _sub(text, what=None):
 
 CARDS = [
     CardSpec("emo_per_emotion", "emotions", "Accuracy per emotion",
-             "Percent correct; one panel per emotion, the six contexts on the axis, the four conditions as bars; n "
-             "per emotion and context in each panel title and in the table", draw_per_emotion, table_per_emotion,
+             "Percent correct; one panel per emotion, the six contexts on the axis, the four conditions as bars",
+             draw_per_emotion, table_per_emotion,
              legacy=("visualize_results.plot_per_emotion_accuracy", "analyse_results.per_emotion_accuracy"), height=620),
 ] + [
     CardSpec(f"emo_confusion_{k}", "emotions", f"Confusion matrix, {COND_NAME[k]}",

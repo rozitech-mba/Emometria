@@ -90,11 +90,23 @@ class AutoTable(QTableWidget):
         self.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Fixed)
         self.setMinimumWidth(0)
         self.natural = self._natural_width()
+        self._pending_rows = False
+        hh.sectionResized.connect(lambda *_: self._schedule_rows())   # a column that changes width reflows its rows
         self.refit()
 
+    def _schedule_rows(self):
+        if not self._pending_rows:
+            self._pending_rows = True
+            from PySide6.QtCore import QTimer
+            QTimer.singleShot(0, self._rows_after_layout)
+
     def _natural_width(self) -> int:
+        """The width of the columns sized to their content, as the header lays them out (padding included)."""
         hh = self.horizontalHeader()
-        return sum(max(self.sizeHintForColumn(j), hh.sectionSizeHint(j)) for j in range(self.columnCount()))
+        for j in range(self.columnCount()):
+            hh.setSectionResizeMode(j, QHeaderView.ResizeToContents)
+        hh.resizeSections(QHeaderView.ResizeToContents)
+        return hh.length()
 
     def showEvent(self, e):  # noqa: N802 (Qt name)
         super().showEvent(e)
@@ -106,18 +118,17 @@ class AutoTable(QTableWidget):
 
     def sizeHint(self):  # noqa: N802 (Qt name)
         from PySide6.QtCore import QSize
-        return QSize(self.natural + 2, super().sizeHint().height())
+        return QSize(self.natural + 2 * self.frameWidth() + 2, super().sizeHint().height())
 
     def _fit_columns(self):
+        """Columns sized to their content; only when the card is narrower does the longest text column wrap."""
         hh = self.horizontalHeader()
-        avail = self.viewport().width()
-        if avail < self.natural - 1:
-            for j in range(self.columnCount()):
-                hh.setSectionResizeMode(j, QHeaderView.Stretch if j == self.wrap_col else
-                                        QHeaderView.ResizeToContents)
-        else:
-            for j in range(self.columnCount()):
-                hh.setSectionResizeMode(j, QHeaderView.ResizeToContents)
+        natural = self._natural_width()
+        if natural != self.natural:
+            self.natural = natural
+            self.updateGeometry()
+        if self.viewport().width() < self.natural - 1:
+            hh.setSectionResizeMode(self.wrap_col, QHeaderView.Stretch)
 
     def needs_more(self) -> bool:
         return self.rowCount() > FIRST_ROWS
@@ -128,7 +139,7 @@ class AutoTable(QTableWidget):
 
     def refit(self):
         self._fit_columns()
-        self.resizeRowsToContents()
+        self._fit_rows()
         shown = self.rowCount() if (self.all_rows or not self.needs_more()) else FIRST_ROWS
         for i in range(self.rowCount()):
             self.setRowHidden(i, i >= shown)
@@ -138,6 +149,32 @@ class AutoTable(QTableWidget):
     def resizeEvent(self, e):
         super().resizeEvent(e)
         self.refit()
+        from PySide6.QtCore import QTimer
+        QTimer.singleShot(0, self._rows_after_layout)    # the stretched column has its width only after this
+
+    def _fit_rows(self):
+        """Row heights for the text as it is drawn: the column width less the 12 px padding on each side (Qt's own
+        row sizing leaves the style sheet padding out, which cut the last line of a wrapped cell)."""
+        from PySide6.QtCore import QRect
+        fm = self.fontMetrics()
+        hh = self.horizontalHeader()
+        for i in range(self.rowCount()):
+            need = fm.height()
+            for j in range(self.columnCount()):
+                item = self.item(i, j)
+                if item is None or not item.text():
+                    continue
+                w = max(1, hh.sectionSize(j) - 24)
+                need = max(need, fm.boundingRect(QRect(0, 0, w, 100000), Qt.TextWordWrap, item.text()).height())
+            self.setRowHeight(i, need + 12)
+
+    def _rows_after_layout(self):
+        self._pending_rows = False
+        self._fit_rows()
+        shown = self.rowCount() if (self.all_rows or not self.needs_more()) else FIRST_ROWS
+        h = self.horizontalHeader().height() + sum(self.rowHeight(i) for i in range(shown)) + 4
+        if h != self.height():
+            self.setFixedHeight(h)
 
     def content_width(self) -> int:
         return sum(self.horizontalHeader().sectionSize(j) for j in range(self.columnCount()))

@@ -429,7 +429,41 @@ def review(results_dir: Path) -> Path:
     return zpath
 
 
+def closing(results_dir: Path) -> Path:
+    """The small pack after round 3: screenshots 09 and 12, the three emo_per_emotion charts, one Word report and
+    the summary lines of NUMBERS.md and N_CHECK.md (the full pack is built in a temporary folder only)."""
+    import shutil
+    import zipfile
+    global REVIEW
+    keep_review = REVIEW
+    REVIEW = Path(tempfile.mkdtemp(prefix="emometria_full_pack_"))
+    try:
+        full = review(results_dir)
+    finally:
+        REVIEW = keep_review
+    picks = ["screenshots/09_results_overview.png", "screenshots/12_results_statistics.png"]
+    out = REVIEW / f"ui_review_closing_{time.strftime('%Y%m%d_%H%M')}.zip"
+    REVIEW.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(full) as src, zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as dst:
+        names = src.namelist()
+        picks += sorted(n for n in names if n.startswith("charts/emo_per_emotion_"))
+        picks += [sorted(n for n in names if n.startswith("reports/statistical_report_") and n.endswith(".docx"))[0]]
+        for n in picks:
+            dst.writestr(n, src.read(n))
+        summary = ["# Summary lines", ""]
+        for md in ("NUMBERS.md", "N_CHECK.md"):
+            last = [ln for ln in src.read(md).decode("utf-8").splitlines() if ln.strip()][-1]
+            summary.append(f"{md}: {last}")
+        dst.writestr("SUMMARY.md", "\n".join(summary) + "\n")
+    shutil.rmtree(full.parent, ignore_errors=True)
+    print(f"Wrote {out} ({out.stat().st_size / 1e6:.1f} MB): {', '.join(picks)}")
+    return out
+
+
 if __name__ == "__main__":
+    if "--closing" in sys.argv[1:]:
+        closing(Path(default_archive()))
+        sys.exit(0)
     if "--review" in sys.argv[1:]:
         argv = [a for a in sys.argv[1:] if a != "--review"]
         ap = argparse.ArgumentParser(description="Build the review pack (offscreen)")

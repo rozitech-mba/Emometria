@@ -312,8 +312,16 @@ def to_docx(doc: list, path: Path, footer: str = "") -> Path:
         st.font.bold = True
         st.font.color.rgb = rgb(T.INK)
         font_of(st, family)
+    # One font and one size for the whole footer, page numbers included: the Footer style carries them, so the
+    # numbers Word fills into the PAGE and NUMPAGES fields take them as well (closing point 5).
+    fst = d.styles["Footer"]
+    fst.font.name = T.SANS
+    fst.font.size = Pt(8)
+    fst.font.color.rgb = rgb(T.MUTED)
+    font_of(fst, T.SANS)
     sec = d.sections[0]
     fp = sec.footer.paragraphs[0]
+    fp.style = fst
     fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
     fp.add_run(f"{footer or f'Emometria {VERSION}'}, page ")
     field(fp, "PAGE")
@@ -323,6 +331,7 @@ def to_docx(doc: list, path: Path, footer: str = "") -> Path:
         r.font.size = Pt(8)
         r.font.color.rgb = rgb(T.MUTED)
         r.font.name = T.SANS
+        font_of(r, T.SANS)
     for kind, val in doc:
         if kind in ("h1", "h2", "h3"):
             d.add_heading(val, level={"h1": 1, "h2": 2, "h3": 3}[kind])

@@ -165,14 +165,15 @@ def numbers_display(d):
     t = d.accuracy_table()
     rows = []
     for r in t["rows"]:
-        rows.append([r["name"]] + [F.share(count=c, total=tot) if tot else "" for c, tot in
+        rows.append([r["name"]] + [F.share(count=c, total=tot, unit=False) if tot else "" for c, tot in
                                    (r["cells"][k] for k in (1, 2, 3, 4))])
     if len(t["rows"]) > 1:
-        rows.append(["All models"] + [F.share(count=c, total=tot) if tot else "" for c, tot in
+        rows.append(["All models"] + [F.share(count=c, total=tot, unit=False) if tot else "" for c, tot in
                                       (t["pooled"][k] for k in (1, 2, 3, 4))])
     n = t["rows"][0]["cells"][1][1] if t["rows"] else 0
     note = f"Accuracy (%), {F.n_line(n, 'scenarios per model and condition')}." if t["rows"] else ""
-    return Table("numbers_display", note, ["Model", "C1", "C2", "C3", "C4"], rows)
+    return Table("numbers_display", note, ["Model", "C1", "C2", "C3", "C4"], rows,
+                 kinds={c: "share_shown" for c in ("C1", "C2", "C3", "C4")})   # right-aligned; the unit in the title
 
 
 def _models_line(d):
@@ -193,6 +194,6 @@ CARDS = [
     CardSpec("ov_accuracy", "overview", "Accuracy by model and condition",
              "Percent correct, all contexts together. Bars start at zero",
              draw_accuracy, None, per_model=False, height=300, span=1),
-    CardSpec("ov_numbers", "overview", "The numbers", "Correct answers per model and condition", None, table_numbers,
+    CardSpec("ov_numbers", "overview", "The numbers", "Accuracy (%) per model and condition", None, table_numbers,
              per_model=False, span=1, extra={"display": lambda d, m=None: numbers_display(d), "chart_of": "ov_accuracy"}),
 ]

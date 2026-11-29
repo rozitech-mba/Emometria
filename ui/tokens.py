@@ -180,6 +180,7 @@ QFrame#bandSmall, QFrame[look="bandSmall"] {{ background: {INK}; border: none; b
 QFrame#bandRaised {{ background: {INK_RAISED}; border: 1px solid {INK_LINE}; border-radius: 14px; }}
 QFrame#bandRow {{ background: {INK_ROW}; border: 1px solid {INK_ROW_LINE}; border-radius: 10px; }}
 QFrame#note {{ background: {ACCENT_PALE}; border: none; border-radius: 10px; }}
+QFrame#noteInfo {{ background: {PRIMARY_SOFT}; border: none; border-radius: 10px; }}
 QFrame#quote {{ background: {GROUND}; border: none; border-radius: 10px; }}
 QFrame#empty {{ background: transparent; border: 1.5px dashed {LINE}; border-radius: 12px; }}
 QFrame#hairline {{ background: {HAIRLINE}; border: none; max-height: 1px; min-height: 1px; }}

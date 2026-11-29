@@ -97,7 +97,7 @@ def _per_emotion(d, m):
     res = _res(d, m)
     sizes = [sum(1 for r in res[c][k] if r["gold_emotion"] == e) for c in res for k in res[c] for e in
              {r["gold_emotion"] for r in res[c][k]}]
-    return _one(sizes, "scenarios per bar (per emotion and context, in each panel title)")
+    return _one(sizes, "scenarios per bar, given for each panel in its title and in the table")
 
 
 def _confusion(k):
