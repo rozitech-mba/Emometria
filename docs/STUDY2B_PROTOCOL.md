@@ -1,8 +1,8 @@
-# Study 2b Protocol, version 1.2
+# Study 2b Protocol, version 1.3
 
 **Extension of Study 2 to the flagship model of three provider families, at two reasoning levels**
 
-Principal investigator: Rozi Qzamil. Platform: Emometria. Date: 28 November 2026.
+Principal investigator: Rozi Qzamil. Platform: Emometria. Date: 29 November 2026.
 
 Study 2b extends Study 2 (OSF registration DOI 10.17605/OSF.IO/HETK3; protocol version 1.2, sha256 `96b95800f4a455c69d219f308626365ea881c262bc601071ded35c21b654e9df`). It is a separate study with its own registration, made before any of its data exist. Everything that this file does not state is exactly as in the Study 2 protocol.
 
@@ -16,6 +16,8 @@ Version 1.0 (sha256 `83eb8d240eb18d6f2389e35c3c7de553f8c0d597ec49d7134f1b8259cf0
 The pilot of version 1.0 used synthetic scenarios only. Its records are kept, are ineligible for analysis, and were not used to choose wording.
 
 Version 1.1 (sha256 `f308e2ef41b77c34be35f7a12f774cd593e0984cb436937e73a9148b4a870876`) was piloted on 28 November 2026 on the same synthetic scenarios and was not registered. Its pilot showed that at the level named `high` two of the three models billed reasoning tokens on a minority of calls (42 of 140 and 12 of 140), while the third billed them on every call. Version 1.2 changes one thing in answer: the reporting rule of Section 3.3 now gives the share of calls that billed reasoning tokens next to every reasoning contrast and marks a contrast with low reasoning uptake. Models, arms, reasoning levels, sampling, output limits, sizes and pilot rules are unchanged, and the pilot of version 1.1 stands as the pilot of this version.
+
+Version 1.2 (sha256 `17d0a76c0640c94264bceda9c1afe4d27e52ed4e1b6a90f079495fbc553641ad`) was written on 29 November 2026 and carried the date 28 November 2026 in its header. Version 1.3 corrects that date. Nothing else differs between the two.
 
 ## 1. Why this extension
 

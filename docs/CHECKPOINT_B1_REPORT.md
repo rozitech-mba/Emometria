@@ -226,3 +226,28 @@ BLOCKS: none
 NEXT: PI uploads the six files of FILES_TO_UPLOAD.md, pastes the 22 field files and the choices, registers Study 2b on OSF and returns the URL, DOI and timestamp; then I record the registration and wait for Study 2's data collection to finish before S2B-2026
 SCHEDULE: none; the research run waits for the end of Study 2's data collection
 ```
+
+---
+
+## Fourth issue: protocol 1.3 (date correction)
+
+29 November 2026. Protocol docs/STUDY2B_PROTOCOL.md is now version 1.3, sha256 `5e516be9591e64bfcc364846d220ed8b9dc10f123e4cb38d8f271dbe4f89b083` (verified). It was found as `emometria-release/STUDY2B_PROTOCOL_v1.3.md` and copied. It differs from version 1.2 in two places only: the date of its header (29 November 2026, the day 1.2 was written; 1.2 carried 28 November 2026) and one Section 0 paragraph that says so.
+
+- **Code identity: tag v1.1.0-s2b3 stays.** This is a documentation commit after the tag, and no file outside docs/ differs from v1.1.0-s2b3. The runner's freeze check compares only `.py` files, `prompts/`, `data/` and the requirements files with the tag (`run_study2._is_code_path`), so it covers no documentation file and no new tag was cut. The runner also reads two lines of docs/STUDY2B_FREEZE.md, the code tag and the frozen output limits; both are unchanged.
+- **Documents changed:**
+  - docs/STUDY2B_PROTOCOL.md (version 1.3);
+  - docs/STUDY2B_FREEZE.md (protocol line: version 1.3, its hash, and that 1.3 differs from 1.2 in the header date only);
+  - docs/STUDY2B_PREREGISTRATION.md (header: version 1.3 and its hash; the protocol 1.3 sentence added at the end of the bullet "Protocol 1.1, piloted and replaced before registration");
+  - field files 02 (protocol version and hash), 05 (the same sentence, which repeats that bullet) and 22 (protocol version in the file list);
+  - docs/osf_packet_s2b/FILES_TO_UPLOAD.md;
+  - docs/STUDY2B_MERGE_NOTES.md (point 3);
+  - this section.
+- **One test fails on the branch.** `test_protocol_is_version_1_2` pins the sha256 of protocol 1.2. No code file changes in this round, so it fails against protocol 1.3: 365 of 366 pass. The other 365, including all identity checks, pass, and the Study 1 archive check passes. At tag v1.1.0-s2b3 the test and the protocol file agree. The fix is recorded for the release merge (docs/STUDY2B_MERGE_NOTES.md, point 3).
+- **Date check.** Every line in the six files to upload that states the date of a version, a freeze, a pilot or a report states the day of the event, checked against the commit, tag and run-manifest times. No date was corrected.
+
+```
+COMPLETED: protocol 1.3 adopted (hash verified; header date only); freeze file, registration text, field files 02, 05 and 22, upload list, merge notes and this section updated; nothing outside docs/ differs from v1.1.0-s2b3, which stays the code identity; date check of the six upload files: no correction needed
+BLOCKS: none for registration; one test (test_protocol_is_version_1_2) fails on the branch against protocol 1.3 because no code change was allowed; recorded for the merge
+NEXT: PI uploads the six files of FILES_TO_UPLOAD.md, pastes the 22 field files and the choices, registers Study 2b on OSF and returns the URL, DOI and timestamp; then I record the registration and wait for Study 2's data collection to finish before S2B-2026
+SCHEDULE: none
+```
