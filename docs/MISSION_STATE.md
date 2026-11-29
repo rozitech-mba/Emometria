@@ -1,14 +1,14 @@
 # Mission state
 Phase: 2b
 Last completed task: OSF registration recorded (https://osf.io/hetk3, DOI 10.17605/OSF.IO/HETK3, 28 November 2026); no research call before it
-Next step: stage 1 of S2-2026 is running (claude-sonnet-4-6 and google/gemini-4-neon, started 2026-11-28 16:37 UTC, replicate 1 then 2); when it is complete start stage 2 (anthropic/claude-opus-4.6 84 USD, claude-sonnet-5-5 25 USD) and write study2_runs/S2-2026/RUN_REPORT.md with counts and cost only. Do NOT start Phase 3 (analysis) until the PI says Study 2b is registered (see the standing instructions).
+Next step: stage 1 of S2-2026 is running (claude-sonnet-4-6 and google/gemini-4-neon, started 2026-11-28 16:37 UTC, replicate 1 then 2); when it is complete start stage 2 (anthropic/claude-opus-4.6 84 USD, claude-sonnet-5-5 25 USD) and write study2_runs/S2-2026/RUN_REPORT.md with counts and cost only. Then Phase 3 (the outcome hold ended on 2026-11-29).
 MAIN_CHECKOUT: /Users/eryndai/Documents/07_MBA_Dissertation/Emometria_releases/emometria-release
 Code tag: v1.1.0-rc5
 Blockers:
 - none for the pilot. For CP3: the public repository is empty, so the local history (main, study2) must be pushed unchanged for the registered commit to belong to the public history (docs/GIT_RECONCILIATION.md).
 Standing instructions (PI, 28 November 2026):
-- HOLD ON OUTCOMES (PI, 28 November 2026, after stage 1 started): a separate extension, Study 2b, is prepared by another agent in ../emometria-s2b on branch study2b; do not touch that worktree or branch. Study 2b must be registered before any outcome of Study 2 is computed or inspected. Continue the Study 2 data collection as planned (stage 1, stage 2, RUN_REPORT.md), but do not start Phase 3 and do not compute, print or write any accuracy figure, contrast, table or comparison of predictions with gold labels until the PI says that Study 2b is registered. Allowed in the meantime: counts of calls, valid and invalid replies, transport failures, retries, missing items, output-limit stops, latency, tokens and cost.
-- After the registration: run stage 1, stage 2, the analysis and the release work through to CP3 without stopping, as the mission and the CP1 reply say, subject to the hold above.
+- Hold on outcomes ENDED on 2026-11-29: Study 2b is registered (https://osf.io/nxra9, DOI 10.17605/OSF.IO/NXRA9, 29 November 2026, 10:25 UTC). Phase 3 starts when the Study 2 data collection is complete. Do not touch ../emometria-s2b or branch study2b. When the last Study 2 run process ends, study2_runs/S2-2026/PROGRESS.md must show every cell of every model as complete or reported incomplete (the Study 2b agent reads only that file).
+- After the registration: run stage 1, stage 2, the analysis and the release work through to CP3 without stopping, as the mission and the CP1 reply say, (the outcome hold has ended).
 - The Phase 4 items of CP1 reply Section 10 about app.py and the Study 1 runner (default output folder; sampling through the provider helper) belong to another agent on branch ui-refresh in ../emometria-ui. Do not implement them, do not touch that branch or worktree, do not merge ui-refresh until the PI says it is approved.
 - From tag v1.1.0-rc5 on the history is never rewritten (no rebase, amend, squash or force); it is pushed unchanged at CP3.
 Repository facts:
