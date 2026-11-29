@@ -39,3 +39,8 @@ One line per choice the mission or the protocol leaves open (mission, first para
 - 2026-11-29, 1.2 3a: the reasoning share counts the answered replicate 1 calls of the cells the estimand uses (two cells per arm for a contrast, one for a condition); transport failures, which return no usage, are not calls that could bill reasoning and are left out; a share with no answered call is reported as none and not marked.
 - 2026-11-29, 1.2 3a: the uptake fields are `reasoning_share_high`, `reasoning_share_low`, `low_reasoning_uptake` and `uptake_marking` ("low reasoning uptake" or empty), on every row of both reasoning-contrast tables; the existing `marking` (uninformative about reasoning) is unchanged.
 - 2026-11-29, 1.2 3b: the protocol hash test now checks version 1.2, and a new test checks run_study2.py, study2_providers.py and study2_config.py against tag v1.1.0-s2b2 byte for byte.
+
+## Registration (29 November 2026)
+
+- 2026-11-29: Study 2b registered on OSF by the PI, https://osf.io/nxra9, DOI 10.17605/OSF.IO/NXRA9, 29 November 2026 10:25 UTC (minutes only on the page). The placeholders of docs/STUDY2B_PREREGISTRATION.md were filled in a documentation commit; the registered version (sha256 75082f8d...eadf3) carries them. docs/STUDY2_PREREGISTRATION.md (Study 2's own text, inherited from v1.1.0-rc5) has placeholders of the same name and is left unchanged.
+- 2026-11-29, Section 7 item 2: wait by reading the main checkout's study2_runs/S2-2026/PROGRESS.md at most once every 15 minutes (read only), and checking for live run_study2.py processes of S2-2026 by listing process names only; nothing else of Study 2 is opened. "Complete" means every cell of every Study 2 model is complete or reported incomplete and no Study 2 run process is active.

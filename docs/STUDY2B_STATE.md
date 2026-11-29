@@ -31,4 +31,6 @@ Work package: docs/STUDY2B_MISSION.md (version 1, 28 November 2026). Protocol: d
 | 5 again (protocol 1.1) | done: claude-fable-5-2 2048, openai/gpt-6.2-astra 2048, google/gemini-4-argon 8192 (Carbon replaced); 5.7487 USD in total |
 | 6 again | done; stopped at Checkpoint B1, second issue |
 | 4 to 6 (protocol 1.2) | reasoning uptake rule, tag v1.1.0-s2b3, registration text and packet; size of arm High full, ceilings set; stopped at Checkpoint B1, third issue |
-| 7, 8 | not started; need the PI's OSF URL, DOI and timestamp |
+| registration | done: https://osf.io/nxra9, DOI 10.17605/OSF.IO/NXRA9, 29 November 2026 10:25 UTC |
+| 7 Run | waiting for the end of Study 2's data collection (stage 1 and stage 2) |
+| 8 Analysis, Checkpoint B2 | not started |

@@ -1,6 +1,6 @@
 # Study 2b pre-registration (text for OSF)
 
-Written from docs/STUDY2B_PROTOCOL.md version 1.3 (sha256 `5e516be9591e64bfcc364846d220ed8b9dc10f123e4cb38d8f271dbe4f89b083`) and docs/STUDY2B_FREEZE.md (tag v1.1.0-s2b3). Registered in the name of the principal investigator, Rozi Qzamil. Study 2b extends Study 2 (OSF registration DOI 10.17605/OSF.IO/HETK3; Study 2 protocol version 1.2, sha256 `96b95800f4a455c69d219f308626365ea881c262bc601071ded35c21b654e9df`). It is a separate study with its own registration, made before any of its data exist. Everything this text does not state is as in the Study 2 protocol and registration. Placeholders in double braces (`{{OSF_URL}}`, `{{OSF_DOI}}`, `{{OSF_TIMESTAMP_UTC}}`) are filled after registration.
+Written from docs/STUDY2B_PROTOCOL.md version 1.3 (sha256 `5e516be9591e64bfcc364846d220ed8b9dc10f123e4cb38d8f271dbe4f89b083`) and docs/STUDY2B_FREEZE.md (tag v1.1.0-s2b3). Registered in the name of the principal investigator, Rozi Qzamil. Study 2b extends Study 2 (OSF registration DOI 10.17605/OSF.IO/HETK3; Study 2 protocol version 1.2, sha256 `96b95800f4a455c69d219f308626365ea881c262bc601071ded35c21b654e9df`). It is a separate study with its own registration, made before any of its data exist. Everything this text does not state is as in the Study 2 protocol and registration. The registration record (Section 11) was filled after registration; the file registered on OSF is the version of this text with sha256 `75082f8df2c52b2211d511d1349e876e258fe1f4baaff744fb083896bf2eadf3`, which carries the three placeholders of Section 11 and is otherwise identical to this file.
 
 ## 1. Title
 
@@ -116,4 +116,4 @@ As for Study 2: no claim about the model's internal mechanism (including what th
 
 ## 11. Registration record
 
-URL {{OSF_URL}}; DOI {{OSF_DOI}}; timestamp {{OSF_TIMESTAMP_UTC}}.
+URL https://osf.io/nxra9; DOI 10.17605/OSF.IO/NXRA9; registered 29 November 2026, 10:25 UTC (the registration page shows minutes only). Public; licence CC-By Attribution 4.0 International. Attached files: docs/STUDY2B_PROTOCOL.md, docs/STUDY2B_PREREGISTRATION.md, docs/STUDY2B_FREEZE.md, docs/STUDY2B_MODELS.md and docs/CHECKPOINT_B1_REPORT.md under "Study design", prompts/study2/PROMPT_MANIFEST.json under "Manipulated variables".

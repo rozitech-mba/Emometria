@@ -6,6 +6,21 @@ Freeze date: 29 November 2026. Protocol: docs/STUDY2B_PROTOCOL.md version 1.3, s
 
 The runner refuses live runs of S2B-PILOT and S2B-2026 unless the code tag above (pattern `v1.1.0-s2b<n>`, accepted for the Study 2b study ids only) is in the current history and no code, prompt, data or requirements file differs from it. The Study 2 study ids accept only the Study 2 tags of docs/STUDY2_FREEZE.md.
 
+## Registration
+
+Study 2b was registered on OSF on 29 November 2026, 10:25 UTC (the registration page shows minutes only): URL https://osf.io/nxra9, DOI 10.17605/OSF.IO/NXRA9, public, licence CC-By Attribution 4.0 International. The code identity of the registered study is tag `v1.1.0-s2b3` (commit `a3b5b5f254534c8b87fdf6f1fa9c7344333a146d`, tree `08176c6e494b3f0f49247129d048b83b9246bca4`). The six files attached to the registration are the versions of documentation commit `0e1e500` on branch study2b:
+
+| file attached | sha256 of the registered version |
+|---|---|
+| docs/STUDY2B_PROTOCOL.md (protocol 1.3) | `5e516be9591e64bfcc364846d220ed8b9dc10f123e4cb38d8f271dbe4f89b083` |
+| docs/STUDY2B_PREREGISTRATION.md | `75082f8df2c52b2211d511d1349e876e258fe1f4baaff744fb083896bf2eadf3` |
+| docs/STUDY2B_FREEZE.md (this file before this section was added) | `a17d8b5bafaf580e7c44adc479dfa87ac31d71150e8a887348461452a3a675dd` |
+| docs/STUDY2B_MODELS.md | `01e79a94a0b4997bcc3bbadc4fc2d50ac7ee9eab2282e35625d51b3b2f943b78` |
+| docs/CHECKPOINT_B1_REPORT.md | `16ad483b61c7793a822a5df4085b8d6f62212b9287821b160f7ddfbdbec03ae3` |
+| prompts/study2/PROMPT_MANIFEST.json | `cfdedbe534fd5de0706b80ec3648fb1ad08253002a3dc03ef56ad02caeeafe7e` |
+
+The file registered on OSF as the registration text is the version of docs/STUDY2B_PREREGISTRATION.md with sha256 `75082f8df2c52b2211d511d1349e876e258fe1f4baaff744fb083896bf2eadf3`, which carries the three placeholders `{{OSF_URL}}`, `{{OSF_DOI}}` and `{{OSF_TIMESTAMP_UTC}}`; the later version on the branch fills them and says so in its header, and changes nothing else. After registration any change to the design is a deviation, recorded with its date and reason.
+
 ## Changes from v1.1.0-s2b2 (protocol 1.2)
 
 Protocol 1.2 changes the reporting rule of Section 3.3 only (reasoning uptake). Models, arms, reasoning levels, sampling, output limits, sizes and pilot rules are unchanged.
