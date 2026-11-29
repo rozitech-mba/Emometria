@@ -204,8 +204,12 @@ def status(root: Path = APP_DIR) -> dict:
 def footer(st: dict) -> str:
     """C1: the line under the screen; it only repeats what the tiles say, so it never contradicts them."""
     reg = st["registration"]
-    first = ("Study 2 was registered before the research run (" + reg["value"] + ")." if reg["ok"]
-             else "Study 2 is not registered yet; the research run starts only after the registration.")
+    if reg["ok"] and reg.get("date"):                # round 3, E3: the wording of the list
+        first = f"Study 2 was registered on {reg['date']} before the research run (DOI {reg['doi']})."
+    elif reg["ok"]:
+        first = f"Study 2 was registered before the research run (DOI {reg['doi']})."
+    else:
+        first = "Study 2 is not registered yet; the research run starts only after the registration."
     return (first + " It runs from the command line (run_study2.py; docs/STUDY2_RUNBOOK.md); this screen only reads "
             "its files.")
 

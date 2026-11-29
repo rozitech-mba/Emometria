@@ -1,6 +1,6 @@
 # Emometria house standard
 
-Version 4, 29 November 2026. One standard for everything that carries the name Emometria or the name of its author: the application, the charts, the two presentations, the repository documents, the registrations and the paper. Where an item and this file disagree, the item is corrected.
+Version 5, 29 November 2026. One standard for everything that carries the name Emometria or the name of its author: the application, the charts, the two presentations, the repository documents, the registrations and the paper. Where an item and this file disagree, the item is corrected.
 
 ## 1. Visual identity
 
@@ -21,7 +21,7 @@ No other colour is introduced. The accent colour is never a series colour: in a 
 ## 2. Charts and tables
 
 1. Bars start at zero. Never two vertical axes. A line chart whose axis does not start at zero says so on the chart. Panels of one figure share one scale; where they cannot, the figure states it.
-2. Every contrast is shown with its interval; every chart states its unit and its n.
+2. Every contrast is shown with its interval; every chart states its unit and its n. The n is the true number of scenarios behind each bar, point, cell or row, computed from the data; it is never a fixed phrase.
 3. Values are labelled directly; a legend is present whenever there are two or more series; text is ink or muted, never in a series colour.
 4. Nothing is shown by colour alone: sign, position, a word or a mark always carries the same information.
 5. Every chart and table carries a source line: study, Emometria version, the table it was drawn from, and the model identifier as sent wherever a short model name is used.
@@ -35,13 +35,13 @@ No other colour is introduced. The accent colour is never a series colour: in a 
 |---|---|---|
 | Accuracy and shares | percent, one decimal, never as a raw proportion | 50.5%, not 0.505 |
 | Differences | percentage points, two decimals, signed, with the 95% interval | +2.10 points [0.69, 3.54] |
-| p-values | four decimals; never 0 and never in scientific notation; adjusted and unadjusted both given for registered tests | p = 0.0050; p < 0.0001 |
+| p-values | four decimals; a permutation p-value is printed exactly as its fraction gives it, with five decimals; never 0 and never in scientific notation; adjusted and unadjusted both given for registered tests | p = 0.0085; permutation p = 0.00505; p < 0.0001 |
 | Test statistics and effect sizes | two decimals, with the name of the test | Cochran's Q = 41.30; z = 2.43; h = 0.06 |
 | Counts | thousands separator, with the denominator at first mention | 1,212 of 2,400 |
 | Money | USD, two decimals, "of" the ceiling where one exists | $5.10 of $42.00 |
 | Hashes, commits, identifiers | monospace, never abbreviated in a document of record | `cf77fbce...` only in slides, full form in documents |
 
-The same quantity has the same value and the same number of decimals wherever it appears. Shares are rounded half up from the exact counts (1,218 of 2,400 is 50.8%), by one function used everywhere. Study 1 quantities are quoted from the reference implementation (`tools/study1_reference.py`, seed 42).
+The same quantity has the same value and the same number of decimals wherever it appears. Shares are rounded half up from the exact counts (1,218 of 2,400 is 50.8%), by one function used everywhere. Every other number is rounded half up on its decimal value, as a spreadsheet does, so that a screen, a report and a workbook cell always show the same digits. A count is shown as a whole number. Study 1 quantities are quoted from the reference implementation (`tools/study1_reference.py`, seed 42).
 
 ## 4. Names and terms
 

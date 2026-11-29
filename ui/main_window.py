@@ -106,6 +106,23 @@ class MainWindow(QMainWindow):
         self.rail.set_current(key)
         page.on_show()
 
+    STUDY2_EVERY = 10.0      # seconds between two readings of the Study 2 files
+
+    def _refresh_study2_state(self, force: bool = False):
+        """E4: the Study 2 badge is read from the Study 2 files on start and every ten seconds after, never from a
+        visit to a screen (ui/data/study2.status, the same rule the Study 2 screen shows)."""
+        import time as _t
+        now = _t.monotonic()
+        if not force and now - getattr(self, "_study2_read", -1e9) < self.STUDY2_EVERY:
+            return
+        self._study2_read = now
+        try:
+            from ui.data import APP_DIR, study2 as D2
+            page = self.pages.get("study2") if hasattr(self, "pages") else None
+            self.state.study2_state = D2.status(getattr(page, "root", None) or APP_DIR)["rail"]
+        except Exception:  # noqa: BLE001 (a missing file must never stop the rail)
+            pass
+
     def refresh_progress(self):
         try:
             from ui.data.runs import results_last_change
@@ -117,6 +134,7 @@ class MainWindow(QMainWindow):
                 self.state.latest_run_complete = newest_run_complete(S.output_dir(), S.get(S.DATA_DIR))
         except Exception:  # noqa: BLE001 (a missing folder must never stop the rail)
             pass
+        self._refresh_study2_state()
         snap = self.state.snapshot(self._results_change)
         steps = P.step_states(snap)
         self.rail.set_progress(steps, P.sentence(steps))

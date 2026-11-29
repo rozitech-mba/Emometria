@@ -103,10 +103,10 @@ def headline_texts(values: dict) -> list:
         est, lo, hi = v["estimate"], v["ci"][0], v["ci"][1]
         line = f"95% interval {F.interval(lo, hi)}"
         if "p" in v:
-            line += f", {F.p(v['p'])}"        # four decimals, as STUDY1_REPRODUCTION.md prints it (round 2, A6)
+            line += f", {F.perm_p(v['p'])}"   # a permutation p, exactly as its fraction gives it (round 3, A2)
         out.append({"key": key, "caption": caption, "flag": flag, "short": short,
                     "estimate": est, "figure": F.points(est, unit=False), "interval": line, "lo": lo, "hi": hi,
-                    "p": v.get("p"), "p_text": F.p(v["p"]) if "p" in v else None,
+                    "p": v.get("p"), "p_text": F.perm_p(v["p"]) if "p" in v else None,
                     "with_interval": F.points_with_interval(est, lo, hi)})
     return out
 

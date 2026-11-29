@@ -233,7 +233,10 @@ def to_html(doc: list, title_family: str = T.SERIF, body_family: str = T.SANS) -
 
 
 def to_docx(doc: list, path: Path, footer: str = "") -> Path:
-    """Word file with headings, tables and a footer (version, study, date, page x of y); fixed properties."""
+    """Word file in the house design of the PDF (round 3, D1): titles in Source Serif 4, text in Inter, the table
+    header in ink with white text, hairline row rules, no banding, numbers right-aligned and never wrapped; footer
+    with version, study, date and page x of y. Fixed properties, so the file depends on the content only. A reader
+    without the fonts gets Word's fallback."""
     import docx
     from docx.enum.text import WD_ALIGN_PARAGRAPH
     from docx.oxml import OxmlElement
@@ -245,6 +248,38 @@ def to_docx(doc: list, path: Path, footer: str = "") -> Path:
         h = hex_colour.lstrip("#")
         return RGBColor(int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
 
+    def font_of(target, name):
+        """Set a font name for every script (python-docx sets the Latin one only)."""
+        rpr = target.element.get_or_add_rPr() if hasattr(target, "element") else target._element.get_or_add_rPr()
+        fonts = rpr.find(qn("w:rFonts"))
+        if fonts is None:
+            fonts = OxmlElement("w:rFonts")
+            rpr.insert(0, fonts)
+        for attr in ("w:ascii", "w:hAnsi", "w:cs", "w:eastAsia"):
+            fonts.set(qn(attr), name)
+
+    def shade(cell, hex_colour):
+        tcpr = cell._tc.get_or_add_tcPr()
+        sh = OxmlElement("w:shd")
+        sh.set(qn("w:val"), "clear")
+        sh.set(qn("w:color"), "auto")
+        sh.set(qn("w:fill"), hex_colour.lstrip("#"))
+        tcpr.append(sh)
+
+    def bottom_rule(cell, hex_colour, size=4):
+        tcpr = cell._tc.get_or_add_tcPr()
+        borders = OxmlElement("w:tcBorders")
+        for side in ("top", "left", "right"):
+            el = OxmlElement(f"w:{side}")
+            el.set(qn("w:val"), "nil")
+            borders.append(el)
+        el = OxmlElement("w:bottom")
+        el.set(qn("w:val"), "single")
+        el.set(qn("w:sz"), str(size))
+        el.set(qn("w:color"), hex_colour.lstrip("#"))
+        borders.append(el)
+        tcpr.append(borders)
+
     def field(par, code):
         run = par.add_run()
         for tag, attr in (("w:fldChar", "begin"), ("w:instrText", code), ("w:fldChar", "end")):
@@ -255,6 +290,7 @@ def to_docx(doc: list, path: Path, footer: str = "") -> Path:
                 el.set(qn("xml:space"), "preserve")
                 el.text = attr
             run._r.append(el)
+        return run
 
     d = docx.Document()
     cp = d.core_properties
@@ -263,9 +299,19 @@ def to_docx(doc: list, path: Path, footer: str = "") -> Path:
     cp.created = FIXED_DOCX_TIME
     cp.modified = FIXED_DOCX_TIME
     cp.revision = 1
-    styles = d.styles
-    styles["Normal"].font.name = "Calibri"
-    styles["Normal"].font.size = Pt(10)
+    normal = d.styles["Normal"]
+    normal.font.name = T.SANS
+    normal.font.size = Pt(10)
+    normal.font.color.rgb = rgb(T.TEXT)
+    font_of(normal, T.SANS)
+    for level, size in ((1, 18), (2, 13), (3, 10.5)):
+        st = d.styles[f"Heading {level}"]
+        family = T.SERIF if level < 3 else T.SANS
+        st.font.name = family
+        st.font.size = Pt(size)
+        st.font.bold = True
+        st.font.color.rgb = rgb(T.INK)
+        font_of(st, family)
     sec = d.sections[0]
     fp = sec.footer.paragraphs[0]
     fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -275,40 +321,45 @@ def to_docx(doc: list, path: Path, footer: str = "") -> Path:
     field(fp, "NUMPAGES")
     for r in fp.runs:
         r.font.size = Pt(8)
+        r.font.color.rgb = rgb(T.MUTED)
+        r.font.name = T.SANS
     for kind, val in doc:
         if kind in ("h1", "h2", "h3"):
-            h = d.add_heading(val, level={"h1": 1, "h2": 2, "h3": 3}[kind])
-            for r in h.runs:
-                r.font.color.rgb = rgb(T.INK)
+            d.add_heading(val, level={"h1": 1, "h2": 2, "h3": 3}[kind])
         elif kind == "p":
             d.add_paragraph(val)
         elif kind == "small":
             p = d.add_paragraph(val)
             for r in p.runs:
                 r.font.size = Pt(8.5)
+                r.font.color.rgb = rgb(T.MUTED)
         elif kind == "table":
             cols, rows = _rows(val)
             num = [val.kind(c) not in ("text", None) for c in val.columns]
-            t = d.add_table(rows=1, cols=len(cols))
-            t.style = "Light Grid Accent 1"
+            t = d.add_table(rows=1, cols=len(cols))     # no built-in style: no grid, no banding, no bold column
             t.autofit = True
             for i, c in enumerate(cols):
-                t.rows[0].cells[i].text = str(c)
+                cell = t.rows[0].cells[i]
+                cell.text = str(c)
+                shade(cell, T.INK)
             for r in rows:
                 cells = t.add_row().cells
                 for i, v in enumerate(r[:len(cols)]):
                     cells[i].text = v
-            for row in t.rows:
+            for ri, row in enumerate(t.rows):
                 for i, cell in enumerate(row.cells):
+                    if ri > 0:
+                        bottom_rule(cell, T.HAIRLINE)
                     for p in cell.paragraphs:
                         if num[i]:
                             p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
                         for run in p.runs:
-                            run.font.size = Pt(8)
+                            run.font.size = Pt(8.5)
+                            run.font.bold = ri == 0
+                            run.font.color.rgb = rgb(T.WHITE if ri == 0 else T.TEXT)
                     if num[i]:                                   # numbers never break across lines
                         tcpr = cell._tc.get_or_add_tcPr()
-                        nw = OxmlElement("w:noWrap")
-                        tcpr.append(nw)
+                        tcpr.append(OxmlElement("w:noWrap"))
             d.add_paragraph("")
     d.save(str(path))
     from ui.data.tables import _normalise_zip

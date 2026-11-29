@@ -7,6 +7,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QStandardPaths, Qt, QTimer
 from PySide6.QtWidgets import (
+    QSizePolicy,
     QButtonGroup, QComboBox, QFileDialog, QFrame, QGridLayout, QMenu, QPushButton, QStackedWidget, QTextBrowser,
     QWidget,
 )
@@ -237,6 +238,16 @@ class ResultsPage(Page):
 
     def _build_tab(self, container, lay, tab, model):
         d = self.data()
+        if tab == "statistics":                       # round 3, C1: the note at the top of the Statistics screen
+            from ui.charts.statistics import NOTE_1_0
+            holder = QWidget()
+            holder.setObjectName("statistics_note")
+            hl = vbox(holder, 0)
+            note = Note(NOTE_1_0, icon="info")
+            note.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Maximum)
+            hl.addWidget(note)
+            holder.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Maximum)
+            lay.addWidget(holder)
         if d.source.get("practice"):
             from ui.data.runs import PRACTICE_LABEL
             n = Note(f"{PRACTICE_LABEL}. Every record of this source comes from a practice run: the answers are "

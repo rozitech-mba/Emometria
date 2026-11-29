@@ -256,7 +256,8 @@ QPlainTextEdit[mono="true"], QTextEdit[mono="true"] {{ font-family: "{MONO}"; fo
 QTextBrowser[flat="true"] {{ border: none; padding: 0; background: transparent; }}
 
 QTableWidget, QTableView {{ background: {CARD}; border: none; gridline-color: {HAIRLINE}; font-size: 13px; selection-background-color: {PRIMARY_SOFT}; selection-color: {TEXT}; }}
-QHeaderView::section {{ background: {CARD}; color: {MUTED}; border: none; border-bottom: 2px solid {INK}; padding: 6px 8px; font-weight: 600; font-size: 12px; }}
+QHeaderView::section {{ background: {CARD}; color: {MUTED}; border: none; border-bottom: 2px solid {INK}; padding: 6px 12px; font-weight: 600; font-size: 12px; }}
+QTableWidget::item, QTableView::item {{ padding: 2px 12px; border-bottom: 1px solid {HAIRLINE}; }}
 
 QProgressBar {{ background: {PRIMARY_TINT}; border: none; border-radius: 4px; max-height: 8px; min-height: 8px; text-align: center; color: transparent; }}
 QProgressBar::chunk {{ background: {PRIMARY}; border-radius: 4px; }}

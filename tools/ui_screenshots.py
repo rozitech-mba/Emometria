@@ -279,6 +279,7 @@ def review(results_dir: Path) -> Path:
         settle(timeout=0.3)
 
     w.pages["study2"].root = study2_root(tmp)
+    w._refresh_study2_state(force=True)               # E4: the badge reads the Study 2 files, on every screen
     # Every screen, full length
     full("01_setup", "setup")
     setup = w.pages["setup"]
@@ -382,28 +383,43 @@ def review(results_dir: Path) -> Path:
             html_to_pdf(REP.to_html(doc), rep / f"{stem}.pdf", title=doc[0][1], footer=REP.footer_text(d))
             REP.to_docx(doc, rep / f"{stem}.docx", footer=REP.footer_text(d))
     work = tmp / "outputs"
-    build_all(d, work, formats=("png",), png_dpi=150)
+    build_all(d, work, formats=("png",), png_dpi=300)            # C2: the charts at 300 dpi, as downloaded
     shutil.copytree(work / "figures", pack / "charts")
+    chart_dpi = 300
     (pack / "tables").mkdir()
     shutil.copyfile(work / "tables" / "results.xlsx", pack / "tables" / "results.xlsx")
     w.state.run.shutdown()
 
-    # I2: one line per item of the round 2 list; I3: every number shown in more than one place.
-    report = APP_DIR / "docs" / "ui" / "UI_ROUND2_REPORT.md"
+    # C2: the pack stays under 30 MB; if the 300 dpi charts would pass it, the pack holds 150 dpi copies and says so
+    def pack_size():
+        return sum(f.stat().st_size for f in pack.rglob("*") if f.is_file())
+    if pack_size() > 27e6:
+        shutil.rmtree(pack / "charts")
+        build_all(d, tmp / "outputs150", formats=("png",), png_dpi=150, write_workbook=False)
+        shutil.copytree(tmp / "outputs150" / "figures", pack / "charts")
+        chart_dpi = 150
+    # One line per item of the round 3 list; every number shown in more than one place; the n of every chart.
+    report = APP_DIR / "docs" / "ui" / "UI_ROUND3_REPORT.md"
     if report.is_file():
         text = report.read_text(encoding="utf-8")
         table = text[text.index("| item |"):] if "| item |" in text else text
-        (pack / "CHANGES.md").write_text("# Changes, UI corrections round 2\n\n" + table, encoding="utf-8")
-    from ui.data import crosscheck as X
+        note = ("" if chart_dpi == 300 else "The charts in this pack are 150 dpi copies, so that the pack stays under "
+                "30 MB; the download from the application is 300 dpi.\n\n")
+        (pack / "CHANGES.md").write_text("# Changes, UI corrections round 3\n\n" + note + table, encoding="utf-8")
+    from ui.data import crosscheck as X, ncheck as N
     rows_ = X.rows(d)
     (pack / "NUMBERS.md").write_text(X.markdown(rows_), encoding="utf-8")
     assert all(r["agree"] for r in rows_), [r for r in rows_ if not r["agree"]][:3]
-    # No key and no raw answer: the pack holds images, reports, one workbook, charts and two Markdown files.
+    nrows = N.rows(d)
+    (pack / "N_CHECK.md").write_text(N.markdown(nrows), encoding="utf-8")
+    assert all(r["agree"] for r in nrows), [r for r in nrows if not r["agree"]][:3]
+    print(f"Charts at {chart_dpi} dpi; NUMBERS.md via {X.rows.via}")
+    # No key and no raw answer: the pack holds images, reports, one workbook, charts and three Markdown files.
     allowed = {".png", ".pdf", ".docx", ".xlsx", ".md"}
     stray = [p for p in pack.rglob("*") if p.is_file() and p.suffix not in allowed]
     assert not stray, stray
     REVIEW.mkdir(parents=True, exist_ok=True)
-    zpath = REVIEW / f"ui_review_round2_{time.strftime('%Y%m%d_%H%M')}.zip"
+    zpath = REVIEW / f"ui_review_round3_{time.strftime('%Y%m%d_%H%M')}.zip"
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
         for f in sorted(pack.rglob("*")):
             if f.is_file():

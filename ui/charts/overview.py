@@ -23,8 +23,9 @@ def draw_contrasts(fig, d, model=None):
         c = T.CHART_POSITIVE if r["estimate"] >= 0 else T.CHART_NEGATIVE
         ax.plot([r["lo"], r["hi"]], [yi, yi], color=c, linewidth=6, solid_capstyle="round", zorder=3)
         ax.scatter([r["estimate"]], [yi], s=80, color=c, edgecolor=T.WHITE, linewidth=2, zorder=4)
-        side.text(0.02, yi, r["with_interval"], va="center", fontsize=8, color=T.TEXT, family=mono,
-                  transform=side.transData)
+        text = r["with_interval"] + (f"\n{r['p_text']}" if r.get("p_text") else "")
+        side.text(0.02, yi, text, va="center", fontsize=8, color=T.TEXT, family=mono, transform=side.transData,
+                  linespacing=1.4)
     side.set_ylim(-0.6, len(rows) - 0.4)
     side.set_xlim(0, 1)
     ax.axvline(0, color=T.MUTED, linewidth=1.5, zorder=2)
@@ -46,7 +47,7 @@ def table_contrasts(d, model=None):
         rows.append([caption, r["estimate"], r["ci"][0], r["ci"][1], r.get("p"), r["n_rows"], r["n_clusters"]])
     cols = ["Contrast", "Estimate", "95% CI low", "95% CI high", "Cluster-swap p", "Rows", "Clusters"]
     return Table("headline_contrasts", "Three headline contrasts", cols, rows,
-                 kinds={"Estimate": "points", "95% CI low": "points", "95% CI high": "points", "Cluster-swap p": "p",
+                 kinds={"Estimate": "points", "95% CI low": "points", "95% CI high": "points", "Cluster-swap p": "perm_p",
                         "Rows": "count", "Clusters": "count"},
                  meta={"unit": "percentage points", "n": "rows and clusters per contrast"})
 
@@ -190,10 +191,8 @@ CARDS = [
              draw_germany, table_germany, per_model=False,
              height=300, span=1, sources=("archive",), needs_study1=True),
     CardSpec("ov_accuracy", "overview", "Accuracy by model and condition",
-             lambda d, m: "Percent correct, all contexts together; " + (
-                 F.n_line(d.accuracy_table()["rows"][0]["cells"][1][1], "scenarios per bar")
-                 if d.accuracy_table()["rows"] else "no data") + ". Bars start at zero.",
+             "Percent correct, all contexts together. Bars start at zero",
              draw_accuracy, None, per_model=False, height=300, span=1),
     CardSpec("ov_numbers", "overview", "The numbers", "Correct answers per model and condition", None, table_numbers,
-             per_model=False, span=1, extra={"display": lambda d, m=None: numbers_display(d)}),
+             per_model=False, span=1, extra={"display": lambda d, m=None: numbers_display(d), "chart_of": "ov_accuracy"}),
 ]

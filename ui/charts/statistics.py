@@ -182,8 +182,9 @@ def table_trend(d, model):
                        [(ctx_short(c), rep["per_culture"][c]["trend"]) for c in _cultures(rep)]:
             rows.append([name, t.get("L"), t["z"], t["p"], t.get("direction"), t["significant"]])
     cols = ["Scope", "Page's L", "z", "p", "Direction", f"Significant ({LEVEL_TREND})"]
+    whole = all(r[1] is None or float(r[1]).is_integer() for r in rows)       # E7: a count is a whole number
     return Table("trend_test", "Monotonic trend test (Page's L)", cols, rows,
-                 kinds={"Page's L": "stat", "z": "stat", "p": "p"},
+                 kinds={"Page's L": "count" if whole else "stat", "z": "stat", "p": "p"},
                  meta={"unit": "z", "n": F.n_line(_n(rep), "scenarios per context") if rep else ""})
 
 
@@ -291,8 +292,8 @@ def tests_display(d, model):
     cols = ["Scope", "Contrast", "Difference", "95% interval", "p", "Bonferroni p", "Cohen's h"]
     rows = []
     for r in t.rows:
-        rows.append([r[0], r[1], F.points_from(r[4]), F.interval(100 * r[10], 100 * r[11]), F.p_value(r[6]),
-                     F.p_value(r[7]), F.number(r[9])])
+        rows.append([r[0], r[1], F.points_from(r[4], unit=False), F.interval(100 * r[10], 100 * r[11]),
+                     F.p_value(r[6]), F.p_value(r[7]), F.number(r[9])])
     return Table("planned_contrasts", "", cols, rows, kinds={"p": "p", "Bonferroni p": "p", "Cohen's h": "stat",
                                                              "Difference": "points", "95% interval": "points"})
 
@@ -328,9 +329,20 @@ def table_normality(d, model):
     n = rep["aggregate"]["normality"] if rep else {}
     cols = ["Test"] + [NORMALITY_NAMES.get(k, (k.replace("_", " ").capitalize(), "text"))[0] for k in n]
     kinds = {NORMALITY_NAMES[k][0]: NORMALITY_NAMES[k][1] for k in n if k in NORMALITY_NAMES}
-    rows = [["Shapiro-Wilk, residuals of the per-item scores"] + list(n.values())] if n else []
+    rows = [["Shapiro-Wilk"] + list(n.values())] if n else []          # E2: a short first cell
     return Table("normality", "Normality check (Shapiro-Wilk)", cols, rows, kinds=kinds,
                  meta={"unit": "W and p", "n": "per-item residuals (at most 5,000, seed 42)"})
+
+
+def normality_display(d, model):
+    """E2: the normality check on the screen as two lines of label and value (the download keeps its columns)."""
+    rep = _rep(d, model)
+    n = rep["aggregate"]["normality"] if rep else {}
+    rows = []
+    for k, v in n.items():
+        name, kind = NORMALITY_NAMES.get(k, (k.replace("_", " ").capitalize(), "text"))
+        rows.append([f"Shapiro-Wilk {name}" if name == "p" else name, F.cell(v, kind)])
+    return Table("normality", "", ["Quantity", "Value"], rows)
 
 
 # S9
@@ -350,16 +362,9 @@ def table_summary(d, model):
                  rows, meta={"unit": "yes or no", "n": F.n_line(_n(rep), "scenarios per context") if rep else ""})
 
 
-def _sub(text):
-    def f(d, m):
-        rep = None
-        try:
-            rep = _rep(d, m)
-        except Exception:  # noqa: BLE001
-            pass
-        n = F.n_line(_n(rep), "scenarios per context") if rep and _n(rep) else ""
-        return f"{text}; {n}." if n else text
-    return f
+def _sub(text, what=None):
+    """The subtitle text; the n is added from ui/charts/ncount.py, computed from the data drawn (round 3, B2)."""
+    return text
 
 
 CARDS = [
@@ -387,12 +392,14 @@ CARDS = [
     CardSpec("stat_tests", "statistics", "The tests",
              _sub(f"{LEVEL_MCNEMAR}; differences in points, interval in points; the download has every column"),
              None, table_tests, legacy=("statistical_analysis.mcnemar_test", "statistical_analysis.bonferroni_correct"),
-             extra={"display": tests_display}),
+             extra={"display": tests_display, "chart_of": "stat_forest"}),
     CardSpec("stat_accuracies", "statistics", "Accuracies", "Accuracy per condition (%), pooled and per context",
              None, table_accuracies, legacy=("statistical_analysis.run_analysis accuracies",), span=1,
-             extra={"display": accuracies_display}),
-    CardSpec("stat_normality", "statistics", "Normality check", "Shapiro-Wilk on the residuals of the per-item scores",
-             None, table_normality, legacy=("statistical_analysis.test_normality",), span=1),
+             extra={"display": accuracies_display, "chart_of": "acc_by_condition"}),
+    CardSpec("stat_normality", "statistics", "Normality check",
+             "Shapiro-Wilk on the residuals of the per-item scores (at most 5,000, seed 42)",
+             None, table_normality, legacy=("statistical_analysis.test_normality",), span=1,
+             extra={"display": normality_display}),
     CardSpec("stat_summary", "statistics", "Summary", "What the statistical analysis of Emometria 1.0.0 concludes",
              None, table_summary, legacy=("statistical_analysis.run_analysis summary",)),
 ]

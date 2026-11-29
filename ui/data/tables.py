@@ -145,6 +145,7 @@ def write_xlsx(tables: list, path: Path, about: dict = None, index: bool = False
             first.append([title, t.title, m.get("chart", ""), m.get("n", ""), m.get("unit", ""), m.get("models", "")])
         for col, wdt in zip("ABCDEF", (34, 70, 44, 30, 26, 60)):
             first.column_dimensions[col].width = wdt
+        first.freeze_panes = "A2"                      # round 3, E9: the header row stays in view
         sheets_before.append(first)
     if about is not None:
         ab = first if not index else wb.create_sheet()

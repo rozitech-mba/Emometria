@@ -8,9 +8,10 @@ House standard version 4, Section 3:
   counts        thousands separator, with the denominator where it belongs         1,212 of 2,400
   money         USD, two decimals, "of" the ceiling                                $5.10 of $42.00
 
-Shares are rounded half up from the exact counts (house standard Section 3). Every other quantity is shown with
-Python's fixed-decimal formatting of the exact value, the form the records of Study 1 and Study 2 print, so that
-no shown value changes (round 2, A6). Zero has no sign ("-0" is never shown). Every string made here is recorded in SEEN, so that a test can prove that a
+Shares are rounded half up from the exact counts; every other number is rounded half up on its decimal value, as a
+spreadsheet does, so that a screen, a report and a workbook cell show the same digits (house standard version 5,
+Section 3; round 3, A2). A permutation p-value is printed exactly as its fraction gives it, with five decimals.
+Zero has no sign ("-0" is never shown). A cell under a header that names the unit does not repeat it (round 3, E6). Every string made here is recorded in SEEN, so that a test can prove that a
 number on a chart or in a table passed through this module.
 
 The workbook keeps exact values in its cells and shows them through the number formats of XLSX_FORMAT; the unit
@@ -54,13 +55,11 @@ def _round(value: Decimal, places: int) -> Decimal:
 
 
 def _num(value, places: int, sign: bool = False) -> str:
-    """Fixed decimals as Python formats the exact value (the form of every 1.0.0 and Study 2 record, so no shown
-    value changes); a zero has no sign."""
-    v = float(value)
-    s = f"{v:,.{places}f}"
-    if float(s.replace(",", "")) == 0:
-        s = s.lstrip("-")
-    elif sign and v > 0:
+    """Rounded half up on the decimal value, as a spreadsheet does (house standard version 5, Section 3);
+    a zero has no sign."""
+    r = _round(_dec(value), places)
+    s = f"{r:,.{places}f}"
+    if sign and r > 0:
         s = "+" + s
     return s
 
@@ -86,11 +85,12 @@ def share(proportion=None, count=None, total=None, unit: bool = True) -> str:
     return _rec(f"{v:.1f}%" if unit else f"{v:.1f}")
 
 
-def share_pct(percent) -> str:
+def share_pct(percent, unit: bool = True) -> str:
     """A share already in percent."""
     if percent is None:
         return _rec("n/a")
-    return _rec(f"{_round(_dec(percent), 1):.1f}%")
+    s = f"{_round(_dec(percent), 1):.1f}"
+    return _rec(s + "%" if unit else s)
 
 
 def count_share(count, total) -> str:
@@ -135,11 +135,26 @@ def p_value(p) -> str:
     """0.0050, or < 0.0001; never 0 and never scientific notation."""
     if p is None:
         return _rec("n/a")
-    v = float(p)
-    s = f"{v:.4f}"                                   # as analysis_study2/STUDY1_REPRODUCTION.md prints it (A6)
-    if v < 0.0001 or float(s) == 0:
+    d = _dec(p)
+    if d < P_FLOOR:
         return _rec("< 0.0001")
-    return _rec(s)
+    return _rec(f"{_round(d, 4):.4f}")              # half up on the decimal value, as a spreadsheet does
+
+
+def perm_p_value(p) -> str:
+    """A permutation p-value exactly as its fraction gives it, five decimals: (1 + 100) / (19,999 + 1) = 0.00505.
+    A fraction with denominator 20,000 has at most five decimals, so nothing is rounded."""
+    if p is None:
+        return _rec("n/a")
+    d = _dec(p)
+    if d <= 0:
+        return _rec("< 0.00005")
+    return _rec(f"{_round(d, 5):.5f}")
+
+
+def perm_p(pv) -> str:
+    """p = 0.00505 (a permutation p-value)."""
+    return _rec("p n/a" if pv is None else f"p = {perm_p_value(pv)}")
 
 
 def p(pv) -> str:
@@ -178,9 +193,9 @@ def signed_count(n) -> str:
 def money(v, ceiling=None) -> str:
     if v is None:
         return _rec("not available")
-    s = f"${float(v):,.2f}"
+    s = f"${_round(_dec(v), 2):,.2f}"
     if ceiling is not None:
-        s += f" of ${float(ceiling):,.2f}"
+        s += f" of ${_round(_dec(ceiling), 2):,.2f}"
     return _rec(s)
 
 
@@ -193,19 +208,19 @@ def n_line(n, what: str = "scenarios") -> str:
 # Table cells by kind (screen, reports, CSV, workbook)
 # ---------------------------------------------------------------------------
 # kind: (display, workbook value, workbook number format, header unit)
-KINDS = ("share", "share_pct", "points", "points_prop", "p", "stat", "count", "int", "text", "money")
+KINDS = ("share", "share_pct", "points", "points_prop", "p", "perm_p", "stat", "count", "int", "text", "money")
 UNIT_HEADER = {"share": " (%)", "share_pct": " (%)", "points": " (points)", "points_prop": " (points)",
                "money": " (USD)"}
 XLSX_FORMAT = {
     "share": "0.0", "share_pct": "0.0",
     "points": '+0.00;-0.00;0.00', "points_prop": '+0.00;-0.00;0.00',
-    "p": '[<0.0001]"< 0.0001";0.0000',
+    "p": '[<0.0001]"< 0.0001";0.0000', "perm_p": "0.00000",
     "stat": "0.00", "count": "#,##0", "int": "0", "money": "$#,##0.00",
 }
 
 
 def cell(v, kind: str) -> str:
-    """The display string of a table cell."""
+    """The display string of a table cell; the header names the unit, so the cell does not repeat it (E6)."""
     if v is None:
         return ""
     if isinstance(v, bool):
@@ -213,30 +228,37 @@ def cell(v, kind: str) -> str:
     if kind in (None, "text") or isinstance(v, str):
         return str(v)
     if kind == "share":
-        return share(v)
+        return share(v, unit=False)
     if kind == "share_pct":
-        return share_pct(v)
+        return share_pct(v, unit=False)
     if kind == "points":
-        return points(v)
+        return points(v, unit=False)
     if kind == "points_prop":
-        return points_from(v)
+        return points_from(v, unit=False)
     if kind == "p":
         return p_value(v)
+    if kind == "perm_p":
+        return perm_p_value(v)
     if kind == "stat":
         return number(v)
     if kind in ("count", "int"):
         return count(v)
+    if kind == "count_or_stat":
+        return count(v) if float(v).is_integer() else number(v)
     if kind == "money":
         return money(v)
     return str(v)
 
 
 def workbook_value(v, kind: str):
-    """The exact value a workbook or CSV cell holds, in percent and percentage points."""
+    """The exact value a workbook or CSV cell holds, in percent and percentage points (E9: no float noise; a
+    difference of two shares with denominators up to 9,600 is exact to twelve decimals)."""
     if v is None or isinstance(v, (bool, str)):
         return v
     if kind in ("share", "points_prop"):
-        return float(_dec(v) * 100)
+        return float((_dec(v) * 100).quantize(Decimal("1e-12"), rounding=ROUND_HALF_UP).normalize())
+    if isinstance(v, float):
+        return float(_dec(v).quantize(Decimal("1e-12"), rounding=ROUND_HALF_UP).normalize())
     return v
 
 

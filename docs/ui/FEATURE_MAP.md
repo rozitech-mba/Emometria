@@ -83,6 +83,9 @@ Source: `app.py` at `v1.1.0-rc5` (the 1.0.0 window with the 1.1 guard check). Th
 | 32 | Workbook with an Index sheet, an About sheet with author and citation, designed sheet names, units in headers, exact values (round 2, F) | downloads, bundle | `tests/test_ui_round2.py::test_workbook_index_about_names_units_and_exact_values`, `test_workbook_of_the_archive_has_no_cut_sheet_name` |
 | 33 | Reports reshaped for the page, with author, citation, footer and page numbers (round 2, E) | Results, Reports; bundle | `tests/test_ui_round2.py::test_reports_fit_the_page_and_carry_author_footer_and_note` |
 | 34 | Germany account that adds up (round 2, G1) | Overview | `tests/test_ui_round2.py::test_germany_account_adds_up_everywhere` |
+| 35 | The n of every chart computed from its data and checked against the records (round 3, B) | Results, exports | `tests/test_ui_round3.py::test_every_chart_states_the_n_of_its_data`, `test_the_n_of_the_ten_charts_of_the_list` |
+| 36 | Permutation p printed exactly; every other number half up on its decimal value (round 3, A) | Overview, reports, workbook | `tests/test_ui_round3.py::test_boundary_cases_round_half_up_on_the_decimal_value`, `test_every_p_value_shown_twice_agrees` |
+| 37 | Word reports in the house design, checked through LibreOffice (round 3, D) | Results, Reports | `tests/test_ui_round3.py::test_word_reports_in_the_house_design`, `test_word_report_and_workbook_open_in_libreoffice` |
 
 ## Table 3: what 1.0.0 did that 1.1 does differently, on purpose
 

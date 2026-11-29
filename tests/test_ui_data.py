@@ -220,7 +220,7 @@ def test_headlines_equal_the_accepted_reproduction_record(tmp_path):
     assert h["values"] == study1.accepted_record()
     texts = study1.headline_texts(h["values"])
     assert [t["figure"] for t in texts] == ["+2.10", "+21.92", "-10.25"]
-    assert texts[0]["interval"] == "95% interval [0.69, 3.54], p = 0.0050"
+    assert texts[0]["interval"] == "95% interval [0.69, 3.54], p = 0.00505"    # round 3, A2
     again = study1.headlines(ARCHIVE, cache_dir=tmp_path)
     assert again["cached"] and again["values"] == h["values"]
 
@@ -385,7 +385,8 @@ def test_study2_tiles_follow_the_registration_record_and_the_run(tmp_path, state
     assert st["rail"]["state"] == rail
     foot = study2.footer(st)
     if ok:
-        assert "was registered before the research run (Registered 28 November 2026, DOI 10.17605/OSF.IO/HETK3)" in foot
+        assert foot.startswith("Study 2 was registered on 28 November 2026 before the research run "
+                               "(DOI 10.17605/OSF.IO/HETK3).")          # round 3, E3
     else:
         assert "not registered yet" in foot and "was registered" not in foot
     if state == "complete":

@@ -93,7 +93,7 @@ class Study2Page(Page):
             for part, state in parts:
                 fill, line, fg = PART[state]
                 row_box = QWidget()
-                row_box.setFixedHeight(40 if part == "Content" else 24)   # H6: aligned rows across the cards
+                row_box.setFixedHeight(56 if part == "Content" else 24)   # H6, E3: three lines fit, rows align
                 r = hbox(row_box, 8)
                 r.addWidget(Swatch(fill, line, 16, 4))
                 words = {"on": "included", "off": "left out", "other": "from another country"}[state]
@@ -115,7 +115,7 @@ class Study2Page(Page):
         from ui.data import APP_DIR
         root = self.root or APP_DIR
         st = D.status(root)
-        self.state.study2_state = st["rail"]
+        self.state.study2_state = st["rail"]          # the same reading as the rail's (E4)
         clear_layout(self.tiles_row)
         tiles = (("CODE FROZEN", st["freeze"], "mono"), ("REGISTERED BEFORE THE RUN", st["registration"], "sans"),
                  ("RESEARCH RUN", st["run"], "sans"))
@@ -184,7 +184,7 @@ class Study2Page(Page):
         # C2: column headers
         hdr = hbox(spacing=12, margins=(12, 0, 12, 0))
         for text, stretch, width, align in (("role", 0, 118, Qt.AlignLeft), ("model", 3, 0, Qt.AlignLeft),
-                                            ("decoding", 2, 0, Qt.AlignLeft), ("calls", 1, 0, Qt.AlignRight),
+                                            ("decoding", 2, 0, Qt.AlignLeft), ("planned calls", 1, 0, Qt.AlignRight),
                                             ("spent of ceiling" if started else "ceiling", 1, 0, Qt.AlignRight)):
             h = label(text, 11.5, 600, T.MUTED, align=align | Qt.AlignVCenter,
                       name=f"study2_col_{text.split()[-1]}")

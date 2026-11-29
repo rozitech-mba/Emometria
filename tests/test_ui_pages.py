@@ -554,7 +554,7 @@ def test_headlines_equal_reproduction_record(window, qapp):
     assert shown == [f"{rec[k]['estimate']:+.2f}" for k in ("pooled C3 - C2", "Germany C4 - C1", "Mexico C4 - C1")]
     lo, hi = rec["pooled C3 - C2"]["ci"]
     assert find(page, "headline_interval_0").text() == \
-        f"95% interval [{lo:.2f}, {hi:.2f}], p = {rec['pooled C3 - C2']['p']:.4f}"   # round 2: A6, house form
+        f"95% interval [{lo:.2f}, {hi:.2f}], p = {rec['pooled C3 - C2']['p']:.5f}"   # round 3, A2: permutation p
     assert wait_until(qapp, lambda: window.state.results_shown, 60)
 
 

@@ -11,7 +11,7 @@ import numpy as np
 
 import compare_models as C
 from ui import chart_style as CS, format as F, tokens as T
-from ui.charts.base import COND_NAME, COND_SHORT, CardSpec, grouped_bars, heatmap, no_data, sign_colour
+from ui.charts.base import COND_NAME, COND_SHORT, CardSpec, diff_exact, grouped_bars, heatmap, no_data, sign_colour
 from ui.data.contexts import contrast_name, ctx_short, order_contexts, order_models, step_name
 from ui.data.tables import Table
 
@@ -30,6 +30,30 @@ def _models(c):
 
 def _name(d, m):
     return d.name(m)
+
+
+def _items(c, m, cu=None, k=None):
+    """The records of a model, of one context and condition, or pooled over the contexts for a condition."""
+    res = c["all_results"].get(m, {})
+    if cu is not None:
+        return res.get(cu, {}).get(k, [])
+    return [r for cd in res.values() for r in cd.get(k, [])]
+
+
+def _enrich(c, m, cu):
+    """C3 minus C1 in one context, exact from the counts (E9); the 1.0.0 enrichment gain, without float noise."""
+    a, b = _items(c, m, cu, 1), _items(c, m, cu, 3)
+    return diff_exact(b, a) if a and b else None
+
+
+def _enrich_mean(c, m):
+    vals = [g for g in (_enrich(c, m, cu) for cu in CTX) if g is not None]
+    return sum(vals) / len(vals) if vals else None
+
+
+def _step(c, m, a, b):
+    x, y = _items(c, m, None, a), _items(c, m, None, b)
+    return diff_exact(y, x) if x and y else None
 
 
 def _acc(pm, culture, cond):
@@ -130,12 +154,12 @@ def draw_enrichment(fig, d, model=None):
         return no_data(fig)
     models = _models(c)
     axes = CS.subplots(fig, 1, len(models), sharey=True)
-    vals_all = [100 * (c["per_model"][m]["enrichment_gain"].get(cu) or 0) for m in models for cu in CTX]
+    vals_all = [100 * float(_enrich(c, m, cu) or 0) for m in models for cu in CTX]
     lim = max(abs(min(vals_all + [0])), abs(max(vals_all + [0]))) * 1.5 + 1
     for ax, m in zip(axes[0], models):
-        gains = [c["per_model"][m]["enrichment_gain"].get(cu) for cu in CTX]
+        gains = [_enrich(c, m, cu) for cu in CTX]
         x = np.arange(len(CTX))
-        vals = [0 if g is None else 100 * g for g in gains]
+        vals = [0 if g is None else 100 * float(g) for g in gains]
         bars = ax.bar(x, vals, 0.66, color=[sign_colour(v) for v in vals], linewidth=0)
         for b, g in zip(bars, gains):
             if g is None:
@@ -158,7 +182,7 @@ def table_enrichment(d, model=None):
     rows = []
     if c:
         for m in _models(c):
-            rows.append([_name(d, m)] + [c["per_model"][m]["enrichment_gain"].get(cu) for cu in CTX])
+            rows.append([_name(d, m)] + [_enrich(c, m, cu) for cu in CTX])
     cols = ["Model"] + [ctx_short(cu) for cu in CTX]
     return Table("change_c1_to_c3", "Change from C1 to C3: accuracy C3 minus accuracy C1", cols, rows,
                  kinds={x: "points_prop" for x in cols[1:]}, meta={"unit": "percentage points",
@@ -186,7 +210,11 @@ def draw_slope(fig, d, model=None):
     ax.set_xticklabels([COND_SHORT[k] for k in C.CONDITIONS])
     ax.set_xlim(0.7, 4.7)
     if lows:
-        ax.set_ylim(max(0, min(lows) - 4), max(lows) + 4)
+        import math
+        from matplotlib.ticker import MultipleLocator
+        lo, hi = 5 * math.floor((min(lows) - 2) / 5), 5 * math.ceil((max(lows) + 2) / 5)
+        ax.set_ylim(max(0, lo), hi)
+        ax.yaxis.set_major_locator(MultipleLocator(5))        # E1: ticks on whole values, never rounded labels
     CS.end_labels(ax, ends)
     ax.yaxis.set_major_formatter(F.axis_percent())
     ax.set_ylabel("Accuracy (%)")
@@ -244,25 +272,26 @@ def table_slope_cultures(d, model=None):
 def _marginal(c):
     models = _models(c)
     m = np.full((len(models), 3), np.nan)
+    exact = [[None] * 3 for _ in models]
     for i, mo in enumerate(models):
         for j, (a, b) in enumerate(STEPS):
-            fa = c["per_model"][mo]["per_condition"].get(a, {}).get("accuracy")
-            fb = c["per_model"][mo]["per_condition"].get(b, {}).get("accuracy")
-            if fa is not None and fb is not None:
-                m[i, j] = fb - fa
-    return models, m
+            g = _step(c, mo, a, b)
+            if g is not None:
+                exact[i][j] = g
+                m[i, j] = float(g)
+    return models, m, exact
 
 
 def draw_marginal(fig, d, model=None):
     c = _cmp(d)
     if c is None:
         return no_data(fig)
-    models, m = _marginal(c)
+    models, m, exact = _marginal(c)
     ax = CS.subplots(fig)[0][0]
     CS.style_axes(ax, grid_axis="")
     pp = m * 100
     vmax = max(5.0, float(np.nanmax(np.abs(pp))) if not np.all(np.isnan(pp)) else 5.0)
-    texts = [[F.points_from(v) if not np.isnan(v) else "n/a" for v in row] for row in m]
+    texts = [[F.points_from(v) if v is not None else "n/a" for v in row] for row in exact]
     im = heatmap(ax, pp, [_name(d, mo) for mo in models], [step_name(a, b) for a, b in STEPS], None,
                  CS.diverging_cmap(), norm=CS.diverging_norm(vmax), size=8, texts=texts)
     cb = fig.colorbar(im, ax=ax, shrink=0.8, pad=0.02, format=F.axis_points())
@@ -275,8 +304,8 @@ def table_marginal(d, model=None):
     c = _cmp(d)
     rows = []
     if c:
-        models, m = _marginal(c)
-        rows = [[_name(d, mo)] + [None if np.isnan(v) else float(v) for v in m[i]] for i, mo in enumerate(models)]
+        models, m, exact = _marginal(c)
+        rows = [[_name(d, mo)] + list(exact[i]) for i, mo in enumerate(models)]
     cols = ["Model"] + [step_name(a, b) for a, b in STEPS]
     return Table("marginal_heatmap", "Change in accuracy between adjacent conditions, per model", cols, rows,
                  kinds={x: "points_prop" for x in cols[1:]}, meta={"unit": "percentage points",
@@ -375,8 +404,7 @@ def _summary_rows(d, c):
         rep = c["per_model"][m]
         overall = rep["overall_accuracy"]
         best = max([v["accuracy"] for v in rep["per_condition"].values() if v.get("accuracy") is not None], default=None)
-        gains = rep["enrichment_gain"]
-        enrich = sum(gains.values()) / len(gains) if gains else None
+        enrich = _enrich_mean(c, m)
         ca = {cu: sum(v["accuracy"] for v in cd.values()) / len(cd) for cu, cd in rep["per_culture"].items() if cd}
         hi = max(order_contexts(ca), key=ca.get) if ca else None
         lo = min(order_contexts(ca), key=ca.get) if ca else None
@@ -445,7 +473,7 @@ def table_rankings(d, model=None):
                          if c["per_model"][m]["overall_accuracy"] is not None], key=lambda x: x[1], reverse=True)
         for i, (m, acc) in enumerate(ranked, 1):
             rows.append(["By overall accuracy", i, _name(d, m), acc, None, c["per_model"][m]["overall_f1"]])
-        enrich = [(m, sum(g.values()) / len(g)) for m in _models(c) for g in [c["per_model"][m]["enrichment_gain"]] if g]
+        enrich = [(m, _enrich_mean(c, m)) for m in _models(c) if _enrich_mean(c, m) is not None]
         for i, (m, g) in enumerate(sorted(enrich, key=lambda x: x[1], reverse=True), 1):
             rows.append(["By average change from C1 to C3", i, _name(d, m), None, g, None])
     cols = ["Ranking", "Rank", "Model", "Overall accuracy", "Change from C1 to C3", "Macro-F1"]
@@ -461,8 +489,9 @@ def table_per_model(d, model=None):
     if c:
         for m in _models(c):
             rep = c["per_model"][m]
+            total = sum(v.get("n_items") or 0 for v in rep["per_condition"].values())   # B3: 9,600, not empty
             rows.append([_name(d, m), "All contexts", "All conditions", rep["overall_accuracy"], rep["overall_f1"],
-                         None])
+                         total])
             for k, v in sorted(rep["per_condition"].items(), key=lambda kv: cond_number(kv[0]) or 9):
                 rows.append([_name(d, m), "All contexts", COND_NAME.get(cond_number(k), k), v["accuracy"],
                              v["macro_f1"], v["n_items"]])
@@ -480,9 +509,13 @@ def table_interaction(d, model=None):
     c = _cmp(d)
     rows = []
     if c:
+        import re as _re
         for step, gains in c["interaction"].items():
+            nums = [int(x) for x in _re.findall(r"C([1-4])", contrast_name(step))]
+            b, a = (nums + [None, None])[:2]
             for i, g in enumerate(gains, 1):
-                rows.append([contrast_name(step), i, _name(d, g["model"]), g["gain"]])
+                exact = _step(c, g["model"], a, b) if a and b else None      # E9: from the counts
+                rows.append([contrast_name(step), i, _name(d, g["model"]), exact if exact is not None else g["gain"]])
     cols = ["Step", "Rank", "Model", "Change"]
     return Table("condition_interaction", "Condition interaction: models ranked by the change at each step", cols,
                  rows, kinds={"Rank": "count", "Change": "points_prop"},
@@ -501,14 +534,9 @@ def table_best(d, model=None):
                  kinds={"Accuracy": "share"}, meta={"unit": "percent", "n": _n_text(c, "scenarios per cell")})
 
 
-def _sub(text, what="scenarios per bar"):
-    def f(d, m):
-        try:
-            n = _n_text(_cmp(d), what)
-        except Exception:  # noqa: BLE001
-            n = ""
-        return f"{text}; {n}." if n else text
-    return f
+def _sub(text, what=None):
+    """The subtitle text; the n is added from ui/charts/ncount.py, computed from the data drawn (round 3, B2)."""
+    return text
 
 
 CARDS = [
@@ -520,7 +548,7 @@ CARDS = [
              draw_by_condition, table_by_condition, per_model=False, legacy=("compare_models.fig_model_by_condition",),
              height=440),
     CardSpec("mod_slope", "models", "Accuracy across conditions",
-             _sub("All contexts together; the axis does not start at zero", "scenarios per point"), draw_slope,
+             _sub("Percent correct, all contexts together", "scenarios per point"), draw_slope,
              table_slope, per_model=False, legacy=("compare_models.fig_slope_chart",), height=300, span=1),
     CardSpec("mod_enrichment", "models", "Change from C1 to C3",
              _sub("C3 minus C1 in percentage points, per model and context; orange is a loss",
@@ -554,9 +582,11 @@ CARDS = [
              table_tokens, per_model=False,
              legacy=("compare_models.print_cost_summary", "analyse_results.token_usage")),
     CardSpec("mod_per_model", "models", "Per-model analysis", "Accuracy and macro-F1 by condition and context (%)",
-             None, table_per_model, per_model=False, legacy=("compare_models.analyse_per_model",)),
+             None, table_per_model, per_model=False, legacy=("compare_models.analyse_per_model",),
+             extra={"chart_of": "mod_slope"}),
     CardSpec("mod_interaction", "models", "Condition interaction", "Models ranked by the change at each step (points)",
-             None, table_interaction, per_model=False, legacy=("compare_models.condition_interaction",), span=1),
+             None, table_interaction, per_model=False, legacy=("compare_models.condition_interaction",), span=1,
+             extra={"chart_of": "mod_marginal"}),
     CardSpec("mod_best_slot", "models", "Model with the highest accuracy per context and condition", "Accuracy (%)",
              None, table_best, per_model=False, legacy=("compare_models.best_model_per_slot",), span=1),
 ]

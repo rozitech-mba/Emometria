@@ -17,8 +17,17 @@ from ui.data.tables import Table
 CHART_FORMATS = ("png", "svg", "pdf")
 
 
+def n_text(spec, data, model) -> str:
+    """The n of a card, computed from the data it draws (round 3, B2)."""
+    from ui.charts import ncount
+    return ncount.text(ncount.n_parts(spec.id, data, model))
+
+
 def subtitle_for(spec, data, model) -> str:
     s = spec.subtitle(data, model) if callable(spec.subtitle) else spec.subtitle
+    n = n_text(spec, data, model)
+    if n:
+        s = f"{s.rstrip('.')}; {n}." if s else f"{n}."
     if spec.per_model and model:
         s = f"{data.name(model)}. {s}" if s else data.name(model)
     return s
@@ -51,6 +60,9 @@ def source_line(spec, data, model, sheet: str = None) -> str:
     line = f"Source: {study_of(data)}, Emometria {VERSION}, table {sheet}"
     if ids:
         line += f"; model{'s' if ',' in ids else ''} {ids}"
+    n = n_text(spec, data, model)
+    if n:
+        line += f"; {n}"
     if data.source.get("practice"):
         from ui.data.runs import PRACTICE_LABEL
         line += f". {PRACTICE_LABEL}"
@@ -68,6 +80,11 @@ def table_of(spec, data, model) -> Table:
     from ui.data.contexts import model_id, sheet_model
     t = spec.table(data, model)
     meta = dict(t.meta)
+    meta["n"] = n_text(spec, data, model) or meta.get("n", "")           # B2: the Index takes the computed n
+    chart_of = spec.extra.get("chart_of")                                  # E9: the chart drawn from this table
+    if chart_of:
+        from ui.charts import BY_ID
+        meta.setdefault("chart", f"{file_stem(BY_ID[chart_of], data, model)}.png")
     meta.setdefault("chart", f"{file_stem(spec, data, model)}.png" if spec.draw is not None else "")
     meta.setdefault("models", ", ".join(model_id(m) for m in models_of(spec, data, model)))
     if spec.per_model and model:

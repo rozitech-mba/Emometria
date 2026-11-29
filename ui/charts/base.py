@@ -36,6 +36,18 @@ def counts(items) -> tuple:
     return sum(1 for r in items if r["correct"]), len(items)
 
 
+def share_exact(c, n):
+    """A share as an exact fraction of its counts (None without data)."""
+    from fractions import Fraction
+    return Fraction(int(c), int(n)) if n else None
+
+
+def diff_exact(items_to, items_from):
+    """Accuracy of items_to minus accuracy of items_from, exactly, from the counts (round 3, E9)."""
+    a, b = share_exact(*counts(items_from)), share_exact(*counts(items_to))
+    return None if a is None or b is None else b - a
+
+
 def pct(c, n):
     return 100.0 * c / n if n else None
 

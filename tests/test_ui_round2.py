@@ -111,7 +111,8 @@ def test_house_number_forms():
     assert F.points(2.1) == "+2.10 points" and F.points_from(-0.1075) == "-10.75 points"     # A4
     assert F.points(-0.0001) == "0.00 points" and F.number(-0.001) == "0.00"                # A8: zero has no sign
     assert F.p(0) == "p < 0.0001" and F.p(0.00005) == "p < 0.0001" and F.p(1.44e-04) == "p = 0.0001"   # A5
-    assert F.p(0.00505) == "p = 0.0050" and "e" not in F.p_value(2.76e-04)    # A6: as the record prints it
+    assert F.p(0.00505) == "p = 0.0051" and F.perm_p(0.00505) == "p = 0.00505"   # round 3, A2
+    assert "e" not in F.p_value(2.76e-04)
     assert F.stat("Cochran's Q", 41.3) == "Cochran's Q = 41.30" and F.count_of(1212, 2400) == "1,212 of 2,400"
     assert F.money(5.1, 42) == "$5.10 of $42.00"
 
@@ -158,7 +159,7 @@ def test_every_table_cell_passes_through_the_module(fixture_data):
         for r in rows:
             for c, cell in zip(t.columns, r):
                 assert not _unformatted(cell, F.SEEN), (spec.id, t.name, cell)
-                if t.kind(c) not in ("p", "stat"):                                   # A3: no raw proportion
+                if t.kind(c) in ("text", None) and t.name != "normality":   # A3 (W and p are named per row)
                     assert not re.fullmatch(r"0\.\d{2,}", cell), (spec.id, t.name, c, cell)
 
 
@@ -172,9 +173,9 @@ def test_the_same_share_is_the_same_everywhere(archive_data):
     assert row["cells"][4] == (1218, 2400)
     assert O.numbers_display(d).rows[0][4] == "50.8%"
     trend = A.table_trend(d, m)
-    assert trend.display_rows()[3][1] == "50.8%"
+    assert trend.display_rows()[3][1] == "50.8" and trend.headers()[1].endswith("(%)")   # round 3, E6
     summ = A.summary_display(d, m)
-    assert summ.display_rows()[-1][4] == "50.8%"
+    assert summ.display_rows()[-1][4] == "50.8"
 
 
 @needs_archive
@@ -184,7 +185,8 @@ def test_headline_p_is_printed_as_the_reproduction_record_prints_it(archive_data
     texts = study1.headline_texts(archive_data.headlines()["values"])
     rec = (APP_DIR / "analysis_study2" / "STUDY1_REPRODUCTION.md").read_text(encoding="utf-8")
     m = re.search(r"\| pooled C3 - C2, cluster-swap p \| [\d.]+ \| ([\d.]+) \|", rec)
-    assert texts[0]["p_text"] == f"p = {m.group(1)}" == "p = 0.0050"
+    assert m.group(1) == "0.0050"                       # the record as it stands (RELEASE: 0.00505 there too)
+    assert texts[0]["p_text"] == "p = 0.00505"            # round 3, A2: the permutation p as its fraction gives it
 
 
 def test_statistic_names_and_significance_levels(fixture_data, tmp_path):

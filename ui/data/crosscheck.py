@@ -1,13 +1,51 @@
-"""Every number shown in more than one place, with its value in each place (round 2, I3).
+"""Every number shown in more than one place, with its value in each place (round 2, I3; round 3, A4).
 
 The places are read from the outputs themselves: the text of the screen tables, the text drawn on the charts (in
-drawing order), the tables of the reports, and the workbook cells as their number format shows them. A row agrees
-when every place shows the same string.
+drawing order), the tables of the reports, and the workbook cells as a spreadsheet shows them: through a
+LibreOffice rendering of the workbook when LibreOffice is installed, otherwise through decimal half-up rounding of
+the cell value under its number format. A row agrees when every place shows the same digits (a unit that a
+header names is not repeated in its cells, so "50.8%" and "50.8" are the same value).
 """
 
 from __future__ import annotations
 
+import csv
+import re
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
 from ui import format as F
+
+SOFFICE = shutil.which("soffice") or shutil.which("libreoffice")
+# CSV of every sheet, "save cell contents as shown" (LibreOffice filter options, token 9 true, token 12 -1).
+CSV_FILTER = "csv:Text - txt - csv (StarCalc):44,34,76,1,,0,false,true,true,false,false,-1"
+
+
+def libreoffice_sheets(xlsx: Path) -> dict:
+    """{sheet name: rows as shown} from a LibreOffice headless conversion, or {} when LibreOffice is absent."""
+    if not SOFFICE:
+        return {}
+    out = Path(tempfile.mkdtemp(prefix="emometria_lo_"))
+    profile = out / "profile"
+    cmd = [SOFFICE, f"-env:UserInstallation=file://{profile}", "--headless", "--convert-to", CSV_FILTER,
+           "--outdir", str(out), str(xlsx)]
+    subprocess.run(cmd, capture_output=True, timeout=300)
+    sheets = {}
+    stem = Path(xlsx).stem
+    for f in out.glob(f"{stem}-*.csv"):
+        name = f.stem[len(stem) + 1:]
+        with open(f, newline="", encoding="utf-8") as fh:
+            sheets[name] = list(csv.reader(fh))
+    shutil.rmtree(out, ignore_errors=True)
+    return sheets
+
+
+def norm(text: str) -> str:
+    """The digits of a shown value: without "p = ", "%", " points" or thousands separators."""
+    t = str(text).strip().replace("p = ", "").replace(" points", "").replace("%", "").replace(",", "")
+    return t
 
 
 def _chart_texts(spec, d, model):
@@ -28,9 +66,11 @@ def _xlsx_shown(value, fmt: str) -> str:
     if value is None:
         return ""
     if fmt == "0.0":
-        return F.share_pct(value)
+        return F.share_pct(value, unit=False)
+    if fmt == "0.00000":
+        return F.perm_p_value(value)
     if fmt.startswith("+0.00"):
-        return F.points(value)
+        return F.points(value, unit=False)
     if fmt.startswith("[<0.0001]"):
         return F.p_value(value)
     if fmt == "#,##0":
@@ -38,7 +78,28 @@ def _xlsx_shown(value, fmt: str) -> str:
     return str(value)
 
 
-def rows(d) -> list:
+class Sheets:
+    """The workbook as a spreadsheet shows it (LibreOffice), or the cell values under their number formats."""
+
+    def __init__(self, d):
+        from ui.charts.export import build_all
+        self.tmp = Path(tempfile.mkdtemp(prefix="emometria_x_"))
+        res = build_all(d, self.tmp, formats=())
+        self.tables = {t.name: t for t in res["tables"]}
+        self.lo = libreoffice_sheets(self.tmp / "tables" / "results.xlsx")
+        self.via = "LibreOffice" if self.lo else "decimal half-up under the number format"
+
+    def shown(self, sheet: str, row: int, col: int) -> str:
+        """Row and column of the table (0-based, without the header)."""
+        if self.lo and sheet in self.lo:
+            return self.lo[sheet][row + 1][col]
+        t = self.tables[sheet]
+        kind = t.kind(t.columns[col])
+        v = F.workbook_value(t.rows[row][col], kind)
+        return _xlsx_shown(v, F.XLSX_FORMAT.get(kind, ""))
+
+
+def rows(d, sheets: "Sheets" = None) -> list:
     """[{"quantity", "places": {place: shown}}] for the quantities that appear in more than one place."""
     from ui import reports as RP
     from ui.charts import BY_ID
@@ -47,6 +108,7 @@ def rows(d) -> list:
     from ui.data.contexts import ctx_short
     from ui.data import tables as TB
     out = []
+    sheets = sheets or Sheets(d)
     # 1. Accuracy per model and condition, all contexts together
     t = d.accuracy_table()
     disp = OV.numbers_display(d)
@@ -59,8 +121,8 @@ def rows(d) -> list:
             if not n:
                 continue
             places = {"screen, The numbers": disp.rows[i][k], "chart, ov_accuracy": bars[i * 4 + (k - 1)],
-                      "sheet, accuracy_by_model_and_condition": _xlsx_shown(
-                          F.workbook_value(sheet.rows[i][3 * k], "share"), "0.0")}
+                      "sheet, accuracy_by_model_and_condition": sheets.shown("accuracy_by_model_and_condition", i,
+                                                                             3 * k)}
             key = (r["name"], "All contexts", COND_NAME[k])
             if key in comp:
                 places["report, comparison"] = comp[key][3]
@@ -78,9 +140,10 @@ def rows(d) -> list:
         n_ctx = len(tab.rows)
         for j, cname in enumerate(conds):
             for i, row in enumerate(tab.rows):
+                from ui.data.contexts import sheet_model
                 places = {"screen and chart, acc_grouped": labels[j * n_ctx + i],
                           "table, acc_by_context": shown[i][j + 1],
-                          "sheet, acc_by_context": _xlsx_shown(F.workbook_value(row[j + 1], "share"), "0.0")}
+                          "sheet, acc_by_context": sheets.shown(f"acc_by_context_{sheet_model(m)}", i, j + 1)}
                 if rep_rows:
                     places["report, analysis"] = rep_rows[i][j + 1]
                 out.append({"quantity": f"Accuracy, {d.name(m)}, {row[0]}, {cname}", "places": places})
@@ -93,8 +156,14 @@ def rows(d) -> list:
         for i, h in enumerate(texts):
             places = {"screen, headline band": f"{h['figure']} points", "chart, ov_contrasts": side[i].split(" [")[0],
                       "table and report, headline_contrasts": tbl.display_rows()[i][1],
-                      "sheet, headline_contrasts": _xlsx_shown(tbl.rows[i][1], "+0.00;-0.00;0.00")}
+                      "sheet, headline_contrasts": sheets.shown("headline_contrasts", i, 1)}
             out.append({"quantity": f"Headline contrast, {h['short']}", "places": places})
+            if h.get("p_text"):                                       # A4: the headline p-value in every place
+                pl = {"screen, headline band": h["interval"].split(", ")[-1],
+                      "chart, ov_contrasts": side[i].split("\n")[-1],
+                      "table and report, headline_contrasts": tbl.display_rows()[i][4],
+                      "sheet, headline_contrasts": sheets.shown("headline_contrasts", i, 4)}
+                out.append({"quantity": f"Headline permutation p, {h['short']}", "places": pl})
         g = d.germany()
         acc = study1.germany_accounts(g)
         gt = {r[0]: r[1] for r in OV.table_germany(d).rows}
@@ -105,16 +174,55 @@ def rows(d) -> list:
                 (chart[i - 1] for i, x in enumerate(chart) if x == text), ""),
                 "sheet, germany_neutral": F.signed_count(gt[key])}
             out.append({"quantity": f"Germany, {text}", "places": places})
+    # 4. p-values of the statistics (trend, omnibus, planned contrasts): chart, screen table, report and sheet
+    from ui.charts import statistics as ST
+    from ui.data.contexts import sheet_model
+    for m in d.models:
+        rep = d.stats(m)
+        if rep.get("empty"):
+            continue
+        sm = sheet_model(m)
+        doc = RP.statistical_doc(d, m)
+        doc_tables = [v for kind, v in doc if kind == "table"]
+        for card, table_fn, sheet, pcol in (("stat_trend", ST.table_trend, f"trend_test_{sm}", 3),
+                                            ("stat_omnibus", ST.table_omnibus, f"omnibus_test_{sm}", 3)):
+            labels = [x for x in _chart_texts(BY_ID[card], d, m) if ", p " in x or "p = " in x]
+            t = table_fn(d, m)
+            shown = t.display_rows()
+            rept = [x for x in doc_tables if x.name == t.name]
+            for i, r in enumerate(t.rows):
+                pl = {f"chart, {card}": re.search(r"p (?:= )?((?:< )?[\d.]+)", labels[i]).group(1),
+                      f"screen table, {t.name}": shown[i][pcol],
+                      f"sheet, {sheet}": sheets.shown(sheet, i, pcol)}
+                if rept:
+                    pl["report, statistical"] = rept[0].display_rows()[i][pcol]
+                out.append({"quantity": f"p, {t.title}, {d.name(m)}, {r[0]}", "places": pl})
+        tests = ST.table_tests(d, m)
+        shown = tests.display_rows()
+        blocks = {x.title: x.display_rows() for x in doc_tables if x.name == "planned_contrasts"}
+        disp = ST.tests_display(d, m).display_rows()
+        for i, r in enumerate(tests.rows):
+            step = r[1]
+            bi = [x for x in tests.rows if x[1] == step].index(r)
+            for label, col, bcol, dcol in (("p", 6, 4, 4), ("Bonferroni p", 7, 5, 5)):
+                pl = {"screen table, The tests": disp[i][dcol], "sheet, planned_contrasts": sheets.shown(
+                    f"planned_contrasts_{sm}", i, col), "download table, planned_contrasts": shown[i][col]}
+                if step in blocks:
+                    pl["report, statistical"] = blocks[step][bi][bcol]
+                out.append({"quantity": f"{label}, {step}, {d.name(m)}, {r[0]}", "places": pl})
     for r in out:
-        vals = set(r["places"].values())
+        vals = {norm(v) for v in r["places"].values()}
         r["agree"] = len(vals) == 1
+    rows.via = sheets.via
     return out
 
 
 def markdown(rows_: list) -> str:
     lines = ["# Numbers shown in more than one place", "",
              "Produced by tools/ui_screenshots.py (ui/data/crosscheck.py) from the outputs themselves: screen "
-             "tables, chart labels in drawing order, report tables and workbook cells through their number format.",
+             "tables, chart labels in drawing order, report tables, and workbook cells as a spreadsheet shows them "
+             f"(read through: {getattr(rows, 'via', 'the number formats')}). A unit named by a column header is not "
+             "repeated in its cells, so 50.8% and 50.8 are the same value.",
              "", "| quantity | places and values | all agree |", "|---|---|---|"]
     for r in rows_:
         places = "; ".join(f"{k}: {v}" for k, v in r["places"].items())

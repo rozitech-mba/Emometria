@@ -365,6 +365,15 @@ class RunController(QObject):
         ev = {"time": datetime.now().strftime("%H:%M:%S"), "word": word, "text": text, "key": key}
         if key and self.events and self.events[0].get("key") == key:
             self.events[0] = ev
+        elif key and self.state != "running":
+            # E5: a progress line that arrives after a pause (answers in flight) updates the line of its cell in
+            # place, below the PAUSED line, so that after a pause the newest line is the pause
+            same = next((i for i, e in enumerate(self.events) if e.get("key") == key), None)
+            if same is not None:
+                ev["time"] = self.events[same]["time"]
+                self.events[same] = ev
+            else:
+                self.events.insert(1 if self.events else 0, ev)
         else:
             self.events.insert(0, ev)
             del self.events[60:]

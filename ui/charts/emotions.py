@@ -202,14 +202,9 @@ _sent = make_metric("sentiment_accuracy", "Sentiment accuracy", "sentiment_acc")
 _val = make_metric("validity_rate", "Validity rate", "validity_f1")
 
 
-def _sub(text, what="scenarios per bar"):
-    def f(d, m):
-        try:
-            n = n_text(_res(d, m), what)
-        except Exception:  # noqa: BLE001
-            n = ""
-        return f"{text}; {n}." if n else text
-    return f
+def _sub(text, what=None):
+    """The subtitle text; the n is added from ui/charts/ncount.py, computed from the data drawn (round 3, B2)."""
+    return text
 
 
 CARDS = [

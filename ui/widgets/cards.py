@@ -57,14 +57,18 @@ class AutoTable(QTableWidget):
         self.setSelectionMode(QTableWidget.ContiguousSelection)
         self.setShowGrid(False)
         self.setWordWrap(True)
+        self.setTextElideMode(Qt.ElideNone)          # E2: no cell is cut with an ellipsis
         self.setCornerButtonEnabled(False)
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        from numbers import Number
         numeric = []
         for j, c in enumerate(t.columns):
             vals = [r[j] for r in t.rows if j < len(r)]
-            numeric.append(bool(vals) and all(v is None or (isinstance(v, (int, float)) and not isinstance(v, bool))
-                                              for v in vals) and any(v is not None for v in vals))
+            kind = t.kind(c) if hasattr(t, "kind") else "text"
+            numeric.append(kind not in ("text", None) or (bool(vals) and all(
+                v is None or (isinstance(v, Number) and not isinstance(v, bool)) for v in vals)
+                and any(v is not None for v in vals)))
         self.numeric = numeric
         for i, r in enumerate(rows):
             for j, text in enumerate(r[:len(cols)]):
@@ -77,12 +81,43 @@ class AutoTable(QTableWidget):
             self.setHorizontalHeaderItem(j, h)
         hh = self.horizontalHeader()
         hh.setStretchLastSection(False)
-        self.wrap_col = next((j for j, n in enumerate(numeric) if not n), 0)
+        self.wrap_col = max(range(len(cols)), key=lambda j: (not numeric[j],
+                                                             max([len(r[j]) for r in rows] + [0])))
         for j in range(len(cols)):
-            hh.setSectionResizeMode(j, QHeaderView.Stretch if j == self.wrap_col else QHeaderView.ResizeToContents)
-        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+            hh.setSectionResizeMode(j, QHeaderView.ResizeToContents)
+        # E8: a table is as wide as its content needs; only when the card is narrower does the longest text
+        # column wrap
+        self.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Fixed)
         self.setMinimumWidth(0)
+        self.natural = self._natural_width()
         self.refit()
+
+    def _natural_width(self) -> int:
+        hh = self.horizontalHeader()
+        return sum(max(self.sizeHintForColumn(j), hh.sectionSizeHint(j)) for j in range(self.columnCount()))
+
+    def showEvent(self, e):  # noqa: N802 (Qt name)
+        super().showEvent(e)
+        natural = self._natural_width()           # after the style sheet is applied
+        if natural != self.natural:
+            self.natural = natural
+            self.updateGeometry()
+        self.refit()
+
+    def sizeHint(self):  # noqa: N802 (Qt name)
+        from PySide6.QtCore import QSize
+        return QSize(self.natural + 2, super().sizeHint().height())
+
+    def _fit_columns(self):
+        hh = self.horizontalHeader()
+        avail = self.viewport().width()
+        if avail < self.natural - 1:
+            for j in range(self.columnCount()):
+                hh.setSectionResizeMode(j, QHeaderView.Stretch if j == self.wrap_col else
+                                        QHeaderView.ResizeToContents)
+        else:
+            for j in range(self.columnCount()):
+                hh.setSectionResizeMode(j, QHeaderView.ResizeToContents)
 
     def needs_more(self) -> bool:
         return self.rowCount() > FIRST_ROWS
@@ -92,6 +127,7 @@ class AutoTable(QTableWidget):
         self.refit()
 
     def refit(self):
+        self._fit_columns()
         self.resizeRowsToContents()
         shown = self.rowCount() if (self.all_rows or not self.needs_more()) else FIRST_ROWS
         for i in range(self.rowCount()):
@@ -154,7 +190,7 @@ class ResultCard(Card):
             show = spec.extra.get("display")
             self.table = make_table_widget(show(data, model) if show else spec.table(data, model))
             self.table.setAccessibleName(f"Table: {spec.title}")
-            self.lay.addWidget(self.table)
+            self.lay.addWidget(self.table, 0, Qt.AlignLeft)
             if self.table.needs_more():
                 self.more = button(f"Show all rows ({self.table.rowCount():,})", "quiet", name=f"{spec.id}_all_rows")
                 self.more.setCheckable(True)

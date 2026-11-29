@@ -11,11 +11,14 @@ import numpy as np
 import analyse_results as A
 import visualize_results as V
 from ui import chart_style as CS, format as F, tokens as T
-from ui.charts.base import COND_NAME, COND_SHORT, CardSpec, counts, grouped_bars, heatmap, no_data, pct
+from ui.charts.base import (
+    COND_NAME, COND_SHORT, CardSpec, counts, diff_exact, grouped_bars, heatmap, no_data, pct,
+)
 from ui.data.contexts import cond_number, ctx_key, ctx_short, order_contexts, step_name
 from ui.data.tables import Table
 
 STEPS = [(1, 2), (2, 3), (3, 4)]
+from statistical_analysis import EXPECTED_ITEMS as EXPECTED   # noqa: E402 (the design value of a full cell)
 STEP_LABELS = [step_name(a, b) for a, b in STEPS]
 
 
@@ -81,24 +84,28 @@ def table_grouped(d, model):
 
 # V2 / A3
 def _gains(res):
+    """The changes between adjacent conditions, exact from the counts (E9), and as floats for drawing."""
     cultures = _cultures(res)
     m = np.full((len(cultures), 3), np.nan)
+    exact = [[None] * 3 for _ in cultures]
     for i, c in enumerate(cultures):
         for j, (a, b) in enumerate(STEPS):
             if V.has_condition(res, c, a) and V.has_condition(res, c, b):
-                m[i, j] = V.accuracy(res[c][b]) - V.accuracy(res[c][a])
-    return cultures, m
+                exact[i][j] = diff_exact(res[c][b], res[c][a])
+                m[i, j] = float(exact[i][j])
+    return cultures, m, exact
 
 
 def draw_marginal(fig, d, model):
     res = _res(d, model)
-    cultures, m = _gains(res)
+    cultures, m, exact = _gains(res)
     if not cultures:
         return no_data(fig)
     ax = CS.subplots(fig)[0][0]
     CS.style_axes(ax, grid_axis="")
-    im = heatmap(ax, m * 100, [ctx_short(c) for c in cultures], STEP_LABELS, lambda v: F.points(v),
-                 CS.diverging_cmap(), norm=CS.diverging_norm(15), size=8)
+    texts = [[F.points_from(v) if v is not None else "n/a" for v in row] for row in exact]
+    im = heatmap(ax, m * 100, [ctx_short(c) for c in cultures], STEP_LABELS, None,
+                 CS.diverging_cmap(), norm=CS.diverging_norm(15), size=8, texts=texts)
     cb = fig.colorbar(im, ax=ax, shrink=0.8, pad=0.02, format=F.axis_points())
     cb.set_label("Change (points)", color=T.MUTED)
     cb.outline.set_visible(False)
@@ -107,8 +114,8 @@ def draw_marginal(fig, d, model):
 
 def table_marginal(d, model):
     res = _res(d, model)
-    cultures, m = _gains(res)
-    rows = [[ctx_short(c)] + [None if np.isnan(v) else float(v) for v in m[i]] for i, c in enumerate(cultures)]
+    cultures, m, exact = _gains(res)
+    rows = [[ctx_short(c)] + list(exact[i]) for i, c in enumerate(cultures)]
     cols = ["Context"] + STEP_LABELS
     return Table("acc_steps", "Change in accuracy between adjacent conditions", cols, rows,
                  kinds={c: "points_prop" for c in STEP_LABELS}, meta={"unit": "percentage points",
@@ -185,9 +192,9 @@ def _summary(res):
     cultures, conds = _cultures(res), _conds(res)
     rows = []
 
-    def largest_step(accs):
-        steps = [(accs[i + 1] - accs[i], i) for i in range(len(accs) - 1)
-                 if accs[i] is not None and accs[i + 1] is not None]
+    def largest_step(items):
+        steps = [(diff_exact(items[i + 1], items[i]), i) for i in range(len(items) - 1)
+                 if items[i] and items[i + 1]]
         best = max(steps, key=lambda x: x[0]) if steps else None
         if best is None or best[0] <= 0:
             return "none"
@@ -196,12 +203,13 @@ def _summary(res):
 
     for c in cultures:
         accs = [_acc(res, c, k) for k in conds]
-        rows.append([ctx_short(c)] + accs + [largest_step(accs)])
-    agg = []
+        rows.append([ctx_short(c)] + accs + [largest_step([res[c].get(k, []) for k in conds])])
+    agg, pooled = [], []
     for k in conds:
         items = [r for c in cultures for r in res.get(c, {}).get(k, [])]
         agg.append(V.accuracy(items))
-    rows.append(["All contexts"] + agg + [largest_step(agg)])
+        pooled.append(items)
+    rows.append(["All contexts"] + agg + [largest_step(pooled)])
     return conds, rows
 
 
@@ -329,22 +337,16 @@ def completeness_rows(res, expected=None):
 
 def table_completeness(d, model):
     res = _res(d, model)
-    rows, notes = completeness_rows(res, A.EXPECTED_ITEMS if hasattr(A, "EXPECTED_ITEMS") else 400)
+    rows, notes = completeness_rows(res, EXPECTED)
     cols = ["Context"] + [COND_NAME[k] for k in (1, 2, 3, 4)]
     rows = rows + [["Note", n, None, None, None] for n in notes]
-    return Table("completeness", "Scenarios per cell (400 is complete) and replies outside the six labels", cols,
-                 rows, kinds={c: "count" for c in cols[1:]}, meta={"unit": "scenarios", "n": "400 per cell"})
+    return Table("completeness", f"Scenarios per cell ({F.count(EXPECTED)} is complete) and replies outside the six "
+                 "labels", cols, rows, kinds={c: "count" for c in cols[1:]}, meta={"unit": "scenarios"})
 
 
-def _sub(text, what="scenarios per bar"):
-    """A subtitle with the n of the data (round 2, C3)."""
-    def f(d, m):
-        try:
-            n = n_text(_res(d, m), what)
-        except Exception:  # noqa: BLE001 (no data: the subtitle without n)
-            n = ""
-        return f"{text}; {n}." if n else text
-    return f
+def _sub(text, what=None):
+    """The subtitle text; the n is added from ui/charts/ncount.py, computed from the data drawn (round 3, B2)."""
+    return text
 
 
 CARDS = [
@@ -368,6 +370,6 @@ CARDS = [
              table_by_condition, legacy=("analyse_results.analyse per_condition", "analyse_results.print_report"),
              height=260),
     CardSpec("acc_completeness", "accuracy", "Completeness",
-             "Scenarios per cell (400 is complete) and the replies outside the six labels", None, table_completeness,
+             "Scenarios per cell and the replies outside the six labels", None, table_completeness,
              legacy=("analyse_results.check_completeness", "visualize_results.validate_results")),
 ]
