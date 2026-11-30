@@ -7,7 +7,7 @@ title so these strings never drift out of sync. Edit them here and nowhere else.
 """
 
 APP_NAME    = "Emometria"
-VERSION     = "1.1.0-rc5"
+VERSION     = "1.1.0"
 AUTHOR      = "Rozi Qzamil"
 LICENSE     = "MIT"
 REPOSITORY  = "https://github.com/rozitech-mba/emometria"

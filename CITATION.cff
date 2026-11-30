@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use Emometria in academic work, please cite this software and the associated dissertation, and cite the CuLEmo benchmark (Belay et al., 2025) separately."
 title: "Emometria: Measuring Cultural Context Effects on LLM Emotion Inference"
 type: software
-version: 1.0.0
+version: 1.1.0
 license: MIT
 repository-code: "https://github.com/rozitech-mba/emometria"
 year: 2026
@@ -14,7 +14,10 @@ abstract: >-
   effects on LLM emotion inference, built on the CuLEmo benchmark
   (Belay et al., 2025). It runs a controlled four-level comparison of how
   progressively richer cultural context affects the accuracy with which large
-  language models infer emotion across six cultures and three models.
+  language models infer emotion across six cultures and three models
+  (Study 1). Version 1.1.0 adds Study 2, preregistered on OSF
+  (DOI 10.17605/OSF.IO/HETK3), which separates the components of the Study 1
+  cultural prompt (cultural exposition and label cues) under a fixed wrapper.
 keywords:
   - cross-cultural emotion inference
   - LLM evaluation
@@ -66,5 +69,7 @@ references:
     year: 2025
     doi: "10.18653/v1/2025.acl-long.925"
     notes: >-
-      The CuLEmo benchmark. Cite separately. Released under CC BY 4.0 for
-      research purposes only; not covered by this software's MIT licence.
+      The CuLEmo benchmark. Cite separately. Its materials remain under
+      their original authors' terms (the dataset card states MIT; the
+      repository README describes CC BY 4.0 and links to CC BY-SA 4.0);
+      they are not covered by this software's MIT licence. See DATA_NOTICE.md.

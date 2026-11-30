@@ -5,9 +5,10 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Research Software](https://img.shields.io/badge/research-software-lightgrey)](#)
-[![Status: Initial Research Release v1.0.0](https://img.shields.io/badge/status-initial%20research%20release%20v1.0.0-orange)](#)
+[![Release v1.1.0](https://img.shields.io/badge/release-v1.1.0-orange)](CHANGELOG.md)
+[![Study 2 preregistered](https://img.shields.io/badge/Study%202-preregistered%20OSF-blue)](https://doi.org/10.17605/OSF.IO/HETK3)
 
-Emometria is a multi-model research platform for evaluating cultural-context effects on LLM emotion inference, built on the CuLEmo benchmark (Belay et al., 2025). It was built to run one experiment: a controlled, four-level comparison of how progressively richer cultural context affects the accuracy with which large language models infer the emotion a person from a given culture would feel in a described situation.
+Emometria is a multi-model research platform for evaluating cultural-context effects on LLM emotion inference, built on the CuLEmo benchmark (Belay et al., 2025). It was built for a controlled, four-level comparison of how progressively richer cultural context affects the accuracy with which large language models infer the emotion a person from a given culture would feel in a described situation (Study 1, release 1.0.0). Release 1.1.0 adds Study 2, a preregistered experiment that separates the components of the Study 1 cultural prompt (see [Study 2](#study-2-component-separation-emometria-110)).
 
 This repository is the public research release accompanying the MBA dissertation cited below. It is a research artefact, not a general-purpose library or product.
 
@@ -83,7 +84,24 @@ emometria/
 ├── build_dissertation_export.py  Builds the consolidated Chapter 4 export package
 ├── build_severity_analysis.py    Error-severity breakdown for Chapter 4
 ├── generate_dummy_results.py     Synthetic results for testing the analysis path (no API calls)
-├── requirements.txt              Python dependencies
+├── requirements.txt              Python dependencies (pinned); requirements.lock: full environment
+│
+├── run_study2.py                 Study 2 runner (offline by default; live is paid and guarded)
+├── study2_config.py              Study 2 models, roles, decoding, prices, ceilings
+├── study2_providers.py           Request bodies and calls for Anthropic and OpenRouter
+├── study2_guard.py               Study 1 archive identity check (study1_manifest.json)
+├── prompt_audit.py               Sentence-unit audit and partition of the cultural profiles
+├── build_study2_prompts.py       Builds the Study 2 conditions from the approved partition
+├── study2_analysis.py            Study 2 analysis; Study 1 reproduction; synthetic validation
+├── study2_report.py              One report per comparison
+├── study2_figures.py             Black-and-white figures
+├── study2_sensitivity.py         Minimum detectable effects from the Study 1 inputs
+├── tools/                        Reference resampling, run report, result notes, packaging, pilot tools
+├── tests/                        Offline tests (network blocked)
+│
+├── prompts/study2/               Built Study 2 prompts, decisions, manifests, cue dose, boundary sentences
+├── analysis_study2/              Study 1 reproduction, synthetic validation, S2-2026 tables and figures
+├── release_artifacts/            Record of the independent-check package (the zip is a release asset)
 │
 ├── data/                         CuLEmo benchmark items (English), 400 per culture (six files)
 ├── prompts/                      Cultural system prompts — cited and uncited variants per culture
@@ -166,9 +184,9 @@ To inspect the project without running any model calls, browse the included arte
 python generate_dummy_results.py
 ```
 
-## Study 2 (Emometria 1.1.0, in development)
+## Study 2: component separation (Emometria 1.1.0)
 
-Study 2 separates the components of the Study 1 cultural prompt (cultural exposition and label cues) under one fixed wrapper and one fixed message role. The design is fixed in [docs/STUDY2_PROTOCOL.md](docs/STUDY2_PROTOCOL.md) (version 1.2); the frozen settings are in `docs/STUDY2_FREEZE.md`; the build state is in [docs/MISSION_STATE.md](docs/MISSION_STATE.md).
+Study 2 asks which part of the Study 1 cultural prompt did the work. It separates the components of that prompt (cultural exposition and label cues) under one fixed wrapper and one fixed message role, on the same CuLEmo items. The design is fixed in [docs/STUDY2_PROTOCOL.md](docs/STUDY2_PROTOCOL.md) (version 1.2) and was preregistered on OSF before any research call: [https://osf.io/hetk3](https://osf.io/hetk3), DOI [10.17605/OSF.IO/HETK3](https://doi.org/10.17605/OSF.IO/HETK3) (registered text: [docs/STUDY2_PREREGISTRATION.md](docs/STUDY2_PREREGISTRATION.md)). The frozen settings are in [docs/STUDY2_FREEZE.md](docs/STUDY2_FREEZE.md) (code tag `v1.1.0-rc5`); every deviation after the freeze is in [docs/DEVIATIONS.md](docs/DEVIATIONS.md).
 
 Conditions, all in the system message, with the Study 1 condition 3 user message:
 
@@ -182,15 +200,52 @@ Conditions, all in the system message, with the Study 1 condition 3 user message
 | s2m | the target's wrapper and bridges with another context's content (fixed rotation; five cue contexts) |
 | s2h | the Study 1 uncited profile, byte for byte |
 
-Models and roles. Confirmatory models (temperature 0) carry the primary family; generalisation models (current models that no longer accept a temperature setting, run at the provider default) and a continuity model (a Study 1 model with the Study 1 decoding) are secondary and are never merged with the primary family. The model set is in `study2_config.py`.
+The USA (English) context has s2a, s2b and s2x only (a content check); the five cue contexts have all seven.
 
-Modes. `run_study2.py` runs offline by default: it constructs no provider client, makes no network call and writes dry-run records only under `study2_runs/_dryrun/`. Live mode is paid and refuses to start without `--confirm-live`, `--confirm-study <study id>`, an approved `prompts/study2/decisions.yaml`, the freeze file with a tag at the current commit, keys in `.env` and `--budget-ceiling`. Every command is in [docs/STUDY2_RUNBOOK.md](docs/STUDY2_RUNBOOK.md).
+Models and roles (`study2_config.py`):
 
-Provenance. Each record stores the redacted request, the raw response text before parsing, provider identifiers, usage as returned (including reasoning tokens where the provider reports them), timestamps, latency, retries, decoding, prompt, data and code hashes; fields a provider does not supply are null and listed in `missing_fields`. Each run has a manifest, an event log and a progress table.
+| role | model | decoding | what it carries |
+|---|---|---|---|
+| confirmatory | claude-sonnet-4-6, google/gemini-4-neon | temperature 0 (Neon reasons before answering at effort low; its reasoning cannot be switched off) | the primary family: five cue contexts, four contrasts (s2x - s2b, s2l - s2b, s2xl - s2x, s2x - s2m), Bonferroni over four |
+| continuity | anthropic/claude-opus-4.6 | the Study 1 decoding | the same contrasts, and s2h against its archived Study 1 C3 records (direct drift comparison) |
+| generalisation | claude-sonnet-5-5 | provider default (no sampling parameter accepted) | the same contrasts, after a replicate-agreement table |
 
-Partition. `prompt_audit.py` splits the profiles into sentence units and proposes tags; it is a candidate finder and does not prove the absence of leakage. The PI decided every unit; the decisions, the boundary sentences, the cue dose and the agreement of two blind codings are in `prompts/study2/` and `docs/review/`. See [docs/STUDY2_PROMPTS.md](docs/STUDY2_PROMPTS.md).
+Secondary rows (continuity and generalisation models, anchors, mismatched content, wrapper rebuild, pooled exploratory) carry intervals only, never p-values, and are never merged with the primary family.
 
-Analysis. `study2_analysis.py`, `study2_report.py`, `study2_sensitivity.py` and `study2_figures.py` run offline on `tools/study1_reference.py`; see [docs/STUDY2_ANALYSIS.md](docs/STUDY2_ANALYSIS.md).
+The research run `S2-2026` (28 to 30 November 2026) made 84,800 calls: 212 cells of 400 items, every cell complete, no missing item and no transport failure, 259.57 USD. Counts, cost, pauses and resumes: [docs/STUDY2_RUN_REPORT.md](docs/STUDY2_RUN_REPORT.md); invalid replies per model, context and condition: [docs/STUDY2_INVALID_REPLIES.md](docs/STUDY2_INVALID_REPLIES.md). Results: [analysis_study2/S2-2026/summary.md](analysis_study2/S2-2026/summary.md), [SCENARIO_TABLE.md](analysis_study2/S2-2026/SCENARIO_TABLE.md) (the competing scenarios of protocol Section 4.6, criterion by criterion, without a verdict), [DEVIATIONS_AND_VALIDITY.md](analysis_study2/S2-2026/DEVIATIONS_AND_VALIDITY.md), one report per comparison under `reports/` and black-and-white figures under `figures/`.
+
+### Two modes
+
+`run_study2.py` runs **offline** by default: it constructs no provider client, makes no network call and writes dry-run records only under `study2_runs/_dryrun/`. **Live** mode is paid and refuses to start without `--confirm-live`, `--confirm-study <study id>`, an approved `prompts/study2/decisions.yaml`, the freeze file with its tag an ancestor of the current commit and no code, prompt, data or requirements file changed since the tag, keys in `.env`, and `--budget-ceiling`. It pauses on 5 consecutive transport failures, more than 10 percent invalid replies among the first 50 of a cell, 90 percent of the ceiling, or a provider model string that differs from the one requested; it resumes only through the manifest-verified path (run the same command again). Every command is in [docs/STUDY2_RUNBOOK.md](docs/STUDY2_RUNBOOK.md).
+
+Provenance. Each record stores the redacted request body, the raw response text before parsing, the finish reason, provider identifiers, usage as returned (including reasoning tokens where the provider reports them), timestamps, latency, retries, decoding, and the prompt, data and code hashes; fields a provider does not supply are null and listed in `missing_fields`. Each run has a manifest, an event log and a progress table (`PROGRESS.md`).
+
+### Reproducing every table without an API call
+
+- **Study 1.** With the manuscript's 72 result files under `results/` (not tracked in git; identity in `study1_manifest.json`, checked by `python study2_guard.py verify`), the Chapter 4 export is rebuilt and its tables are byte-identical to the committed ones (only the sub-second part of the run times in `run_metadata.csv` differs; the figures show the same numbers but are not byte-identical), and `python study2_analysis.py reproduce-study1 --check` reproduces the published estimates with the reference resampling method; see [REPRODUCIBILITY.md](REPRODUCIBILITY.md).
+- **Study 2.** The raw records are not in git; they are in the independent-check package attached to the GitHub Release (`emometria_S2-2026_independent_check.zip`, sha256 in [release_artifacts/INDEPENDENT_CHECK.md](release_artifacts/INDEPENDENT_CHECK.md)). Unzip it at the repository root, then:
+
+  ```bash
+  python study2_analysis.py analyse --study-id S2-2026 --out-dir /tmp/s2check   # about one minute
+  diff analysis_study2/S2-2026/summary.md /tmp/s2check/summary.md               # no output: identical
+  python study2_report.py --study-id S2-2026                                    # per-comparison reports
+  python study2_figures.py --tables analysis_study2/S2-2026                     # figures
+  ```
+
+### Running a new experiment
+
+1. Pick a new study id (for example `S3-PILOT`); never reuse `S2-2026`.
+2. Build or edit prompts with the audit tool and the builder (below), then run offline: `python run_study2.py --study-id S3-PILOT --run-id run-<date>-dry --model claude-sonnet-4-6 --provider anthropic --max-items 5`. It sends nothing and writes dry-run records and `PROGRESS.md` under `study2_runs/_dryrun/S3-PILOT/`; check them.
+3. Freeze: tag the commit, record models, decoding and hashes in a freeze file, and (for confirmatory work) register before the first paid call.
+4. Run live with `--mode live --confirm-live --confirm-study <id> --budget-ceiling <USD>`, then analyse with `study2_analysis.py analyse --study-id <id>`.
+
+### The audit tool
+
+`prompt_audit.py` splits a profile into sentence units and proposes a tag for each (content, cue, wrapper, bridge); it is a candidate finder and does not prove the absence of leakage. For Study 2 the PI decided every unit; the decisions, the boundary sentences, the cue dose and the agreement of two blind codings are in `prompts/study2/` and `docs/review/`. `build_study2_prompts.py` builds the conditions from the decisions and runs a post-build audit. See [docs/STUDY2_PROMPTS.md](docs/STUDY2_PROMPTS.md).
+
+### The synthetic example
+
+`python study2_analysis.py validate-synthetic` builds synthetic runs with known effects (main effects without interaction, an interaction, missing items), analyses them at the registered resampling counts and writes `analysis_study2/_synthetic_validation/EXPECTED_VS_COMPUTED.md`. `python generate_dummy_results.py` writes synthetic Study 1 result files for testing the Study 1 analysis scripts. Neither makes an API call.
 
 Study 1 identity. `study1_manifest.json` holds the sha256 of the 72 archived result files, the 12 Study 1 prompt files, the six data files and the protocol. `python study2_guard.py verify` checks the tree against it; `run_experiment.py`, the GUI and the Study 2 runner refuse output folders inside the archive or `prompts/`.
 
@@ -287,7 +342,7 @@ CuLEmo benchmark (cite separately):
 }
 ```
 
-See [DATA_NOTICE.md](DATA_NOTICE.md) for the CuLEmo licence terms (CC BY 4.0, research purposes only).
+See [DATA_NOTICE.md](DATA_NOTICE.md) for the CuLEmo licence terms; the CuLEmo sources state them inconsistently, and benchmark-derived materials keep their original terms.
 
 ## License
 

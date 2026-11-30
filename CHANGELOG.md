@@ -2,6 +2,25 @@
 
 All notable changes to Emometria are documented in this file.
 
+## 1.1.0 (Study 2 release, 30 November 2026)
+
+Study 2 of Emometria: component separation of the Study 1 cultural prompt, preregistered on OSF before the first research call (https://osf.io/hetk3, DOI 10.17605/OSF.IO/HETK3, 28 November 2026). Nothing in Study 1, its data or its reported numbers changes; the Study 1 archive is verified against `study1_manifest.json`.
+
+Summary of the development line (1.1.0-dev, rc1 to rc5; entries below):
+
+- Study 2 runner `run_study2.py` with two explicit modes (offline by default; live paid and guarded), run isolation, per-record provenance, interleaving, replicates, manifest-verified resume, pause rules, cost tracking and `PROGRESS.md`; providers in `study2_providers.py`; models, roles and decoding in `study2_config.py`.
+- Seven conditions (s2a, s2b, s2x, s2l, s2xl, s2m, s2h) built from a partition decided by the PI (`prompt_audit.py`, `build_study2_prompts.py`, `prompts/study2/`), with boundary sentences, cue dose and the agreement of two blind codings.
+- Analysis on the Study 1 reference resampling method (`tools/study1_reference.py`): primary family on the confirmatory models, secondary estimands, replicate stability, interaction, drift, pooled exploratory rows; scenario table; exact Study 1 reproduction check; synthetic validation.
+- Freeze and pilot: rc1 freeze; rc2 pilot cost rule; rc3 pilot rules (Gemini 4 Neon at reasoning effort low; two models dropped); rc4 pilot summary tool; rc5 Neon output limit 2048. All recorded in `docs/DEVIATIONS.md` and `docs/STUDY2_FREEZE.md`.
+
+New in 1.1.0 after rc5:
+
+- Research run `S2-2026` complete (28 to 30 November 2026): four models, 212 cells, 84,800 calls, no missing item, no transport failure, 259.57 USD. Run report `docs/STUDY2_RUN_REPORT.md`; invalid replies per model, context and condition `docs/STUDY2_INVALID_REPLIES.md`. Two run decisions by the PI are in `docs/DEVIATIONS.md` (Neon ceiling 200 USD; Sonnet 5.5 invalid-rate pauses resumed).
+- Analysis outputs under `analysis_study2/S2-2026/` (tables, `summary.md`, `SCENARIO_TABLE.md`, 172 comparison reports, 16 figures, `DEVIATIONS_AND_VALIDITY.md`).
+- New offline tools: `tools/study2_run_report.py` (record checks, run report, invalid-reply table), `tools/study2_result_notes.py` (deviations and cell validity next to the results; continuity drift table), `tools/build_independent_check.py` (redaction test and deterministic independent-check package; sha256 in `release_artifacts/INDEPENDENT_CHECK.md`).
+- `study2_figures.py`: forest-plot legend lists all four contrasts (presentation only).
+- Documentation: README (Study 2, the two modes, offline reproduction of every table, new experiments, the audit tool, the synthetic example), REPRODUCIBILITY (identity hashes, tags, registration, exact commands), DATA_NOTICE (CuLEmo licence statements as found; benchmark-derived materials are not relicensed), CITATION 1.1.0, `docs/EXTERNAL_REPRO_TEST.md`.
+
 ## 1.1.0-rc5 (28 November 2026)
 
 - CP2 reply: Gemini 4 Neon output limit 2048 (was 512); replies that end on the output limit are counted per cell in progress.json and PROGRESS.md. Per-model ceilings recorded in the freeze file. From this tag on the history is never rewritten.

@@ -1,7 +1,7 @@
 # Mission state
 Phase: 4
-Last completed task: Phase 3 complete (2026-11-30): analysis_study2/S2-2026/ (tables, summary, SCENARIO_TABLE.md, 172 reports, 16 figures, DEVIATIONS_AND_VALIDITY.md); independent-check zip sha256 e9028b47f56109ad3176bf5dcbd8ebd12153613ba47bb5599131dec254338d8e (release_artifacts/INDEPENDENT_CHECK.md); commit "Study 2 analysis outputs"
-Next step: Phase 4 (documentation, hygiene, tests, VERSION 1.1.0, merge study2 into main, tag v1.1.0, EXTERNAL_REPRO_TEST.md, release dry run), then stop at CP3.
+Last completed task: Release 1.1.0 prepared (docs, hygiene, tests 167 passed, VERSION 1.1.0); study2 merged into main with a merge commit; tag v1.1.0 (not pushed)
+Next step: Checkpoint 3 (docs/CHECKPOINT_3_REPORT.md). Nothing is pushed until the PI's CP3 reply; the external reproduction test (docs/EXTERNAL_REPRO_TEST.md) runs before that reply.
 MAIN_CHECKOUT: /Users/eryndai/Documents/07_MBA_Dissertation/Emometria_releases/emometria-release
 Code tag: v1.1.0-rc5
 Blockers:
