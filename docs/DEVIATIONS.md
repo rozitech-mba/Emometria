@@ -13,3 +13,4 @@ Every deviation from docs/STUDY2_PROTOCOL.md (version 1.1) after the freeze (tag
 
 ### Later pauses and resumes under the decision of 30 November 2026 (claude-sonnet-5-5)
 
+- hindi s2m, replicate 1: paused 2026-11-30 09:14:30 UTC under the invalid-rate rule, 13 of the first 50 replies invalid, 13 of them ended on the output limit; resumed 2026-11-30 09:14:44 UTC by the watcher under the standing rule.
