@@ -1,7 +1,7 @@
 # Mission state
-Phase: 3
-Last completed task: S2-2026 data collection complete (2026-11-30 13:06:45 UTC): 212 of 212 cells complete, 0 missing, 0 transport failures; study2_runs/S2-2026/RUN_REPORT.md written (tracked copy docs/STUDY2_RUN_REPORT.md); invalid-reply table for CP3 in docs/STUDY2_INVALID_REPLIES.md
-Next step: Phase 3 (reproduce-study1 --check, analyse, report, figures, SCENARIO_TABLE.md, independent-check zip; commit "Study 2 analysis outputs"), then Phase 4 and stop at CP3.
+Phase: 4
+Last completed task: Phase 3 complete (2026-11-30): analysis_study2/S2-2026/ (tables, summary, SCENARIO_TABLE.md, 172 reports, 16 figures, DEVIATIONS_AND_VALIDITY.md); independent-check zip sha256 e9028b47f56109ad3176bf5dcbd8ebd12153613ba47bb5599131dec254338d8e (release_artifacts/INDEPENDENT_CHECK.md); commit "Study 2 analysis outputs"
+Next step: Phase 4 (documentation, hygiene, tests, VERSION 1.1.0, merge study2 into main, tag v1.1.0, EXTERNAL_REPRO_TEST.md, release dry run), then stop at CP3.
 MAIN_CHECKOUT: /Users/eryndai/Documents/07_MBA_Dissertation/Emometria_releases/emometria-release
 Code tag: v1.1.0-rc5
 Blockers:

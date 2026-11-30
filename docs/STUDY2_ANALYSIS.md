@@ -74,6 +74,12 @@ Each model carries its role (confirmatory, generalisation, continuity) in `study
 .venv/bin/python study2_analysis.py analyse --study-id S2-2026
 .venv/bin/python study2_report.py --study-id S2-2026
 .venv/bin/python study2_figures.py --tables analysis_study2/S2-2026
+.venv/bin/python tools/study2_run_report.py --study-id S2-2026 \
+    --report study2_runs/S2-2026/RUN_REPORT.md --invalid-table docs/STUDY2_INVALID_REPLIES.md   # counts, cost, invalid replies
+.venv/bin/python tools/study2_result_notes.py --study-id S2-2026   # deviations and validity next to the results; drift
+.venv/bin/python tools/build_independent_check.py --study-id S2-2026   # redaction test + release_artifacts/ zip
 ```
 
 `validate-synthetic` runs at the registered 10,000 and 19,999 and writes `analysis_study2/_synthetic_validation/EXPECTED_VS_COMPUTED.md` (main effects without interaction, an interaction, missing items) and a synthetic table set under `tables/`. Every `summary.md` states the resampling counts actually used.
+
+After data collection: `tools/study2_run_report.py` checks every research record (dry_run and synthetic false, prompt hash against `prompts/study2/PROMPT_MANIFEST.json`, frozen decoding, 400 distinct items per cell) and writes the run report and the invalid-reply table; `tools/study2_result_notes.py` writes `DEVIATIONS_AND_VALIDITY.md` (every entry of `docs/DEVIATIONS.md` next to the results it could affect, the validity of each cell next to every contrast that uses it, and the continuity model's direct drift table); `tools/build_independent_check.py` runs the redaction test over `study2_runs/S2-2026/` and `analysis_study2/S2-2026/` and writes the deterministic independent-check zip under `release_artifacts/` (sha256 in `release_artifacts/INDEPENDENT_CHECK.md`).

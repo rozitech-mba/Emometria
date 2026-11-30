@@ -1,0 +1,6 @@
+n_pairs,accuracy_s2h,accuracy_study1_c3,accuracy_difference,item_disagreement,context,study1_folder,role,estimand,run_id,model_id
+400,0.555,0.5525,0.0025,0.0125,german,anthropic--claude-opus-4.6,continuity,direct drift comparison,run-20261130-continuity,anthropic/claude-opus-4.6
+400,0.5175,0.52,-0.0025,0.0125,arabic,anthropic--claude-opus-4.6,continuity,direct drift comparison,run-20261130-continuity,anthropic/claude-opus-4.6
+400,0.485,0.4825,0.0025,0.015,amharic,anthropic--claude-opus-4.6,continuity,direct drift comparison,run-20261130-continuity,anthropic/claude-opus-4.6
+400,0.385,0.3925,-0.0075,0.0175,hindi,anthropic--claude-opus-4.6,continuity,direct drift comparison,run-20261130-continuity,anthropic/claude-opus-4.6
+400,0.5325,0.535,-0.0025,0.0275,spanish,anthropic--claude-opus-4.6,continuity,direct drift comparison,run-20261130-continuity,anthropic/claude-opus-4.6

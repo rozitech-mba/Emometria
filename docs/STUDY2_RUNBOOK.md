@@ -129,6 +129,10 @@ diff -r "$OLDPWD/dissertation_ch4_export" ./dissertation_ch4_export; cd "$OLDPWD
 .venv/bin/python study2_analysis.py analyse --study-id S2-2026      # tables, summary.md, SCENARIO_TABLE.md
 .venv/bin/python study2_report.py --study-id S2-2026
 .venv/bin/python study2_figures.py --tables analysis_study2/S2-2026
+.venv/bin/python tools/study2_run_report.py --study-id S2-2026 \
+    --report study2_runs/S2-2026/RUN_REPORT.md --invalid-table docs/STUDY2_INVALID_REPLIES.md   # counts, cost, invalid replies
+.venv/bin/python tools/study2_result_notes.py --study-id S2-2026   # deviations and validity next to the results; drift
+.venv/bin/python tools/build_independent_check.py --study-id S2-2026   # redaction test + release_artifacts/ zip
 ```
 
 ## 9. Release (Phase 4; nothing is pushed before CP3)

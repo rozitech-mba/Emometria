@@ -82,7 +82,9 @@ def forest_figure(rows: list, model: str, out: Path) -> list:
     fig, ax = plt.subplots(figsize=(5.5, 0.5 + 0.9 * len(contexts)))
     y = 0
     ticks, labels = [], []
+    labelled = set()  # each contrast enters the legend once, wherever it is first drawn
     for c in contexts:
+        drawn = []
         for k, name in enumerate(PRIMARY):
             hit = [r for r in rows if r["context"] == c and r["contrast"] == name]
             if not hit:
@@ -98,8 +100,10 @@ def forest_figure(rows: list, model: str, out: Path) -> list:
             ax.plot([100 * float(r["accuracy_ci95_low"]), 100 * float(r["accuracy_ci95_high"])], [yy, yy],
                     color="black", linewidth=1.2)
             ax.plot([est], [yy], marker=MARKERS[name], color="black", markerfacecolor="white", markersize=5,
-                    label=name if c == contexts[0] else None)
-        ticks.append(y - 0.27)
+                    label=None if name in labelled else name)
+            labelled.add(name)
+            drawn.append(yy)
+        ticks.append(sum(drawn) / len(drawn) if drawn else y)
         labels.append(c)
         y -= 1
     ax.axvline(0, color="0.5", linewidth=0.6)
@@ -107,7 +111,7 @@ def forest_figure(rows: list, model: str, out: Path) -> list:
     ax.set_yticklabels(labels)
     ax.set_xlabel("difference in accuracy (percentage points)\nsolid: 95% interval; dotted: family-adjusted "
                   "interval (primary family only)")
-    ax.legend(fontsize=7, frameon=False, loc="lower right")
+    ax.legend(fontsize=7, frameon=False, ncol=4, loc="lower center", bbox_to_anchor=(0.5, 1.0))
     ax.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()
     paths = [out / f"primary_contrasts_{safe(model)}.{ext}" for ext in ("pdf", "png")]
