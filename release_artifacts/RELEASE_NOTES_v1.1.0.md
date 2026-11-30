@@ -14,8 +14,9 @@ Emometria 1.1.0 adds **Study 2**, a preregistered experiment that separates the 
 
 | file | what | sha256 |
 |---|---|---|
-| `emometria_S2-2026_independent_check.zip` | Study 2 records (requests redacted) and analysis, with `SHA256SUMS.txt` | `e9028b47f56109ad3176bf5dcbd8ebd12153613ba47bb5599131dec254338d8e` |
-| `emometria_S2-2026_analysis_tables.zip` | `analysis_study2/S2-2026/` as tagged | `3ffe97d6ad814f463213177adcc90d225c60d125b169ef7cbe1fa394b02ef3d1` |
+| Study 2 independent-check package, public copy (built at release time) | Study 2 records (requests redacted) and analysis; home-folder prefix replaced by `~` in `run_manifest.json` and `events.jsonl` only; both SHA256 lists | to be filled at release; private record `e9028b47f56109ad3176bf5dcbd8ebd12153613ba47bb5599131dec254338d8e` |
+| `results.zip` | the 72 Study 1 result files (not in git), with the CuLEmo licence notice of `DATA_NOTICE.md` | `9f59afffd7723206de5468323f0799dc9b8b49bd476c87a377f9d917eeb43355` |
+| `emometria_S2-2026_analysis_tables.zip` | `analysis_study2/S2-2026/` at tag `v1.1.0-s2` (archived from `e4842a5`, whose `analysis_study2/S2-2026/` tree is the same) | `3ffe97d6ad814f463213177adcc90d225c60d125b169ef7cbe1fa394b02ef3d1` |
 
 CuLEmo-derived materials (items and gold labels, including those inside the records) remain under their original authors' terms and are not relicensed under MIT (`DATA_NOTICE.md`). Emometria code is MIT.
 

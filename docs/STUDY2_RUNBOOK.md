@@ -133,6 +133,7 @@ diff -r "$OLDPWD/dissertation_ch4_export" ./dissertation_ch4_export; cd "$OLDPWD
     --report study2_runs/S2-2026/RUN_REPORT.md --invalid-table docs/STUDY2_INVALID_REPLIES.md   # counts, cost, invalid replies
 .venv/bin/python tools/study2_result_notes.py --study-id S2-2026   # deviations and validity next to the results; drift
 .venv/bin/python tools/build_independent_check.py --study-id S2-2026   # redaction test + release_artifacts/ zip
+.venv/bin/python tools/study2_valid_pairs.py --study-id S2-2026   # EXPLORATORY, NOT REGISTERED: contrasts on valid pairs
 ```
 
 ## 9. Release (Phase 4; nothing is pushed before CP3)

@@ -1,6 +1,6 @@
 # Independent-check package: S2-2026
 
-`emometria_S2-2026_independent_check.zip` (not in git; attached to the GitHub Release `v1.1.0`).
+`emometria_S2-2026_independent_check.zip` (not in git): the private record of identity, kept by the PI. The asset of the GitHub Release `v1.1.0` will be a copy in which the home-folder prefix is replaced by `~` in `run_manifest.json` and `events.jsonl` only (record files untouched), published with both SHA256 lists; built at release time (`DATA_NOTICE.md`).
 
 - sha256 `e9028b47f56109ad3176bf5dcbd8ebd12153613ba47bb5599131dec254338d8e`, 20,524,926 bytes, 434 files plus `SHA256SUMS.txt` (sha256 of every file inside).
 - Contents: `study2_runs/S2-2026/` (four run folders with every record, manifest, event log and progress file; `PROGRESS.md`; `RUN_REPORT.md`; the run logs) and `analysis_study2/S2-2026/` (tables, `results.json`, `summary.md`, `SCENARIO_TABLE.md`, `DEVIATIONS_AND_VALIDITY.md`, 172 reports, 16 figures).
@@ -8,7 +8,7 @@
 - Rebuilt with `python tools/build_independent_check.py --study-id S2-2026`: entries sorted, fixed timestamps, so the same files give the same sha256.
 - The records contain CuLEmo-derived items and gold labels; they remain under their original authors' terms (`DATA_NOTICE.md`).
 
-Check without an API call: unzip into a checkout of tag `v1.1.0`, then
+Check without an API call: unzip into a checkout of tag `v1.1.0-s2`, then
 
 ```bash
 python study2_analysis.py analyse --study-id S2-2026 --out-dir /tmp/s2check

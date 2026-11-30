@@ -1,11 +1,11 @@
 # Mission state
 Phase: CP3
-Last completed task: CP3 report written (docs/CHECKPOINT_3_REPORT.md); tag v1.1.0 on merge e4842a5; guard fix 505066b after the tag; nothing pushed
-Next step: wait for the CP3 reply (decisions D1 to D6 of the report, external reproduction test findings, Zenodo switch, push approval); then apply it as Mission Section 10 last paragraph says.
+Last completed task: CP3 reply applied (2026-11-30): independent-check record and scripts committed; exploratory valid-pairs table; tag v1.1.0 deleted, v1.1.0-s2 on 2492a34; 218 sync copies deleted; nothing pushed
+Next step: WAIT. Nothing further on Study 2 until Study 2b has ended (PI, CP3 reply). Then: public independent-check copy with '~' paths (D4), push, GitHub Release v1.1.0 with ui-refresh and Study 2b, Zenodo, only on the PI's word.
 MAIN_CHECKOUT: /Users/eryndai/Documents/07_MBA_Dissertation/Emometria_releases/emometria-release
-Code tag: v1.1.0 (local, on e4842a5; rc tags v1.1.0-rc1 to rc5)
+Code tag: v1.1.0-s2 (local, on 2492a34; rc tags v1.1.0-rc1 to rc5; v1.1.0 is reserved for the public release)
 Blockers:
-- none. Open for CP3: the push (origin is empty; local main and the tags are pushed unchanged); 218 untracked iCloud sync copies '<name> 2.<ext>' in the working folder (deletion not permitted in this session; run tests by file name); D1 to D6 in docs/CHECKPOINT_3_REPORT.md.
+- none. The push waits for Study 2b, the ui-refresh merge, the external reproduction test and the PI's word (D6). Never switch branches in this checkout (iCloud sync copies); the repository moves out of the synced folder after Study 2b.
 Standing instructions (PI, 28 November 2026):
 - claude-sonnet-5-5 (PI, 30 November 2026; docs/DEVIATIONS.md): resumed at 07:35:44 UTC after the invalid-rate pause in arabic s2m. For the rest of this run only, an invalid-rate pause is resumed at once, once per cell, when every invalid reply among the first 50 of that cell ended on the output limit; any other pattern, and any budget, model-string or transport pause, stays paused and is reported. Applied by a watcher outside the repository (log study2_runs/S2-2026/logs/sonnet55_watcher.log); it does not touch anthropic/claude-opus-4.6. Each later pause and resume of this kind is listed under the deviation entry.
 - For CP3, after data collection has ended and not before: a table of invalid replies per model, context and condition, with the share that ended on the output limit.
@@ -27,4 +27,4 @@ Repository facts:
 - Other result copies: primary_run_data/claude-opus-4-6/ (24 files; counts 1,130 / 1,145 / 1,209 / 1,213), appendix_d_probe/ (three models, 24 files each), primary_run_data/dissertation_results/ (figures and reports). No dummy_results/. Outside the repository: ../emometria-1.0.0.zip and ../emometria-1.0.0-final.zip.
 - .env placed by the PI at CP1 (gitignored, never printed); its Anthropic key had two stray leading characters, removed on 2026-11-28 (DECISIONS_LOG.md). The desktop GUI's QSettings keys are never read by Study 2 code.
 - Provisional dry runs (prompts from the proposed partition) live under study2_runs/_dryrun/ (gitignored): provisional_prompts/, S2-2026/run-20261128-provisional, S2-PILOT/run-20261128-provisional.
-Checkpoint replies received: CP1 2026-11-28 (docs/CP1_REPLY.md); CP2 2026-11-28 (part A: pilot accepted, ceilings; part B: OSF registration https://osf.io/hetk3)
+Checkpoint replies received: CP1 2026-11-28 (docs/CP1_REPLY.md); CP2 2026-11-28 (part A: pilot accepted, ceilings; part B: OSF registration https://osf.io/hetk3); CP3 2026-11-30 (decisions D1 to D6; independent check complete)

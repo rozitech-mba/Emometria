@@ -78,8 +78,11 @@ Each model carries its role (confirmatory, generalisation, continuity) in `study
     --report study2_runs/S2-2026/RUN_REPORT.md --invalid-table docs/STUDY2_INVALID_REPLIES.md   # counts, cost, invalid replies
 .venv/bin/python tools/study2_result_notes.py --study-id S2-2026   # deviations and validity next to the results; drift
 .venv/bin/python tools/build_independent_check.py --study-id S2-2026   # redaction test + release_artifacts/ zip
+.venv/bin/python tools/study2_valid_pairs.py --study-id S2-2026   # EXPLORATORY, NOT REGISTERED: contrasts on valid pairs
 ```
 
 `validate-synthetic` runs at the registered 10,000 and 19,999 and writes `analysis_study2/_synthetic_validation/EXPECTED_VS_COMPUTED.md` (main effects without interaction, an interaction, missing items) and a synthetic table set under `tables/`. Every `summary.md` states the resampling counts actually used.
 
 After data collection: `tools/study2_run_report.py` checks every research record (dry_run and synthetic false, prompt hash against `prompts/study2/PROMPT_MANIFEST.json`, frozen decoding, 400 distinct items per cell) and writes the run report and the invalid-reply table; `tools/study2_result_notes.py` writes `DEVIATIONS_AND_VALIDITY.md` (every entry of `docs/DEVIATIONS.md` next to the results it could affect, the validity of each cell next to every contrast that uses it, and the continuity model's direct drift table); `tools/build_independent_check.py` runs the redaction test over `study2_runs/S2-2026/` and `analysis_study2/S2-2026/` and writes the deterministic independent-check zip under `release_artifacts/` (sha256 in `release_artifacts/INDEPENDENT_CHECK.md`).
+
+Exploratory, not registered (PI, Checkpoint 3 reply): `tools/study2_valid_pairs.py` recomputes every primary-family and secondary contrast on the pairs in which both replies are valid, with the number of valid pairs and a cluster-bootstrap interval (no p-value), into `analysis_study2/S2-2026/exploratory_valid_pairs.csv` and `.md`, both headed "Exploratory, not registered". It reuses `study2_analysis.contrast` unchanged. The PI's independent check of the registered results, with its three scripts, is in `docs/STUDY2_INDEPENDENT_CHECK.md` and `tools/independent_check/`.

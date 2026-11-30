@@ -134,7 +134,7 @@ Every Study 2 record carries the sha256 of its system prompt, user message, requ
 | `v1.1.0-rc3` | `6aa6490` | pilot rules applied (Neon reasoning; two models dropped) |
 | `v1.1.0-rc4` | `8e98aa2` | pilot summary tool |
 | `v1.1.0-rc5` | `cf77fbc` | Neon output limit 2048; the code of every research call (registered) |
-| `v1.1.0` | release | this release (merge of `study2` into `main`) |
+| `v1.1.0-s2` | `2492a34` | Study 2 complete: data collection and registered analysis (after the merge of `study2` into `main`); the public release `v1.1.0` will also carry the interface update and Study 2b |
 
 Between `v1.1.0-rc5` and the end of data collection only documentation changed (the runner refuses to start otherwise). After data collection: the analysis outputs, three offline tools (`tools/study2_run_report.py`, `tools/study2_result_notes.py`, `tools/build_independent_check.py`) and a legend fix in `study2_figures.py`; `study2_analysis.py`, `study2_report.py` and `tools/study1_reference.py` are as tagged in `v1.1.0-rc5`.
 

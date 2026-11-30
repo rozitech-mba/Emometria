@@ -4,7 +4,7 @@
 
 ## What you receive
 
-1. `emometria-1.1.0-source.zip`: the repository at tag `v1.1.0`.
+1. `emometria-1.1.0-source.zip`: the repository at tag `v1.1.0-s2`.
 2. `results.zip`: the 72 Study 1 result files (three models, 24 files each).
 3. `emometria_S2-2026_independent_check.zip`: the Study 2 records and analysis.
 

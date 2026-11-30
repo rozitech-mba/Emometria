@@ -104,3 +104,52 @@ def test_result_notes_mark_low_validity_and_the_deviation(tmp_path, monkeypatch)
     line = [l for l in text.splitlines() if l.startswith("| arabic | secondary | s2x - s2m")][0]
     assert "100.00%" in line and "80.00%*" in line and "2026-11-30 (PI)" in line
     assert "arabic s2m rep1 80.00%" in text
+
+
+# Exploratory valid-pairs table (Checkpoint 3 reply, item B)
+import study2_valid_pairs as vp  # noqa: E402
+
+
+def _cell(preds, golds, questions):
+    out = {}
+    for i, (p, g, q) in enumerate(zip(preds, golds, questions)):
+        valid = p in ("anger", "fear", "sadness", "joy", "guilt", "neutral")
+        out[i] = {"index": i, "question": q, "gold_emotion": g, "predicted_emotion": p if valid else None,
+                  "valid": valid, "transport_failure": False}
+    return out
+
+
+def test_valid_pairs_drop_items_invalid_in_either_condition_and_match_hand_values():
+    n = 12
+    golds = ["joy"] * n
+    qs = [f"q{i}" for i in range(n)]
+    # s2x: 9 correct, 1 wrong, 2 invalid (items 10, 11); s2m: 4 correct, 4 wrong, 4 invalid (items 0 to 3)
+    x = _cell(["joy"] * 9 + ["anger"] + ["xx", "yy"], golds, qs)
+    m = _cell(["zz"] * 4 + ["joy"] * 4 + ["anger"] * 4, golds, qs)
+    cells = {"s2x": x, "s2m": m}
+    kept = vp.both_valid(cells, "s2x", "s2m")
+    assert sorted(kept["s2x"]) == sorted(kept["s2m"]) == list(range(4, 10))
+    items = {i: (q, "joy") for i, q in enumerate(qs)}
+    rows = vp.group_rows({"german": cells}, "generalisation", {"german": items},
+                         {("m", "german", "s2x - s2m"): {"accuracy_diff": "0.0833333", "n_pairs": "12"}}, "m",
+                         n_boot=200)
+    r = [r for r in rows if r["contrast"] == "s2x - s2m"][0]
+    # valid pairs 4..9: s2x correct on 4..8 (5 of 6, item 9 is anger), s2m correct on 4..7 (4 of 6)
+    assert r["n_valid_pairs"] == 6
+    assert abs(r["accuracy_diff_valid_pairs"] - (5 / 6 - 4 / 6)) < 1e-12
+    assert r["family"] == "secondary" and r["estimand"].startswith("primary contrast on a generalisation")
+    assert abs(r["change_pp"] - 100 * (1 / 6 - 0.0833333)) < 1e-6
+    assert r["accuracy_ci95_low_valid_pairs"] <= r["accuracy_diff_valid_pairs"] <= r["accuracy_ci95_high_valid_pairs"]
+
+
+def test_valid_pairs_family_labels_follow_role_and_context():
+    conf = vp.contrasts_for("german", "confirmatory")
+    assert [c[2] for c in conf[:4]] == ["primary family"] * 4 and all(c[2] == "secondary" for c in conf[4:])
+    usa = vp.contrasts_for("english", "confirmatory")
+    assert usa[0][:3] == ("s2x", "s2b", "secondary")
+    assert all(c[2] == "secondary" for c in vp.contrasts_for("german", "continuity"))
+
+
+def test_valid_pairs_outputs_are_headed_exploratory(tmp_path):
+    md = vp.markdown([], "S2-T")
+    assert md.startswith("# Exploratory, not registered")
