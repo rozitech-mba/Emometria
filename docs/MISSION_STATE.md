@@ -1,7 +1,7 @@
 # Mission state
-Phase: 2b
-Last completed task: OSF registration recorded (https://osf.io/hetk3, DOI 10.17605/OSF.IO/HETK3, 28 November 2026); no research call before it
-Next step: stage 1 of S2-2026 is running (claude-sonnet-4-6 and google/gemini-4-neon, started 2026-11-28 16:37 UTC, replicate 1 then 2); when it is complete start stage 2 (anthropic/claude-opus-4.6 84 USD, claude-sonnet-5-5 25 USD) and write study2_runs/S2-2026/RUN_REPORT.md with counts and cost only. Then Phase 3 (the outcome hold ended on 2026-11-29).
+Phase: 3
+Last completed task: S2-2026 data collection complete (2026-11-30 13:06:45 UTC): 212 of 212 cells complete, 0 missing, 0 transport failures; study2_runs/S2-2026/RUN_REPORT.md written (tracked copy docs/STUDY2_RUN_REPORT.md); invalid-reply table for CP3 in docs/STUDY2_INVALID_REPLIES.md
+Next step: Phase 3 (reproduce-study1 --check, analyse, report, figures, SCENARIO_TABLE.md, independent-check zip; commit "Study 2 analysis outputs"), then Phase 4 and stop at CP3.
 MAIN_CHECKOUT: /Users/eryndai/Documents/07_MBA_Dissertation/Emometria_releases/emometria-release
 Code tag: v1.1.0-rc5
 Blockers:
