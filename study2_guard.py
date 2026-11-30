@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -62,10 +63,14 @@ def refuse_protected_output(path, repo_root: Path = REPO_ROOT) -> Path:
     under one of PROTECTED_DIRS inside repo_root.
     """
     resolved = Path(path).expanduser().resolve()
+    # The path as written, with '..' removed but symlinks not followed: a protected folder that is itself a
+    # symlink (for example results/ linked to an archive elsewhere) is refused under either spelling.
+    lexical = Path(os.path.abspath(Path(path).expanduser()))
     root = Path(repo_root).resolve()
+    lexical_root = Path(os.path.abspath(Path(repo_root).expanduser()))
     for name in PROTECTED_DIRS:
-        protected = root / name
-        if resolved == protected or protected in resolved.parents:
+        targets = {root / name, lexical_root / name, (root / name).resolve()}
+        if any(p == t or t in p.parents for p in (resolved, lexical) for t in targets):
             raise ArchiveWriteRefused(
                 f"Refused: the output folder {resolved} is inside {name}/, which holds "
                 f"the Study 1 archive or the prompt files and must not be written to. "

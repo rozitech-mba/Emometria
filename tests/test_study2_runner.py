@@ -115,6 +115,20 @@ def test_guard_allows_study2_runs_and_resolves_dotdot():
         guard.refuse_protected_output(REPO_ROOT / "study2_runs" / ".." / "results")
 
 
+def test_guard_refuses_protected_dir_that_is_a_symlink(tmp_path):
+    # A checkout whose results/ is a symlink to an archive kept elsewhere (found by the external-test dry run).
+    root, elsewhere = tmp_path / "repo", tmp_path / "archive"
+    root.mkdir()
+    elsewhere.mkdir()
+    (root / "results").symlink_to(elsewhere, target_is_directory=True)
+    for p in (root / "results", root / "results" / "sub", root / "study2_runs" / ".." / "results" / "x"):
+        with pytest.raises(guard.ArchiveWriteRefused):
+            guard.refuse_protected_output(p, repo_root=root)
+    with pytest.raises(guard.ArchiveWriteRefused):
+        guard.refuse_protected_output(elsewhere / "sub", repo_root=root)  # the target itself
+    assert guard.refuse_protected_output(root / "study2_runs", repo_root=root) == (root / "study2_runs").resolve()
+
+
 def test_legacy_cli_refuses_archive_output(tmp_path):
     args = SimpleNamespace(data_dir=str(REPO_ROOT / "data"), prompts_dir=str(REPO_ROOT / "prompts"),
                            output_dir=str(REPO_ROOT / "results"), model="claude-opus-4-6",
@@ -257,6 +271,8 @@ def test_code_path_filter_and_real_git_helpers():
     assert rs._is_code_path("run_study2.py") and rs._is_code_path("prompts/study2/germany_s2x.txt")
     assert rs._is_code_path("requirements.lock") and not rs._is_code_path("docs/CHECKPOINT_2_REPORT.md")
     head = rs.git_head(REPO_ROOT)
+    if head is None:
+        pytest.skip("not a git checkout (for example a source archive); the git helpers need one")
     assert rs.git_is_ancestor(head, head, REPO_ROOT)
     assert not rs.git_is_ancestor("0" * 40, head, REPO_ROOT)
 

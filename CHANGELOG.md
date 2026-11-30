@@ -19,6 +19,7 @@ New in 1.1.0 after rc5:
 - Analysis outputs under `analysis_study2/S2-2026/` (tables, `summary.md`, `SCENARIO_TABLE.md`, 172 comparison reports, 16 figures, `DEVIATIONS_AND_VALIDITY.md`).
 - New offline tools: `tools/study2_run_report.py` (record checks, run report, invalid-reply table), `tools/study2_result_notes.py` (deviations and cell validity next to the results; continuity drift table), `tools/build_independent_check.py` (redaction test and deterministic independent-check package; sha256 in `release_artifacts/INDEPENDENT_CHECK.md`).
 - `study2_figures.py`: forest-plot legend lists all four contrasts (presentation only).
+- `study2_guard.py` (after the `v1.1.0` tag, found in the release dry run): a protected folder that is itself a symlink (for example `results/` linked to an archive kept elsewhere) is now refused under its own name and under its target; before, the guard resolved the symlink first and let the write through. A test that needs a git checkout now skips in a source archive.
 - Documentation: README (Study 2, the two modes, offline reproduction of every table, new experiments, the audit tool, the synthetic example), REPRODUCIBILITY (identity hashes, tags, registration, exact commands), DATA_NOTICE (CuLEmo licence statements as found; benchmark-derived materials are not relicensed), CITATION 1.1.0, `docs/EXTERNAL_REPRO_TEST.md`.
 
 ## 1.1.0-rc5 (28 November 2026)
