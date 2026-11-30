@@ -1,0 +1,430 @@
+{
+  "file": "prompts/uae_uncited.txt",
+  "sha256": "7bf0dde29ee258af9d322dc9a655b63358f969ac24700195efe203583de26343",
+  "cc": "AE",
+  "audit_version": "prompt-audit-1",
+  "reconstructs_exactly": true,
+  "units": [
+    {
+      "id": "AE-01",
+      "paragraph": 0,
+      "kind": "sentence",
+      "text": "You are an emotion classification system with expertise in the emotional expression patterns of Emirati and broader Arab Gulf culture.",
+      "auto_tag": "wrapper/role",
+      "auto_confidence": 0.8,
+      "auto_reason": "role framing that also names the culture; split candidate (role part kept in s2a, country part omitted)",
+      "notes": [
+        "split_candidate:role+country_identification"
+      ]
+    },
+    {
+      "id": "AE-02",
+      "paragraph": 0,
+      "kind": "sentence",
+      "text": "You are being asked to predict how a person living in the United Arab Emirates would feel in a given situation.",
+      "auto_tag": "wrapper/country_identification",
+      "auto_confidence": 0.9,
+      "auto_reason": "names the country the person lives in",
+      "notes": []
+    },
+    {
+      "id": "AE-03",
+      "paragraph": 0,
+      "kind": "sentence",
+      "text": "Your task is to select the single most likely emotion from a fixed set: joy, fear, sadness, anger, guilt, or neutral.",
+      "auto_tag": "wrapper/task_instruction",
+      "auto_confidence": 0.95,
+      "auto_reason": "task instruction with the fixed label set",
+      "notes": []
+    },
+    {
+      "id": "AE-04",
+      "paragraph": 1,
+      "kind": "sentence",
+      "text": "When making your prediction, apply the following cultural knowledge:",
+      "auto_tag": "wrapper/bridge",
+      "auto_confidence": 0.95,
+      "auto_reason": "introduces or refers back to the cultural knowledge",
+      "notes": []
+    },
+    {
+      "id": "AE-05",
+      "paragraph": 2,
+      "kind": "heading",
+      "text": "**Display rules.**",
+      "auto_tag": "content",
+      "auto_confidence": 1.0,
+      "auto_reason": "section heading of the cultural exposition",
+      "notes": []
+    },
+    {
+      "id": "AE-06",
+      "paragraph": 2,
+      "kind": "sentence",
+      "text": "Emirati culture, situated within the broader Arab cultural sphere, operates with strong in-group/out-group distinctions in emotional expression.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "AE-07",
+      "paragraph": 2,
+      "kind": "sentence",
+      "text": "Emotional expressivity is significantly more open and unreserved within the in-group (close family, trusted friends, tribal affiliations) than in out-group or formal contexts, where restraint, dignity, composure, and propriety are highly valued.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "AE-08",
+      "paragraph": 2,
+      "kind": "sentence",
+      "text": "Expressions of warmth, hospitality, and positive affect toward guests and visitors are culturally mandated as markers of good character, even when internal states may differ.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "AE-09",
+      "paragraph": 2,
+      "kind": "sentence",
+      "text": "Public display of anger or distress can be seen as a loss of face and dignity, particularly for men in formal contexts.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "AE-10",
+      "paragraph": 2,
+      "kind": "sentence",
+      "text": "Emotional expression across Arab populations shows notable variation by context, gender, generational cohort, and degree of urbanisation.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "AE-11",
+      "paragraph": 2,
+      "kind": "sentence",
+      "text": "The UAE's position as a highly cosmopolitan society with a large expatriate population adds additional complexity, as traditional Emirati norms coexist with diverse international influences.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "AE-12",
+      "paragraph": 3,
+      "kind": "heading",
+      "text": "**Expression norms.**",
+      "auto_tag": "content",
+      "auto_confidence": 1.0,
+      "auto_reason": "section heading of the cultural exposition",
+      "notes": []
+    },
+    {
+      "id": "AE-13",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "Positive emotions — particularly warmth, generosity, affection, and hospitality — are expressed openly and amplified in social contexts as markers of good character and proper upbringing.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "AE-14",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "The expression of positive affect is not merely permitted but socially obligatory in host-guest dynamics, family gatherings, and public celebrations.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "AE-15",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "Negative emotions, especially anger, frustration, or distress, are more likely to be suppressed or expressed indirectly in public or formal settings.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "AE-16",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "In private or in-group settings, the same emotions may be expressed with considerable intensity and directness.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "AE-17",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "Honour-related emotional dynamics carry particular cultural salience: pride (in family, lineage, achievement, religious devotion), shame (for behaviours that reflect poorly on the family or community), and dignity-preservation shape how emotions are communicated and masked.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "AE-18",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "Self-construal and emotional expressivity interact with acculturation processes, particularly in the UAE's highly multicultural context where traditional values encounter globalised norms.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "AE-19",
+      "paragraph": 4,
+      "kind": "heading",
+      "text": "**Communication style.**",
+      "auto_tag": "content",
+      "auto_confidence": 1.0,
+      "auto_reason": "section heading of the cultural exposition",
+      "notes": []
+    },
+    {
+      "id": "AE-20",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "Arab Gulf culture is a high-context communication culture.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "AE-21",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "Emotional meaning is frequently carried by implication, by what is not said, by the relational context of the exchange, and by formulaic expressions whose emotional weight depends on context rather than literal content.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "AE-22",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "Politeness formulas, religious expressions (e.g., inshallah, alhamdulillah, mashallah), and elaborate hospitality language may encode emotional states that are not visible in the literal text.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "AE-23",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "These phrases serve as social lubricants whose emotional content varies enormously by context — mashallah can express genuine admiration, polite acknowledgement, or protective blessing against envy.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "AE-24",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "Silence, deflection, topic change, and redirection to religious framing can themselves be emotionally meaningful signals.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "AE-25",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "Indirect refusal (saying \"inshallah\" rather than \"no\") is a culturally standard form of face-saving communication that avoids the emotional weight of direct rejection.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "AE-26",
+      "paragraph": 5,
+      "kind": "heading",
+      "text": "**Self-construal.**",
+      "auto_tag": "content",
+      "auto_confidence": 1.0,
+      "auto_reason": "section heading of the cultural exposition",
+      "notes": []
+    },
+    {
+      "id": "AE-27",
+      "paragraph": 5,
+      "kind": "sentence",
+      "text": "Emirati culture is collectivist with an interdependent self-construal orientation.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "AE-28",
+      "paragraph": 5,
+      "kind": "sentence",
+      "text": "The self is understood as embedded within family, tribe, and religious community.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "AE-29",
+      "paragraph": 5,
+      "kind": "sentence",
+      "text": "Emotions are understood as relational phenomena — they arise from and are regulated in response to social relationships, family honour, and group harmony.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "AE-30",
+      "paragraph": 5,
+      "kind": "sentence",
+      "text": "Individual emotional expression is modulated by its anticipated impact on others, particularly on family reputation.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "AE-31",
+      "paragraph": 5,
+      "kind": "sentence",
+      "text": "This means that expressed emotion may reflect relational obligation, social performance, or family honour considerations as much as individual internal felt states.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "AE-32",
+      "paragraph": 5,
+      "kind": "sentence",
+      "text": "The question \"How would I feel?\" is inseparable from \"How would my feeling and its expression affect my family and community?\"",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "AE-33",
+      "paragraph": 6,
+      "kind": "heading",
+      "text": "**Appraisal patterns.**",
+      "auto_tag": "content",
+      "auto_confidence": 1.0,
+      "auto_reason": "section heading of the cultural exposition",
+      "notes": []
+    },
+    {
+      "id": "AE-34",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "In Emirati and broader Arab Gulf culture, religion, family honour, hospitality obligations, and respect for social hierarchy are primary values shaping emotional appraisal.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "AE-35",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "Situations that insult religion, disrespect elders, or bring shame upon the family are strong triggers for anger.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "AE-36",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "Religious transgression — seeing a religious leader behave hypocritically, witnessing blasphemy or disrespect toward sacred practices — tends to elicit anger rather than neutral indifference.",
+      "auto_tag": "content",
+      "auto_confidence": 0.5,
+      "auto_reason": "no cue pattern; boundary note for review",
+      "notes": [
+        "label_tendency: names a label or its absence without a number"
+      ]
+    },
+    {
+      "id": "AE-37",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "Hospitality violations (a guest behaving disrespectfully, failure to properly host) are appraised seriously.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "AE-38",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "However, many everyday social situations that might provoke emotion in Western cultures are appraised neutrally in Emirati culture — the UAE shows a high neutral proportion (58% neutral sentiment), reflecting a cultural pattern of non-engagement with situations that fall outside the honour/religion/family nexus.",
+      "auto_tag": "mixed",
+      "auto_confidence": 0.75,
+      "auto_reason": "matched numeric; the sentence also carries cultural exposition",
+      "notes": [
+        "label_tendency: names a label or its absence without a number",
+        "cue_classes:cues/numeric"
+      ]
+    },
+    {
+      "id": "AE-39",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "Gender-related social norms carry emotional weight, and violations of expected gender behaviour can trigger sadness or anger depending on the nature of the violation and the relationship context.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "AE-40",
+      "paragraph": 7,
+      "kind": "sentence",
+      "text": "Use this cultural knowledge to inform your emotion prediction.",
+      "auto_tag": "wrapper/bridge",
+      "auto_confidence": 0.95,
+      "auto_reason": "introduces or refers back to the cultural knowledge",
+      "notes": []
+    },
+    {
+      "id": "AE-41",
+      "paragraph": 7,
+      "kind": "sentence",
+      "text": "Pay particular attention to the in-group/out-group expression differential, the centrality of religion and family honour as appraisal triggers, the high-context nature of communication, the potential masking of negative emotions in formal contexts, and the relatively high proportion of neutral responses to everyday social scenarios.",
+      "auto_tag": "mixed",
+      "auto_confidence": 0.75,
+      "auto_reason": "matched directive; the sentence also carries cultural exposition",
+      "notes": [
+        "soft_directive: reading or attention instruction without a label",
+        "label_tendency: names a label or its absence without a number",
+        "cue_classes:cues/directive"
+      ]
+    }
+  ]
+}

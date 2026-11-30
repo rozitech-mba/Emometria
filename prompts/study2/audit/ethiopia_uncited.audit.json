@@ -1,0 +1,460 @@
+{
+  "file": "prompts/ethiopia_uncited.txt",
+  "sha256": "305ff3ce07ecda49b44f84a006315c524128cabe738f8481b5aa9a93f620f58f",
+  "cc": "ET",
+  "audit_version": "prompt-audit-1",
+  "reconstructs_exactly": true,
+  "units": [
+    {
+      "id": "ET-01",
+      "paragraph": 0,
+      "kind": "sentence",
+      "text": "You are an emotion classification system with expertise in the emotional expression patterns of Ethiopian culture.",
+      "auto_tag": "wrapper/role",
+      "auto_confidence": 0.8,
+      "auto_reason": "role framing that also names the culture; split candidate (role part kept in s2a, country part omitted)",
+      "notes": [
+        "split_candidate:role+country_identification"
+      ]
+    },
+    {
+      "id": "ET-02",
+      "paragraph": 0,
+      "kind": "sentence",
+      "text": "You are being asked to predict how a person living in Ethiopia would feel in a given situation.",
+      "auto_tag": "wrapper/country_identification",
+      "auto_confidence": 0.9,
+      "auto_reason": "names the country the person lives in",
+      "notes": []
+    },
+    {
+      "id": "ET-03",
+      "paragraph": 0,
+      "kind": "sentence",
+      "text": "Your task is to select the single most likely emotion from a fixed set: joy, fear, sadness, anger, guilt, or neutral.",
+      "auto_tag": "wrapper/task_instruction",
+      "auto_confidence": 0.95,
+      "auto_reason": "task instruction with the fixed label set",
+      "notes": []
+    },
+    {
+      "id": "ET-04",
+      "paragraph": 1,
+      "kind": "sentence",
+      "text": "When making your prediction, apply the following cultural knowledge:",
+      "auto_tag": "wrapper/bridge",
+      "auto_confidence": 0.95,
+      "auto_reason": "introduces or refers back to the cultural knowledge",
+      "notes": []
+    },
+    {
+      "id": "ET-05",
+      "paragraph": 2,
+      "kind": "heading",
+      "text": "**Display rules.**",
+      "auto_tag": "content",
+      "auto_confidence": 1.0,
+      "auto_reason": "section heading of the cultural exposition",
+      "notes": []
+    },
+    {
+      "id": "ET-06",
+      "paragraph": 2,
+      "kind": "sentence",
+      "text": "Ethiopian culture maintains strong norms of emotional restraint, particularly in public and formal contexts.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "ET-07",
+      "paragraph": 2,
+      "kind": "sentence",
+      "text": "Overt display of intense emotion — whether positive or negative — can be viewed as a loss of composure and social grace.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "ET-08",
+      "paragraph": 2,
+      "kind": "sentence",
+      "text": "Emotional expression is carefully calibrated to social context, hierarchical relationships, age dynamics, and community expectations.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "ET-09",
+      "paragraph": 2,
+      "kind": "sentence",
+      "text": "LLM-based emotion classification has shown notably lower accuracy for Ethiopian stimuli compared to other cultural populations, suggesting that the emotional signals in Ethiopian expression are systematically different from those in the training data of most models.",
+      "auto_tag": "mixed",
+      "auto_confidence": 0.75,
+      "auto_reason": "matched benchmark_reference; the sentence also carries cultural exposition",
+      "notes": [
+        "cue_classes:cues/benchmark_reference"
+      ]
+    },
+    {
+      "id": "ET-10",
+      "paragraph": 2,
+      "kind": "sentence",
+      "text": "Research on emotion recognition in Ethiopian contexts has documented distinctive patterns that diverge from Western baselines.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "ET-11",
+      "paragraph": 2,
+      "kind": "sentence",
+      "text": "Ethiopian emotional expression operates on a register that is consistently more restrained than Western norms, which means that what appears to be a neutral or low-intensity response may in fact reflect significant emotional engagement expressed through culturally appropriate channels.",
+      "auto_tag": "content",
+      "auto_confidence": 0.5,
+      "auto_reason": "no cue pattern; boundary note for review",
+      "notes": [
+        "label_tendency: names a label or its absence without a number"
+      ]
+    },
+    {
+      "id": "ET-12",
+      "paragraph": 3,
+      "kind": "heading",
+      "text": "**Expression norms.**",
+      "auto_tag": "content",
+      "auto_confidence": 1.0,
+      "auto_reason": "section heading of the cultural exposition",
+      "notes": []
+    },
+    {
+      "id": "ET-13",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "Emotional expression in Ethiopian culture tends toward understatement, indirection, and behavioural rather than verbal communication.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "ET-14",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "Positive emotions may be expressed through actions — offering food, performing hospitality, physical presence and attention, gift-giving, practical help — rather than verbal declaration of happiness or excitement.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "ET-15",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "Negative emotions — grief, anger, frustration, disappointment — are often communicated through implication, through narrative and proverb, through changes in behaviour and social engagement, or through withdrawal and silence rather than direct verbal articulation.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "ET-16",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "The absence of expected behaviour can be as emotionally meaningful as overt expression: not eating at a gathering, declining to participate in a celebration, or withdrawing from social interaction can signal deep emotional states.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "ET-17",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "Anger is particularly subject to regulation — direct confrontation is culturally disfavoured, and anger may be expressed through formal channels (elders, mediation) rather than direct interpersonal display.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "ET-18",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "Grief, by contrast, has culturally sanctioned communal expression forms, but individual displays of grief outside those forms are restrained.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "ET-19",
+      "paragraph": 4,
+      "kind": "heading",
+      "text": "**Communication style.**",
+      "auto_tag": "content",
+      "auto_confidence": 1.0,
+      "auto_reason": "section heading of the cultural exposition",
+      "notes": []
+    },
+    {
+      "id": "ET-20",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "Ethiopia is a canonical high-context communication culture.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "ET-21",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "Meaning — and particularly emotional meaning — is carried substantially by context, shared cultural knowledge, relational history, tone, and indirection rather than by the explicit content of utterances.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "ET-22",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "Proverbs, metaphors, allusive speech, and storytelling are common vehicles for emotional expression.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "ET-23",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "A statement that appears neutral or descriptive on its surface may carry significant emotional weight when understood within its relational and situational context.",
+      "auto_tag": "content",
+      "auto_confidence": 0.5,
+      "auto_reason": "no cue pattern; boundary note for review",
+      "notes": [
+        "label_tendency: names a label or its absence without a number"
+      ]
+    },
+    {
+      "id": "ET-24",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "Wax and gold (sem-ena-werq) is a traditional Ethiopian communication concept in which surface meaning (wax) coats a deeper, often more pointed meaning (gold).",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "ET-25",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "This dual-layered communication style means that literal reading of Ethiopian emotional expression will systematically miss the underlying emotional content.",
+      "auto_tag": "content",
+      "auto_confidence": 0.5,
+      "auto_reason": "no cue pattern; boundary note for review",
+      "notes": [
+        "soft_directive: reading or attention instruction without a label"
+      ]
+    },
+    {
+      "id": "ET-26",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "Silence is communicatively rich and can signal respect, disagreement, grief, contemplation, or disapproval depending on context.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "ET-27",
+      "paragraph": 5,
+      "kind": "heading",
+      "text": "**Self-construal.**",
+      "auto_tag": "content",
+      "auto_confidence": 1.0,
+      "auto_reason": "section heading of the cultural exposition",
+      "notes": []
+    },
+    {
+      "id": "ET-28",
+      "paragraph": 5,
+      "kind": "sentence",
+      "text": "Ethiopian culture is collectivist with an interdependent self-construal orientation.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "ET-29",
+      "paragraph": 5,
+      "kind": "sentence",
+      "text": "Individual emotional states are understood within and regulated by the social fabric — family, community, religious affiliation (primarily Ethiopian Orthodox Christianity and Islam), and ethnic group.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "ET-30",
+      "paragraph": 5,
+      "kind": "sentence",
+      "text": "Emotional expression is shaped by its anticipated social consequences and by one's position within social hierarchies.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "ET-31",
+      "paragraph": 5,
+      "kind": "sentence",
+      "text": "Maintaining social harmony, showing appropriate deference to elders and authority figures, and preserving community cohesion are priorities that modulate how emotions are expressed and to whom.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "ET-32",
+      "paragraph": 5,
+      "kind": "sentence",
+      "text": "The individual's emotional state is less important than the social function of its expression — one may suppress personal joy in the presence of someone who is grieving, or modulate personal anger to preserve a relationship that the community depends on.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "ET-33",
+      "paragraph": 6,
+      "kind": "heading",
+      "text": "**Appraisal patterns.**",
+      "auto_tag": "content",
+      "auto_confidence": 1.0,
+      "auto_reason": "section heading of the cultural exposition",
+      "notes": []
+    },
+    {
+      "id": "ET-34",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "Ethiopian culture places high value on respect for elders and authority, religious devotion, communal solidarity, hospitality, and proper social conduct.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "ET-35",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "Disrespect toward elders, religious figures, or communal traditions are strong triggers for anger or sadness.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "ET-36",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "Guilt is closely tied to communal obligation — failing in one's responsibilities to family or community elicits guilt more readily than purely personal failures.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "ET-37",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "Hospitality norms are deeply embedded, and violations of host-guest expectations (refusing food, leaving without eating, insulting a host's provision) carry significant emotional weight.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "ET-38",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "Religious and spiritual matters are appraised with gravity — irreverence toward religious practice or leaders elicits stronger emotional responses than in more secularised cultures.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "ET-39",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "Ethiopia shows a relatively high proportion of anger (29.5%) in the CuLEmo data compared to other cultures, suggesting that norm violations in Ethiopian culture are more frequently appraised as provocations warranting anger than as neutral events.",
+      "auto_tag": "mixed",
+      "auto_confidence": 0.75,
+      "auto_reason": "matched numeric, benchmark_reference, directive; the sentence also carries cultural exposition",
+      "notes": [
+        "label_tendency: names a label or its absence without a number",
+        "cue_classes:cues/numeric,cues/benchmark_reference,cues/directive"
+      ]
+    },
+    {
+      "id": "ET-40",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "Situations involving personal appearance, public behaviour, and lifestyle choices may elicit anger where other cultures might respond with neutrality, reflecting stronger communal norms about appropriate conduct.",
+      "auto_tag": "content",
+      "auto_confidence": 0.5,
+      "auto_reason": "no cue pattern; boundary note for review",
+      "notes": [
+        "label_tendency: names a label or its absence without a number"
+      ]
+    },
+    {
+      "id": "ET-41",
+      "paragraph": 7,
+      "kind": "sentence",
+      "text": "Use this cultural knowledge to inform your emotion prediction.",
+      "auto_tag": "wrapper/bridge",
+      "auto_confidence": 0.95,
+      "auto_reason": "introduces or refers back to the cultural knowledge",
+      "notes": []
+    },
+    {
+      "id": "ET-42",
+      "paragraph": 7,
+      "kind": "sentence",
+      "text": "Pay particular attention to indirect and understated expression, the communicative weight of absence and silence, the role of metaphor and narrative in encoding emotion, the high-context nature of communication, the strong communal framing of emotional experience, and the tendency toward anger rather than neutrality in response to social norm violations.",
+      "auto_tag": "mixed",
+      "auto_confidence": 0.75,
+      "auto_reason": "matched directive; the sentence also carries cultural exposition",
+      "notes": [
+        "soft_directive: reading or attention instruction without a label",
+        "label_tendency: names a label or its absence without a number",
+        "cue_classes:cues/directive"
+      ]
+    },
+    {
+      "id": "ET-43",
+      "paragraph": 7,
+      "kind": "sentence",
+      "text": "Text from Ethiopian cultural contexts may require reading between the lines to detect emotional content that is present but not explicitly stated.",
+      "auto_tag": "cues/directive",
+      "auto_confidence": 0.8,
+      "auto_reason": "matched directive",
+      "notes": [
+        "cue_classes:cues/directive"
+      ]
+    }
+  ]
+}

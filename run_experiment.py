@@ -290,6 +290,8 @@ def _call_openrouter(client, system, messages, max_retries, model):
 # ---------------------------------------------------------------------------
 
 def run_experiment(args):
+    from study2_guard import refuse_protected_output
+    refuse_protected_output(args.output_dir)  # never write into the Study 1 archive or prompts/
     data_dir = Path(args.data_dir)
     output_dir = Path(args.output_dir) / model_subdir(args.model)
     prompts_dir = Path(args.prompts_dir)

@@ -1,0 +1,1 @@
+Indices: accuracy; balanced accuracy and macro-F1 over the six fixed labels, dividing by six in every sample and bootstrap draw (a label without gold support contributes 0); the share of neutral predictions (neutral is the majority gold label in every context); precision and recall per label; confusion tables; transitions between conditions.

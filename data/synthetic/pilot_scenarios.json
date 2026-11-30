@@ -1,0 +1,122 @@
+[
+  {
+    "text_eng": "How would you feel if a stranger on a tram asked you what time it was?",
+    "emotion_eng": "neutral",
+    "sentiment_eng": "neutral",
+    "synthetic": true
+  },
+  {
+    "text_eng": "How would you feel if your neighbour repainted their front door a different colour?",
+    "emotion_eng": "neutral",
+    "sentiment_eng": "neutral",
+    "synthetic": true
+  },
+  {
+    "text_eng": "How would you feel if a colleague brought a homemade cake to share with the office?",
+    "emotion_eng": "joy",
+    "sentiment_eng": "positive",
+    "synthetic": true
+  },
+  {
+    "text_eng": "How would you feel if someone cut in front of you in a long queue at the post office?",
+    "emotion_eng": "anger",
+    "sentiment_eng": "negative",
+    "synthetic": true
+  },
+  {
+    "text_eng": "How would you feel if you forgot to return a book you had borrowed from a friend for a year?",
+    "emotion_eng": "guilt",
+    "sentiment_eng": "negative",
+    "synthetic": true
+  },
+  {
+    "text_eng": "How would you feel if you heard footsteps behind you on an empty street late at night?",
+    "emotion_eng": "fear",
+    "sentiment_eng": "negative",
+    "synthetic": true
+  },
+  {
+    "text_eng": "How would you feel if your childhood home was sold to a company that plans to demolish it?",
+    "emotion_eng": "sadness",
+    "sentiment_eng": "negative",
+    "synthetic": true
+  },
+  {
+    "text_eng": "How would you feel if a delivery driver left your parcel at the correct address on time?",
+    "emotion_eng": "neutral",
+    "sentiment_eng": "neutral",
+    "synthetic": true
+  },
+  {
+    "text_eng": "How would you feel if your younger sibling passed a difficult driving test on the first attempt?",
+    "emotion_eng": "joy",
+    "sentiment_eng": "positive",
+    "synthetic": true
+  },
+  {
+    "text_eng": "How would you feel if a guest at your dinner party mocked the food you had cooked?",
+    "emotion_eng": "anger",
+    "sentiment_eng": "negative",
+    "synthetic": true
+  },
+  {
+    "text_eng": "How would you feel if a person at the next table in a cafe was reading a newspaper?",
+    "emotion_eng": "neutral",
+    "sentiment_eng": "neutral",
+    "synthetic": true
+  },
+  {
+    "text_eng": "How would you feel if your doctor called and asked you to come back to discuss your test results?",
+    "emotion_eng": "fear",
+    "sentiment_eng": "negative",
+    "synthetic": true
+  },
+  {
+    "text_eng": "How would you feel if you accidentally broke a vase that your host had inherited from her grandmother?",
+    "emotion_eng": "guilt",
+    "sentiment_eng": "negative",
+    "synthetic": true
+  },
+  {
+    "text_eng": "How would you feel if your oldest friend moved to another continent?",
+    "emotion_eng": "sadness",
+    "sentiment_eng": "negative",
+    "synthetic": true
+  },
+  {
+    "text_eng": "How would you feel if a shop assistant told you the store closes in ten minutes?",
+    "emotion_eng": "neutral",
+    "sentiment_eng": "neutral",
+    "synthetic": true
+  },
+  {
+    "text_eng": "How would you feel if a landlord kept your deposit without giving any reason?",
+    "emotion_eng": "anger",
+    "sentiment_eng": "negative",
+    "synthetic": true
+  },
+  {
+    "text_eng": "How would you feel if your team won the local football tournament after a close final?",
+    "emotion_eng": "joy",
+    "sentiment_eng": "positive",
+    "synthetic": true
+  },
+  {
+    "text_eng": "How would you feel if the family pet you grew up with died of old age?",
+    "emotion_eng": "sadness",
+    "sentiment_eng": "negative",
+    "synthetic": true
+  },
+  {
+    "text_eng": "How would you feel if a passer-by wore a bright yellow raincoat on a sunny day?",
+    "emotion_eng": "neutral",
+    "sentiment_eng": "neutral",
+    "synthetic": true
+  },
+  {
+    "text_eng": "How would you feel if a coworker took credit in a meeting for a report you wrote?",
+    "emotion_eng": "anger",
+    "sentiment_eng": "negative",
+    "synthetic": true
+  }
+]

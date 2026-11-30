@@ -1,0 +1,1 @@
+Registration prior to creation of data: the Study 2 model responses do not exist before the research run. The inputs are the existing CuLEmo benchmark items as archived for Study 1, and the Study 1 results are known to the investigator.

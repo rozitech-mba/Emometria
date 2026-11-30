@@ -1,0 +1,1 @@
+Before the investigator decided the sentence partition, two codings were made blind to the automatic proposal and to each other (advisor and Codex). Only their agreement with each other is independent evidence: the investigator's decisions were taken with the advisor's coding known (see the description and docs/review/PARTITION_AGREEMENT.md).

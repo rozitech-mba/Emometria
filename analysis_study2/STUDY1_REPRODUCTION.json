@@ -1,0 +1,52 @@
+{
+  "pooled C3 - C2": {
+    "estimate": 2.0972222222222223,
+    "ci": [
+      0.6921014654379952,
+      3.5431947854374766
+    ],
+    "n_rows": 7200,
+    "n_clusters": 402,
+    "p": 0.00505
+  },
+  "Germany C4 - C1": {
+    "estimate": 21.916666666666668,
+    "ci": [
+      18.583333333333332,
+      25.396825396825395
+    ],
+    "n_rows": 1200,
+    "n_clusters": 399
+  },
+  "Mexico C4 - C1": {
+    "estimate": -10.25,
+    "ci": [
+      -13.349917081260365,
+      -7.148794679966749
+    ],
+    "n_rows": 1200,
+    "n_clusters": 399
+  },
+  "Claude C3 - C2": {
+    "estimate": 2.9583333333333335,
+    "ci": [
+      1.3675638943301422,
+      4.568201243844982
+    ],
+    "n_rows": 2400,
+    "n_clusters": 402
+  },
+  "C3 to C4 changes": {
+    "gained": 89,
+    "lost": 113,
+    "wrong_to_other_wrong": 95
+  },
+  "German neutral transitions C2 to C3": {
+    "in": 298,
+    "out": 11,
+    "in_correct": 260,
+    "in_incorrect": 38,
+    "out_was_correct": 10,
+    "out_was_incorrect": 1
+  }
+}

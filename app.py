@@ -1556,6 +1556,8 @@ class MainWindow(QMainWindow):
 
     def _run_experiment(self, config):
         log = self.bridge.message.emit
+        from study2_guard import refuse_protected_output
+        refuse_protected_output(config["output_dir"])  # raised text is shown in the error dialog
         data_dir = Path(config["data_dir"])
         output_dir = Path(config["output_dir"]) / model_subdir(config["model"])
         prompts_dir = Path(config["prompts_dir"])

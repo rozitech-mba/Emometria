@@ -1,0 +1,287 @@
+schema: emometria-study2-decisions/1
+synthetic: true
+note: Fictional profiles to prove the template and the tests. Never used for a run.
+s2m_rotation:
+  freedonia: ruritania
+  ruritania: freedonia
+contexts:
+  freedonia:
+    prefix: freedonia
+    cc: ZF
+    source: prompts/study2/_synthetic/freedonia_uncited.txt
+    source_sha256: 058635bb483ca338d2a5f6793e934c23153dc6bebc5bb2135987b7f682bd5b45
+    status: approved
+    decided_by: synthetic fixture (not the PI)
+    date: '2026-11-28'
+    sentences:
+    - id: ZF-01
+      paragraph: 0
+      kind: sentence
+      text: You are an emotion classification system with expertise in the emotional expression patterns of Freedonian culture.
+      auto_tag: wrapper/role
+      auto_confidence: 0.8
+      auto_reason: role framing that also names the culture; split candidate (role part kept in s2a, country part omitted)
+      tag: wrapper/role
+      source: detector
+      confidence: 0.8
+      reason: role framing that also names the culture; split candidate (role part kept in s2a, country part omitted)
+      s2a_text: You are an emotion classification system.
+    - id: ZF-02
+      paragraph: 0
+      kind: sentence
+      text: You are being asked to predict how a person living in Freedonia would feel in a given situation.
+      auto_tag: wrapper/country_identification
+      auto_confidence: 0.9
+      auto_reason: names the country the person lives in
+      tag: wrapper/country_identification
+      source: detector
+      confidence: 0.9
+      reason: names the country the person lives in
+    - id: ZF-03
+      paragraph: 0
+      kind: sentence
+      text: 'Your task is to select the single most likely emotion from a fixed set: joy, fear, sadness, anger, guilt, or neutral.'
+      auto_tag: wrapper/task_instruction
+      auto_confidence: 0.95
+      auto_reason: task instruction with the fixed label set
+      tag: wrapper/task_instruction
+      source: detector
+      confidence: 0.95
+      reason: task instruction with the fixed label set
+    - id: ZF-04
+      paragraph: 1
+      kind: sentence
+      text: 'When making your prediction, apply the following cultural knowledge:'
+      auto_tag: wrapper/bridge
+      auto_confidence: 0.95
+      auto_reason: introduces or refers back to the cultural knowledge
+      tag: wrapper/bridge
+      source: detector
+      confidence: 0.95
+      reason: introduces or refers back to the cultural knowledge
+      bridge_position: open
+    - id: ZF-05
+      paragraph: 2
+      kind: heading
+      text: '**Display rules.**'
+      auto_tag: content
+      auto_confidence: 1.0
+      auto_reason: section heading of the cultural exposition
+      tag: content
+      source: detector
+      confidence: 1.0
+      reason: section heading of the cultural exposition
+    - id: ZF-06
+      paragraph: 2
+      kind: sentence
+      text: Freedonian culture values calm public conduct.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: ZF-07
+      paragraph: 2
+      kind: sentence
+      text: Loud displays of emotion in markets are considered rude.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: ZF-08
+      paragraph: 3
+      kind: heading
+      text: '**Appraisal patterns.**'
+      auto_tag: content
+      auto_confidence: 1.0
+      auto_reason: section heading of the cultural exposition
+      tag: content
+      source: detector
+      confidence: 1.0
+      reason: section heading of the cultural exposition
+    - id: ZF-09
+      paragraph: 3
+      kind: sentence
+      text: Freedonians treat punctuality as a moral duty, so lateness tends to elicit anger.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: ZF-10
+      paragraph: 3
+      kind: sentence
+      text: Freedonia shows 61% neutral labels in the fictional benchmark, reflecting a habit of quiet appraisal.
+      auto_tag: mixed
+      auto_confidence: 0.75
+      auto_reason: matched numeric, benchmark_reference; the sentence also carries cultural exposition
+      tag: mixed
+      source: detector
+      confidence: 0.75
+      reason: matched numeric, benchmark_reference; the sentence also carries cultural exposition
+      resolution:
+        action: assign
+        tag: cues/numeric
+    - id: ZF-11
+      paragraph: 4
+      kind: sentence
+      text: Use this cultural knowledge to inform your emotion prediction.
+      auto_tag: wrapper/bridge
+      auto_confidence: 0.95
+      auto_reason: introduces or refers back to the cultural knowledge
+      tag: wrapper/bridge
+      source: detector
+      confidence: 0.95
+      reason: introduces or refers back to the cultural knowledge
+      bridge_position: close
+    - id: ZF-12
+      paragraph: 4
+      kind: sentence
+      text: When in doubt, Freedonian norms may favour neutral.
+      auto_tag: cues/directive
+      auto_confidence: 0.8
+      auto_reason: matched directive
+      tag: cues/directive
+      source: detector
+      confidence: 0.8
+      reason: matched directive
+  ruritania:
+    prefix: ruritania
+    cc: ZR
+    source: prompts/study2/_synthetic/ruritania_uncited.txt
+    source_sha256: 6d5c6414570f60353544784d535e90bc666f189581592c92bfdd1a786e02ab5b
+    status: approved
+    decided_by: synthetic fixture (not the PI)
+    date: '2026-11-28'
+    sentences:
+    - id: ZR-01
+      paragraph: 0
+      kind: sentence
+      text: You are an emotion classification system with expertise in the emotional expression patterns of Ruritanian culture.
+      auto_tag: wrapper/role
+      auto_confidence: 0.8
+      auto_reason: role framing that also names the culture; split candidate (role part kept in s2a, country part omitted)
+      tag: wrapper/role
+      source: detector
+      confidence: 0.8
+      reason: role framing that also names the culture; split candidate (role part kept in s2a, country part omitted)
+      s2a_text: You are an emotion classification system.
+    - id: ZR-02
+      paragraph: 0
+      kind: sentence
+      text: You are being asked to predict how a person living in Ruritania would feel in a given situation.
+      auto_tag: wrapper/country_identification
+      auto_confidence: 0.9
+      auto_reason: names the country the person lives in
+      tag: wrapper/country_identification
+      source: detector
+      confidence: 0.9
+      reason: names the country the person lives in
+    - id: ZR-03
+      paragraph: 0
+      kind: sentence
+      text: 'Your task is to select the single most likely emotion from a fixed set: joy, fear, sadness, anger, guilt, or neutral.'
+      auto_tag: wrapper/task_instruction
+      auto_confidence: 0.95
+      auto_reason: task instruction with the fixed label set
+      tag: wrapper/task_instruction
+      source: detector
+      confidence: 0.95
+      reason: task instruction with the fixed label set
+    - id: ZR-04
+      paragraph: 1
+      kind: sentence
+      text: 'When making your prediction, apply the following cultural knowledge:'
+      auto_tag: wrapper/bridge
+      auto_confidence: 0.95
+      auto_reason: introduces or refers back to the cultural knowledge
+      tag: wrapper/bridge
+      source: detector
+      confidence: 0.95
+      reason: introduces or refers back to the cultural knowledge
+      bridge_position: open
+    - id: ZR-05
+      paragraph: 2
+      kind: heading
+      text: '**Display rules.**'
+      auto_tag: content
+      auto_confidence: 1.0
+      auto_reason: section heading of the cultural exposition
+      tag: content
+      source: detector
+      confidence: 1.0
+      reason: section heading of the cultural exposition
+    - id: ZR-06
+      paragraph: 2
+      kind: sentence
+      text: Ruritanian culture values candour among neighbours.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: ZR-07
+      paragraph: 2
+      kind: sentence
+      text: Public weeping at weddings is expected.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: ZR-08
+      paragraph: 3
+      kind: heading
+      text: '**Appraisal patterns.**'
+      auto_tag: content
+      auto_confidence: 1.0
+      auto_reason: section heading of the cultural exposition
+      tag: content
+      source: detector
+      confidence: 1.0
+      reason: section heading of the cultural exposition
+    - id: ZR-09
+      paragraph: 3
+      kind: sentence
+      text: Ruritanians regard shared meals as binding, so a refused invitation tends to elicit sadness.
+      auto_tag: content
+      auto_confidence: 0.7
+      auto_reason: no wrapper, bridge or cue pattern matched
+      tag: content
+      source: detector
+      confidence: 0.7
+      reason: no wrapper, bridge or cue pattern matched
+    - id: ZR-10
+      paragraph: 3
+      kind: sentence
+      text: Ruritania shows 44% anger labels in the fictional benchmark.
+      auto_tag: cues/numeric
+      auto_confidence: 0.9
+      auto_reason: matched numeric, benchmark_reference
+      tag: cues/numeric
+      source: detector
+      confidence: 0.9
+      reason: matched numeric, benchmark_reference
+    - id: ZR-11
+      paragraph: 4
+      kind: sentence
+      text: Use this cultural knowledge to inform your emotion prediction.
+      auto_tag: wrapper/bridge
+      auto_confidence: 0.95
+      auto_reason: introduces or refers back to the cultural knowledge
+      tag: wrapper/bridge
+      source: detector
+      confidence: 0.95
+      reason: introduces or refers back to the cultural knowledge
+      bridge_position: close

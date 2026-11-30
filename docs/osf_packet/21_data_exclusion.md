@@ -1,0 +1,1 @@
+Data exclusion: none. Invalid outputs count as incorrect and as false negatives of the gold class; they are never dropped or re-run. Pilot, dry-run and synthetic records are refused by the analysis code.

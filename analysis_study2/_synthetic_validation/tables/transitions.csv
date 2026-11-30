@@ -1,0 +1,17 @@
+context,role,contrast,n_pairs,correct_to_correct,gained,lost,wrong_to_other_wrong,wrong_unchanged,changed,run_id,model_id
+german,confirmatory,s2x - s2b,400,200,40,0,0,160,40,synthetic,synthetic/model
+german,confirmatory,s2l - s2b,400,200,20,0,0,180,20,synthetic,synthetic/model
+german,confirmatory,s2xl - s2x,400,240,20,0,0,140,20,synthetic,synthetic/model
+german,confirmatory,s2x - s2m,400,210,30,0,0,160,30,synthetic,synthetic/model
+german,confirmatory,s2x - s2a,400,180,60,0,0,160,60,synthetic,synthetic/model
+german,confirmatory,s2b - s2a,400,180,20,0,0,200,20,synthetic,synthetic/model
+german,confirmatory,s2m - s2b,400,200,10,0,0,190,10,synthetic,synthetic/model
+german,confirmatory,s2h - s2xl,400,250,0,10,0,140,10,synthetic,synthetic/model
+spanish,confirmatory,s2x - s2b,400,200,40,0,0,160,40,synthetic,synthetic/model
+spanish,confirmatory,s2l - s2b,400,200,20,0,0,180,20,synthetic,synthetic/model
+spanish,confirmatory,s2xl - s2x,400,240,60,0,0,100,60,synthetic,synthetic/model
+spanish,confirmatory,s2x - s2m,400,210,30,0,0,160,30,synthetic,synthetic/model
+spanish,confirmatory,s2x - s2a,400,180,60,0,0,160,60,synthetic,synthetic/model
+spanish,confirmatory,s2b - s2a,400,180,20,0,0,200,20,synthetic,synthetic/model
+spanish,confirmatory,s2m - s2b,400,200,10,0,0,190,10,synthetic,synthetic/model
+spanish,confirmatory,s2h - s2xl,400,250,0,50,0,100,50,synthetic,synthetic/model

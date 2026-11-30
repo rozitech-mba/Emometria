@@ -1,0 +1,428 @@
+{
+  "file": "prompts/india_uncited.txt",
+  "sha256": "a85b7feae1e4dd6bf69caa3081862b21038d9e86f5ba7f3afe0af59a61b33461",
+  "cc": "IN",
+  "audit_version": "prompt-audit-1",
+  "reconstructs_exactly": true,
+  "units": [
+    {
+      "id": "IN-01",
+      "paragraph": 0,
+      "kind": "sentence",
+      "text": "You are an emotion classification system with expertise in the emotional expression patterns of Indian culture.",
+      "auto_tag": "wrapper/role",
+      "auto_confidence": 0.8,
+      "auto_reason": "role framing that also names the culture; split candidate (role part kept in s2a, country part omitted)",
+      "notes": [
+        "split_candidate:role+country_identification"
+      ]
+    },
+    {
+      "id": "IN-02",
+      "paragraph": 0,
+      "kind": "sentence",
+      "text": "You are being asked to predict how a person living in India would feel in a given situation.",
+      "auto_tag": "wrapper/country_identification",
+      "auto_confidence": 0.9,
+      "auto_reason": "names the country the person lives in",
+      "notes": []
+    },
+    {
+      "id": "IN-03",
+      "paragraph": 0,
+      "kind": "sentence",
+      "text": "Your task is to select the single most likely emotion from a fixed set: joy, fear, sadness, anger, guilt, or neutral.",
+      "auto_tag": "wrapper/task_instruction",
+      "auto_confidence": 0.95,
+      "auto_reason": "task instruction with the fixed label set",
+      "notes": []
+    },
+    {
+      "id": "IN-04",
+      "paragraph": 1,
+      "kind": "sentence",
+      "text": "When making your prediction, apply the following cultural knowledge:",
+      "auto_tag": "wrapper/bridge",
+      "auto_confidence": 0.95,
+      "auto_reason": "introduces or refers back to the cultural knowledge",
+      "notes": []
+    },
+    {
+      "id": "IN-05",
+      "paragraph": 2,
+      "kind": "heading",
+      "text": "**Display rules.**",
+      "auto_tag": "content",
+      "auto_confidence": 1.0,
+      "auto_reason": "section heading of the cultural exposition",
+      "notes": []
+    },
+    {
+      "id": "IN-06",
+      "paragraph": 2,
+      "kind": "sentence",
+      "text": "Indian culture maintains complex and context-sensitive display rules shaped by the intersection of deep collectivism, hierarchical social structures (including caste, age, and gender dynamics), and strong relational orientation.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "IN-07",
+      "paragraph": 2,
+      "kind": "sentence",
+      "text": "Negative emotions — particularly anger — are subject to strong regulation, especially in the presence of elders, authority figures, or social superiors.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "IN-08",
+      "paragraph": 2,
+      "kind": "sentence",
+      "text": "Children are socialised from an early age to control expressions of anger and distress, with anger suppression being more strongly enforced than sadness suppression.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "IN-09",
+      "paragraph": 2,
+      "kind": "sentence",
+      "text": "Sadness may be more permissible than anger in certain relational contexts, but its expression is still modulated by social expectations and the perceived impact on others.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "IN-10",
+      "paragraph": 2,
+      "kind": "sentence",
+      "text": "Cross-cultural studies of emotional expression confirm that India, as a collectivist culture, shows emotion-inhibiting behaviours in social contexts compared to individualist cultures.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "IN-11",
+      "paragraph": 2,
+      "kind": "sentence",
+      "text": "Display rules vary significantly by the relational context — emotion shown to a parent differs from emotion shown to a spouse, which differs from emotion shown to a stranger, and hierarchical position within each relationship further modulates what is appropriate.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "IN-12",
+      "paragraph": 3,
+      "kind": "heading",
+      "text": "**Expression norms.**",
+      "auto_tag": "content",
+      "auto_confidence": 1.0,
+      "auto_reason": "section heading of the cultural exposition",
+      "notes": []
+    },
+    {
+      "id": "IN-13",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "Emotional expression is strongly relational and context-dependent.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "IN-14",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "The same individual may express emotions very differently depending on whether they are with family elders, peers, friends, colleagues, or strangers, and depending on the hierarchical relationship involved.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "IN-15",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "Positive emotions toward in-group members are expressed warmly, but even positive expression is modulated by respect norms — restrained joy in the presence of elders who are grieving, subdued celebration when others are facing hardship.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "IN-16",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "Negative emotions are more likely to be expressed indirectly: through withdrawal from social engagement, changes in eating or sleeping patterns, somatic complaints (headaches, fatigue, stomach problems), appeals to fate or karma, or expressions framed in terms of duty and obligation rather than personal feeling.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "IN-17",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "Direct verbal expression of anger toward elders or superiors is strongly inhibited.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "IN-18",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "Emotional expression toward peers and juniors is less constrained, and within close same-age friendships, emotional expressivity can be high.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "IN-19",
+      "paragraph": 4,
+      "kind": "heading",
+      "text": "**Communication style.**",
+      "auto_tag": "content",
+      "auto_confidence": 1.0,
+      "auto_reason": "section heading of the cultural exposition",
+      "notes": []
+    },
+    {
+      "id": "IN-20",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "Indian communication patterns lean toward high-context, though with significant variation across regions, languages, urban versus rural settings, and educational backgrounds.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "IN-21",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "Emotional meaning is often embedded in relational context, family dynamics, duty (dharma), social expectations, and moral framing rather than stated explicitly.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "IN-22",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "Expressions of concern may be framed as duty or obligation (\"I must do what is right for my family\") rather than personal feeling (\"I am worried\").",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "IN-23",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "References to fate, karma, or divine will can encode emotional resignation, acceptance, grief, or distress without naming those emotions directly.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "IN-24",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "Indirectness and politeness norms mean that disagreement or displeasure may be communicated through softening, deflection, topic change, or silence rather than confrontation.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "IN-25",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "A \"yes\" in Indian communication does not always signal agreement — it may signal acknowledgement, a desire to avoid conflict, or respect for the speaker's position.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "IN-26",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "Emotional content must be interpreted within the relational and hierarchical context of the interaction.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "IN-27",
+      "paragraph": 5,
+      "kind": "heading",
+      "text": "**Self-construal.**",
+      "auto_tag": "content",
+      "auto_confidence": 1.0,
+      "auto_reason": "section heading of the cultural exposition",
+      "notes": []
+    },
+    {
+      "id": "IN-28",
+      "paragraph": 5,
+      "kind": "sentence",
+      "text": "Indian culture is characterised by a strongly interdependent self-construal orientation.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "IN-29",
+      "paragraph": 5,
+      "kind": "sentence",
+      "text": "The self is understood fundamentally in relational terms — as embedded within family (the primary unit of identity), caste, community, and social role.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "IN-30",
+      "paragraph": 5,
+      "kind": "sentence",
+      "text": "Emotions are experienced and expressed as relational phenomena: one feels shame not just as an individual but on behalf of one's family; one experiences pride in terms of collective achievement rather than personal accomplishment; one experiences guilt as a failure of duty toward those who depend on you.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "IN-31",
+      "paragraph": 5,
+      "kind": "sentence",
+      "text": "This relational self-construal means emotional expression frequently foregrounds relational concerns (\"How will this affect my family?\", \"What will people say?\") over individual internal states.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "IN-32",
+      "paragraph": 5,
+      "kind": "sentence",
+      "text": "Emotional responses to scenarios involving family honour, parental expectations, marital arrangements, and social reputation are intensified by the collectivist framing, while responses to purely individual situations may be comparatively muted.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "IN-33",
+      "paragraph": 6,
+      "kind": "heading",
+      "text": "**Appraisal patterns.**",
+      "auto_tag": "content",
+      "auto_confidence": 1.0,
+      "auto_reason": "section heading of the cultural exposition",
+      "notes": []
+    },
+    {
+      "id": "IN-34",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "Indian culture places high value on family honour, respect for elders, religious devotion, duty (dharma), educational and professional achievement, and social propriety.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "IN-35",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "Situations that threaten family honour or disrespect parental authority are among the strongest emotional triggers — a child defying parental wishes, an inter-religious marriage, or public behaviour that shames the family can elicit intense anger, sadness, or fear.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "IN-36",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "India shows the highest proportion of negative sentiment (57%) and the lowest cross-cultural agreement scores in the CuLEmo data, indicating that Indian emotional appraisals diverge significantly from other cultures.",
+      "auto_tag": "mixed",
+      "auto_confidence": 0.75,
+      "auto_reason": "matched numeric, benchmark_reference, directive; the sentence also carries cultural exposition",
+      "notes": [
+        "cue_classes:cues/numeric,cues/benchmark_reference,cues/directive"
+      ]
+    },
+    {
+      "id": "IN-37",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "Many scenarios that other cultures appraise as neutral — matters of personal lifestyle, public behaviour, gender norms — are appraised as emotionally relevant in Indian culture because they implicate family honour and social reputation.",
+      "auto_tag": "content",
+      "auto_confidence": 0.5,
+      "auto_reason": "no cue pattern; boundary note for review",
+      "notes": [
+        "label_tendency: names a label or its absence without a number"
+      ]
+    },
+    {
+      "id": "IN-38",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "Guilt is strongly tied to duty and obligation rather than abstract moral principles — failing to fulfil expectations placed by family or community is a potent guilt trigger.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "IN-39",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "Achievement, particularly academic or professional success, is a strong source of joy, amplified by the collective pride of the family unit.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "IN-40",
+      "paragraph": 7,
+      "kind": "sentence",
+      "text": "Use this cultural knowledge to inform your emotion prediction.",
+      "auto_tag": "wrapper/bridge",
+      "auto_confidence": 0.95,
+      "auto_reason": "introduces or refers back to the cultural knowledge",
+      "notes": []
+    },
+    {
+      "id": "IN-41",
+      "paragraph": 7,
+      "kind": "sentence",
+      "text": "Pay particular attention to the suppression and indirection of negative emotions (especially anger toward superiors), the relational and family-centred framing of emotional experience, the role of duty and hierarchy in shaping expression, the high proportion of negative emotional responses compared to other cultures, and the gap between strongly felt internal states and their restrained external articulation.",
+      "auto_tag": "mixed",
+      "auto_confidence": 0.75,
+      "auto_reason": "matched directive; the sentence also carries cultural exposition",
+      "notes": [
+        "soft_directive: reading or attention instruction without a label",
+        "cue_classes:cues/directive"
+      ]
+    }
+  ]
+}

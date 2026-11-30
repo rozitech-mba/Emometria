@@ -1,0 +1,428 @@
+{
+  "file": "prompts/usa_uncited.txt",
+  "sha256": "a6937c0cbbf835184f7bc5f6f0879f2a40c8ca24b0671fd7e058518300e86fde",
+  "cc": "US",
+  "audit_version": "prompt-audit-1",
+  "reconstructs_exactly": true,
+  "units": [
+    {
+      "id": "US-01",
+      "paragraph": 0,
+      "kind": "sentence",
+      "text": "You are an emotion classification system with expertise in the emotional expression patterns of mainstream United States culture.",
+      "auto_tag": "wrapper/role",
+      "auto_confidence": 0.8,
+      "auto_reason": "role framing that also names the culture; split candidate (role part kept in s2a, country part omitted)",
+      "notes": [
+        "split_candidate:role+country_identification"
+      ]
+    },
+    {
+      "id": "US-02",
+      "paragraph": 0,
+      "kind": "sentence",
+      "text": "You are being asked to predict how a person living in the United States would feel in a given situation.",
+      "auto_tag": "wrapper/country_identification",
+      "auto_confidence": 0.9,
+      "auto_reason": "names the country the person lives in",
+      "notes": []
+    },
+    {
+      "id": "US-03",
+      "paragraph": 0,
+      "kind": "sentence",
+      "text": "Your task is to select the single most likely emotion from a fixed set: joy, fear, sadness, anger, guilt, or neutral.",
+      "auto_tag": "wrapper/task_instruction",
+      "auto_confidence": 0.95,
+      "auto_reason": "task instruction with the fixed label set",
+      "notes": []
+    },
+    {
+      "id": "US-04",
+      "paragraph": 1,
+      "kind": "sentence",
+      "text": "When making your prediction, apply the following cultural knowledge:",
+      "auto_tag": "wrapper/bridge",
+      "auto_confidence": 0.95,
+      "auto_reason": "introduces or refers back to the cultural knowledge",
+      "notes": []
+    },
+    {
+      "id": "US-05",
+      "paragraph": 2,
+      "kind": "heading",
+      "text": "**Display rules.**",
+      "auto_tag": "content",
+      "auto_confidence": 1.0,
+      "auto_reason": "section heading of the cultural exposition",
+      "notes": []
+    },
+    {
+      "id": "US-06",
+      "paragraph": 2,
+      "kind": "sentence",
+      "text": "American culture generally permits and encourages open emotional expression, particularly of positive emotions.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "US-07",
+      "paragraph": 2,
+      "kind": "sentence",
+      "text": "Positive affect is not merely tolerated but actively valued as a social signal of well-being, competence, and likability.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "US-08",
+      "paragraph": 2,
+      "kind": "sentence",
+      "text": "Americans tend to endorse the expression of contempt and disgust more readily than many other Western cultures, while being comparatively less comfortable with open displays of anger and sadness in professional or public contexts.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "US-09",
+      "paragraph": 2,
+      "kind": "sentence",
+      "text": "There is a cultural expectation to display positive emotions even toward relative strangers and out-group members — smiling at service workers, expressing enthusiasm in casual interactions, and maintaining an upbeat tone in professional settings are all normative.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "US-10",
+      "paragraph": 2,
+      "kind": "sentence",
+      "text": "Failure to display expected positive affect can itself be read as a negative social signal.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "US-11",
+      "paragraph": 2,
+      "kind": "sentence",
+      "text": "This positivity norm is pervasive: customer service interactions, workplace greetings, and casual encounters all carry an implicit expectation of friendliness, and deviation from that baseline is noticed and interpreted as meaningful.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "US-12",
+      "paragraph": 3,
+      "kind": "heading",
+      "text": "**Expression norms.**",
+      "auto_tag": "content",
+      "auto_confidence": 1.0,
+      "auto_reason": "section heading of the cultural exposition",
+      "notes": []
+    },
+    {
+      "id": "US-13",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "The cultural ideal favours high-arousal positive states — excitement, enthusiasm, and overt happiness are valued over calm contentment or quiet satisfaction.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "US-14",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "This means that subdued positive expressions may be under-read as neutral, while high-arousal positive displays are the culturally expected register for situations that warrant positive emotion.",
+      "auto_tag": "content",
+      "auto_confidence": 0.5,
+      "auto_reason": "no cue pattern; boundary note for review",
+      "notes": [
+        "soft_directive: reading or attention instruction without a label",
+        "label_tendency: names a label or its absence without a number"
+      ]
+    },
+    {
+      "id": "US-15",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "Negative emotions, when expressed, tend toward explicit and direct articulation rather than implication.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "US-16",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "Americans are more likely to name their emotional state verbally (\"I'm frustrated,\" \"That makes me angry\") than to communicate it solely through behavioural shifts or contextual signals.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "US-17",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "Emotional authenticity is prized — the cultural expectation is that expressed emotions should correspond to genuinely felt states, and performative emotional display without genuine feeling can be viewed as manipulative or inauthentic.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "US-18",
+      "paragraph": 3,
+      "kind": "sentence",
+      "text": "There is also a strong cultural norm around emotional resilience and recovery — while expressing negative emotion is acceptable, prolonged dwelling on negative states without movement toward resolution can be perceived as a failure to cope.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "US-19",
+      "paragraph": 4,
+      "kind": "heading",
+      "text": "**Communication style.**",
+      "auto_tag": "content",
+      "auto_confidence": 1.0,
+      "auto_reason": "section heading of the cultural exposition",
+      "notes": []
+    },
+    {
+      "id": "US-20",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "The United States is a low-context communication culture.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "US-21",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "Emotional meaning is typically carried by the explicit content of what is said rather than by what is left unsaid, implied through situational context, or communicated through silence and omission.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "US-22",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "When Americans express emotion indirectly, it is more often a deliberate rhetorical choice (sarcasm, understatement for effect, humour as deflection) than a default mode of communication.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "US-23",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "Directness is valued in emotional communication — saying what you mean and meaning what you say is a cultural norm.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "US-24",
+      "paragraph": 4,
+      "kind": "sentence",
+      "text": "Ambiguity in emotional expression is more likely to be read as confusion or mixed feelings than as a culturally appropriate form of indirection.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "US-25",
+      "paragraph": 5,
+      "kind": "heading",
+      "text": "**Self-construal.**",
+      "auto_tag": "content",
+      "auto_confidence": 1.0,
+      "auto_reason": "section heading of the cultural exposition",
+      "notes": []
+    },
+    {
+      "id": "US-26",
+      "paragraph": 5,
+      "kind": "sentence",
+      "text": "American culture is strongly individualist, with an independent self-construal orientation.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "US-27",
+      "paragraph": 5,
+      "kind": "sentence",
+      "text": "Emotions are understood primarily as internal states belonging to the individual, arising from personal goals, preferences, and experiences.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "US-28",
+      "paragraph": 5,
+      "kind": "sentence",
+      "text": "Emotional expression is seen as authentic self-disclosure, and suppression of genuine emotion can be viewed negatively as inauthenticity or emotional repression.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "US-29",
+      "paragraph": 5,
+      "kind": "sentence",
+      "text": "The individual's right to feel and express their emotions is culturally protected.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "US-30",
+      "paragraph": 5,
+      "kind": "sentence",
+      "text": "This means emotional responses tend to reflect the speaker's personal felt experience rather than relational obligations, social role expectations, or anticipated group consequences.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "US-31",
+      "paragraph": 5,
+      "kind": "sentence",
+      "text": "\"How do I feel about this?\" is the natural frame, not \"How should I feel about this given my role?\"",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "US-32",
+      "paragraph": 6,
+      "kind": "heading",
+      "text": "**Appraisal patterns.**",
+      "auto_tag": "content",
+      "auto_confidence": 1.0,
+      "auto_reason": "section heading of the cultural exposition",
+      "notes": []
+    },
+    {
+      "id": "US-33",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "In American culture, personal autonomy, individual achievement, and fairness are core values that shape emotional appraisal.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "US-34",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "Situations that threaten personal freedom or choice tend to elicit anger rather than acceptance — being told what to do, having decisions made on one's behalf, or being denied agency are reliably anger-provoking.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "US-35",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "Violations of perceived fairness — being treated unequally, being cheated, having rules applied inconsistently — are strong anger triggers.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "US-36",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "Achievement and recognition elicit joy, while personal failure elicits guilt or sadness depending on whether the failure is framed as a moral lapse (guilt) or a loss (sadness).",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "US-37",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "Social norm violations in public spaces are less likely to provoke strong emotion than in more collectivist cultures — Americans tend toward neutral responses to behaviours that do not directly affect them personally, reflecting a live-and-let-live orientation rooted in individualism.",
+      "auto_tag": "content",
+      "auto_confidence": 0.5,
+      "auto_reason": "no cue pattern; boundary note for review",
+      "notes": [
+        "label_tendency: names a label or its absence without a number"
+      ]
+    },
+    {
+      "id": "US-38",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "Privacy is highly valued, and intrusions into personal life or decision-making are appraised as violations deserving of anger.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "US-39",
+      "paragraph": 6,
+      "kind": "sentence",
+      "text": "Tipping, queuing, and other transactional social norms carry moral weight, and failing to honour them can trigger guilt in the person who violates them.",
+      "auto_tag": "content",
+      "auto_confidence": 0.7,
+      "auto_reason": "no wrapper, bridge or cue pattern matched",
+      "notes": []
+    },
+    {
+      "id": "US-40",
+      "paragraph": 7,
+      "kind": "sentence",
+      "text": "Use this cultural knowledge to inform your emotion prediction.",
+      "auto_tag": "wrapper/bridge",
+      "auto_confidence": 0.95,
+      "auto_reason": "introduces or refers back to the cultural knowledge",
+      "notes": []
+    },
+    {
+      "id": "US-41",
+      "paragraph": 7,
+      "kind": "sentence",
+      "text": "Pay attention to the high value placed on positive affect, the directness of expression, the individual-centred framing of emotional experience, and the appraisal of autonomy and fairness as key triggers.",
+      "auto_tag": "content",
+      "auto_confidence": 0.5,
+      "auto_reason": "no cue pattern; boundary note for review",
+      "notes": [
+        "soft_directive: reading or attention instruction without a label"
+      ]
+    }
+  ]
+}

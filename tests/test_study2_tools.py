@@ -1,0 +1,106 @@
+"""Tests for the post-collection tools: run report, result notes and the independent-check package."""
+
+import json
+import sys
+import zipfile
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO_ROOT / "tools"))
+
+import build_independent_check as bic  # noqa: E402
+import study2_result_notes as notes  # noqa: E402
+import study2_run_report as rr  # noqa: E402
+
+FAKE_KEY = "sk-ant-api03-" + "Z" * 40
+
+
+def rec(i, valid=True, finish="end_turn", tf=False, retries=0):
+    return {"index": i, "valid": valid, "transport_failure": tf, "finish_reason": finish, "retry_count": retries,
+            "usage": {"input_tokens": 100, "output_tokens": 5}}
+
+
+def test_cell_row_separates_invalid_on_the_limit_from_other_invalid():
+    recs = [rec(i) for i in range(395)] + [rec(395, False, "max_tokens"), rec(396, False, "max_tokens"),
+                                            rec(397, False, "end_turn"), rec(398, False, "length"),
+                                            rec(399, True, "max_tokens", retries=2)]
+    row = rr.cell_row(recs, "anthropic", {"input": 3.0, "output": 15.0})
+    assert row["invalid"] == 4 and row["invalid_on_limit"] == 3
+    assert row["length_stops"] == 4  # a valid reply can also end on the limit; counted, not invalid
+    assert row["valid"] == 396 and row["missing"] == 0 and row["retries"] == 2
+    assert abs(row["cost"] - 400 * (100 * 3.0 + 5 * 15.0) / 1e6) < 1e-12
+
+
+def test_cell_row_counts_transport_failures_as_missing():
+    recs = [rec(i) for i in range(399)] + [rec(399, False, None, tf=True)]
+    row = rr.cell_row(recs, "openrouter", {"input": 1.0, "output": 1.0})
+    assert row["transport_failures"] == 1 and row["missing"] == 1 and row["invalid"] == 0
+
+
+def test_share_formatting():
+    assert rr.share(0, 0) == "-" and rr.share(3, 4) == "75%"
+
+
+def test_redaction_scan_finds_keys_and_env_values_without_returning_them(tmp_path, monkeypatch):
+    monkeypatch.setattr(bic, "REPO_ROOT", tmp_path)
+    a = tmp_path / "a.json"
+    a.write_text(json.dumps({"h": f"Bearer {'x' * 30}", "k": FAKE_KEY}))
+    b = tmp_path / "b.txt"
+    b.write_text("plain secretvalue-0123456789abcdef text")
+    c = tmp_path / "c.txt"
+    c.write_text("nothing here: claude-sonnet-4-6, max_tokens 16")
+    hits = bic.scan([a, b, c], ["secretvalue-0123456789abcdef"])
+    paths = {h[0] for h in hits}
+    assert paths == {"a.json", "b.txt"}
+    assert all(FAKE_KEY not in kind and "secretvalue" not in kind for _, kind in hits)
+
+
+def test_env_secrets_reads_only_key_values(tmp_path):
+    env = tmp_path / ".env"
+    env.write_text("# comment\nANTHROPIC_API_KEY=" + "a" * 20 + "\nOTHER=1234567890123456789\nSHORT_KEY=abc\n")
+    assert bic.env_secrets(env) == ["a" * 20]
+
+
+def test_package_is_deterministic_and_lists_every_file(tmp_path, monkeypatch):
+    for sub in ("study2_runs/S2-T/run-1", "analysis_study2/S2-T"):
+        (tmp_path / sub).mkdir(parents=True)
+    (tmp_path / "study2_runs/S2-T/run-1/x.json").write_text("[1, 2]")
+    (tmp_path / "analysis_study2/S2-T/summary.md").write_text("# s")
+    monkeypatch.setattr(bic, "REPO_ROOT", tmp_path)
+    d1, hits, n = bic.build("S2-T", tmp_path / "out1")
+    d2, _, _ = bic.build("S2-T", tmp_path / "out2")
+    assert not hits and n == 2
+    assert d1.read_bytes() == d2.read_bytes()
+    with zipfile.ZipFile(d1) as z:
+        names = z.namelist()
+        sums = z.read("SHA256SUMS.txt").decode()
+    assert "study2_runs/S2-T/run-1/x.json" in names and "analysis_study2/S2-T/summary.md" in names
+    assert sums.count("\n") == 2
+
+
+def test_package_refused_on_a_hit(tmp_path, monkeypatch):
+    (tmp_path / "study2_runs/S2-T").mkdir(parents=True)
+    (tmp_path / "analysis_study2/S2-T").mkdir(parents=True)
+    (tmp_path / "study2_runs/S2-T/log.txt").write_text(FAKE_KEY)
+    monkeypatch.setattr(bic, "REPO_ROOT", tmp_path)
+    dest, hits, _ = bic.build("S2-T", tmp_path / "out")
+    assert dest is None and hits and not (tmp_path / "out").exists()
+
+
+def test_result_notes_mark_low_validity_and_the_deviation(tmp_path, monkeypatch):
+    def cond(ctx, code, inv):
+        return {"context": ctx, "condition": code, "replicate": 1, "n_expected": 400, "n_recorded": 400,
+                "n_invalid": inv}
+    row = {"mode": "complete", "context": "arabic", "contrast": "s2x - s2m", "estimand": "secondary",
+           "accuracy_diff": 0.05, "accuracy_ci95_low": 0.01, "accuracy_ci95_high": 0.09}
+    res = {"groups": [{"model_id": "claude-sonnet-5-5", "role": "generalisation",
+                       "conditions": [cond("arabic", "s2x", 0), cond("arabic", "s2m", 80)],
+                       "primary": [], "secondary": [row], "drift": []}]}
+    out = tmp_path / "analysis_study2" / "S2-T"
+    out.mkdir(parents=True)
+    (out / "results.json").write_text(json.dumps(res))
+    monkeypatch.setattr(notes, "REPO_ROOT", tmp_path)
+    text = notes.build("S2-T")
+    line = [l for l in text.splitlines() if l.startswith("| arabic | secondary | s2x - s2m")][0]
+    assert "100.00%" in line and "80.00%*" in line and "2026-11-30 (PI)" in line
+    assert "arabic s2m rep1 80.00%" in text

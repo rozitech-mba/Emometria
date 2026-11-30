@@ -29,12 +29,12 @@ DOI: 10.18653/v1/2025.acl-long.925.
 
 ### CuLEmo licence
 
-According to the official CuLEmo repository, the benchmark materials are made available under Creative Commons Attribution 4.0 International (CC BY 4.0) for research purposes only. Users of Emometria should consult the original CuLEmo repository and paper for the authoritative license terms, attribution requirements, and dataset usage conditions.
+The CuLEmo sources do not state one licence consistently: the Hugging Face dataset card states MIT, while the repository README describes CC BY 4.0 (research purposes only) and links to the CC BY-SA 4.0 licence text. Emometria does not resolve this discrepancy and does not choose among these licences on the authors' behalf. Users of Emometria should consult the original CuLEmo repository, dataset card and paper for the authoritative licence terms, attribution requirements and dataset usage conditions.
 
 For clarity:
 
 - The **Emometria platform code** is MIT licensed unless otherwise stated (see [LICENSE](LICENSE)).
-- **CuLEmo and any benchmark-derived materials** remain subject to their original authors' license and terms — Creative Commons Attribution 4.0 International (CC BY 4.0), research purposes only. They are **not** placed under the MIT License, and Emometria does not claim ownership of them.
+- **CuLEmo and any benchmark-derived materials** (the items in `data/`, the gold labels in every result file, and the Study 2 records under `study2_runs/` and in the independent-check package) remain under their original authors' terms and attribution. They are **not** relicensed under the MIT License, and Emometria does not claim ownership of them.
 
 ## Use of the included data
 
