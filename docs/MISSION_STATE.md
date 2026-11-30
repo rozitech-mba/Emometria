@@ -1,11 +1,11 @@
 # Mission state
-Phase: 4
-Last completed task: Release 1.1.0 prepared (docs, hygiene, tests 167 passed, VERSION 1.1.0); study2 merged into main with a merge commit; tag v1.1.0 (not pushed)
-Next step: Checkpoint 3 (docs/CHECKPOINT_3_REPORT.md). Nothing is pushed until the PI's CP3 reply; the external reproduction test (docs/EXTERNAL_REPRO_TEST.md) runs before that reply.
+Phase: CP3
+Last completed task: CP3 report written (docs/CHECKPOINT_3_REPORT.md); tag v1.1.0 on merge e4842a5; guard fix 505066b after the tag; nothing pushed
+Next step: wait for the CP3 reply (decisions D1 to D6 of the report, external reproduction test findings, Zenodo switch, push approval); then apply it as Mission Section 10 last paragraph says.
 MAIN_CHECKOUT: /Users/eryndai/Documents/07_MBA_Dissertation/Emometria_releases/emometria-release
-Code tag: v1.1.0-rc5
+Code tag: v1.1.0 (local, on e4842a5; rc tags v1.1.0-rc1 to rc5)
 Blockers:
-- none for the pilot. For CP3: the public repository is empty, so the local history (main, study2) must be pushed unchanged for the registered commit to belong to the public history (docs/GIT_RECONCILIATION.md).
+- none. Open for CP3: the push (origin is empty; local main and the tags are pushed unchanged); 218 untracked iCloud sync copies '<name> 2.<ext>' in the working folder (deletion not permitted in this session; run tests by file name); D1 to D6 in docs/CHECKPOINT_3_REPORT.md.
 Standing instructions (PI, 28 November 2026):
 - claude-sonnet-5-5 (PI, 30 November 2026; docs/DEVIATIONS.md): resumed at 07:35:44 UTC after the invalid-rate pause in arabic s2m. For the rest of this run only, an invalid-rate pause is resumed at once, once per cell, when every invalid reply among the first 50 of that cell ended on the output limit; any other pattern, and any budget, model-string or transport pause, stays paused and is reported. Applied by a watcher outside the repository (log study2_runs/S2-2026/logs/sonnet55_watcher.log); it does not touch anthropic/claude-opus-4.6. Each later pause and resume of this kind is listed under the deviation entry.
 - For CP3, after data collection has ended and not before: a table of invalid replies per model, context and condition, with the share that ended on the output limit.
