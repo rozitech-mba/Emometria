@@ -39,3 +39,25 @@ Unchanged: google/gemini-4-argon arm High (the PI decides once it has passed 6,0
 - **Unchanged.** Code (tag v1.1.0-s2b3), prompts, requests, decoding, frozen output limits, the size of arm High, the pause rules other than the one-time raise above, and the analysis.
 - **Operations.** Both runs are supervised by `study2_runs/S2B-2026/logs/ops/supervise_run_v2.py` (sha256 `09dacce3dc020bed123013cb6c65ddf53f04674943e50ebcc052073d37e51d5e`, untracked like the other operations scripts). It applies the same transport rule as `supervise_run.py` and adds the one-time budget raise. For Fable 5.2 arm Low it was started at replicate 2 with ceiling 90. For Fable 5.2 arm High it waits until the original supervisor has stopped and acts only on a budget pause. `supervise_run.py` and `launch_after_study2.py` are unchanged.
 - **Effect on results.** None on the records: the requests and the resume path are those of the frozen runner. The only change is how much may be spent before a run pauses.
+
+## D3. Both claude-fable-5-2 runs paused on the provider's credit error and resumed (1 December 2026)
+
+- **What happened.** From 30 November 2026, 20:00:55 UTC, every request of the Study 2b Anthropic key returned HTTP 400 with this error text: `{'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.'}}`. The four OpenRouter runs were not affected.
+
+| run | first failure (UTC) | paused (consecutive transport failures) | automatic resume (rule of the PI) | paused again, left paused | failed calls | attempts with the error text | records written for failed calls |
+|---|---|---|---|---|---|---|---|
+| claude-fable-5-2, arm Low (replicate 2) | 30 Nov 20:00:56 | 30 Nov 20:01:59 | 30 Nov 20:16:59 | 30 Nov 20:18:22 | 10 | 30 | 10 transport-failure records (no reply, no prediction) |
+| claude-fable-5-2, arm High (replicate 1) | 30 Nov 20:00:55 | 30 Nov 20:01:59 | 30 Nov 20:16:59 | 30 Nov 20:18:23 | 10 | 30 | 10 transport-failure records (no reply, no prediction) |
+
+  At the second pause, arm Low had 22,608 records (76.62 of 90.00 USD) and arm High 11,832 records (88.67 of 126.54 USD). The rejected calls are not billed. The one-time 215 USD raise of D2 was armed for a budget pause only; its waiting supervisor saw a transport pause and ended at 20:19:03 UTC without acting.
+- **Checks.** At 1 December 09:05:37 UTC, after the PI raised the monthly spend limit, a minimal request (claude-fable-5-2, user message "ping", output limit 16, not written into any study folder) returned the same HTTP 400. At 09:10:59 UTC a free `GET /v1/models` returned HTTP 200 with organisation id `0026003f-e3e6-4f65-a824-ac63bee91a03`, and the same check request again returned the same HTTP 400. After the PI added 150 USD of credit, the check request at 09:16:23 UTC returned HTTP 200.
+- **Resume** (PI instruction, 1 December 2026), through the manifest-verified path of the frozen runner:
+
+| run | resumed (UTC) | ceiling | rules after the resume |
+|---|---|---|---|
+| claude-fable-5-2, arm Low | 1 Dec 09:16:53 (replicate 2) | 90.00 USD (D2) | any pause stays paused and is reported (the run's one transport retry is already used) |
+| claude-fable-5-2, arm High | 1 Dec 09:16:57 (replicate 1, then replicate 2) | 215.00 USD, directly (D2) | the one-time raise of D2 is used by this resume; a budget pause at 90 percent of 215 (193.50 USD), or any other pause, stays paused and is reported |
+
+  No other supervisor acts on either run.
+- **Records.** No record was edited or deleted. Each failed call left one record marked `transport_failure` (error class `http_400`) at its item. The runner's registered end-of-cell pass retries these items with the same settings and replaces the record in place. Before the resume, every closed cell of both runs held 400 records with distinct item numbers 0 to 399, and all 20 transport-failure records were in cells that were still open.
+- **Unchanged.** No outcome of Study 2b had been computed or inspected by anyone. Code (tag v1.1.0-s2b3), prompts, requests, decoding, frozen output limits and analysis are unchanged; the ceilings are those of D2.
