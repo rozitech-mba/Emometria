@@ -87,3 +87,21 @@ Unchanged: google/gemini-4-argon arm High (the PI decides once it has passed 6,0
 - **Unchanged.** Code (tag v1.1.0-s2b3), prompts, requests, decoding, frozen output limits, the size of arm High, the pause rules other than the one-time raise above, and the analysis. The price table in study2_config is not changed (a code change).
 - **Operations.** The raise is applied by `study2_runs/S2B-2026/logs/ops/supervise_run_v2.py` (sha256 `09dacce3dc020bed123013cb6c65ddf53f04674943e50ebcc052073d37e51d5e`, untracked, the script used for claude-fable-5-2 arm High in D2), started with `--wait-terminal --raise-once 350` and the step commands of `launch_after_study2.py` (sha256 `34d77c7fcda1c2badec4a1b3f38a9871101e71ce434cde3442275e0a5b6eac08`). It waits until the original supervisor (`supervise_run.py`, sha256 `c865618b5d7235a5f503d9bb7082deae623a029b5314ecc5146c5d2e9f05c701`) has written a terminal event and no process of the run is active, and acts only on a budget pause; until then only the original supervisor acts on the run.
 - **Effect on results.** None on the records: the requests and the resume path are those of the frozen runner. The only change is how much may be spent before the run pauses.
+
+## D5. google/gemini-4-argon arm High paused on transport failures and resumed (2 December 2026)
+
+- **Reason.** Loss of the PI's network connection. Every failed call ended with `ConnectionError` to openrouter.ai; no provider error was returned.
+- **Times (UTC) and counts.**
+
+| time | event |
+|---|---|
+| 08:53:58 | last call answered before the loss (7,034 records in the run) |
+| 09:05:32 to 09:12:32 | five transport failures in a row (Amharic, item 32, conditions s2x, s2l, s2xl, s2h, s2b), each after three attempts; the runner paused (reason `consecutive_transport_failures`) |
+| 09:12:32 to 09:27:33 | the original supervisor waited 15 minutes and resumed once (the pause rule) |
+| 09:27:50 to 09:28:50 | five more transport failures in a row (Amharic, item 32 conditions s2a, s2m; item 33 conditions s2h, s2x, s2xl); paused again at 09:28:50. The original supervisor left the run paused; the waiting supervisor v2 of D4 recorded `no_action` (not a budget pause) and stopped |
+| 10:43 to 10:44 | checks: all 7,034 records verify with the runner's own checks (17 closed cells, 400 distinct items each, no missing item in a closed cell); openrouter.ai answers (model listing, Gemini 4 Argon endpoints) and the key is accepted (HTTP 200), without a paid call |
+| 10:44:02 | resumed through the manifest-verified path with the present ceiling (169.14 USD), under one supervisor v2 (PID 82476) that keeps the transport rule (its one retry is used, so a further transport pause stays paused) and the one-time raise to 350 USD of D4 |
+
+  Ten items (Amharic, item 32 in seven conditions, item 33 in three conditions) have transport-failure records in the seven open Amharic cells of replicate 1. They are run again only by the runner's registered end-of-cell pass, which replaces those records in place; no record was edited or deleted. Loss of collection time: 1 hour 50 minutes (08:53:58 to 10:44:02).
+- **Provider spending limit.** At the 10:43 check the OpenRouter key had 32.31 USD of its limit left; the PI raised the limit to 900 USD (281.71 USD left at 10:55 UTC).
+- **Unchanged.** Code (tag v1.1.0-s2b3), prompts, requests, decoding, frozen output limits, the ceiling and the one-time raise of D4, the pause rules and the analysis. No outcome of Study 2b has been computed or inspected.
