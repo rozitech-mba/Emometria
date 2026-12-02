@@ -61,3 +61,29 @@ Unchanged: google/gemini-4-argon arm High (the PI decides once it has passed 6,0
   No other supervisor acts on either run.
 - **Records.** No record was edited or deleted. Each failed call left one record marked `transport_failure` (error class `http_400`) at its item. The runner's registered end-of-cell pass retries these items with the same settings and replaces the record in place. Before the resume, every closed cell of both runs held 400 records with distinct item numbers 0 to 399, and all 20 transport-failure records were in cells that were still open.
 - **Unchanged.** No outcome of Study 2b had been computed or inspected by anyone. Code (tag v1.1.0-s2b3), prompts, requests, decoding, frozen output limits and analysis are unchanged; the ceilings are those of D2.
+
+## D4. Ceiling of google/gemini-4-argon arm High raised (2 December 2026, during collection)
+
+- **Decision.** The PI decided on cost alone, before any Study 2b outcome was computed or inspected. No accuracy, contrast, table or comparison with gold labels of Study 2b has been computed or seen by anyone; the figures used are calls, validity counts, tokens and cost.
+
+| run | old ceiling (USD) | new ceiling (USD) | how applied |
+|---|---|---|---|
+| google/gemini-4-argon, arm High | 169.14 | 350.00 | It keeps running with 169.14. When it pauses on its budget line (152.23), it is resumed at once, one time only, through the manifest-verified path with `--budget-ceiling 350`, and every later step uses 350. A second budget pause, or any other pause, stays paused and is reported. Armed 2 December 2026, 07:27:01 UTC. |
+
+- **Measured cost and tokens per call, research run against pilot.** OpenRouter usage, no cached tokens. The research figures are the 6,800 calls of replicate 1 recorded up to 2 December 2026, 07:07:37 UTC; the pilot figures are run `run-20261128-s2b2-google--gemini-4-argon-high-L8192` (tag v1.1.0-s2b2, synthetic scenarios, 140 calls). "Runner" is the cost the frozen runner counts against the ceiling (`run_study2.record_cost`, tokens times the prices in study2_config, 2.00 / 10.00 USD per million input / output tokens); "billed" is the cost OpenRouter returns with each call (`usage.provider_cost_usd` in the records).
+
+| source | calls | cost per call, runner (USD) | cost per call, billed (USD) | input tokens per call | output tokens per call (of which reasoning) | calls ended on the output limit |
+|---|---|---|---|---|---|---|
+| research | 6,800 | 0.011826 | 0.017211 | 683.8 | 1,045.8 (1,040.3) | 119 |
+| pilot | 140 | 0.004704 | 0.004704 | 704.2 | 329.6 (324.3) | 0 |
+
+  Input per call is close to the pilot. The higher cost comes from output: on the CuLEmo rows Gemini 4 Argon bills about three times as many reasoning tokens per call as on the pilot's synthetic scenarios.
+- **Projection given to the PI and its method.** At 6,100 calls (2 December 2026, 02:23 UTC) the projected total was about 286 USD in runner units: each remaining cell is projected from what the same cell cost in arm Low of the same model (`run-20261129-google--gemini-4-argon-low`, complete), multiplied by the ratio of arm High to arm Low cost on the items both arms have done (8.25 then, 8.31 at 6,800 calls). A flat projection from the mean cost per call gave 270 USD. Pace 158 calls per hour (last 24 hours).
+- **Price change found while this entry was written.** From 1 December 2026, about 13:00 UTC, OpenRouter bills every google/gemini-4-argon call at exactly twice the runner's prices (every call before that hour has billed cost equal to runner cost; every call after it twice the runner cost). OpenRouter's public model listing of 2 December 2026 gives 4.00 / 20.00 USD per million input / output tokens. The pilot and openai/gpt-6.2-astra are unaffected (billed equals runner cost in all 46,400 Astra calls). Consequences, at 6,800 calls:
+  - arm High: runner cost 80.42 USD, billed 117.03 USD. Projected total 287.8 USD in runner units, about 532 USD billed.
+  - arm Low (complete): runner cost 34.64 USD, billed 41.72 USD.
+  - The frozen runner counts against the ceiling in runner units, so the budget line of 152.23 is reached at about 261 USD billed, and the line under the new ceiling (315.00 in runner units) lies above the projected total of 287.8, so no second budget pause is expected.
+  This was reported to the PI on 2 December 2026 together with this entry; the one-time raise stays armed as decided unless the PI decides otherwise.
+- **Unchanged.** Code (tag v1.1.0-s2b3), prompts, requests, decoding, frozen output limits, the size of arm High, the pause rules other than the one-time raise above, and the analysis. The price table in study2_config is not changed (a code change).
+- **Operations.** The raise is applied by `study2_runs/S2B-2026/logs/ops/supervise_run_v2.py` (sha256 `09dacce3dc020bed123013cb6c65ddf53f04674943e50ebcc052073d37e51d5e`, untracked, the script used for claude-fable-5-2 arm High in D2), started with `--wait-terminal --raise-once 350` and the step commands of `launch_after_study2.py` (sha256 `34d77c7fcda1c2badec4a1b3f38a9871101e71ce434cde3442275e0a5b6eac08`). It waits until the original supervisor (`supervise_run.py`, sha256 `c865618b5d7235a5f503d9bb7082deae623a029b5314ecc5146c5d2e9f05c701`) has written a terminal event and no process of the run is active, and acts only on a budget pause; until then only the original supervisor acts on the run.
+- **Effect on results.** None on the records: the requests and the resume path are those of the frozen runner. The only change is how much may be spent before the run pauses.
