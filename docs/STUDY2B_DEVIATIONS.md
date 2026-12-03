@@ -98,6 +98,48 @@ Unchanged: google/gemini-4-argon arm High (the PI decides once it has passed 6,0
   Funding: the PI added 250 USD of credit to the OpenRouter account and raised the credit limit of the study's key to 1,200 USD. Read at 11:49 UTC with `GET /api/v1/key` and `GET /api/v1/credits` (free, key not printed): key limit 1,200.00, used 621.54, remaining 578.46; account credits 3,910.00, used 3,377.24, balance 532.76. The smaller of the two (532.76) covers the projected 408 USD with a margin of 31 percent (at least 15 percent required: 469.20).
   From this decision on, every cost table of the run report and of Checkpoint B2 gives both figures per run: the cost counted by the runner and the cost billed by the provider.
 
+- **Amendment: ceiling raised once more, 350.00 to 400.00 (PI decision of 3 December 2026, about 07:45 UTC).** Taken on cost alone, before any Study 2b outcome was computed or inspected. The ceiling of google/gemini-4-argon arm High is raised from 350.00 to 400.00 USD in the runner's units (pause line 360.00). Reason given by the PI: the cost per context has risen with each context (German 29.71, Arabic 39.36, Amharic 44.08 USD in runner units), and the cumulative projection of 305 leaves 10 USD under the 315 pause line of 350.
+  Cost trend at the decision: the completed cells of this run in the order they ran (records up to 3 December 2026, 07:35:27 UTC). The runner runs all conditions of a context together, so the cells of a context close at the same time; within a context the rows follow the order of conditions. Runner cost is in the runner's prices; billed cost is OpenRouter's (equal to runner cost until 1 December 13:04 UTC, twice it after); the ratio is the runner cost of the cell over the runner cost of the same cell in arm Low.
+
+| # | cell (context, condition, replicate) | closed (UTC) | calls | runner cost (USD) | billed cost (USD) | ratio to arm Low |
+|---|---|---|---|---|---|---|
+| 1 | english, s2a, rep 1 | 30 Nov 20:06 | 400 | 2.1804 | 2.1804 | 13.25 |
+| 2 | english, s2b, rep 1 | 30 Nov 20:06 | 400 | 3.4840 | 3.4840 | 18.61 |
+| 3 | english, s2x, rep 1 | 30 Nov 20:06 | 400 | 5.6810 | 5.6810 | 6.19 |
+| 4 | german, s2a, rep 1 | 1 Dec 11:36 | 400 | 2.2246 | 2.2246 | 13.40 |
+| 5 | german, s2b, rep 1 | 1 Dec 11:36 | 400 | 3.4987 | 3.4987 | 19.42 |
+| 6 | german, s2x, rep 1 | 1 Dec 11:36 | 400 | 6.0379 | 6.0379 | 7.36 |
+| 7 | german, s2l, rep 1 | 1 Dec 11:36 | 400 | 2.1193 | 2.1193 | 7.80 |
+| 8 | german, s2xl, rep 1 | 1 Dec 11:36 | 400 | 3.5149 | 3.5149 | 3.93 |
+| 9 | german, s2m, rep 1 | 1 Dec 11:36 | 400 | 8.3860 | 8.3860 | 9.55 |
+| 10 | german, s2h, rep 1 | 1 Dec 11:36 | 400 | 3.9322 | 3.9322 | 4.42 |
+| 11 | arabic, s2a, rep 1 | 2 Dec 07:07 | 400 | 2.1513 | 4.1716 | 12.97 |
+| 12 | arabic, s2b, rep 1 | 2 Dec 07:07 | 400 | 4.3015 | 8.3465 | 22.38 |
+| 13 | arabic, s2x, rep 1 | 2 Dec 07:07 | 400 | 8.2700 | 15.8954 | 9.32 |
+| 14 | arabic, s2l, rep 1 | 2 Dec 07:07 | 400 | 2.9618 | 5.7244 | 11.30 |
+| 15 | arabic, s2xl, rep 1 | 2 Dec 07:07 | 400 | 6.1297 | 11.7790 | 6.49 |
+| 16 | arabic, s2m, rep 1 | 2 Dec 07:07 | 400 | 8.5827 | 16.6170 | 9.44 |
+| 17 | arabic, s2h, rep 1 | 2 Dec 07:07 | 400 | 6.9612 | 13.4409 | 7.34 |
+| 18 | amharic, s2a, rep 1 | 3 Dec 07:35 | 400 | 2.1648 | 4.3297 | 13.16 |
+| 19 | amharic, s2b, rep 1 | 3 Dec 07:35 | 400 | 4.9956 | 9.9911 | 27.85 |
+| 20 | amharic, s2x, rep 1 | 3 Dec 07:35 | 400 | 9.3493 | 18.6985 | 10.48 |
+| 21 | amharic, s2l, rep 1 | 3 Dec 07:35 | 400 | 5.1017 | 10.2033 | 17.27 |
+| 22 | amharic, s2xl, rep 1 | 3 Dec 07:35 | 400 | 7.0151 | 14.0302 | 7.18 |
+| 23 | amharic, s2m, rep 1 | 3 Dec 07:35 | 400 | 8.6671 | 17.3342 | 8.90 |
+| 24 | amharic, s2h, rep 1 | 3 Dec 07:35 | 400 | 6.7892 | 13.5783 | 6.98 |
+| | **total** | | **9,600** | **124.50** | **205.20** | **8.81** (cumulative) |
+
+  Projections at the decision (13,600 calls left; method of D4: remaining cells from the same cells in arm Low times the ratio; every remaining call billed at twice the runner cost):
+
+| ratio used | ratio | projected runner total (USD) | projected billed total (USD) |
+|---|---|---|---|
+| cumulative, 24 cells | 8.81 | 305.1 | 566.4 |
+| last three completed cells (amharic s2xl, s2m, s2h) | 7.69 | 282.1 | 520.4 |
+| Amharic context, 7 cells (sensitivity) | 9.89 | about 327 | about 611 |
+
+  How applied (the running step is not interrupted): the one-time raise to 350 held by supervisor v2 (PID 82476, which runs the present step) stands; a second budget pause (at 315.00) is resumed once at 400.00 through the manifest-verified path; a budget pause at the 400 ceiling (pause line 360.00) stays paused and is reported. The transport rule of decision A (D5, at most six resumes) is unchanged. Operations: `study2_runs/S2B-2026/logs/ops/supervise_run_v4.py` (sha256 `1482341b821e2c488c455da4e52f32db1175769ebbe9757c125d48022f808994`, untracked) is `supervise_run_v3.py` with the single raise replaced by an ordered list of raises (`--raise-steps 350,400`; raises already applied by an earlier supervisor count). Rehearsed offline with the stub in place of the runner and no paid call (eight scenarios: second budget pause after v2's raise resumed at 400 in replicate 1 and in replicate 2; 350 then 400 after a transport handover; a budget pause at 400 left paused; invalid-rate and model-string pauses left paused; six transport resumes unchanged). Started 3 December 2026, 07:51:11 UTC (PID 75054) with `--wait-terminal --raise-steps 350,400 --max-transport-resumes 6`, in place of the waiting supervisor v3 (PID 7184, stopped at 07:51 UTC; it had written no event and never acted). Only one supervisor acts on the run: v2 until it writes a terminal event, then v4.
+  Funding, read at 07:50 UTC with `GET /api/v1/key` and `GET /api/v1/credits` (free, key not printed), after the PI added 100 USD of credit and raised the key limit to 1,300 USD: key limit 1,300.00, used 699.87, remaining 600.13; account credits 4,010.00, used 3,483.58, balance 526.42. Billed spend still possible up to the 360 pause line: 2 x (360.00 - 124.50) = 471.00 USD. The smaller of the two (526.42) covers it with a margin of 11.8 percent, below the 15 percent asked (541.65 needed; 15.23 USD short); reported to the PI.
+
 ## D5. google/gemini-4-argon arm High paused on transport failures and resumed (2 December 2026)
 
 - **Reason.** Loss of the PI's network connection. Every failed call ended with `ConnectionError` to openrouter.ai; no provider error was returned.
@@ -117,6 +159,7 @@ Unchanged: google/gemini-4-argon arm High (the PI decides once it has passed 6,0
 - **Unchanged.** Code (tag v1.1.0-s2b3), prompts, requests, decoding, frozen output limits, the ceiling and the one-time raise of D4, the pause rules and the analysis. No outcome of Study 2b has been computed or inspected.
 - **Transport rule for the rest of this run (PI decision A, item 3, 2 December 2026).** After a pause on consecutive transport failures the supervisor waits 15 minutes, checks that openrouter.ai answers (public model listing HTTP 200 and listing google/gemini-4-argon; the study's key accepted by `GET /api/v1/key`, HTTP 200; the key is never written anywhere) and resumes through the manifest-verified path; if openrouter.ai does not answer it waits 15 minutes again and checks again. At most six such resumes in total, counted from this decision; after that the run stays paused. A budget pause after the one-time raise of D4, an invalid-rate pause or a model-string pause stays paused and is reported, as before.
   Applied by `study2_runs/S2B-2026/logs/ops/supervise_run_v3.py` (sha256 `e47e73296718139a62b005dc8e2c48c29e392dad1cc79fe79ed3b98f1a2d0297`, untracked like the other operations scripts), started 2 December 2026, 11:51:01 UTC (PID 7184) with `--wait-terminal --raise-once 350 --max-transport-resumes 6` and the step commands of `launch_after_study2.py`. The running step was not interrupted: v3 waits until the present supervisor v2 (PID 82476) has written a terminal event and no process of the run is active, then decides from that event. It reads the one-time raise and its own resumes from the status file after that wait, so a raise already applied by v2 is not applied again. Until then only v2 and its runner act on the run; v2 keeps the one-time raise of D4, and a transport pause under v2 ends v2 (its one retry is used) and is handed to v3. Rehearsed offline before it was started, with a stub in place of the runner and no paid call: transport pause and resume, the six-resume limit, the raise once only, the raise not repeated after v2 used it, second budget pause and invalid-rate pause left paused.
+- **3 December 2026:** from 07:51 UTC the transport rule is applied by `supervise_run_v4.py` (sha256 `1482341b821e2c488c455da4e52f32db1175769ebbe9757c125d48022f808994`, PID 75054), which keeps the rule of v3 unchanged (D4, amendment); v3 never acted.
 - **Further transport pauses and resumes of this run** (appended as they happen):
 
 | pause (UTC) | reason | resume (UTC) | resume n of 6 | items with transport-failure records |
