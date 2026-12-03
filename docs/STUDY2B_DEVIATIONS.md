@@ -164,3 +164,28 @@ Unchanged: google/gemini-4-argon arm High (the PI decides once it has passed 6,0
 
 | pause (UTC) | reason | resume (UTC) | resume n of 6 | items with transport-failure records |
 |---|---|---|---|---|
+- **3 December 2026:** from 19:12 UTC the transport rule is applied, unchanged, by `supervise_run_v5.py` (D6).
+
+## D6. google/gemini-4-argon arm High paused on the invalid-rate rule and resumed (3 December 2026)
+
+- **What happened.** At 10:56:39 UTC the runner paused the run (reason `invalid_rate`): "6 of the first 50 responses in hindi s2h are invalid (above 10 percent)". Cell Hindi, condition s2h, replicate 1; 9,948 records in the run. Supervisor v2 left the run paused and stopped; the waiting supervisor v4 recorded `no_action` (an invalid-rate pause was not among the pauses it resumes) and stopped. No process of the run was active during the pause.
+- **Cause, read from the fields valid, transport_failure, finish_reason and usage only** (no outcome field). Each of the six invalid responses ended on the output limit: finish reason `length` with 8,192 output tokens, the frozen output limit of this model (docs/STUDY2B_FREEZE.md). None is a parser failure.
+
+| item index | finish reason | output tokens |
+|---|---|---|
+| 0 | length | 8,192 |
+| 11 | length | 8,192 |
+| 13 | length | 8,192 |
+| 17 | length | 8,192 |
+| 39 | length | 8,192 |
+| 40 | length | 8,192 |
+
+- **Decision of the PI (3 December 2026),** taken on the cause of the pause alone, before any Study 2b outcome is computed or inspected: resume the run with the same command and the frozen output limit. An output-limit stop is a response of the model under the registered configuration; it is recorded as invalid, as the protocol registers, and the limit is not changed. Study 2 handled its invalid-rate pauses of claude-sonnet-5-5 the same way.
+- **Resume.** OpenRouter read before the resume, at 19:12:03 UTC (`GET /api/v1/key`, `GET /api/v1/credits`, free, key not printed): key limit 1,300.00, used 711.08, remaining 588.92; account credits 4,110.00, used 3,572.19, balance 537.81. Resumed through the manifest-verified path at 19:12:14 UTC (runner event `resume`) with the present ceiling (169.14 USD). Length of the pause: 8 hours 15 minutes 35 seconds (10:56:39 to 19:12:14). No record was edited or deleted; the six records stay invalid.
+- **Standing rule for the rest of this run (same decision, item 3).** Every invalid-rate pause in which all the invalid responses of the paused cell's first 50 are output-limit stops at the frozen limit is resumed by the supervisor through the manifest-verified path and appended to the table below, with no limit on their number. An invalid-rate pause with any other cause, or a model-string pause, stays paused and is reported. The budget steps 350 and 400 of D4 and the transport rule of six resumes of D5 are unchanged.
+  Applied by `study2_runs/S2B-2026/logs/ops/supervise_run_v5.py` (sha256 `04e35f3896ab959b3928a56634715d3c28a849ffce8ae87a7c321d89e5b817c7`, untracked like the other operations scripts): `supervise_run_v4.py` plus this rule. After an invalid-rate pause it reads the cell named in the runner's pause message, takes its first 50 records, and resumes when the invalid ones (transport failures excluded) are exactly as many as the message says and each has finish reason `length` (or `max_tokens`) and output tokens equal to the command's `--output-limit`; it reads only valid, transport_failure, finish_reason, index and usage.output_tokens. A second invalid-rate pause in a cell already resumed under the rule stays paused (loop guard; the runner checks a cell once, at its 50th response). Raises and transport resumes already used are counted from the status file (none so far). Rehearsed offline before it was started, with a stub in place of the runner and a copy of the run's status file, no paid call, eleven scenarios: resume to the end; an invalid-rate pause of limit stops resumed (replicate 1 and replicate 2); one invalid response not a limit stop, one limit stop below the frozen limit, and a count different from the message each left paused; the same cell twice left paused; budget pauses resumed at 350 and 400 and the third left paused; six transport resumes and the seventh pause left paused; a model-string pause left paused; four invalid-rate resumes mixed with a transport resume and a budget raise. The rule was also checked on the real Hindi s2h cell (read only), which it accepts. Started 3 December 2026, 19:12:13 UTC (PID 88131, runner PID 88133) without `--wait-terminal`, with `--raise-steps 350,400 --max-transport-resumes 6` and the step commands of `launch_after_study2.py`. It is the only supervisor on the run.
+- **Unchanged.** Code (tag v1.1.0-s2b3), prompts, requests, decoding, the frozen output limit (8,192), the ceilings and raises of D4, the transport rule of D5, the pause rules of the runner and the analysis. No outcome of Study 2b has been computed or inspected.
+- **Further invalid-rate pauses resumed under the standing rule** (appended as they happen):
+
+| pause (UTC) | cell | invalid of first 50 | stop reasons | resume (UTC) |
+|---|---|---|---|---|
