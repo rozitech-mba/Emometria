@@ -166,6 +166,7 @@ Unchanged: google/gemini-4-argon arm High (the PI decides once it has passed 6,0
 
 | pause (UTC) | reason | resume (UTC) | resume n of 6 | items with transport-failure records |
 |---|---|---|---|---|
+| 5 Dec 02:40:32 | five failed calls in a row (`consecutive_transport_failures`), each `ConnectionError` to openrouter.ai after three attempts, failures from 02:33:32; last answered call 02:22:10; v5's checks failed every 15 minutes from 02:56 to 05:46 | 5 Dec 06:01:33, by v5 through the manifest-verified path (runner event `resume` 06:01:34); 3 h 39 min lost (02:22:10 to 06:01:34) | 1 | five, Spanish rep 1: s2a items 162 and 163, s2m item 162, s2xl item 162, s2b item 163; waiting for the runner's end-of-cell pass |
 - **3 December 2026:** from 19:12 UTC the transport rule is applied, unchanged, by `supervise_run_v5.py` (D6).
 
 ## D6. google/gemini-4-argon arm High paused on the invalid-rate rule and resumed (3 December 2026)
