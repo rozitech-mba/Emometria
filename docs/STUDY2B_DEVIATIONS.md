@@ -192,3 +192,4 @@ Unchanged: google/gemini-4-argon arm High (the PI decides once it has passed 6,0
 
 | pause (UTC) | cell | invalid of first 50 | stop reasons | resume (UTC) |
 |---|---|---|---|---|
+| 6 Dec 2026, 16:08:44 | amharic, s2x, rep 2 | 6 (items 0, 5, 10, 33, 39, 40) | all six `length`, 8,192 output tokens | 6 Dec 2026, 16:08:45 (runner event `resume`; supervisor v5 event `invalid_rate_limit_stops_resume`, n 1; pause about 1 s) |
