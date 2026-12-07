@@ -193,3 +193,9 @@ Unchanged: google/gemini-4-argon arm High (the PI decides once it has passed 6,0
 | pause (UTC) | cell | invalid of first 50 | stop reasons | resume (UTC) |
 |---|---|---|---|---|
 | 6 Dec 2026, 16:08:44 | amharic, s2x, rep 2 | 6 (items 0, 5, 10, 33, 39, 40) | all six `length`, 8,192 output tokens | 6 Dec 2026, 16:08:45 (runner event `resume`; supervisor v5 event `invalid_rate_limit_stops_resume`, n 1; pause about 1 s) |
+
+- **Invalid-rate pauses left paused under the standing rule** (appended as they happen; each waits for the PI):
+
+| pause (UTC) | cell | invalid of first 50 | stop reasons | state |
+|---|---|---|---|---|
+| 7 Dec 2026, 06:11:02 | hindi, s2xl, rep 2 | 6 (items 1, 11, 17, 22, 39, 40) | five `length` at 8,192 output tokens; item 17 finish reason `error`, 0 input and 0 output tokens, no response text, 0 USD billed, latency 17.4 s, not a transport failure, model string `google/gemini-4-argon` | left paused by supervisor v5 at 06:11:03 (event `invalid_rate_not_resumed`, then `left_paused`; v5 exited); no process of the run is active; waiting for the PI |
