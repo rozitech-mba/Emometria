@@ -141,6 +141,7 @@ Unchanged: google/gemini-4-argon arm High (the PI decides once it has passed 6,0
   Funding, read at 07:50 UTC with `GET /api/v1/key` and `GET /api/v1/credits` (free, key not printed), after the PI added 100 USD of credit and raised the key limit to 1,300 USD: key limit 1,300.00, used 699.87, remaining 600.13; account credits 4,010.00, used 3,483.58, balance 526.42. Billed spend still possible up to the 360 pause line: 2 x (360.00 - 124.50) = 471.00 USD. The smaller of the two (526.42) covers it with a margin of 11.8 percent, below the 15 percent asked (541.65 needed; 15.23 USD short); reported to the PI.
 - **Budget steps applied** (appended as they happen):
   - 4 December 2026: budget pause at 06:44:52 UTC at runner cost 152.25 USD (90 percent of 169.14); resumed at 06:44:53 UTC at the 350.00 ceiling by supervisor v5 (`supervise_run_v5.py`, D6), event `budget_raised_resume`, step 1 of 2.
+  - 8 December 2026: budget pause at 06:52:36 UTC at runner cost 315.01 USD (90 percent of 350.00); resumed at 06:52:37 UTC (runner event `resume`) at the 400.00 ceiling by supervisor v5, event `budget_raised_resume` at 06:52:36, step 2 of 2 (the last step; pause line 360.00). Recorded on 9 December 2026: the row was due on 8 December and was written late.
 
 ## D5. google/gemini-4-argon arm High paused on transport failures and resumed (2 December 2026)
 
