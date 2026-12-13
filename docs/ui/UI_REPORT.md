@@ -60,9 +60,11 @@ NOT VERIFIED OR ASSUMED:
    study2_config.py, so the SDK's default version is sent; per study2_providers.py that version rejects a
    temperature field, so a live Study 1 call with that model would likely be refused by the API. Fixing it
    needs a change to study2_config.py, outside this package (UI_MERGE_NOTES item 6.2).
-3. Bundle determinism: raw answers, tables, prompts and SVG charts are byte-identical across builds; PNG and
-   PDF charts carry the same drawing but are not byte-stable when several bundles are built in one process
-   (matplotlib); README.pdf and report.pdf carry Qt's creation date; all are listed in checksums.txt.
+3. Bundle determinism: raw answers, tables and prompts are byte-identical across builds, and SVG charts are
+   equal to the sixth decimal of their numbers (on a Linux machine two of 46 SVG charts came in two forms one
+   coordinate apart by 0.000001; decision 14); PNG and PDF charts carry the same drawing but are not byte-stable
+   when several bundles are built in one process (matplotlib); README.pdf and report.pdf carry Qt's creation
+   date; all are listed in checksums.txt.
 4. The offline rebuild of dissertation_ch4_export/ figures (PNG) differs from the committed figures; only the
    tables are claimed byte-identical (as REPRODUCIBILITY.md says); no legacy module was changed.
 5. The Study 2 Results view was tested on the format of analysis_study2/_synthetic_validation/tables only;

@@ -186,30 +186,68 @@ print(EB.build_bundle("study1", out, results_dir=src, runs_dir=runs, options={"p
 """
 
 
+SVG_NUMBER = __import__("re").compile(r"[-+]?(?:\d+\.\d*|\.\d+|\d+)(?:[eE][-+]?\d+)?")
+SVG_TOLERANCE = __import__("decimal").Decimal("0.000002")
+
+
+def svg_difference(a: str, b: str):
+    """None when two SVG texts are equal to the sixth decimal of their numbers: the same text once every number is
+    replaced by a placeholder, the same count of numbers, and each pair of numbers within 0.000002. Otherwise the
+    first difference, in words. The same rule on every system (W1_009)."""
+    from decimal import Decimal
+    if SVG_NUMBER.sub("#", a) != SVG_NUMBER.sub("#", b):
+        return "the text around the numbers differs"
+    na, nb = SVG_NUMBER.findall(a), SVG_NUMBER.findall(b)
+    if len(na) != len(nb):
+        return f"{len(na)} numbers against {len(nb)}"
+    for x, y in zip(na, nb):
+        if abs(Decimal(x) - Decimal(y)) > SVG_TOLERANCE:
+            return f"{x} against {y}"
+    return None
+
+
+def test_svg_comparison_allows_the_sixth_decimal_tie_only():
+    base = '<svg><g transform="translate(18.494869 87.851802)"><text>Accuracy by condition</text></g></svg>'
+    assert svg_difference(base, base) is None
+    assert svg_difference(base, base.replace("87.851802", "87.851803")) is None      # the tie seen on Linux
+    assert svg_difference(base, base.replace("87.851802", "87.851812")) == "87.851802 against 87.851812"  # 0.00001
+    assert svg_difference(base, base.replace("18.494869 87.851802", "18.494869")) is not None   # a number missing
+    assert svg_difference(base, base.replace("Accuracy", "Accurecy")) == "the text around the numbers differs"
+
+
 def test_bundle_is_deterministic(qapp, tmp_path):
-    """A fresh run reproduces the data files byte for byte: the two bundles are built in two interpreters (W1_007,
-    from the advisor's Linux rehearsal). Inside one process, matplotlib carries plotting state from one figure to the
-    next, so a second build in the same process could differ in one SVG coordinate by 0.000001 on Linux
-    (docs/ui/DECISIONS_LOG.md, decision 14)."""
+    """A fresh run reproduces the answers, tables, prompts and other data files byte for byte, and every SVG chart to
+    the sixth decimal of its numbers (svg_difference). The two bundles are built in two interpreters. On a Linux
+    machine (x86-64, Python 3.12.3, the locked packages) two SVG charts came in two forms over 28 fresh builds, one
+    coordinate apart by 0.000001 on a rounding tie; the cause is not established (docs/ui/DECISIONS_LOG.md,
+    decision 14)."""
     import subprocess
     import sys
     repo = Path(__file__).resolve().parent.parent
     src = make_source(tmp_path / "archive", n=20)
     env = {**os.environ, "QT_QPA_PLATFORM": "offscreen", "EMOMETRIA_SETTINGS_FILE": str(tmp_path / "settings.ini")}
-    sums = []
+    sums, zips = [], []
     for name in ("one", "two"):
         r = subprocess.run([sys.executable, "-c", BUILD_IN_ITS_OWN_INTERPRETER, str(repo), str(src),
                             str(tmp_path / name), str(tmp_path / "no_runs")], capture_output=True, text=True,
                            env=env, cwd=tmp_path)
         assert r.returncode == 0, r.stderr[-2000:]
-        sums.append(checksums(Path(r.stdout.strip().splitlines()[-1])))
+        zips.append(Path(r.stdout.strip().splitlines()[-1]))
+        sums.append(checksums(zips[-1]))
     a, b = sums
-    # Data files: the raw answers, every table, the prompts, and the charts as SVG (the vector form). PNG and PDF
-    # charts are covered by checksums.txt but are not byte-stable across builds: matplotlib rasterises line markers
-    # and orders PDF objects depending on earlier figures (docs/ui/DECISIONS_LOG.md).
-    data = [n for n in a if n.startswith(DATA_PARTS) and not (n.startswith("figures/") and not n.endswith(".svg"))]
+    # Data files: the raw answers, every table and the prompts, byte for byte. The charts as SVG (the vector form):
+    # equal to the sixth decimal of their numbers. PNG and PDF charts are covered by checksums.txt but are not
+    # compared here: matplotlib rasterises line markers and orders PDF objects depending on earlier figures
+    # (docs/ui/DECISIONS_LOG.md).
+    data = [n for n in a if n.startswith(DATA_PARTS) and not n.startswith("figures/")]
     assert data and all(a[n] == b[n] for n in data), [n for n in data if a[n] != b[n]][:5]
-    assert any(n.startswith("figures/") and n.endswith(".svg") for n in data)
+    svgs = sorted(n for n in a if n.startswith("figures/") and n.endswith(".svg"))
+    assert svgs and svgs == sorted(n for n in b if n.startswith("figures/") and n.endswith(".svg"))
+    for n in svgs:
+        if a[n] != b[n]:
+            with zipfile.ZipFile(zips[0]) as z1, zipfile.ZipFile(zips[1]) as z2:
+                why = svg_difference(z1.read(n).decode("utf-8"), z2.read(n).decode("utf-8"))
+            assert why is None, (n, why)
     assert {n for n in a if n.startswith("tables/")} == {n for n in b if n.startswith("tables/")}
 
 

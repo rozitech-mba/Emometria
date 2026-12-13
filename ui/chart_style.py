@@ -335,7 +335,8 @@ def export(draw, path, fmt: str, title: str, subtitle: str = "", source: str = "
 
     The figure has three stacked sub-figures (title, chart, source line), so legends and
     panel titles of the chart can never cover the title. draw(fig) draws the chart into the
-    middle one. The output is deterministic for the same data (fixed SVG salt, no dates).
+    middle one. The same data give the same drawing (fixed SVG salt, no dates); an SVG file is equal to the
+    sixth decimal of its numbers across builds, not always byte for byte (docs/ui/DECISIONS_LOG.md, decision 14).
     """
     import textwrap
     path = Path(path)

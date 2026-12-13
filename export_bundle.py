@@ -24,8 +24,9 @@ Rules: no key, no settings store, no .env and no path outside the application
 folder ever enters the bundle; the repository's redaction check
 (run_study2.redact) runs over every text file before the zip is closed, and the
 build fails with a clear message when it finds anything. The same inputs give
-byte-identical tables and identical checksums for the data files (results/,
-tables/, figures/, prompts/). This module uses no Qt itself; the two PDF files
+byte-identical tables and identical checksums for results/, tables/ and prompts/;
+the SVG charts under figures/ are equal to the sixth decimal of their numbers
+(docs/ui/DECISIONS_LOG.md, decision 14). This module uses no Qt itself; the two PDF files
 are made with Qt (QTextDocument and QPdfWriter) through ui/pdf.py.
 """
 
