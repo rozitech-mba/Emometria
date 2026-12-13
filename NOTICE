@@ -1,0 +1,13 @@
+Emometria
+Copyright (c) 2026 Rozi Qzamil. Emometria's code is released under the MIT License (see LICENSE).
+
+Third-party material bundled with Emometria and not covered by the MIT License:
+
+Fonts (interface)
+The interface bundles the fonts Inter, Source Serif 4 and JetBrains Mono under the SIL Open Font Licence 1.1; their licence files are in ui/fonts/. The MIT licence of Emometria does not cover them.
+- Inter 4.1: ui/fonts/Inter/LICENSE.txt
+- Source Serif 4, version 4.005 (Reserved Font Name "Source"): ui/fonts/SourceSerif4/LICENSE.md
+- JetBrains Mono 2.304: ui/fonts/JetBrainsMono/OFL.txt
+
+Benchmark data
+The CuLEmo benchmark (Belay et al., 2025) and every material derived from it remain under their original authors' terms and attribution; they are not relicensed under MIT. See DATA_NOTICE.md.
