@@ -576,6 +576,17 @@ def render_progress_md(study_dir: Path):
     atomic_write(Path(study_dir) / "PROGRESS.md", "\n".join(lines) + "\n")
 
 
+def pilot_half_limit_message(culture: str, code: str, index, output_tokens, limit: int) -> str:
+    """Pause text of the Study 2b pilot half-limit rule (protocol 3.4). At the last rung of the ladder there is
+    no larger limit, so the limit rule is not met and the replacement rule applies (Study 2b merge note 1)."""
+    head = (f"Call {culture} {code} item {index} used {output_tokens} output tokens, more than half of the limit "
+            f"{limit}. Pass stopped (protocol 3.4): ")
+    if limit >= max(s2cfg.STUDY2B_OUTPUT_LIMITS):
+        return head + (f"{limit} is the last rung of the ladder, so the limit rule is not met; the replacement rule "
+                       f"of protocol 3.4 applies.")
+    return head + "double the limit and repeat the pass under a new run id."
+
+
 def other_runs_cost(runs_root: Path, exclude_run_dir: Path, study_id: str, model_id: str) -> float:
     """Cost recorded by the other live runs that share this run's budget (CP1 reply Section 7).
 
@@ -884,9 +895,8 @@ def run(args, *, client=None, sleep=time.sleep, env=None, out=print) -> int:
                           f"whether to resume.", culture, records_by_code, paths)
         if s2b.pilot_half_limit(args.study_id, rec, decoding):
             pause("pilot_half_limit",
-                  f"Call {culture} {code} item {rec['index']} used {rec['usage'].get('output_tokens')} output tokens, "
-                  f"more than half of the limit {decoding['max_tokens']}. Pass stopped (protocol 3.4): double the "
-                  f"limit and repeat the pass under a new run id.", culture, records_by_code, paths)
+                  pilot_half_limit_message(culture, code, rec["index"], rec["usage"].get("output_tokens"),
+                                           decoding["max_tokens"]), culture, records_by_code, paths)
         if args.budget_ceiling and total_cost() >= s2cfg.PAUSE_COST_FRACTION * args.budget_ceiling:
             pause("budget",
                   f"Running cost {total_cost():.2f} USD reached 90 percent of the ceiling "

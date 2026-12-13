@@ -862,3 +862,13 @@ def test_uninformative_mark_unchanged_by_uptake():
     res = rc.analyse_model("m", {"high": high, "low": low}, n_boot=N_BOOT)
     assert res["informative_about_reasoning"] and res["marking"] == ""
     assert all(r["low_reasoning_uptake"] for r in res["contrasts"] + res["conditions"])
+
+
+def test_half_limit_message_at_the_last_rung_names_the_replacement_rule():
+    """Study 2b merge note 1."""
+    last = max(rs.s2cfg.STUDY2B_OUTPUT_LIMITS)
+    msg = rs.pilot_half_limit_message("german", "s2x", 3, last // 2 + 1, last)
+    assert "last rung" in msg and "replacement rule of protocol 3.4" in msg and "double" not in msg
+    msg = rs.pilot_half_limit_message("german", "s2x", 3, 1025, 2048)
+    assert "double the limit and repeat the pass under a new run id" in msg
+
