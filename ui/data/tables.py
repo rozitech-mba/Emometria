@@ -126,13 +126,13 @@ def write_xlsx(tables: list, path: Path, about: dict = None, index: bool = False
     wb.properties.created = FIXED_TIME
     wb.properties.modified = FIXED_TIME
     wb.properties.lastModifiedBy = "Emometria"
-    used = set()
+    used = {"index", "about"}          # one set for the whole workbook, so that the Index names the real sheets
     from ui.data.runs import PRACTICE_LABEL
     if any(t.note == PRACTICE_LABEL for t in tables):
         about = {**(about or {}), "Practice run": PRACTICE_LABEL}
     titles = [None] * len(tables)
     for i, t in enumerate(tables):                         # names first, so the Index can list them
-        titles[i] = _sheet_title(t.name, used | {"index", "about"}, strict_names)
+        titles[i] = _sheet_title(t.name, used, strict_names)
     first = wb.active
     sheets_before = []
     if index:

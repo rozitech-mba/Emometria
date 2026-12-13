@@ -116,6 +116,21 @@ def _show(path) -> str:
     return show(path)
 
 
+def source_prefixes(sources_) -> dict:
+    """{source key: prefix}, allocated once for the whole export, every prefix distinct: two runs of one model
+    would otherwise share a prefix and overwrite each other's files (Codex review of 1.1.0, section 3)."""
+    out, seen = {}, set()
+    for src in sources_:
+        base = _source_prefix(src, len(sources_))
+        p, k = base, 2
+        while p and p in seen:                 # same length as the base, so no sheet name grows past 31
+            p = base[:len(base) - len(str(k)) - 1] + f"_{k}"
+            k += 1
+        seen.add(p)
+        out[src["key"]] = p
+    return out
+
+
 def _source_prefix(src, n_sources: int) -> str:
     """A short prefix, so that a sheet name stays within 31 characters (round 2, F2)."""
     if n_sources == 1:
@@ -167,7 +182,7 @@ def write_results(sources_, dest: Path, progress=None) -> list:
     dest.mkdir(parents=True, exist_ok=True)
     out = []
     for src in sources_:
-        prefix = _source_prefix(src, len(sources_))
+        prefix = source_prefixes(sources_)[src["key"]]
         for f, rel in _record_files(src):
             target = dest / (f"{prefix}/{rel}" if prefix else rel)
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -196,7 +211,7 @@ def write_tables_and_figures(sources_, dest: Path, progress=None, print_quality=
             continue
         d = ResultsData(src, cache_dir)
         datas.append(d)
-        res = build_all(d, dest, progress, prefix=_source_prefix(src, len(sources_)),
+        res = build_all(d, dest, progress, prefix=source_prefixes(sources_)[src["key"]],
                         png_dpi=300 if print_quality else 96, write_workbook=False)
         all_tables += res["tables"]
     for src in sources_:
@@ -625,7 +640,7 @@ def build_part(scope: str, part: str, fmt: str, out_dir, results_dir=None, runs_
                     study2_outputs(src, work, (fmt,), 300, tables=False)
                 else:
                     build_all(ResultsData(src), work, progress, formats=(fmt,),
-                              prefix=_source_prefix(src, len(sources_)), write_workbook=False)
+                              prefix=source_prefixes(sources_)[src["key"]], write_workbook=False)
             return _zip_folder(work / "figures", out_dir / f"emometria_charts_{fmt}_{scope}_{stamp}.zip")
         if part == "raw":
             write_results(sources_, work / "results")
@@ -664,7 +679,7 @@ def write_tables_and_figures_tables_only(sources_, work, progress=None):
             continue
         d = ResultsData(src)
         datas.append(d)
-        tables += build_all(d, work, progress, formats=(), prefix=_source_prefix(src, len(sources_)),
+        tables += build_all(d, work, progress, formats=(), prefix=source_prefixes(sources_)[src["key"]],
                             write_workbook=False)["tables"]
     TB.write_xlsx(tables, work / "tables" / "results.xlsx", about=_about(sources_, datas), index=True)
     return datas, tables

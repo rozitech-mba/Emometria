@@ -117,3 +117,21 @@ def test_study2b_records_are_found_in_the_package_folder(tmp_path):
     assert EB.closed_study_records(src) == run.parent
     (app / "study2_runs" / "S2B-2026" / "run-y-low").mkdir(parents=True)
     assert EB.closed_study_records(src) == app / "study2_runs" / "S2B-2026"
+
+
+def test_two_runs_of_one_model_get_distinct_prefixes():
+    """Codex review of 1.1.0, section 3: in an 'all' export no source overwrites another's files."""
+    runs = [{"kind": "run", "key": f"run:{k}", "models": ["claude-sonnet-4-6"]} for k in "abc"]
+    p = EB.source_prefixes([{"kind": "archive", "key": "archive", "models": []}] + runs)
+    assert len(set(p.values())) == 4 and len({len(v) for k, v in p.items() if k != "archive"}) == 1
+
+
+def test_the_workbook_index_names_the_real_sheets(tmp_path):
+    from openpyxl import load_workbook
+    from ui.data.tables import Table, write_xlsx
+    tables = [Table("same_name", "First", ["a"], [[1]]), Table("same_name", "Second", ["a"], [[2]]),
+              Table("Index", "A table named like the index", ["a"], [[3]])]
+    write_xlsx(tables, tmp_path / "w.xlsx", about={"x": "y"}, index=True)
+    wb = load_workbook(tmp_path / "w.xlsx")
+    listed = [r[0].value for r in wb["Index"].iter_rows(min_row=2)]
+    assert listed == wb.sheetnames[2:] and len(set(listed)) == 3
