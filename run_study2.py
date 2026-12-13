@@ -28,6 +28,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import platform
 import random
@@ -474,8 +475,8 @@ def live_problems(args, repo_root: Path = REPO_ROOT, freeze_file: Path = FREEZE_
     key_var = "OPENROUTER_API_KEY" if args.provider == "openrouter" else "ANTHROPIC_API_KEY"
     if not env.get(key_var):
         problems.append(f"{key_var} is not set; put it in .env (never on the command line).")
-    if args.budget_ceiling is None or args.budget_ceiling <= 0:
-        problems.append("Live mode needs --budget-ceiling <usd> (the PI's ceiling).")
+    if args.budget_ceiling is None or not math.isfinite(args.budget_ceiling) or args.budget_ceiling <= 0:
+        problems.append("Live mode needs --budget-ceiling <usd>, a finite positive number (the PI's ceiling).")
     problems += s2b.output_limit_problems(args.study_id, args.model, getattr(args, "output_limit", None),
                                           freeze_file_2b)
     problems += s2b.arm_problems(args.study_id, getattr(args, "arm", None), getattr(args, "arm_high_size", None),
@@ -929,6 +930,15 @@ def run(args, *, client=None, sleep=time.sleep, env=None, out=print) -> int:
         return make_record(item=item, index=index, ctx=ctx, code=code, culture_key=culture,
                            prompt_sha=prompt_sha, user_message=user_message, body=body, response=resp)
 
+    def budget_check(culture, records_by_code, paths):
+        """The spending rule of after_record, for the paid retries of the end-of-cell pass (Codex review of 1.1.0)."""
+        if args.budget_ceiling and total_cost() >= s2cfg.PAUSE_COST_FRACTION * args.budget_ceiling:
+            pause("budget",
+                  f"Running cost {total_cost():.2f} USD reached 90 percent of the ceiling "
+                  f"{args.budget_ceiling:.2f} USD. Paused. Resume only after the PI raises the "
+                  f"ceiling (same command with the new --budget-ceiling).",
+                  culture, records_by_code, paths)
+
     def after_record(rec, culture, code, records_by_code, paths):
         cost["own"] += record_cost(rec["usage"], args.provider, prices)
         if mode == "offline":
@@ -1034,11 +1044,13 @@ def run(args, *, client=None, sleep=time.sleep, env=None, out=print) -> int:
                     recs = records_by_code[code]
                     failed = [j for j, r in enumerate(recs) if r["transport_failure"]]
                     for j in failed:
+                        budget_check(culture, records_by_code, paths)   # a retry is a paid call too
                         rec = one_call(items[j], j, culture, code)
                         state.event("end_of_cell_retry", context=culture, condition=code, index=j,
                                     recovered=not rec["transport_failure"])
                         recs[j] = rec
                         cost["own"] += record_cost(rec["usage"], args.provider, prices)
+                        budget_check(culture, records_by_code, paths)
                     checkpoint(records_by_code, paths)
             for code in ccodes:
                 key = cell_key(culture, code, args.replicate)

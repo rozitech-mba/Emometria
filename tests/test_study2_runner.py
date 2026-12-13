@@ -603,6 +603,37 @@ def test_budget_pause(tmp_path, synthetic_prompts, synthetic_data, live_env):
     assert total == 18
 
 
+def test_end_of_cell_retries_obey_the_ceiling(tmp_path, synthetic_prompts, synthetic_data, live_env):
+    """Codex review of 1.1.0: a retry of the end-of-cell pass is a paid call, checked like any other.
+    Items 0-2 fail all three attempts; the 57 others cost 0.057114 USD, under 90 percent of 0.064 USD
+    (0.0576). The first retry recovers and crosses it: the run pauses before the second retry."""
+    attempts = {}
+
+    def handler(body, n):
+        i = int(body["messages"][-1]["content"].split("event ")[1].split(" ")[0])
+        if i < 3:
+            attempts[i] = attempts.get(i, 0) + 1
+            if attempts[i] <= 3:
+                return 500, {"error": "server"}
+        return FakeSession.default(body, n)
+
+    session = FakeSession(handler)
+    args = make_args(tmp_path, synthetic_prompts, synthetic_data, "--budget-ceiling", "0.064", conditions=("s2a",))
+    assert run_live(args, live_env, session) == rs.EXIT_PAUSED
+    assert len(session.calls) == 57 + 9 + 1
+    events = [json.loads(l) for l in (tmp_path / "runs/S2-TEST/run-test/events.jsonl").read_text().splitlines()]
+    assert [e["index"] for e in events if e["event"] == "end_of_cell_retry"] == [0]
+    assert any(e["event"] == "pause" and e["reason"] == "budget" for e in events)
+
+
+@pytest.mark.parametrize("ceiling", [float("inf"), float("nan"), -1.0, 0.0])
+def test_live_refuses_a_ceiling_that_is_not_finite_and_positive(tmp_path, synthetic_prompts, synthetic_data,
+                                                                live_ok, ceiling):
+    args = live_args(tmp_path, synthetic_prompts, synthetic_data, budget_ceiling=ceiling)
+    problems = rs.live_problems(args, freeze_file=live_ok["freeze"], env=live_ok["env"])
+    assert any("finite positive number" in p for p in problems), problems
+
+
 def test_invalid_rate_pause(tmp_path, synthetic_prompts, synthetic_data, live_env):
     session = FakeSession(lambda b, n: (200, ok_payload("I am not sure", n)))
     args = make_args(tmp_path, synthetic_prompts, synthetic_data, conditions=("s2b",))
