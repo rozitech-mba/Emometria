@@ -39,3 +39,8 @@ release_artifacts/*.zip
 # ignored. The following directories are tracked on purpose:
 #   dissertation_ch4_export/   primary_run_data/   appendix_d_probe/
 #   prompts/                   data/
+
+# Interface output and user material (UI merge notes, Section 6 item 1)
+runs/
+prompt_sets/
+visuals/
