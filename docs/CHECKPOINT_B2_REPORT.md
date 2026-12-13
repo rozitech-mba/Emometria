@@ -566,3 +566,68 @@ BLOCKS: none.
 NEXT: the PI reviews the tables and decides how Study 2b enters the release and whether the analysis outputs are committed. No merge, no push.
 SCHEDULE: none; stopped at Checkpoint B2.
 ```
+
+## 10. PI decisions at Checkpoint B2 (11, 12 and 13 December 2026)
+
+Recorded 13 December 2026. The independent check (`docs/STUDY2B_INDEPENDENT_CHECK.md`) reproduced the registered analysis from the raw records with no difference in any point estimate. **Section 7 of the independent check lists the observations to state next to the results**:
+
+1. the invalid responses of `google/gemini-4-argon` arm High, with the valid-pairs reading of its Section 8;
+2. the two valid records with finish reason `error`;
+3. the output limit;
+4. the responses without a valid label;
+5. sampling and replicate agreement;
+6. one interval on the boundary;
+7. the primary contrasts near the threshold;
+8. the billed cost.
+
+### Decisions as they now stand
+
+The decisions of 11 December were carried out on 12 December and then replaced by the PI's decision of 12 December, which 13 December continues unchanged. No `.py` file is added on branch study2b.
+
+| item | decision | as carried out | commit |
+|---|---|---|---|
+| 2a | `docs/STUDY2B_INDEPENDENT_CHECK.md`, the reissue of 12 December | Copied from `~/Downloads/emometria_b2_reissue_2026-12-12/`, sha256 `11d6857241fe562621228d0e055855366b7c5dafa3335cf898caf9bef8e75986`, equal to the decision. Against the version of 11 December (`07d77c84655ad5a42efabcf68dff41e1af59ff4a753e605b98c134f3bc8ae08c`), the only change is one added sentence on line 3, naming who carried out the check. | `a1e8ac0` |
+| 2b | `analysis_study2/S2B-2026/` | 15 files, each sha256 equal to Section 4 | `12268dd` |
+| 2c | The record package and the scripts of the check stay untracked in `release_artifacts/`; their `.sha256` files are committed | `emometria_S2B-2026_independent_check.zip`: sha256 `a563fd9ef462c00942cfee22aa46f9cc109cec16d308678b7d34a1c2a6e34cc9`, 31,474,519 bytes. `STUDY2B_independent_check_scripts.zip`, the reissue of 12 December: sha256 `11e3f83ffdb1ac1fed14d432787162151b2c14c3dada8353076b9eb6e87c3029`, 30,037 bytes, copied from the same folder. Against the version of 11 December (`a4c02c17f7a210d2ca365975715ebcda66a0625082be7744cd59a69c31692aae`), the only file that differs is `scripts/gen_report.py`, which writes the added sentence. Both zips are excluded by the `.gitignore` rule `release_artifacts/*.zip`. | `aeac83e` |
+| 3 | Merge notes 6 and 7 | The scripts of the check enter at the merge as `tools/independent_check_s2b/` and the six operations scripts as `tools/ops_s2b/`, with the freeze guard test and the runner's freeze check changed in the same merge. The launcher enters with the home path written as "~", with a README. The closing sentence names point 6 as a change to the runner's freeze check (approved 13 December). | `0750e54` |
+| 4 | This section | | the tagged commit |
+| 5 | Annotated tag `v1.1.0-s2b` on the resulting commit; `v1.1.0-s2b3` not moved; `v1.1.0` reserved for the public release; no merge, no push | Tag on the commit of this section | the tagged commit |
+| 8 | Delete the folder unpacked in `~/Downloads` | The folder was `~/Downloads/emometria_S2B-2026_independent_check/`, unpacked from the record package zip on 11 December. Before deletion it held only the package's files (380 of 380 verified against `SHA256SUMS.txt`, no extra file). The zip in `~/Downloads` is unchanged and reproduces the folder. | none (no file of the repository) |
+
+The versions of 11 December of the check report and the scripts zip stay in `~/Downloads`.
+
+### Exception to the rule that history is not rewritten
+
+The decisions of 11 December, items 1 and 3, put 14 `.py` files on the frozen branch: the 8 scripts of the check and the 6 operations scripts.
+
+- That made the freeze guard test (`test_only_the_listed_code_files_differ_from_rc5`) and the runner's freeze check (`run_study2.code_files_changed_since`) fail.
+- It also put the home-folder path, with the user name, into history, through `tools/ops_s2b/launch_after_study2.py`.
+
+The PI ruled that both follow from the PI's instruction and not from the agent's work. The five commits and the tag were local, made on 12 December, never pushed and cited by no registered document. For these five commits and this tag only, the PI made one exception to the rule that history is not rewritten after `v1.1.0-rc5`.
+
+On 12 December the tag `v1.1.0-s2b` (tag object `97b2dc4`, on `aa48b1d`) was deleted and branch study2b was reset to `66b9b1c` with the working tree kept. These five commits were removed from the branch:
+
+| commit | subject |
+|---|---|
+| `feac901bd15e7e0e11359cfe127176df331cb3c8` | Study 2b independent check: report and scripts (PI decision B2, item 1) |
+| `d9b590d2e3c1b77880e815d8445d19adab77d2e1` | Study 2b registered analysis outputs of S2B-2026 (PI decision B2, item 2) |
+| `1776560b9fdf9a6dbcadc87994a8747af063d472` | Study 2b operations scripts named in the deviations record (PI decision B2, item 3) |
+| `2716e19beb65c11d6367e46d3e7e065e43dd8b6b` | Study 2b record package: sha256 of the independent-check zip (PI decision B2, item 4) |
+| `aa48b1d4ab3183600696cb2c1001b6b95d55fbb8` | Study 2b Checkpoint B2 report: PI decisions of 11 December 2026 (item 5) |
+
+No branch and no tag holds them. They remain only in the local reflog until Git removes unreachable objects.
+
+**No working file was lost.** The 36 files of the five commits were checked against their sha256 after the reset. The files that must not stay in the worktree were moved to the ignored holding folder `study2_runs/S2B-2026/logs/pre_reset_20261212/`, so that no untracked `.py` file remains on the branch. The holding folder contains:
+
+- `docs/STUDY2B_INDEPENDENT_CHECK.md`, the version of 11 December;
+- `docs/CHECKPOINT_B2_REPORT_with_old_section10.md`, this report with the Section 10 of 11 December;
+- `tools/independent_check_s2b/`, the 12 files of the scripts zip of 11 December;
+- `tools/ops_s2b/`, the 6 operations scripts, identical to the originals in `study2_runs/S2B-2026/logs/ops/`.
+
+The 15 analysis files and the `.sha256` file of the record package stayed in place and were committed again.
+
+### State after these decisions
+
+- **Commits on top of `66b9b1c`:** `12268dd` (2b), `0750e54` (3), `a1e8ac0` (2a), `aeac83e` (2c), and the commit of this section, which carries tag `v1.1.0-s2b`.
+- **Files that differ from `v1.1.0-s2b3`:** outside `docs/`, only 17 added files (the 15 analysis files and the two `.sha256` files). No `.py` file differs from the tag.
+- **Test suite: 365 of 366 pass.** The one failure is `tests/test_study2b.py::test_protocol_is_version_1_2` (merge note 3). The freeze guard test passes.
