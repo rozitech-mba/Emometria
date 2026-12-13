@@ -201,6 +201,38 @@ def _footer(datas, sources_) -> str:
     return f"{APP_NAME} {VERSION}, {studies}, {data_date(sources_)}"
 
 
+def closed_study_runs(src) -> list:
+    """The runs of a closed study (Study 2 or Study 2b) as its registered conditions.csv lists them, each with
+    its model, arm (Study 2b), role and the decoding of that run's frozen configuration (Codex review of 1.1.0,
+    section 3: the record of a Study 2b bundle names the six Study 2b runs, not the Study 2 models)."""
+    import csv
+    import study2_config as s2cfg
+    import study2b_guard as s2b
+    rows, seen = [], set()
+    path = Path(src["root"]) / "conditions.csv"
+    if not path.is_file():
+        return rows
+    with open(path, newline="", encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            key = (r["run_id"], r["model_id"])
+            if key not in seen:
+                seen.add(key)
+                rows.append(r)
+    out = []
+    for r in rows:
+        model, run_id = r["model_id"], r["run_id"]
+        if src.get("study") == "S2B":
+            arm = "high" if run_id.endswith("-high") else ("low" if run_id.endswith("-low") else None)
+            cfg = s2b.model_config(s2cfg.STUDY2B_RESEARCH_ID, model, arm) or {}
+            decoding = s2b.decoding_for(s2cfg.STUDY2B_RESEARCH_ID, cfg, s2b.frozen_output_limits().get(model))
+            label = f"{model}, arm {str(arm).capitalize()}"
+        else:
+            arm, decoding, label = None, (s2cfg.MODELS.get(model) or {}).get("decoding"), model
+        out.append({"run_id": run_id, "model_id": model, "arm": arm, "label": label, "role": r["role"],
+                    "decoding": decoding})
+    return out
+
+
 def _about(sources_, datas) -> dict:
     """The About sheet of the bundle workbook: the fields of the Results downloads (F1), for every source."""
     from ui.charts.export import about_sheet
@@ -208,7 +240,9 @@ def _about(sources_, datas) -> dict:
     about = about_sheet(datas[0]) if datas else {}
     about.update({"Source": ", ".join(s["label"] for s in sources_), "Application": f"{APP_NAME} {VERSION}",
                   "Made with": "export_bundle.py", "Date": data_date(sources_),
-                  "Models": ", ".join(dict.fromkeys(model_id(m) for d in datas for m in d.models))})
+                  "Models": ", ".join(dict.fromkeys([model_id(m) for d in datas for m in d.models]
+                                                    + [r["label"] for s in sources_ if s["kind"] in STUDY2_KINDS
+                                                       for r in closed_study_runs(s)]))})
     return about
 
 
@@ -288,7 +322,8 @@ def run_record(sources_, results_dest: Path, include_cost: bool, prompts_dir) ->
                 entry["models"].append(info)
         else:
             entry["analysis_folder"] = _rel(src["root"])
-            entry["models"] = [{"model_id": k, "role": v["role"], "decoding": v["decoding"]} for k, v in MODELS.items()]
+            entry["models"] = [{"run_id": r["run_id"], "model_id": r["model_id"], "arm": r["arm"], "role": r["role"],
+                                "decoding": r["decoding"]} for r in closed_study_runs(src)]
         record["sources"].append(entry)
     return record
 

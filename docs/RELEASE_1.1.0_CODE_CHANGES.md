@@ -62,3 +62,5 @@ Evidence named in the last column:
 | `run_experiment.py` | Codex review | the guard is applied to the model folder itself | none: refuses writes |
 | `tests/test_release_guard.py` | Codex review | tests of the guard by filesystem identity and on the final destinations | none |
 | `run_study2.py` | Codex review | study and run ids must be one plain folder name; in live mode a different spelling of a closed study id is refused, and a study id without a registered freeze file is refused | none: refuses runs; the closed studies' ids are unchanged |
+| `export_bundle.py` | Codex review | the run record and the workbook of a closed-study bundle name that study's own runs (model, arm, role, frozen decoding) from its registered `conditions.csv`, not the Study 2 configurations | none: metadata of the bundle only |
+| `tests/test_release_exports.py` | Codex review | tests of the closed-study bundle metadata against the run manifests | none |
