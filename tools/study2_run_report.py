@@ -94,6 +94,10 @@ def check_records(run: dict, prompt_manifest: dict, cfg: dict = None, expected_d
     if cfg is None:
         cfg, _, expected_decoding, _ = run_config(run["manifest"]["study_id"], run["manifest"])
     problems = []
+    # Every cell the run manifest planned must have its record file (Codex review of 1.1.0, section 1).
+    present = {f"{ctx}|{code}|rep{rep}" for (ctx, code, rep) in run["cells"]}
+    for key in sorted(set(run["manifest"].get("cells") or {}) - present):
+        problems.append(f"{key}: planned in the run manifest, but no record file was found")
     for (ctx, code, rep), recs in run["cells"].items():
         expected_sha = prompt_manifest["contexts"][ctx]["files"][code]["sha256"]
         idx = [r["index"] for r in recs]
@@ -139,6 +143,8 @@ def build(study_id: str, runs_root: Path = None) -> tuple:
     study_dir = Path(runs_root or REPO_ROOT / "study2_runs") / study_id
     pm = json.loads((REPO_ROOT / "prompts/study2/PROMPT_MANIFEST.json").read_text(encoding="utf-8"))
     runs = load_runs(study_dir)
+    if not runs:
+        raise ValueError(f"No run folder with a run_manifest.json was found under {study_dir}; nothing was written.")
     runs.sort(key=lambda r: run_order(study_id, r["manifest"]))
 
     L = [f"# Run report: {study_id}", ""]
@@ -362,7 +368,11 @@ def main(argv=None) -> int:
         print("Refused: the run report of Study 2b is docs/STUDY2B_RUN_REPORT.md, the registered run's own report; "
               "this tool writes only the invalid-reply table for Study 2b.")
         return 2
-    report, table, problems = build(args.study_id, args.runs_root)
+    try:
+        report, table, problems = build(args.study_id, args.runs_root)
+    except ValueError as e:
+        print(f"Refused: {e}")
+        return 1
     for dest, text in ((args.report, report), (args.invalid_table, table)):
         if dest is None:
             continue

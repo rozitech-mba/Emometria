@@ -57,6 +57,11 @@ def scan(files: list, secrets: list) -> list:
 
 def build(study_id: str, out_dir: Path) -> tuple:
     roots = [REPO_ROOT / "study2_runs" / study_id, REPO_ROOT / "analysis_study2" / study_id]
+    # Both halves must be there: the records with their run manifests and the analysis (Codex review of 1.1.0).
+    if not any(roots[0].glob("run-*/run_manifest.json")):
+        raise ValueError(f"No run manifest under {roots[0]}; the package was not written.")
+    if not (roots[1] / "results.json").is_file():
+        raise ValueError(f"No results.json in {roots[1]}; the package was not written.")
     files = sorted(p for r in roots for p in r.rglob("*") if p.is_file() and p.name != ".DS_Store")
     hits = scan(files, env_secrets(REPO_ROOT / ".env"))
     if hits:
@@ -85,7 +90,11 @@ def main(argv=None) -> int:
     ap.add_argument("--study-id", default="S2-2026")
     ap.add_argument("--out-dir", default=str(REPO_ROOT / "release_artifacts"))
     args = ap.parse_args(argv)
-    dest, hits, n = build(args.study_id, Path(args.out_dir))
+    try:
+        dest, hits, n = build(args.study_id, Path(args.out_dir))
+    except ValueError as e:
+        print(f"Refused: {e}")
+        return 1
     if hits:
         print(f"Redaction test FAILED over {n} files: {len(hits)} hits (text not shown):")
         for path, kind in hits[:50]:

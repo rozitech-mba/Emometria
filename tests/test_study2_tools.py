@@ -5,6 +5,8 @@ import sys
 import zipfile
 from pathlib import Path
 
+import pytest
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 
@@ -65,23 +67,28 @@ def test_package_is_deterministic_and_lists_every_file(tmp_path, monkeypatch):
     for sub in ("study2_runs/S2-T/run-1", "analysis_study2/S2-T"):
         (tmp_path / sub).mkdir(parents=True)
     (tmp_path / "study2_runs/S2-T/run-1/x.json").write_text("[1, 2]")
+    (tmp_path / "study2_runs/S2-T/run-1/run_manifest.json").write_text("{}")
     (tmp_path / "analysis_study2/S2-T/summary.md").write_text("# s")
+    (tmp_path / "analysis_study2/S2-T/results.json").write_text("{}")
     monkeypatch.setattr(bic, "REPO_ROOT", tmp_path)
     d1, hits, n = bic.build("S2-T", tmp_path / "out1")
     d2, _, _ = bic.build("S2-T", tmp_path / "out2")
-    assert not hits and n == 2
+    assert not hits and n == 4
     assert d1.read_bytes() == d2.read_bytes()
     with zipfile.ZipFile(d1) as z:
         names = z.namelist()
         sums = z.read("SHA256SUMS.txt").decode()
     assert "study2_runs/S2-T/run-1/x.json" in names and "analysis_study2/S2-T/summary.md" in names
-    assert sums.count("\n") == 2
+    assert sums.count("\n") == 4
 
 
 def test_package_refused_on_a_hit(tmp_path, monkeypatch):
     (tmp_path / "study2_runs/S2-T").mkdir(parents=True)
     (tmp_path / "analysis_study2/S2-T").mkdir(parents=True)
     (tmp_path / "study2_runs/S2-T/log.txt").write_text(FAKE_KEY)
+    (tmp_path / "study2_runs/S2-T/run-1").mkdir()
+    (tmp_path / "study2_runs/S2-T/run-1/run_manifest.json").write_text("{}")
+    (tmp_path / "analysis_study2/S2-T/results.json").write_text("{}")
     monkeypatch.setattr(bic, "REPO_ROOT", tmp_path)
     dest, hits, _ = bic.build("S2-T", tmp_path / "out")
     assert dest is None and hits and not (tmp_path / "out").exists()
@@ -214,3 +221,37 @@ def test_run_report_tool_writes_no_study2b_run_report(tmp_path):
     assert rr.main(["--study-id", "S2B-2026", "--runs-root", str(tmp_path), "--report", str(tmp_path / "r.md"),
                     "--invalid-table", str(tmp_path / "t.md")]) == 2
     assert not (tmp_path / "r.md").exists() and not (tmp_path / "t.md").exists()
+
+
+# Codex review of 1.1.0, section 1: no success on missing inputs
+def test_run_report_refuses_an_empty_records_root(tmp_path):
+    (tmp_path / "S2B-2026").mkdir()
+    with pytest.raises(ValueError):
+        rr.build("S2B-2026", tmp_path)
+    assert rr.main(["--study-id", "S2B-2026", "--runs-root", str(tmp_path),
+                    "--invalid-table", str(tmp_path / "t.md")]) == 1
+    assert not (tmp_path / "t.md").exists()
+
+
+def test_run_report_reports_a_planned_cell_without_records(tmp_path):
+    run = _s2b_run(tmp_path)
+    man = json.loads((run / "run_manifest.json").read_text())
+    man["cells"] = {"german|s2x|rep1": {}, "german|s2b|rep1": {}}
+    (run / "run_manifest.json").write_text(json.dumps(man))
+    _, _, problems = rr.build("S2B-2026", tmp_path)
+    assert any("german|s2b|rep1: planned in the run manifest" in p for v in problems.values() for p in v)
+
+
+def test_package_refused_without_records_or_analysis(tmp_path, monkeypatch):
+    monkeypatch.setattr(bic, "REPO_ROOT", tmp_path)
+    (tmp_path / "analysis_study2/S2-T").mkdir(parents=True)
+    (tmp_path / "analysis_study2/S2-T/results.json").write_text("{}")
+    with pytest.raises(ValueError):
+        bic.build("S2-T", tmp_path / "out")
+    (tmp_path / "study2_runs/S2-T/run-1").mkdir(parents=True)
+    (tmp_path / "study2_runs/S2-T/run-1/run_manifest.json").write_text("{}")
+    (tmp_path / "analysis_study2/S2-T/results.json").unlink()
+    with pytest.raises(ValueError):
+        bic.build("S2-T", tmp_path / "out")
+    assert not (tmp_path / "out").exists()
+
