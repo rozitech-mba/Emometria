@@ -785,8 +785,10 @@ def reproduction_markdown(rep: dict, results_dir: Path) -> str:
         lines.append(f"| {name}, 95% interval (pp) | {lo:.2f} to {hi:.2f} | {c['ci'][0]:.2f} to {c['ci'][1]:.2f} | "
                      f"computed vs published (differences {dl:.2f} and {dh:.2f}) |")
         if "p" in pub:
-            lines.append(f"| {name}, cluster-swap p | {pub['p']:.4f} | {c['p']:.4f} | computed vs published "
-                         f"(difference {abs(c['p'] - pub['p']):.4f}) |")
+            # The computed p is a permutation p-value, (1 + exceedances) / (19,999 + 1), printed exactly with five
+            # decimals (0.00505, not 0.0050; UI merge note line 70); the published value as published.
+            lines.append(f"| {name}, cluster-swap p | {pub['p']:.4f} | {c['p']:.5f} | computed vs published "
+                         f"(difference {abs(c['p'] - pub['p']):.5f}) |")
     ch = rep["C3 to C4 changes"]
     total = ch["gained"] + ch["lost"] + ch["wrong_to_other_wrong"]
     lines.append(f"| C3 to C4 changes, total | 297 | {total} | {'PASS' if total == 297 else 'FAIL'} |")

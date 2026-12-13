@@ -12,7 +12,7 @@ Point estimates and counts are reported as PASS or FAIL (exact match at the publ
 |---|---|---|---|
 | pooled C3 - C2, estimate (pp) | +2.10 | +2.10 | PASS |
 | pooled C3 - C2, 95% interval (pp) | 0.69 to 3.54 | 0.69 to 3.54 | computed vs published (differences 0.00 and 0.00) |
-| pooled C3 - C2, cluster-swap p | 0.0040 | 0.0050 | computed vs published (difference 0.0010) |
+| pooled C3 - C2, cluster-swap p | 0.0040 | 0.00505 | computed vs published (difference 0.00105) |
 | Germany C4 - C1, estimate (pp) | +21.92 | +21.92 | PASS |
 | Germany C4 - C1, 95% interval (pp) | 18.55 to 25.29 | 18.58 to 25.40 | computed vs published (differences 0.03 and 0.11) |
 | Mexico C4 - C1, estimate (pp) | -10.25 | -10.25 | PASS |
