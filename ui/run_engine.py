@@ -531,6 +531,7 @@ class RunController(QObject):
         refuse_protected_output(config["output_dir"])
         data_dir = Path(config["data_dir"])
         output_dir = Path(config["output_dir"]) / model_subdir(config["model"])
+        refuse_protected_output(output_dir)   # the model folder itself, which may be a link (Codex review of 1.1.0)
         prompts_dir = Path(config["prompts_dir"])
         output_dir.mkdir(parents=True, exist_ok=True)
         rel_root = Path(config["output_dir"]).name

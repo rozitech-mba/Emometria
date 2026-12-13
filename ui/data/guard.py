@@ -11,6 +11,7 @@ folder that holds an Emometria study1_manifest.json.
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 from study2_guard import PROTECTED_DIRS, ArchiveWriteRefused  # noqa: F401  (re-exported)
@@ -27,13 +28,22 @@ def _emometria_roots(resolved: Path):
             yield folder
 
 
+def _same(a: Path, b: Path) -> bool:
+    """The same folder by filesystem identity (case variants, links under another name)."""
+    try:
+        return a.exists() and os.path.samefile(a, b)
+    except OSError:
+        return False
+
+
 def refuse_protected_output(path, repo_root: Path = None) -> Path:
     """Return the resolved path, or raise ArchiveWriteRefused for a guarded folder of any Emometria checkout."""
     resolved = _own_checkout(path) if repo_root is None else _own_checkout(path, repo_root)
     for root in _emometria_roots(resolved):
         for name in PROTECTED_DIRS:
             protected = root / name
-            if resolved == protected or protected in resolved.parents:
+            same = protected.exists() and any(_same(a, protected) for a in (resolved, *resolved.parents))
+            if resolved == protected or protected in resolved.parents or same:
                 from ui.data.paths import show   # A2: never a home path on screen
                 raise ArchiveWriteRefused(
                     f"Refused: the folder {show(resolved)} is inside {name}/ of the Emometria folder {show(root)}, "

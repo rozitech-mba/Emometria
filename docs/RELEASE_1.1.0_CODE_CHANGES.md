@@ -57,3 +57,7 @@ Evidence named in the last column:
 | `tests/test_study2b_request_body.py` | W1_003 | E2 | none |
 | `tests/test_release_freeze.py` | W1_003 | E5 | none |
 | `tests/test_release_reproduction.py` | W1_003 | E3 | none |
+| `study2_guard.py` | Codex review | the archive guard compares by filesystem identity as well: a case variant of a protected folder (on a case-insensitive disk) and a link to it under another name are refused | none: refuses writes |
+| `run_study2.py` | Codex review | the guard is applied to the resolved study, run and records folders, not only to the runs root | none: refuses writes |
+| `run_experiment.py` | Codex review | the guard is applied to the model folder itself | none: refuses writes |
+| `tests/test_release_guard.py` | Codex review | tests of the guard by filesystem identity and on the final destinations | none |

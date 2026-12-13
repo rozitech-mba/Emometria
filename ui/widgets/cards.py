@@ -18,6 +18,7 @@ def guarded_path(path) -> Path:
     """Refuse a download into a Study 1 archive folder or prompts/ (the archive guard)."""
     from ui.data.guard import refuse_protected_output
     refuse_protected_output(Path(path).parent)
+    refuse_protected_output(Path(path))   # the file itself, which may be a link (Codex review of 1.1.0)
     return Path(path)
 
 

@@ -313,6 +313,7 @@ def run_experiment(args):
     refuse_protected_output(args.output_dir)  # never write into the Study 1 archive or prompts/
     data_dir = Path(args.data_dir)
     output_dir = Path(args.output_dir) / model_subdir(args.model)
+    refuse_protected_output(output_dir)  # the model folder itself, which may be a link (Codex review of 1.1.0)
     prompts_dir = Path(args.prompts_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 

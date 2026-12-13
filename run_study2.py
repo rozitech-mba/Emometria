@@ -765,6 +765,14 @@ def run(args, *, client=None, sleep=time.sleep, env=None, out=print) -> int:
         client = None
 
     state = RunState(runs_root, args, mode)
+    try:
+        # The resolved destinations themselves, not only the runs root: a run folder that is a link into an archive
+        # folder is refused (Codex review of 1.1.0, section 4).
+        for dest in (state.study_dir, state.run_dir, state.records_dir):
+            refuse_protected_output(dest)
+    except ArchiveWriteRefused as e:
+        out(str(e))
+        return EXIT_REFUSED
     ctx = {"study_id": args.study_id, "run_id": args.run_id, "replicate": args.replicate,
            "model_id": args.model, "provider": args.provider, "decoding": decoding,
            "code_revision": code_revision(), "secrets": secrets}

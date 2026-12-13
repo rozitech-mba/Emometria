@@ -56,6 +56,13 @@ class ArchiveWriteRefused(RuntimeError):
     """Raised when an output path would write into the Study 1 archive or prompts/."""
 
 
+def _same_file(a: Path, b: Path) -> bool:
+    try:
+        return a.exists() and os.path.samefile(a, b)
+    except OSError:
+        return False
+
+
 def refuse_protected_output(path, repo_root: Path = REPO_ROOT) -> Path:
     """Return the resolved path, or raise ArchiveWriteRefused if it is protected.
 
@@ -70,7 +77,14 @@ def refuse_protected_output(path, repo_root: Path = REPO_ROOT) -> Path:
     lexical_root = Path(os.path.abspath(Path(repo_root).expanduser()))
     for name in PROTECTED_DIRS:
         targets = {root / name, lexical_root / name, (root / name).resolve()}
-        if any(p == t or t in p.parents for p in (resolved, lexical) for t in targets):
+        hit = any(p == t or t in p.parents for p in (resolved, lexical) for t in targets)
+        # By filesystem identity as well: on a case-insensitive disk "Prompts" is prompts/, and a link to the folder
+        # under another name is the folder. Every existing ancestor of the path is compared with the folder itself
+        # (Codex review of 1.1.0, section 4).
+        protected = root / name
+        if not hit and protected.exists():
+            hit = any(_same_file(a, protected) for a in (resolved, *resolved.parents, lexical, *lexical.parents))
+        if hit:
             raise ArchiveWriteRefused(
                 f"Refused: the output folder {resolved} is inside {name}/, which holds "
                 f"the Study 1 archive or the prompt files and must not be written to. "
