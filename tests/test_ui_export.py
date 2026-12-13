@@ -252,3 +252,136 @@ def test_command_line_entry(qapp, tmp_path):
     rc = EB.main(["--scope", "study1", "--out", str(tmp_path / "cli"), "--results-dir", str(src),
                   "--runs-dir", str(tmp_path / "none"), "--draft-charts"])
     assert rc == 0 and len(list((tmp_path / "cli").glob("emometria_project_study1_*.zip"))) == 1
+
+
+def test_word_report_carries_its_fonts_and_fits_the_page(qapp, tmp_path):
+    """Release item C4: Inter and Source Serif 4 (regular and bold) are embedded as obfuscated TrueType parts
+    (ECMA-376 Part 1, 17.8), each part gives back its font file byte for byte under its key, the settings ask Word to
+    use them, the font table names Arial and Georgia as fallbacks, no theme font overrides a heading, and every
+    table fits the text width without breaking a number."""
+    import re
+    import zipfile
+    from ui import reports as RP
+    from ui.data.tables import Table
+    doc = [("h1", "Title"), ("h2", "Section"), ("p", "Text."),
+           ("table", Table("t", "T", ["Model", "Context", "Difference", "95% interval", "Family interval",
+                                      "Permutation p", "Bonferroni p", "n"],
+                           [["google/gemini-4-neon", "Germany", "+13.75", "[10.00, 17.54]", "[9.02, 18.55]",
+                             "0.00005", "0.00020", "400"]],
+                           kinds={"Difference": "points", "95% interval": "points", "Family interval": "points",
+                                  "Permutation p": "perm_p", "Bonferroni p": "perm_p", "n": "count"}))]
+    p = RP.to_docx(doc, tmp_path / "r.docx")
+    z = zipfile.ZipFile(p)
+    fonts = z.read("word/fontTable.xml").decode()
+    rels = dict(re.findall(r'Id="(rId\d+)"[^>]*Target="([^"]+)"', z.read("word/_rels/fontTable.xml.rels").decode()))
+    root = Path(RP.__file__).resolve().parent / "fonts"
+    for family, files, _, fallback in RP.EMBEDDED_FONTS:
+        block = re.search(rf'<w:font w:name="{family}">(.*?)</w:font>', fonts, re.S).group(1)
+        assert f'<w:altName w:val="{fallback}"/>' in block
+        for style in ("Regular", "Bold"):
+            rid, key = re.search(rf'<w:embed{style} r:id="(rId\d+)" w:fontKey="(\{{[^}}]+\}})"', block).groups()
+            assert RP._obfuscate(z.read("word/" + rels[rid]), key) == (root / files[style]).read_bytes()
+    assert "<w:embedTrueTypeFonts/>" in z.read("word/settings.xml").decode()
+    assert "obfuscatedFont" in z.read("[Content_Types].xml").decode()
+    assert "asciiTheme" not in z.read("word/styles.xml").decode().split('w:styleId="Heading1"')[1].split("</w:style>")[0]
+    body = z.read("word/document.xml").decode()
+    for grid in re.findall(r"<w:tblGrid>(.*?)</w:tblGrid>", body):
+        assert sum(int(w) for w in re.findall(r'w:w="(\d+)"', grid)) <= RP.WORD_TEXT_DXA
+    assert "[10.00, 17.54]" in body                  # a number does not break at its space
+    assert RP.to_docx(doc, tmp_path / "s.docx").read_bytes() == p.read_bytes()      # deterministic
+
+
+LONG_DASHES = ("–", "—")
+
+
+def _written_texts(zpath):
+    """{name: text} of every file of a bundle that the application writes itself; copies of record files, prompt
+    texts, the registered analysis tables and the data notice keep their own text and are left out (C7)."""
+    import shutil
+    import subprocess
+    import tempfile
+    out = {}
+    copied = ("results/", "prompts/", "study2_analysis/", "study2b_analysis/", "DATA_NOTICE.md")
+    with zipfile.ZipFile(zpath) as z:
+        for n in z.namelist():
+            if n.startswith(copied) or n.endswith("/"):
+                continue
+            data = z.read(n)
+            if n.endswith((".csv", ".md", ".json", ".txt", ".svg")):
+                out[n] = data.decode("utf-8", "replace")
+            elif n.endswith((".docx", ".xlsx")):
+                import io
+                with zipfile.ZipFile(io.BytesIO(data)) as inner:
+                    out[n] = " ".join(inner.read(m).decode("utf-8", "replace") for m in inner.namelist()
+                                      if m.endswith(".xml"))
+            elif n.endswith(".pdf") and shutil.which("pdftotext"):
+                with tempfile.NamedTemporaryFile(suffix=".pdf") as fh:
+                    fh.write(data)
+                    fh.flush()
+                    out[n] = subprocess.run(["pdftotext", fh.name, "-"], capture_output=True, text=True).stdout
+    return out
+
+
+@pytest.mark.parametrize("scope", ["study1", "study2", "study2b"])
+def test_no_long_dash_in_an_exported_file(qapp, tmp_path, scope):
+    """Release item C7: no en dash and no em dash in any file the application writes itself (charts, tables,
+    workbook, reports, README.pdf, run record)."""
+    import export_bundle as EB
+    if scope == "study1":
+        zpath = EB.build_bundle(scope, tmp_path / "out", results_dir=make_source(tmp_path / "archive", n=12),
+                                runs_dir=tmp_path / "no_runs", options={"print_quality": False}, now=FIXED_NOW)
+    else:
+        # The whole bundle of a closed study copies prompts/study2/PROMPT_MANIFEST.json, a frozen record that holds
+        # an absolute path of the computer it was built on (named in the W2_002 report); the parts are what the
+        # application writes itself, so they are scanned here.
+        zpath = tmp_path / "parts.zip"
+        with zipfile.ZipFile(zpath, "w") as z:
+            for part, fmt in (("tables", "xlsx"), ("tables", "csv"), ("charts", "svg"), ("report", "pdf"),
+                              ("report", "docx")):
+                p = EB.build_part(scope, part, fmt, tmp_path / "parts", results_dir=tmp_path / "none",
+                                  runs_dir=tmp_path / "no_runs", now=FIXED_NOW)
+                if p.suffix == ".zip":
+                    with zipfile.ZipFile(p) as inner:
+                        for n in inner.namelist():
+                            z.writestr(f"{'figures' if part == 'charts' else 'tables'}/{n}", inner.read(n))
+                else:
+                    z.write(p, f"{'tables' if part == 'tables' else 'report'}/{part}.{fmt}")
+    texts = _written_texts(zpath)
+    assert any(n.endswith("report.docx") for n in texts) and any(n.startswith("tables/") for n in texts)
+    bad = {n: [t[max(0, t.find(d) - 40):t.find(d) + 40] for d in LONG_DASHES if d in t] for n, t in texts.items()}
+    assert {n: v for n, v in bad.items() if v} == {}
+
+
+@pytest.mark.parametrize("scope", ["study2", "study2b"])
+def test_bundle_of_a_closed_study_on_the_computer_of_the_manifest(qapp, tmp_path, monkeypatch, scope):
+    """W2_003, PI decision of 13 December 2026: prompts/study2/PROMPT_MANIFEST.json is published byte for byte, though
+    it holds an absolute path of the computer it was built on. On a computer whose home folder is that path, the
+    bundle of Study 2 and of Study 2b is built and carries the file unchanged; a home path in any other file is
+    still refused."""
+    import hashlib
+    import pathlib
+    import shutil
+    import export_bundle as EB
+    from ui.data import APP_DIR
+    manifest = APP_DIR / "prompts" / "study2" / "PROMPT_MANIFEST.json"
+    data = manifest.read_bytes()
+    assert hashlib.sha256(data).hexdigest() in EB.FROZEN_HOME_PATH_FILES
+    parts = pathlib.PurePosixPath(json.loads(data)["decisions_file"]).parts
+    home = str(pathlib.PurePosixPath(*parts[:3]))                 # "/", users folder, name
+    monkeypatch.setattr(pathlib.Path, "home", classmethod(lambda cls: pathlib.Path(home)))
+    assert pathlib.Path.home() == pathlib.Path(home) and home in data.decode("utf-8")
+    zpath = EB.build_bundle(scope, tmp_path / "out", results_dir=tmp_path / "none", runs_dir=tmp_path / "no_runs",
+                            options={"print_quality": False}, now=FIXED_NOW)
+    with zipfile.ZipFile(zpath) as z:
+        assert z.read("prompts/study2/PROMPT_MANIFEST.json") == data
+    # Any other file with the home path is refused, and so is a changed copy of the manifest.
+    folder = tmp_path / "check"
+    (folder / "prompts" / "study2").mkdir(parents=True)
+    shutil.copyfile(manifest, folder / "prompts" / "study2" / "PROMPT_MANIFEST.json")
+    assert EB.redaction_problems(folder) == []
+    (folder / "notes.md").write_text(f"saved in {home}/Documents\n", encoding="utf-8")
+    (folder / "PROMPT_MANIFEST.json").write_bytes(data.replace(b"decisions.yaml", b"decisions2.yaml"))
+    found = EB.redaction_problems(folder)
+    assert any(p.startswith("notes.md: contains a path in the user's home folder") for p in found)
+    assert any(p.startswith("PROMPT_MANIFEST.json: contains a path in the user's home folder") for p in found)
+    assert len(found) == 2

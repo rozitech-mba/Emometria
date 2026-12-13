@@ -185,7 +185,7 @@ def test_headline_p_is_printed_as_the_reproduction_record_prints_it(archive_data
     texts = study1.headline_texts(archive_data.headlines()["values"])
     rec = (APP_DIR / "analysis_study2" / "STUDY1_REPRODUCTION.md").read_text(encoding="utf-8")
     m = re.search(r"\| pooled C3 - C2, cluster-swap p \| [\d.]+ \| ([\d.]+) \|", rec)
-    assert m.group(1) == "0.0050"                       # the record as it stands (RELEASE: 0.00505 there too)
+    assert m.group(1) == "0.00505"                      # the record prints the permutation p as its fraction (87c8399)
     assert texts[0]["p_text"] == "p = 0.00505"            # round 3, A2: the permutation p as its fraction gives it
 
 

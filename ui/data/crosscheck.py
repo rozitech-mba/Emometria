@@ -230,3 +230,127 @@ def markdown(rows_: list) -> str:
     n = sum(1 for r in rows_ if r["agree"])
     lines += ["", f"{n} of {len(rows_)} quantities agree in every place."]
     return "\n".join(lines) + "\n"
+
+
+# ---------------------------------------------------------------------------
+# Study 2 and Study 2b (W2_002 B5): every number of the Results views against the registered tables
+# ---------------------------------------------------------------------------
+class StudySheets:
+    """The workbook of a study's Results view (as the export writes it), as a spreadsheet shows it."""
+
+    def __init__(self, data):
+        from export_bundle import study2_outputs
+        from ui.data import tables as TB
+        self.tmp = Path(tempfile.mkdtemp(prefix="emometria_s2x_"))
+        src = {"root": data.adir, "study": data.study, "app": data.root}
+        tables = study2_outputs(src, self.tmp, formats=(), png_dpi=96)
+        self.tables = {t.name: t for t in tables}
+        TB.write_xlsx(tables, self.tmp / "results.xlsx", about={"Source": data.source["label"]}, index=True)
+        self.lo = libreoffice_sheets(self.tmp / "results.xlsx")
+        self.via = "LibreOffice" if self.lo else "decimal half-up under the number format"
+
+    def shown(self, sheet: str, row: int, col: int) -> str:
+        if self.lo and sheet in self.lo:
+            return self.lo[sheet][row + 1][col]
+        t = self.tables[sheet]
+        kind = t.kind(t.columns[col])
+        return _xlsx_shown(F.workbook_value(t.rows[row][col], kind), F.XLSX_FORMAT.get(kind, ""))
+
+    def cleanup(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+
+def _side_labels(spec, data):
+    """The value labels beside a forest chart, in drawing order."""
+    from matplotlib.figure import Figure
+    fig = Figure(figsize=(9, max(260, spec.height) / 96), dpi=96)
+    spec.draw(fig, data, None)
+    return [t.get_text() for ax in fig.axes for t in ax.texts]
+
+
+def study2_rows(data, sheets: "StudySheets" = None) -> list:
+    """[{"quantity", "places", "agree"}]: each difference, interval, p-value and n of a Study 2 or Study 2b view in
+    the registered table (house form of its exact value), the screen table, the chart label and the workbook."""
+    from decimal import Decimal
+    from ui.charts import study2 as C2
+    from ui.data.contexts import ctx_short
+    own = sheets is None
+    sheets = sheets or StudySheets(data)
+    name = data.source["label"]
+    reg = {"primary": "primary.csv", "rc": "reasoning_contrast_primary.csv", "pooled": "pooled_exploratory.csv"}
+
+    def pp(v):
+        return F.points(Decimal(v) * 100, unit=False)
+
+    def iv(lo, hi):
+        return F.interval(Decimal(lo) * 100, Decimal(hi) * 100)
+
+    from export_bundle import study2_report_blocks
+    from ui.charts.export import subtitle_for
+    report = {}                                              # {table card title: {column: shown values}}
+    title = None
+    for kind_, v in study2_report_blocks({"root": data.adir, "study": data.study, "app": data.root}):
+        if kind_ == "h3":
+            title = v
+        elif kind_ == "table" and title:
+            cols = report.setdefault(title, {})
+            for j, c in enumerate(v.columns):
+                cols.setdefault(c, [row[j] for row in v.display_rows()])
+    out = []
+    by_id = {s.id: s for s in C2.specs(data)}
+    for sid, spec in by_id.items():
+        if sid.endswith("_table") or spec.draw is None and not sid.endswith("_pooled"):
+            continue
+        rows = data.rows_of(sid)
+        kind = "rc" if "_rc_" in sid else ("pooled" if sid.endswith("_pooled") else "primary")
+        tspec = by_id.get(f"{sid}_table", spec)
+        disp = tspec.extra["display"](data, None)
+        dcols, drows = disp.columns, disp.display_rows()
+        t = tspec.table(data, None)
+        side = _side_labels(spec, data) if spec.draw is not None else []
+        for i, r in enumerate(rows):
+            who = r["model_id"] + (f", arm {C2.arm_of(r['run_id']).capitalize()}" if data.study == "S2B" and
+                                   kind != "rc" else "")
+            where = ctx_short(r["context"]) if kind != "pooled" else "five contexts pooled"
+            head = f"{name}, {C2.contrast_title(r['contrast'])}" + (", arm High minus arm Low" if kind == "rc" else "")
+            diff_col = "High minus Low" if kind == "rc" else "Difference"
+            q = [("difference", pp(r["accuracy_diff"]), dcols.index(diff_col), t.columns.index(diff_col)),
+                 ("95% interval", iv(r["accuracy_ci95_low"], r["accuracy_ci95_high"]), dcols.index("95% interval"),
+                  None)]
+            if kind == "primary":
+                q += [("permutation p", F.perm_p_value(Decimal(r["p_value"])), dcols.index("Permutation p"),
+                       t.columns.index("Permutation p")),
+                      ("Bonferroni p", F.perm_p_value(Decimal(r["p_bonferroni"])), dcols.index("Bonferroni p"),
+                       t.columns.index("Bonferroni p"))]
+            nkey = "n_items" if kind == "rc" else "n_pairs"
+            ncol = "Scenarios" if kind == "rc" else "Scenario pairs"
+            q.append(("n", F.count(int(Decimal(r[nkey]))), None, t.columns.index(ncol)))
+            for label, registered, dcol, tcol in q:
+                places = {f"registered table, {reg[kind]}": registered}
+                if dcol is None:                      # the n is stated once, in the subtitle of the card (D1)
+                    places[f"screen, subtitle of {sid}"] = re.search(r"n = ([\d,]+)", subtitle_for(
+                        spec, data, None)).group(1)
+                else:
+                    places[f"screen, {disp.name}"] = drows[i][dcol]
+                if label == "95% interval":
+                    lo, hi = t.columns.index("CI low"), t.columns.index("CI high")
+                    # a bound in the workbook carries the sign of its column's number format (+0.00;-0.00); an
+                    # interval on screen has no sign on its bounds (house standard example), so a plus is dropped
+                    bounds = [sheets.shown(t.name, i, c).lstrip("+") for c in (lo, hi)]
+                    places[f"sheet, {t.name} (CI low, CI high)"] = f"[{bounds[0]}, {bounds[1]}]"
+                else:
+                    places[f"sheet, {t.name}"] = sheets.shown(t.name, i, tcol)
+                rep = report.get(tspec.title, {}).get(dcols[dcol]) if dcol is not None else None
+                if rep is not None:
+                    places["report, Study 2 section"] = rep[i]
+                if side and label in ("difference", "95% interval"):
+                    lab = side[i]
+                    places[f"chart, {sid}"] = lab.split(" points ")[0] if label == "difference" else \
+                        lab.split(" points ")[1]
+                out.append({"quantity": f"{head}, {who}, {where}: {label}", "places": places})
+    for r in out:
+        r["agree"] = len({norm(v) for v in r["places"].values()}) == 1
+    if own:
+        sheets.cleanup()
+    study2_rows.via = sheets.via
+    return out

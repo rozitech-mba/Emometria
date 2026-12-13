@@ -153,3 +153,121 @@ def markdown(rows_: list) -> str:
     n = sum(1 for r in rows_ if r["agree"])
     lines += ["", f"{n} of {len(rows_)} charts and tables state the n that the records give."]
     return "\n".join(lines) + "\n"
+
+
+# ---------------------------------------------------------------------------
+# Study 2 and Study 2b (W2_002 B5): the n and the accuracy differences counted again from the record files
+# ---------------------------------------------------------------------------
+def _study2_cells(runs_root: Path, run_id: str) -> dict:
+    """{(context, condition): {index: record}} of replicate 1 of one run, straight from the files (read only)."""
+    import json
+    run = Path(runs_root) / run_id
+    out = {}
+    for sub in sorted(p for p in run.iterdir() if p.is_dir()) if run.is_dir() else []:
+        for f in sorted(sub.glob("*_rep1.json")):
+            context, cond, _ = f.stem.rsplit("_", 2)
+            recs = json.loads(f.read_text(encoding="utf-8"))
+            out[(context, cond)] = {int(r["index"]): r for r in recs}
+    return out
+
+
+def _true(v) -> bool:
+    return v is True or str(v).strip().lower() == "true"
+
+
+def _correct(rec) -> int:
+    """1 when the answer is valid and names the gold label (invalid counts as incorrect, as registered)."""
+    return int(_true(rec.get("valid")) and str(rec.get("predicted_emotion", "")).strip().lower() ==
+               str(rec.get("gold_emotion", "")).strip().lower())
+
+
+def _present(rec) -> bool:
+    return rec is not None and not _true(rec.get("transport_failure"))
+
+
+def _pairs(cells, context, a, b):
+    ca, cb = cells.get((context, a), {}), cells.get((context, b), {})
+    return [i for i in sorted(set(ca) | set(cb)) if _present(ca.get(i)) and _present(cb.get(i))]
+
+
+def study2_rows(data, runs_root: Path) -> list:
+    """[{"card", "row", "stated", "computed", "agree", ...}]: for each row of a Study 2 or Study 2b view, the n and
+    the difference in accuracy as the registered table gives them, against the pairs and correct answers counted
+    again from the record files of study2_runs/<study id>/ (complete pairs of replicate 1)."""
+    from fractions import Fraction
+    from decimal import Decimal
+    from ui.charts import study2 as C2
+    from ui.charts.export import subtitle_for
+    runs_root = Path(runs_root)
+    cache = {}
+
+    def cells(run_id):
+        if run_id not in cache:
+            cache[run_id] = _study2_cells(runs_root, run_id)
+        return cache[run_id]
+
+    out = []
+    contexts = ("german", "arabic", "amharic", "hindi", "spanish")
+    for spec in C2.specs(data):
+        if spec.id.endswith("_table"):
+            continue
+        said = _stated_of(spec, data, subtitle_for)
+        computed_ns = []
+        for r in data.rows_of(spec.id):
+            a, b = (c.strip() for c in r["contrast"].split(" - "))
+            if "_rc_" in spec.id:
+                runs = [x["run_id"] for x in data.primary if x["model_id"] == r["model_id"]]
+                hi = next(x for x in runs if x.endswith("-high"))
+                lo = next(x for x in runs if x.endswith("-low"))
+                ch, cl = cells(hi), cells(lo)
+                items = sorted(set(_pairs(ch, r["context"], a, b)) & set(_pairs(cl, r["context"], a, b)))
+                n = len(items)
+                diff = (Fraction(sum(_correct(ch[(r["context"], a)][i]) - _correct(ch[(r["context"], b)][i])
+                                     for i in items), n) -
+                        Fraction(sum(_correct(cl[(r["context"], a)][i]) - _correct(cl[(r["context"], b)][i])
+                                     for i in items), n)) if n else None
+                reg_n = int(Decimal(r["n_items"]))
+            else:
+                c = cells(r["run_id"])
+                ctxs = contexts if spec.id.endswith("_pooled") else (r["context"],)
+                pairs = [(cx, i) for cx in ctxs for i in _pairs(c, cx, a, b)]
+                n = len(pairs)
+                diff = Fraction(sum(_correct(c[(cx, a)][i]) - _correct(c[(cx, b)][i]) for cx, i in pairs), n) \
+                    if n else None
+                reg_n = int(Decimal(r["n_pairs"]))
+            computed_ns.append(n)
+            reg_diff = Decimal(r["accuracy_diff"])
+            # the analysis writes a difference rounded to six decimals: the recount agrees when it rounds to it
+            ok_diff = diff is not None and abs(Decimal(diff.numerator) / Decimal(diff.denominator) - reg_diff) \
+                <= Decimal("0.0000005")
+            arm = r["run_id"].rsplit("-", 1)[-1] if r.get("run_id") else "High minus Low"
+            out.append({"card": spec.id, "row": f"{r['model_id']}, {arm}, {r['context']}, {r['contrast']}",
+                        "registered_n": reg_n, "computed_n": n, "registered_diff": str(reg_diff),
+                        "computed_diff": None if diff is None else f"{diff.numerator}/{diff.denominator}",
+                        "agree": n == reg_n and ok_diff})
+        span = _span(computed_ns)
+        out.append({"card": spec.id, "row": "n stated in the subtitle", "stated": said,
+                    "computed": [span] if span is not None else [], "agree": said == ([span] if span else [])})
+    return out
+
+
+def _stated_of(spec, data, subtitle_for):
+    return stated(subtitle_for(spec, data, None))
+
+
+def study2_markdown(name: str, rows_: list) -> str:
+    cards = [r for r in rows_ if r["row"] == "n stated in the subtitle"]
+    cells = [r for r in rows_ if r["row"] != "n stated in the subtitle"]
+    lines = [f"## {name}", "", "| chart or table | stated n | computed n | agree |", "|---|---|---|---|"]
+    for r in cards:
+        lines.append(f"| {r['card']} | {'; '.join(_fmt(v) for v in r['stated']) or 'none'} | "
+                     f"{'; '.join(_fmt(v) for v in r['computed']) or 'none'} | {'yes' if r['agree'] else 'NO'} |")
+    lines += ["", f"{sum(r['agree'] for r in cards)} of {len(cards)} charts and tables state the n that the records "
+                  f"give.", "", f"{sum(r['agree'] for r in cells)} of {len(cells)} rows: the n and the difference in "
+                  "accuracy of the registered table equal the complete pairs and correct answers counted again from "
+                  "the record files (replicate 1)."]
+    bad = [r for r in cells if not r["agree"]]
+    for r in bad:
+        lines.append(f"- NO: {r['card']}, {r['row']}: registered n {r['registered_n']}, difference "
+                     f"{r['registered_diff']}; records n {r['computed_n']}, difference {r['computed_diff']}")
+    return "\n".join(lines) + "\n"

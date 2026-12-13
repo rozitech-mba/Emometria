@@ -31,6 +31,14 @@ MODES = (
 )
 
 
+RELEASE_URL = "https://github.com/rozitech-mba/Emometria/releases/tag/v1.1.0"
+ARCHIVE_MISSING = (
+    "The Study 1 archive is not on this computer. To explore the published results, download results.zip from the "
+    f'release page of version 1.1.0 (<a href="{RELEASE_URL}" style="color:{T.PRIMARY};">{RELEASE_URL}</a>) and unzip '
+    "it into the folder results/ of Emometria, or choose its folder under Show advanced settings."
+)
+
+
 def mode_text(mode: str, predictions) -> str:
     if mode == "archive":
         n = f"the {predictions:,} archived predictions" if predictions else "the archived predictions"
@@ -184,6 +192,17 @@ class SetupPage(Page):
             self.mode_cards[mode] = card
             row.addWidget(card, 1)
         sec.addLayout(row)
+        # Release item C3: where the Study 1 archive is absent, say how to get it (shown by load()).
+        note = Note(ARCHIVE_MISSING)                 # the Note keeps its own object name, which carries its style
+        note.text.setTextFormat(Qt.RichText)
+        note.text.setOpenExternalLinks(True)
+        note.text.setTextInteractionFlags(Qt.TextBrowserInteraction)
+        note.text.setObjectName("setup_archive_missing_text")
+        self.archive_missing = QWidget()
+        self.archive_missing.setObjectName("setup_archive_missing")
+        vbox(self.archive_missing).addWidget(note)
+        self.archive_missing.setVisible(False)
+        sec.addWidget(self.archive_missing)
         self.lay.addLayout(sec)
 
     # ----- API keys -----
@@ -304,7 +323,7 @@ class SetupPage(Page):
         self.dir_edits = {}
         for i, (key, title, name) in enumerate(((S.DATA_DIR, "Data folder (scenario files)", "setup_data_dir"),
                                                 (S.PROMPTS_DIR, "Prompts folder", "setup_prompts_dir"),
-                                                (S.VIZ_DIR, "Folder for the 1.0 figure files", "setup_viz_dir"),
+                                                (S.VIZ_DIR, "Folder for the historical 1.0 figure files", "setup_viz_dir"),
                                                 (S.RESULTS_DIR, "Study 1 archive folder (read only)",
                                                  "setup_archive_dir")), start=1):
             e = PathEdit()
@@ -341,6 +360,7 @@ class SetupPage(Page):
         preds = archive_size(archive)["predictions"] if model_folders(archive) else None
         for mode, card in self.mode_cards.items():
             card.text.setText(mode_text(mode, preds))
+        self.archive_missing.setVisible(preds is None)
         mode = str(S.get(S.START_MODE) or "archive")
         for m, card in self.mode_cards.items():
             card.setChecked(m == mode)

@@ -13,7 +13,7 @@ import pytest
 
 os.environ["QT_QPA_PLATFORM"] = "offscreen"   # never a window on the desktop
 
-from PySide6.QtWidgets import QApplication, QWidget  # noqa: E402
+from PySide6.QtWidgets import QApplication, QLabel, QPushButton, QWidget  # noqa: E402
 
 from test_ui_data import ARCHIVE, LABELS, make_data_dir, make_records, needs_archive  # noqa: E402
 
@@ -184,6 +184,9 @@ def test_about_texts_from_about_module(window, qapp):
     assert find(window, "about_new_studies").text() == "Study 2 and Study 2b are new preregistered studies."
     # B3, B4, B5, B6
     assert find(window, "about_ai_note").text() == I.AI_DISCLOSURE
+    assert find(window, "about_ai_note_2b").text() == A.AI_DISCLOSURE_STUDY2B          # C1: both studies
+    assert "docs/STUDY2B_PREREGISTRATION.md, Section 3 (Disclosures), line 28" in find(window, "about_ai_source").text()
+    assert find(window, "about_version").text() == "Version 1.1.0"
     assert "HETK3" in find(window, "about_registration_study_2").text()
     assert "NXRA9" in find(window, "about_registration_study_2b").text()
     cite = find(window, "about_citation").text()
@@ -581,25 +584,159 @@ def test_every_tab_builds_from_a_fixture_source(window, qapp, tmp_path):
 # Study 2
 # ---------------------------------------------------------------------------
 def test_study2_screen_missing_file_states(window, qapp, tmp_path):
+    """Missing files are named for both studies; nothing is created (a fixture of a workspace without records)."""
     page = window.pages["study2"]
     empty = tmp_path / "empty_app"
     empty.mkdir()
     page.root = empty
-    page.refresh()
+    page.show_study("S2")
     assert find(page, "study2_tile_1_value").text() == "docs/STUDY2_FREEZE.md is missing"
     assert find(page, "study2_tile_2_value").text() == "docs/STUDY2_PREREGISTRATION.md is missing"
     assert find(page, "study2_tile_3_value").text() == "Not started"
     assert "not registered yet" in find(page, "study2_footer").text()
+    page.show_study("S2B")
+    assert find(page, "study2_tile_1_value").text() == "docs/STUDY2B_FREEZE.md is missing"
+    assert find(page, "study2_tile_2_value").text() == "docs/STUDY2B_PREREGISTRATION.md is missing"
     assert not list(empty.iterdir())             # nothing was created
     page.root = None
-    page.refresh()
-    assert find(page, "study2_tile_1_value").text().startswith("v1.1.0")
-    assert find(page, "study2_tile_2_value").text() == "Not registered yet"
-    assert "84,800 calls planned, not started" == find(page, "study2_tile_3_value").text()
-    assert window.state.study2_state["state"] == "frozen"
+    page.show_study("S2")
+
+
+@pytest.mark.parametrize("study, tag, reg, calls, rows, total", [
+    ("S2", "v1.1.0-rc5", "Registered 28 November 2026, DOI 10.17605/OSF.IO/HETK3", "84,800 of 84,800 calls, complete",
+     4, "Spending ceilings in total: $351.00 in force ($321.00 registered)"),
+    ("S2B", "v1.1.0-s2b3", "Registered 29 November 2026, DOI 10.17605/OSF.IO/NXRA9",
+     "139,200 of 139,200 calls, complete", 6, "Spending ceilings in total: $1,180.59 in force ($839.53 registered)"),
+])
+def test_study2_screen_shows_the_closed_studies_complete(window, qapp, study, tag, reg, calls, rows, total):
+    """W2_002 B1 to B3: both closed studies complete from the tracked record, behind one switch; models per arm in
+    Study 2b; the ceiling in force with its note; the billed amount where it differs."""
+    window.show_page("study2")
+    page = window.pages["study2"]
+    page.root = None
+    find(page, f"study2_switch_{study.lower()}", QPushButton).click()
+    qapp.processEvents()
+    assert page.study == study
+    assert find(page, "study2_tile_1_value").text() == tag
+    assert find(page, "study2_tile_2_value").text() == reg
+    assert find(page, "study2_tile_3_value").text() == calls
+    assert window.state.study2_state["state"] == "analysed"
+    assert find(page, "study2_col_calls", QLabel).text() == "calls, done of planned"
+    assert find(page, "study2_col_ceiling", QLabel).text() == "spent of ceiling"
+    assert find(page, "study2_total_ceiling", QLabel).text() == total
+    note = find(page, "study2_ceiling_note", QLabel).text()
+    if study == "S2":
+        assert find(page, "study2_model_google_gemini-4-neon", QLabel) is not None
+        assert "google/gemini-4-neon: $200.00 (registered $170.00)" in note and "docs/DEVIATIONS.md" in note
+    else:
+        for m in ("claude-fable-5-2", "openai_gpt-6.2-astra", "google_gemini-4-argon"):
+            for arm in ("low", "high"):
+                assert find(page, f"study2_model_{m}_{arm}", QLabel) is not None
+        assert "D2 and D4 of docs/STUDY2B_DEVIATIONS.md" in note
+        billed = [w.text() for w in page.findChildren(QLabel) if (w.objectName() or "").startswith("study2_billed_")
+                  and w.objectName() != "study2_billed_note"]
+        assert any("$599.11" in t for t in billed) and any("$41.72" in t for t in billed)
     # Read only: no control on this screen starts or changes a run.
-    from PySide6.QtWidgets import QPushButton
     assert not [b for b in page.findChildren(QPushButton) if any(w in b.text().lower() for w in ("run", "start"))]
+    find(page, "study2_switch_s2", QPushButton).click()
+
+
+def test_setup_says_how_to_get_the_archive(window, qapp, tmp_path):
+    """Release item C3: without the Study 1 archive, Setup names results.zip on the release page of 1.1.0 and the
+    folder results/; with the archive the note is hidden."""
+    from ui import settings as S
+    S.set(S.RESULTS_DIR, str(tmp_path / "no_archive"))
+    window.state.settings_changed.emit()
+    window.show_page("setup")
+    page = window.pages["setup"]
+    page.load()
+    qapp.processEvents()
+    note = find(page, "setup_archive_missing")
+    text = find(page, "setup_archive_missing_text", QLabel).text()
+    assert note.isVisible()
+    assert "results.zip" in text and "https://github.com/rozitech-mba/Emometria/releases/tag/v1.1.0" in text
+    assert "results/" in text
+    S.set(S.RESULTS_DIR, str(make_source(tmp_path / "archive", n=4)))
+    page.load()
+    assert not note.isVisible()
+
+
+def _shown_texts(widget) -> list:
+    """Every text a reader sees in a widget tree: labels, buttons, tool tips, text views, table cells, list items."""
+    from PySide6.QtWidgets import QAbstractButton, QComboBox, QTableWidget, QTextBrowser
+    out = []
+    for w in [widget] + widget.findChildren(QWidget):
+        if isinstance(w, (QLabel, QAbstractButton)):
+            out.append(w.text())
+        if isinstance(w, QTextBrowser):
+            out.append(w.toPlainText())
+        if isinstance(w, QComboBox):
+            out += [w.itemText(i) for i in range(w.count())]
+        if isinstance(w, QTableWidget):
+            out += [w.horizontalHeaderItem(c).text() for c in range(w.columnCount()) if w.horizontalHeaderItem(c)]
+            out += [w.item(r, c).text() for r in range(w.rowCount()) for c in range(w.columnCount()) if w.item(r, c)]
+        if w.toolTip():
+            out.append(w.toolTip())
+    return out
+
+
+def test_no_long_dash_on_any_screen(window, qapp):
+    """Release item C7: no en dash and no em dash in a text of the interface. Prompt texts and benchmark items are
+    shown exactly as they are, so a text that is part of a prompt file or a data file is left out."""
+    from ui.data import APP_DIR
+    sources = " ".join(p.read_text(encoding="utf-8", errors="replace") for p in
+                       list((APP_DIR / "prompts").rglob("*.txt")) + list((APP_DIR / "data").glob("*.json")))
+    bad = []
+    for key in ("setup", "prompts", "run", "results", "study2", "export", "about"):
+        window.show_page(key)
+        qapp.processEvents()
+        pages = [key]
+        if key == "study2":
+            window.pages["study2"].show_study("S2B")
+            qapp.processEvents()
+        if key == "results":
+            for src in ("study2", "study2b"):
+                window.pages["results"].pick_source(src)
+                qapp.processEvents()
+                bad += [(src, t) for t in _shown_texts(window.pages["results"]) if any(
+                    d in t for d in ("\u2013", "\u2014"))]
+        for t in _shown_texts(window.pages[key]):
+            if any(d in t for d in ("\u2013", "\u2014")) and t.strip() not in sources:
+                bad.append((pages[0], t[:80]))
+    window.pages["study2"].show_study("S2")
+    window.pages["results"].pick_source("archive")
+    assert bad == []
+
+
+def test_results_views_of_both_closed_studies(window, qapp):
+    """W2_002 B4: the Results screen has a view of Study 2 and one of Study 2b; the Study 2 screen opens the view of
+    the study shown; every card of the view is built, with its chart or its table."""
+    from ui.charts import study2 as C2
+    from ui.data import study2 as D
+    window.show_page("results")
+    page = window.pages["results"]
+    keys = [s["key"] for s in page.sources]
+    assert "study2" in keys and "study2b" in keys
+    for key, study in (("study2", "S2"), ("study2b", "S2B")):
+        page.pick_source(key)
+        qapp.processEvents()
+        view = page.stack.currentWidget()
+        assert view.objectName() == f"results_view_{key}"
+        assert not page.tabs.isVisible()
+        data = C2.Study2Source(D.analysis_dir(D.APP_DIR, study), study)
+        for spec in C2.specs(data):
+            card = view.findChild(QWidget, spec.id)
+            assert card is not None, spec.id
+            assert getattr(card, "canvas", None) is not None or getattr(card, "table", None) is not None
+        assert view.findChild(QWidget, f"{data.prefix}_scenario_table") is not None
+    s2 = window.pages["study2"]
+    window.show_page("study2")
+    s2.show_study("S2B")
+    s2.open_results()
+    qapp.processEvents()
+    assert window.pages["results"].source_key == "study2b"
+    s2.show_study("S2")
+    page.pick_source("archive")
 
 
 # ---------------------------------------------------------------------------

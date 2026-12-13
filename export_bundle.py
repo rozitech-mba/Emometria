@@ -52,8 +52,10 @@ SCOPES = {
     "study1": "Study 1 archive",
     "latest-run": "The latest run",
     "study2": "Study 2",
+    "study2b": "Study 2b",
     "all": "Everything in this workspace",
 }
+STUDY2_KINDS = ("study2", "study2b")
 TEXT_SUFFIXES = {".json", ".csv", ".md", ".txt", ".svg", ".yaml", ".yml", ".html"}
 ZIP_TIME = (2026, 1, 1, 0, 0, 0)
 
@@ -85,6 +87,7 @@ def collect_sources(scope: str, results_dir, runs_dir, app_dir: Path = APP_DIR) 
     archive = [s for s in all_sources if s["kind"] == "archive" and s["available"]]
     runs = [s for s in all_sources if s["kind"] == "run"]
     s2 = [s for s in all_sources if s["kind"] == "study2" and s["available"]]
+    s2b = [s for s in all_sources if s["kind"] == "study2b" and s["available"]]
     if scope == "study1":
         if not archive:
             raise BundleError(f"No Study 1 results were found in {_show(results_dir)}. Nothing was written. Choose the "
@@ -98,7 +101,11 @@ def collect_sources(scope: str, results_dir, runs_dir, app_dir: Path = APP_DIR) 
         if not s2:
             raise BundleError("The Study 2 analysis does not exist yet (analysis_study2/S2-2026/). Nothing was written.")
         return s2
-    found = archive + runs + s2
+    if scope == "study2b":
+        if not s2b:
+            raise BundleError("The Study 2b analysis is not there (analysis_study2/S2B-2026/). Nothing was written.")
+        return s2b
+    found = archive + runs + s2 + s2b
     if not found:
         raise BundleError("There are no results in this workspace yet. Nothing was written.")
     return found
@@ -113,8 +120,10 @@ def _source_prefix(src, n_sources: int) -> str:
     """A short prefix, so that a sheet name stays within 31 characters (round 2, F2)."""
     if n_sources == 1:
         return ""
-    if src["kind"] in ("archive", "study2"):
-        return {"archive": "s1", "study2": "s2"}[src["kind"]]
+    if src["kind"] in STUDY2_KINDS:
+        return ""                         # the sheet names of Study 2 and Study 2b carry s2_ and s2b_ already
+    if src["kind"] == "archive":
+        return "s1"
     from ui.data.contexts import sheet_model
     return "run_" + "_".join(sheet_model(m) for m in src["models"])[:8]
 
@@ -123,14 +132,15 @@ def _record_files(src) -> list:
     """(absolute path, path inside results/) of every raw record file of a source."""
     root = Path(src["root"])
     out = []
-    if src["kind"] == "study2":
-        runs_root = APP_DIR / "study2_runs" / "S2-2026"
+    if src["kind"] in STUDY2_KINDS:
+        study_id = root.name                                    # S2-2026 or S2B-2026
+        runs_root = Path(src.get("app") or APP_DIR) / "study2_runs" / study_id
         if runs_root.is_dir():
             for f in sorted(runs_root.rglob("*.json")):
-                out.append((f, f"study2/{f.relative_to(runs_root).as_posix()}"))
+                out.append((f, f"{src['kind']}/{f.relative_to(runs_root).as_posix()}"))
         for f in sorted(root.rglob("*")):
             if f.is_file() and f.suffix in (".csv", ".json", ".md"):
-                out.append((f, f"study2_analysis/{f.relative_to(root).as_posix()}"))
+                out.append((f, f"{src['kind']}_analysis/{f.relative_to(root).as_posix()}"))
         return out
     for m in src["models"]:
         for f in sorted((root / m).glob("*_condition*.json")):
@@ -170,7 +180,7 @@ def write_tables_and_figures(sources_, dest: Path, progress=None, print_quality=
     all_tables = []
     datas = []
     for src in sources_:
-        if src["kind"] == "study2":
+        if src["kind"] in STUDY2_KINDS:
             continue
         d = ResultsData(src, cache_dir)
         datas.append(d)
@@ -178,21 +188,8 @@ def write_tables_and_figures(sources_, dest: Path, progress=None, print_quality=
                         png_dpi=300 if print_quality else 96, write_workbook=False)
         all_tables += res["tables"]
     for src in sources_:
-        if src["kind"] == "study2":
-            from ui.charts.study2 import specs
-            from ui.data.study2 import cue_dose, primary_contrasts
-            from ui.charts.study2 import Study2Source
-            s2 = Study2Source(src["root"])
-            (dest / "tables" / "csv").mkdir(parents=True, exist_ok=True)
-            for spec, model in specs(primary_contrasts(src["root"]), cue_dose()):
-                t = spec.table(s2, model)
-                all_tables.append(t)
-                TB.write_csv(t, dest / "tables" / "csv" / f"{t.name}.csv")
-                from ui import chart_style as CS
-                for fmt in ("png", "svg", "pdf"):
-                    CS.export(lambda fig, sp=spec, m=model: sp.draw(fig, s2, m), dest / "figures" / f"{spec.id}.{fmt}",
-                              fmt, spec.title, spec.subtitle, s2.source_line(), height_px=max(260, spec.height),
-                              png_dpi=300 if print_quality else 96)
+        if src["kind"] in STUDY2_KINDS:
+            all_tables += study2_outputs(src, dest, ("png", "svg", "pdf"), 300 if print_quality else 96)
     (dest / "tables").mkdir(parents=True, exist_ok=True)
     TB.write_xlsx(all_tables, dest / "tables" / "results.xlsx", about=_about(sources_, datas), index=True)
     return datas, all_tables
@@ -200,8 +197,7 @@ def write_tables_and_figures(sources_, dest: Path, progress=None, print_quality=
 
 def _footer(datas, sources_) -> str:
     """E2: version, study, date of the data on every report page."""
-    studies = ", ".join(dict.fromkeys("Study 1" if s["kind"] == "archive" else ("Study 2" if s["kind"] == "study2"
-                                                                                else s["label"]) for s in sources_))
+    studies = ", ".join(dict.fromkeys("Study 1" if s["kind"] == "archive" else s["label"] for s in sources_))
     return f"{APP_NAME} {VERSION}, {studies}, {data_date(sources_)}"
 
 
@@ -262,7 +258,7 @@ def run_record(sources_, results_dest: Path, include_cost: bool, prompts_dir) ->
         if src.get("practice"):
             from ui.data.runs import PRACTICE_LABEL
             entry["practice_run"] = PRACTICE_LABEL
-        if src["kind"] != "study2":
+        if src["kind"] not in STUDY2_KINDS:
             for m in src["models"]:
                 files, counts, tokens = [], {}, {"input": 0, "output": 0, "cache_write": 0, "cache_read": 0}
                 mtimes = []
@@ -316,8 +312,13 @@ def report_doc(datas, sources_) -> list:
     from ui.charts import overview as OV
     from ui.charts import statistics as ST
     doc = [("h1", f"{APP_NAME}: findings, intervals and tests")] + RP.author_block() + \
-          [("p", f"{APP_NAME} {VERSION}. Sources: {', '.join(s['label'] for s in sources_)}. Every number below is "
-                 "computed from the record files in results/ by the modules named in each section.")]
+          [("p", f"{APP_NAME} {VERSION}. Sources: {', '.join(s['label'] for s in sources_)}. Every number of Study 1 "
+                 "and of a run is computed from its record files by the modules named in each section; every number "
+                 "of Study 2 and Study 2b is a value of its registered tables in analysis_study2/, as shown on the "
+                 "Results screen.")]
+    for src in sources_:
+        if src["kind"] in STUDY2_KINDS:
+            doc += study2_report_blocks(src)
     for d in datas:
         doc.append(("h2", d.source["label"]))
         if d.is_study1():
@@ -332,6 +333,41 @@ def report_doc(datas, sources_) -> list:
             doc += [("h2", f"Statistical tests: {d.name(m)} ({m.replace('--', '/', 1)})"), ("p", ST.NOTE_1_0)] + \
                 RP.tables(ST.table_summary(d, m)) + RP.contrast_blocks(d, m)
     return doc
+
+
+def study2_report_blocks(src) -> list:
+    """The Results view of Study 2 or Study 2b as report blocks: each card's title, subtitle with its n, source
+    line and screen table (W2_002 B4)."""
+    from ui import reports as RP
+    from ui.charts import study2 as C2
+    from ui.charts.export import source_line, subtitle_for
+    data = C2.Study2Source(src["root"], src.get("study"), src.get("app"))
+    out = [("h2", f"{data.source['label']}: results of the registered analysis")]
+    for spec in C2.specs(data):
+        if "display" not in spec.extra:
+            continue
+        t = spec.extra["display"](data, None)
+        out += [("h3", spec.title), ("p", subtitle_for(spec, data, None)), ("p", source_line(spec, data, None))]
+        keep = next(i for i, c in enumerate(t.columns) if t.kinds.get(c))      # the label columns (model, arm, context)
+        shown = t.display_rows()
+        num = [bool(t.kinds.get(c)) for c in t.columns]
+        block = []
+        # Wide tables in blocks that fit the page of the PDF and of the Word file without breaking a number or a
+        # word, each block repeating every label column.
+        for j in range(keep, len(t.columns)):
+            idx = list(range(keep)) + block + [j]
+            if block and (len(idx) > RP.MAX_COLS or not RP.fits_word_page(
+                    [t.columns[k] for k in idx], [[r[k] for k in idx] for r in shown], [num[k] for k in idx])):
+                out.append(_block(t, list(range(keep)) + block))
+                block = []
+            block.append(j)
+        out.append(_block(t, list(range(keep)) + block))
+    return out
+
+
+def _block(t, idx):
+    from dataclasses import replace
+    return ("table", replace(t, columns=[t.columns[j] for j in idx], rows=[[r[j] for j in idx] for r in t.rows]))
 
 
 def readme_doc(scope: str, sources_, options: dict) -> list:
@@ -368,6 +404,16 @@ def readme_doc(scope: str, sources_, options: dict) -> list:
 # ---------------------------------------------------------------------------
 # Checks
 # ---------------------------------------------------------------------------
+# W2_003, PI decision of 13 December 2026: prompts/study2/PROMPT_MANIFEST.json holds an absolute path of the computer
+# it was built on (decisions_file). The file is attached to both OSF registrations and is therefore already public,
+# no code reads that value, and the registered freeze of Study 2 requires the history to be published unchanged: it
+# is published byte for byte. The home-folder check allows exactly this file, identified by the sha256 that the
+# registrations cite; every other file is checked as before, and this one too for keys and the application folder.
+FROZEN_HOME_PATH_FILES = {
+    "cfdedbe534fd5de0706b80ec3648fb1ad08253002a3dc03ef56ad02caeeafe7e": "PROMPT_MANIFEST.json",
+}
+
+
 def redaction_problems(folder: Path, known_secrets=()) -> list:
     """Files whose text the repository's redaction check (run_study2.redact) would change, or that hold a known
     secret, a forbidden file name, or an absolute path outside the application folder."""
@@ -387,7 +433,7 @@ def redaction_problems(folder: Path, known_secrets=()) -> list:
         text = f.read_text(encoding="utf-8", errors="replace")
         if redact(text, known_secrets) != text:
             problems.append(f"{rel}: contains a value that looks like an API key")
-        elif home and home in text:
+        elif home and home in text and FROZEN_HOME_PATH_FILES.get(sha256(f)) != f.name:
             problems.append(f"{rel}: contains a path in the user's home folder")
         elif app in text:
             problems.append(f"{rel}: contains an absolute path of the application folder")
@@ -430,7 +476,7 @@ def build_bundle(scope: str, out_dir, results_dir=None, runs_dir=None, prompts_d
                                             cache_dir=work.parent / "emometria_cache")
         if options["include_prompts"]:
             say("Copying the prompts exactly as sent", 3, 8)
-            write_prompts(work / "prompts", prompts_dir, any(s["kind"] == "study2" for s in sources_))
+            write_prompts(work / "prompts", prompts_dir, any(s["kind"] in STUDY2_KINDS for s in sources_))
         say("Writing the run record", 4, 8)
         (work / "run_record.json").write_text(json.dumps(run_record(sources_, work / "results",
                                                                     options["include_cost"], prompts_dir),
@@ -504,7 +550,9 @@ def build_part(scope: str, part: str, fmt: str, out_dir, results_dir=None, runs_
             from ui.charts.export import build_all
             from ui.data.results import ResultsData
             for src in sources_:
-                if src["kind"] != "study2":
+                if src["kind"] in STUDY2_KINDS:
+                    study2_outputs(src, work, (fmt,), 300, tables=False)
+                else:
                     build_all(ResultsData(src), work, progress, formats=(fmt,),
                               prefix=_source_prefix(src, len(sources_)), write_workbook=False)
             return _zip_folder(work / "figures", out_dir / f"emometria_charts_{fmt}_{scope}_{stamp}.zip")
@@ -535,7 +583,8 @@ def write_tables_and_figures_tables_only(sources_, work, progress=None):
     from ui.data.results import ResultsData
     datas, tables = [], []
     for src in sources_:
-        if src["kind"] == "study2":
+        if src["kind"] in STUDY2_KINDS:
+            tables += study2_outputs(src, work, (), 96)
             continue
         d = ResultsData(src)
         datas.append(d)
@@ -543,6 +592,27 @@ def write_tables_and_figures_tables_only(sources_, work, progress=None):
                             write_workbook=False)["tables"]
     TB.write_xlsx(tables, work / "tables" / "results.xlsx", about=_about(sources_, datas), index=True)
     return datas, tables
+
+
+def study2_outputs(src, dest: Path, formats=("png", "svg", "pdf"), png_dpi: int = 300, tables: bool = True) -> list:
+    """The Results view of Study 2 or Study 2b (C6): every table as CSV and every chart in the given formats, with
+    the title, subtitle and source line of the screen (ui/charts/export.py). Returns the tables for the workbook."""
+    from ui.charts import study2 as C2
+    from ui.charts.export import save_chart, table_of
+    from ui.data import tables as TB
+    data = C2.Study2Source(src["root"], src.get("study"), src.get("app"))
+    out = []
+    for spec in C2.specs(data):
+        if tables and spec.table is not None and not spec.id.endswith("_table"):   # a chart and its table card
+            t = table_of(spec, data, None)
+            out.append(t)
+            (dest / "tables" / "csv").mkdir(parents=True, exist_ok=True)
+            TB.write_csv(t, dest / "tables" / "csv" / f"{t.name}.csv")
+        if spec.draw is not None:
+            (dest / "figures").mkdir(parents=True, exist_ok=True)
+            for fmt in formats:
+                save_chart(spec, data, None, dest / "figures" / f"{spec.id}.{fmt}", fmt, png_dpi=png_dpi)
+    return out
 
 
 def _zip_folder(folder: Path, dest: Path) -> Path:

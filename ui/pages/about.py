@@ -1,6 +1,6 @@
 """About screen (specification Section 6.7; About mock-up).
 
-Text from __about__.py, CITATION.cff and ui/data/identity.py (house standard Section 7, UI corrections B1 to B7).
+Text from __about__.py and CITATION.cff (house standard Section 7, UI corrections B1 to B7, release item C1).
 """
 
 from __future__ import annotations
@@ -44,7 +44,8 @@ class AboutPage(Page):
         col = vbox(spacing=10)
         top = hbox(spacing=14)
         top.addWidget(serif(A.APP_NAME, 48, T.WHITE), 0, Qt.AlignBaseline)
-        top.addWidget(label(f"Version {A.VERSION}", 14, 400, T.ACCENT_ON_DARK, kind="mono"), 0, Qt.AlignBaseline)
+        top.addWidget(label(f"Version {A.VERSION}", 14, 400, T.ACCENT_ON_DARK, kind="mono", name="about_version"), 0,
+                      Qt.AlignBaseline)
         top.addStretch(1)
         col.addLayout(top)
         desc = label(D.no_dashes(A.DESCRIPTION), 16, colour=T.ON_INK_TEXT, wrap=True, name="about_description")
@@ -104,11 +105,15 @@ class AboutPage(Page):
         left.lay.addWidget(hairline())
         c = vbox(spacing=6)
         c.addWidget(caps_accent("AI ASSISTANCE"))
+        c.addWidget(label("Study 2", 13, 600, T.INK))
         c.addWidget(label(I.ROLES, 14, wrap=True, name="about_ai_roles"))
-        c.addWidget(label(I.AI_DISCLOSURE, 14, wrap=True, name="about_ai_note"))
-        c.addWidget(label("Both paragraphs in the words of the Study 2 registration, docs/STUDY2_PREREGISTRATION.md "
-                          "(branch study2), Section 3 (Disclosures), lines 21 and 27.", 12.5, colour=T.MUTED,
-                          wrap=True, name="about_ai_source"))
+        c.addWidget(label(I.AI_DISCLOSURE_STUDY2, 14, wrap=True, name="about_ai_note"))
+        c.addWidget(label("Study 2b", 13, 600, T.INK))
+        c.addWidget(label(I.AI_DISCLOSURE_STUDY2B, 14, wrap=True, name="about_ai_note_2b"))
+        src = "; ".join(f"{study}: {path}, Section 3 (Disclosures), line{'s' if len(lines) > 1 else ''} "
+                        f"{' and '.join(str(n) for n in lines)}" for study, path, lines in I.AI_SOURCES)
+        c.addWidget(label(f"In the words of the registrations ({src}); the first Study 2 paragraph is the opening of "
+                          "its line.", 12.5, colour=T.MUTED, wrap=True, name="about_ai_source"))
         left.lay.addLayout(c)
         cols.addWidget(left, 6, Qt.AlignTop)        # H7: cards take the height of their content
         right = vbox(spacing=14)

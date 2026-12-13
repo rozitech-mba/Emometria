@@ -208,8 +208,10 @@ def n_line(n, what: str = "scenarios") -> str:
 # Table cells by kind (screen, reports, CSV, workbook)
 # ---------------------------------------------------------------------------
 # kind: (display, workbook value, workbook number format, header unit). "share_shown" is a share whose unit the
-# title of its card names once (a small screen table), so its header carries no unit.
-KINDS = ("share_shown", "share", "share_pct", "points", "points_prop", "p", "perm_p", "stat", "count", "int", "text", "money")
+# title of its card names once (a small screen table), so its header carries no unit; "points_shown" is the same
+# for a difference or an interval in points whose card subtitle names the unit (the Study 2 views, W2_002 D1).
+KINDS = ("share_shown", "share", "share_pct", "points", "points_shown", "points_prop", "p", "perm_p", "stat", "count",
+         "int", "text", "money")
 UNIT_HEADER = {"share": " (%)", "share_pct": " (%)", "points": " (points)", "points_prop": " (points)",
                "money": " (USD)"}
 XLSX_FORMAT = {
@@ -232,7 +234,7 @@ def cell(v, kind: str) -> str:
         return share(v, unit=False)
     if kind == "share_pct":
         return share_pct(v, unit=False)
-    if kind == "points":
+    if kind in ("points", "points_shown"):
         return points(v, unit=False)
     if kind == "points_prop":
         return points_from(v, unit=False)

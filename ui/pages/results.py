@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (
 
 from ui import format as F, settings as S, theme, tokens as T
 from ui.charts import TABS, cards_for
-from ui.data import results as R, study1, study2 as S2
+from ui.data import results as R, study1
 from ui.data.paths import show as show_path
 from ui.pages.base import Page
 from ui.tasks import run_task
@@ -169,10 +169,11 @@ class ResultsPage(Page):
         self.tabs.select(self.tab)
         s = self.source()
         d = self.data()
-        per_model = self.tab in PER_MODEL_TABS and s["kind"] != "study2"
+        study_view = s["kind"] in ("study2", "study2b")
+        per_model = self.tab in PER_MODEL_TABS and not study_view
         self.model_label.setVisible(per_model and bool(d.models))
         self.model_combo.setVisible(per_model and bool(d.models))
-        self.tabs.setVisible(s["kind"] != "study2")
+        self.tabs.setVisible(not study_view)
         if d.models and self.model not in d.models:
             self.model = d.models[0]
         self.model_combo.blockSignals(True)
@@ -182,7 +183,7 @@ class ResultsPage(Page):
         if self.model in d.models:
             self.model_combo.setCurrentIndex(d.models.index(self.model))
         self.model_combo.blockSignals(False)
-        tab = "study2" if s["kind"] == "study2" else self.tab
+        tab = s["kind"] if study_view else self.tab
         key = (s["key"], str(s["root"]), tab, self.model if tab in PER_MODEL_TABS else None)
         if key in self.built:
             self.stack.setCurrentWidget(self.built[key])
@@ -194,7 +195,7 @@ class ResultsPage(Page):
         self.built[key] = container
         self.stack.addWidget(container)
         self.stack.setCurrentWidget(container)
-        if s["kind"] == "study2":
+        if study_view:
             self._build_study2(lay, s)
             return
         if not d.models:
@@ -271,12 +272,14 @@ class ResultsPage(Page):
         grid.setHorizontalSpacing(18)
         grid.setVerticalSpacing(18)
         lay.addLayout(grid)
-        legacy = {"accuracy": ("legacy_visualize", "Save the 1.0 figure files",
-                               "The seven Visualize Results files under their 1.0 names, in png, pdf or svg."),
-                  "statistics": ("legacy_stat_plots", "Save the 1.0 figure files",
-                                 "The five Statistical Plots files and stats_report.json, as 1.0 wrote them."),
-                  "models": ("legacy_compare_models", "Save the 1.0 figure files",
-                             "The nine Compare Models files and comparison_report.json, as 1.0 wrote them.")}
+        hist = ("Historical figures of the dissertation: Emometria 1.0.0 drew them in its own style, kept unchanged "
+                "(the charts above are those of 1.1.0).")
+        legacy = {"accuracy": ("legacy_visualize", "Save the historical 1.0 figure files",
+                               f"The seven Visualize Results files under their 1.0 names, in png, pdf or svg. {hist}"),
+                  "statistics": ("legacy_stat_plots", "Save the historical 1.0 figure files",
+                                 f"The five Statistical Plots files and stats_report.json, as 1.0 wrote them. {hist}"),
+                  "models": ("legacy_compare_models", "Save the historical 1.0 figure files",
+                             f"The nine Compare Models files and comparison_report.json, as 1.0 wrote them. {hist}")}
         if tab in legacy:
             name, text, note = legacy[tab]
             row = hbox(spacing=12)
@@ -533,24 +536,23 @@ class ResultsPage(Page):
 
     # ----- Study 2 -----
     def _build_study2(self, lay, s):
+        """Study 2 and Study 2b (C6): the registered tables of analysis_study2/<study id>/, in the house standard."""
+        from ui.charts import study2 as C2
         adir = Path(s["root"])
-        if not adir.is_dir():
-            lay.addWidget(EmptyState(f"The Study 2 analysis is not there yet. It is expected in {show_path(adir)} "
-                                     "(written by study2_analysis.py after the research run)."))
+        name = s["label"]
+        if not (adir / "primary.csv").is_file():
+            where = show_path(adir)
+            text = (f"The {name} analysis is not there. Its registered tables are expected in {where} "
+                    f"(primary.csv, written by study2_analysis.py after the research run); no numbers are shown "
+                    f"without them.")
+            lay.addWidget(EmptyState(text))
             self.task.finish()
             return
-        self._study2_cards(lay, adir)
+        data = C2.Study2Source(adir, s.get("study"), s.get("app"))
+        for card in C2.cards(data):
+            lay.addWidget(card)
         self.task.finish()
         self._mark_shown()
-
-    def _study2_cards(self, lay, adir):
-        from ui.charts import study2 as C2
-        rows = S2.primary_contrasts(adir)
-        dose = S2.cue_dose()
-        if not rows:
-            lay.addWidget(EmptyState(f"No primary.csv was found in {show_path(adir)}."))
-        for card in C2.cards(rows, dose, adir):
-            lay.addWidget(card)
 
 
 def _vline():

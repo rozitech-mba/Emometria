@@ -230,7 +230,9 @@ def test_study2_texts_and_content_row(window, qapp):
     window.show_page("study2")
     page = window.pages["study2"]
     qapp.processEvents()
-    assert find(page, "study2_col_calls", QLabel).text() == "planned calls"
+    # E3 named the column "planned calls" before the run; a closed study shows the calls done of the planned ones
+    # (W2_002 B2), and the screen of a study without a run record keeps "planned calls" (the page derives it).
+    assert find(page, "study2_col_calls", QLabel).text() == "calls, done of planned"
     lab = find(page, "study2_cond_s2m_content", QLabel)
     assert lab.heightForWidth(lab.width()) <= lab.parentWidget().height()          # the third line is not clipped
 

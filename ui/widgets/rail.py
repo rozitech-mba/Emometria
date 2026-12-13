@@ -14,7 +14,7 @@ STEPS = [
     ("prompts", "2", "Prompts", "prompts"),
     ("run", "3", "Run", "run"),
     ("results", "4", "Results", "results"),
-    ("study2", "5", "Study 2", "study2"),
+    ("study2", "5", "Studies", "study2"),          # W2_002 D2: the screen holds Study 2 and Study 2b
     ("export", "6", "Export", "download"),
 ]
 
@@ -196,6 +196,9 @@ class RunCard(QFrame):
         self.setAccessibleName(f"{info.get('title', '')}, {info.get('pct', '')}. Open the Run screen")
         self.setToolTip("Open the Run screen")
         self.setVisible(True)
+        rail = self.parentWidget()
+        if hasattr(rail, "fit_height"):
+            rail.fit_height()
 
     def mouseReleaseEvent(self, e):
         if e.button() == Qt.LeftButton:
@@ -278,6 +281,26 @@ class NavRail(QFrame):
         lr.addWidget(label("Study 1 archive is locked. New runs are saved separately.", 12,
                            colour=T.ON_INK_SUBTLE, wrap=True), 1)
         lay.addWidget(lock)
+        self.lock = lock
+
+    def resizeEvent(self, e):  # noqa: N802 (Qt name)
+        super().resizeEvent(e)
+        self.fit_height()
+
+    def fit_height(self):
+        """D2: at a short window the rail gives way in steps, so the run card is never squeezed: first the lock
+        note goes, then the lines of the run card (its state, percentage and bar stay)."""
+        lay = self.layout()
+
+        def need():
+            lay.invalidate()
+            return lay.totalHeightForWidth(self.width()) if lay.hasHeightForWidth() else lay.totalSizeHint().height()
+        self.lock.setVisible(True)
+        self.run_card.lines.setVisible(True)
+        if need() > self.height():
+            self.lock.setVisible(False)
+            if self.run_card.isVisible() and need() > self.height():
+                self.run_card.lines.setVisible(False)
 
     def set_current(self, key: str):
         for k, b in self.buttons.items():

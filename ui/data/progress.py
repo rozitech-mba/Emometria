@@ -13,7 +13,7 @@ from collections import deque
 
 STEP_KEYS = ("setup", "prompts", "run", "results", "study2", "export")
 STEP_NAMES = {"setup": "Setup", "prompts": "Prompts", "run": "Run", "results": "Results",
-              "study2": "Study 2", "export": "Export"}
+              "study2": "Studies", "export": "Export"}
 
 
 def _step(key, state, badge="", need=""):
