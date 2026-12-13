@@ -52,3 +52,30 @@ def test_the_workbook_of_a_closed_study_lists_its_models(kind):
     src = _source(kind)
     models = EB._about([src], [])["Models"]
     assert models and all(r["label"] in models for r in EB.closed_study_runs(src))
+
+
+def test_study1_prompts_of_a_bundle_are_the_archive_prompts_not_an_edited_set(tmp_path, monkeypatch):
+    """Codex review of 1.1.0, section 3: an edited active set never goes out as the Study 1 prompts."""
+    import shutil
+    edited = tmp_path / "edited"
+    shutil.copytree(APP_DIR / "prompts", edited, ignore=shutil.ignore_patterns("study2"))
+    (edited / "germany_cited.txt").write_text("an edited prompt\n", encoding="utf-8")
+    out = tmp_path / "out1"
+    EB.write_prompts(out, edited, False, [{"kind": "archive"}])
+    assert (out / "germany_cited.txt").read_bytes() == (APP_DIR / "prompts" / "germany_cited.txt").read_bytes()
+    assert not (out / "active_set").exists()
+    out = tmp_path / "out2"
+    EB.write_prompts(out, edited, False, [{"kind": "archive"}, {"kind": "run"}])
+    assert (out / "active_set" / "germany_cited.txt").read_text() == "an edited prompt\n"
+    assert "does not keep a copy" in (out / "active_set" / "NOTE.txt").read_text()
+    out = tmp_path / "out3"
+    EB.write_prompts(out, edited, True, [{"kind": "study2b"}])
+    assert sorted(p.name for p in out.iterdir()) == ["study2"]
+    # An archive prompt that does not match study1_manifest.json is refused.
+    fake = tmp_path / "app"
+    shutil.copytree(APP_DIR / "prompts", fake / "prompts", ignore=shutil.ignore_patterns("study2"))
+    shutil.copyfile(APP_DIR / "study1_manifest.json", fake / "study1_manifest.json")
+    (fake / "prompts" / "usa_cited.txt").write_text("changed\n", encoding="utf-8")
+    monkeypatch.setattr(EB, "APP_DIR", fake)
+    with pytest.raises(EB.BundleError, match="usa_cited.txt"):
+        EB.write_prompts(tmp_path / "out4", edited, False, [{"kind": "archive"}])

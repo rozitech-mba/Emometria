@@ -15,7 +15,7 @@ Inside the zip:
     figures/              every chart as PNG (300 dpi), SVG and PDF
     report/report.pdf     findings, intervals and tests
     report/report.docx    the same report as a Word file
-    prompts/              the prompts exactly as sent
+    prompts/              the prompts as sent (Study 1 archive prompts checked against study1_manifest.json)
     run_record.json       models, decoding, dates, counts, cost where recorded, version, data hashes
     DATA_NOTICE.md        the notice of the repository
     checksums.txt         SHA-256 of every file in the zip
@@ -246,29 +246,51 @@ def _about(sources_, datas) -> dict:
     return about
 
 
-def write_prompts(dest: Path, prompts_dir, include_study2: bool) -> list:
-    """The prompts exactly as sent: the Study 1 system prompts of the active set, the user-message
-    templates of C1 to C4, and (for Study 2) the built Study 2 prompts with their manifest."""
+def write_prompts(dest: Path, prompts_dir, include_study2: bool, sources_=None) -> list:
+    """The prompts as sent (Codex review of 1.1.0, section 3). For the Study 1 archive: its 12 system prompts from
+    the repository's prompts/, each checked against study1_manifest.json, never the active (possibly edited) set.
+    For a new run: the active set, under active_set/ with a note, because a run does not keep a copy of its prompt
+    files. Then the user-message templates of C1 to C4 and (for Study 2) the built Study 2 prompts with their
+    manifest."""
     from run_experiment import CLASSIFICATION_INSTRUCTION, build_request
     from ui.data.contexts import CONTEXTS
     from ui.data.prompts import STUDY1_FILES
+    kinds = {s["kind"] for s in sources_} if sources_ is not None else {"run"}
     dest.mkdir(parents=True, exist_ok=True)
     out = []
-    for name in STUDY1_FILES:
-        f = Path(prompts_dir) / name
-        if f.is_file():
+    if "archive" in kinds:
+        manifest = json.loads((APP_DIR / "study1_manifest.json").read_text(encoding="utf-8"))["files"]
+        for name in STUDY1_FILES:
+            f = APP_DIR / "prompts" / name
+            if not f.is_file() or sha256(f) != manifest.get(f"prompts/{name}"):
+                raise BundleError(f"prompts/{name} does not match study1_manifest.json; the Study 1 prompts were "
+                                  f"not exported")
             shutil.copyfile(f, dest / name)
             out.append(dest / name)
-    lines = ["User messages as sent by the Study 1 runner (run_experiment.build_request); <scenario> stands for the "
-             "scenario text.", "", f"Classification instruction:\n{CLASSIFICATION_INSTRUCTION}", ""]
-    for c in CONTEXTS:
-        for k in (1, 2):
-            req = build_request(k, c["key"], "<scenario>", c["country_in_prompt"], {})
-            lines += [f"C{k}, {c['country']}:", req["messages"][0]["content"], ""]
-    lines += ["C3 and C4 send the system prompt file of the context (<prefix>_uncited.txt, <prefix>_cited.txt) and "
-              "the C1 user message."]
-    (dest / "user_messages.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    out.append(dest / "user_messages.txt")
+    if "run" in kinds:
+        sub = dest / "active_set"
+        sub.mkdir(exist_ok=True)
+        for name in STUDY1_FILES:
+            f = Path(prompts_dir) / name
+            if f.is_file():
+                shutil.copyfile(f, sub / name)
+                out.append(sub / name)
+        (sub / "NOTE.txt").write_text(
+            "The system prompts of the prompt set that was active when this bundle was made "
+            f"({_rel(prompts_dir)}). A run does not keep a copy of its prompt files: these are the prompts a new run "
+            "sent only if the set was not edited after the run.\n", encoding="utf-8")
+        out.append(sub / "NOTE.txt")
+    if kinds & {"archive", "run"}:                      # the Study 1 user messages, built by the code
+        lines = ["User messages as sent by the Study 1 runner (run_experiment.build_request); <scenario> stands for "
+                 "the scenario text.", "", f"Classification instruction:\n{CLASSIFICATION_INSTRUCTION}", ""]
+        for c in CONTEXTS:
+            for k in (1, 2):
+                req = build_request(k, c["key"], "<scenario>", c["country_in_prompt"], {})
+                lines += [f"C{k}, {c['country']}:", req["messages"][0]["content"], ""]
+        lines += ["C3 and C4 send the system prompt file of the context (<prefix>_uncited.txt, <prefix>_cited.txt) "
+                  "and the C1 user message."]
+        (dest / "user_messages.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        out.append(dest / "user_messages.txt")
     if include_study2:
         s2 = APP_DIR / "prompts" / "study2"
         (dest / "study2").mkdir(exist_ok=True)
@@ -417,7 +439,9 @@ def readme_doc(scope: str, sources_, options: dict) -> list:
               ["run_record.json", "Models, decoding, dates, counts, cost where recorded, version and data hashes"],
               ["DATA_NOTICE.md", "Licence terms of the data"], ["checksums.txt", "SHA-256 of every file"]]
     if options.get("include_prompts", True):
-        inside.insert(6, ["prompts/", "The prompts exactly as sent"])
+        inside.insert(6, ["prompts/", "The prompts as sent: the Study 1 archive prompts checked against "
+                                      "study1_manifest.json, the built Study 2 prompts; for a new run the active "
+                                      "set, in active_set/ with a note"])
     from ui.data.tables import Table
     return [("h1", f"{APP_NAME} project bundle"),
             ("p", f"Scope: {SCOPES[scope]}" + ("" if [s["label"] for s in sources_] == [SCOPES[scope]] else
@@ -511,7 +535,7 @@ def build_bundle(scope: str, out_dir, results_dir=None, runs_dir=None, prompts_d
                                             cache_dir=work.parent / "emometria_cache")
         if options["include_prompts"]:
             say("Copying the prompts exactly as sent", 3, 8)
-            write_prompts(work / "prompts", prompts_dir, any(s["kind"] in STUDY2_KINDS for s in sources_))
+            write_prompts(work / "prompts", prompts_dir, any(s["kind"] in STUDY2_KINDS for s in sources_), sources_)
         say("Writing the run record", 4, 8)
         (work / "run_record.json").write_text(json.dumps(run_record(sources_, work / "results",
                                                                     options["include_cost"], prompts_dir),
