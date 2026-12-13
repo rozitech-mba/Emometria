@@ -223,3 +223,11 @@ STUDY2B_ENTRIES: dict = {
     for model, m in _S2B_MODELS.items() for arm in STUDY2B_ARMS
 }
 STUDY2B_MODEL_IDS = tuple(_S2B_MODELS)
+
+
+# ---------------------------------------------------------------------------
+# Study 1 runner (run_experiment.py and the desktop application): the Anthropic API version for an Anthropic model
+# that is not in MODELS. The Study 1 body carries temperature 0, which the API version the pinned SDK sends by
+# default rejects (study2_providers.request_headers). UI merge notes, section 6, item 2; checked with one live call
+# approved by the PI (W1_007, 13 December 2026). No Study 2 or Study 2b request reads this table.
+STUDY1_ANTHROPIC_VERSIONS = {"claude-opus-4-6": "2023-06-01"}

@@ -167,13 +167,27 @@ def test_protocol_is_version_1_3():
         "5e516be9591e64bfcc364846d220ed8b9dc10f123e4cb38d8f271dbe4f89b083"
 
 
-@pytest.mark.parametrize("rel", ["study2_providers.py", "study2_config.py"])
+@pytest.mark.parametrize("rel", ["study2_providers.py"])
 def test_runner_provider_and_configuration_identical_to_the_pilot_tag(rel):
     """Protocol 1.2 Section 3.6: byte-identical between v1.1.0-s2b2 (pilot) and the research tag. Since the
     release merge run_study2.py is no longer pinned here: its changes (Study 2b merge notes 1, 2, 4, 6) are in
     docs/RELEASE_1.1.0_CODE_CHANGES.md, and the Study 2b requests are checked against v1.1.0-s2b2 by
-    tests/test_study2b_request_body.py (W1_003 2d)."""
+    tests/test_study2b_request_body.py (W1_003 2d). study2_config.py left this test in W1_007 (the Study 1 API
+    version, UI merge note line 53): see the next test."""
     assert (REPO_ROOT / rel).read_bytes() == git_bytes("show", f"v1.1.0-s2b2:{rel}"), rel
+
+
+def test_configuration_of_the_pilot_tag_is_kept_whole_and_only_appended_to():
+    """W1_007: study2_config.py is the file of v1.1.0-s2b2 followed by one appended block (the Study 1 API version
+    table); no byte of the tag's file changes. That no request of Study 2 or Study 2b changes is shown by the
+    request tests (tests/test_ui_request_body.py, tests/test_study2b_request_body.py,
+    tests/test_release_runner_requests.py)."""
+    old, new = git_bytes("show", "v1.1.0-s2b2:study2_config.py"), (REPO_ROOT / "study2_config.py").read_bytes()
+    assert new.startswith(old.rstrip(b"\n") + b"\n")
+    added = new[len(old.rstrip(b"\n")) + 1:].decode("utf-8")
+    assert "STUDY1_ANTHROPIC_VERSIONS = {\"claude-opus-4-6\": \"2023-06-01\"}" in added
+    assert [l for l in added.splitlines() if l and not l.startswith("#")] == \
+        ['STUDY1_ANTHROPIC_VERSIONS = {"claude-opus-4-6": "2023-06-01"}']
 
 
 # ---------------------------------------------------------------------------

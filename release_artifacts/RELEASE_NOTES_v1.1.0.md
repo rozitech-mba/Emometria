@@ -13,7 +13,7 @@ Emometria 1.1.0 adds two preregistered studies on the CuLEmo items and a new des
 - A clean-machine reproduction of this release (docs/CLEAN_MACHINE_REPRODUCTION.md, TO FILL).
 - Reproduction without any API call: every Study 1, Study 2 and Study 2b table is rebuilt from the stored records; `python -m pytest tests/test_release_reproduction.py` recomputes the registered tables of both studies and compares them byte for byte (`README.md`, `REPRODUCIBILITY.md`).
 - The runner `run_study2.py` (offline by default; live mode paid and guarded by confirmation flags, a freeze check and a spending ceiling); the closed studies cannot collect again on this code.
-- New Study 1 runs (`python app.py`, `run_experiment.py`) send the request body of 1.0.0. For `claude-sonnet-4-6` they add the API-version header its configuration records; the default model `claude-opus-4-6` has not been checked with a live call in 1.1.0, which waits for the PI (`REPRODUCIBILITY.md`, A new Study 1 run).
+- New Study 1 runs (`python app.py`, `run_experiment.py`) send the request body of 1.0.0, with the API-version header `2023-06-01` for `claude-sonnet-4-6` and for the default model `claude-opus-4-6`; the default model was checked with one live call approved by the PI on 13 December 2026 (`REPRODUCIBILITY.md`, A new Study 1 run).
 - Every code change since the Study 2 freeze, with its reason and its effect on any result: `docs/RELEASE_1.1.0_CODE_CHANGES.md`. Full list of changes: `CHANGELOG.md`.
 
 ## Assets

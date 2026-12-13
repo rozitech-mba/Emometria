@@ -171,6 +171,17 @@ def test_legacy_cli_refuses_mixing_a_practice_file_and_a_paid_run(tmp_path, monk
     assert f.read_bytes() == before
 
 
+def test_study1_default_model_sends_the_recorded_api_version():
+    """W1_007 (UI merge note line 53): the Study 1 default model gets the API version of
+    study2_config.STUDY1_ANTHROPIC_VERSIONS; the body is unchanged (tests/test_ui_request_body.py)."""
+    msgs = [{"role": "user", "content": "q"}]
+    k = run_experiment.anthropic_request_kwargs(None, msgs, "claude-opus-4-6")
+    assert k["extra_headers"] == {"anthropic-version": "2023-06-01"} and k["extra_body"] == {"temperature": 0}
+    assert run_experiment.anthropic_request_kwargs(None, msgs, "claude-sonnet-4-6")["extra_headers"] == \
+        {"anthropic-version": "2023-06-01"}                      # from MODELS, as before
+    assert "extra_headers" not in run_experiment.anthropic_request_kwargs(None, msgs, "claude-unlisted-model")
+
+
 def test_legacy_gui_refuses_archive_output():
     app = pytest.importorskip("app")
     messages = []

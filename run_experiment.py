@@ -211,9 +211,11 @@ def anthropic_request_kwargs(system, messages, model):
     sampling fields through extra_body (merged into the same JSON body) and adds the
     API version recorded for the model in study2_config.py, when one is recorded.
     """
-    from study2_config import MODELS
+    from study2_config import MODELS, STUDY1_ANTHROPIC_VERSIONS
     from study2_providers import anthropic_sdk_kwargs, request_headers
     decoding = (MODELS.get(model) or {}).get("decoding", {}) if (MODELS.get(model) or {}).get("provider") == "anthropic" else {}
+    if not decoding.get("anthropic_version") and model in STUDY1_ANTHROPIC_VERSIONS:   # the Study 1 default model
+        decoding = {**decoding, "anthropic_version": STUDY1_ANTHROPIC_VERSIONS[model]}
     return anthropic_sdk_kwargs(anthropic_request_body(system, messages, model), request_headers("anthropic", decoding))
 
 
