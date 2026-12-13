@@ -10,16 +10,20 @@ year: 2026
 authors:
   - family-names: Qzamil
     given-names: Rozi
+    affiliation: "Independent Researcher"
     orcid: "https://orcid.org/0009-0008-0747-8660"
 abstract: >-
   Emometria is a multi-model research platform for evaluating cultural-context
-  effects on LLM emotion inference, built on the CuLEmo benchmark
-  (Belay et al., 2025). It runs a controlled four-level comparison of how
-  progressively richer cultural context affects the accuracy with which large
-  language models infer emotion across six cultures and three models
-  (Study 1). Version 1.1.0 adds Study 2, preregistered on OSF
-  (DOI 10.17605/OSF.IO/HETK3), which separates the components of the Study 1
-  cultural prompt (cultural exposition and label cues) under a fixed wrapper.
+  effects on LLM emotion inference, built on the CuLEmo benchmark (Belay et al.,
+  2025). Study 1 runs a controlled four-level comparison of how progressively
+  richer cultural context affects the accuracy with which large language models
+  infer emotion across six cultures and three models. Version 1.1.0 adds two
+  studies preregistered on OSF. Study 2 (DOI 10.17605/OSF.IO/HETK3) separates
+  the components of the Study 1 cultural prompt (cultural exposition and label
+  cues) under a fixed wrapper. Study 2b (DOI 10.17605/OSF.IO/NXRA9) runs the
+  same separation for three flagship models at two reasoning levels. The release
+  provides the registered analyses of both studies and a desktop interface; the
+  raw records are assets of the GitHub release.
 keywords:
   - cross-cultural emotion inference
   - LLM evaluation
