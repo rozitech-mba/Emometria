@@ -12,7 +12,7 @@ How Study 2 predictions are analysed (protocol version 1.2, Sections 4.1 to 4.5,
 | `study2_sensitivity.py` | the sensitivity table before the run (`analysis_study2/SENSITIVITY.md`) |
 | `study2_figures.py` | black-and-white figures with hatching, from the CSV tables |
 
-The script that produced the manuscript's intervals (`audit_recovered.py`) was not preserved. `tools/study1_reference.py` follows the method as the manuscript describes it; on the Study 1 archive it reproduces every published point estimate and count exactly, the interval bounds to within 0.11 percentage points and the pooled permutation p-value as 0.0050 against 0.0040 (`analysis_study2/STUDY1_REPRODUCTION.md`). The PI accepted it at Checkpoint 1. Every later re-run must give exactly the recorded values: `python study2_analysis.py reproduce-study1 --check` compares a re-run with `analysis_study2/STUDY1_REPRODUCTION.json` and exits 1 on any difference, which is a stop.
+The script that produced the manuscript's intervals (`audit_recovered.py`) was not preserved. `tools/study1_reference.py` follows the method as the manuscript describes it; on the Study 1 archive it reproduces every published point estimate and count exactly, the interval bounds to within 0.11 percentage points and the pooled permutation p-value as 0.00505 against 0.0040 (`analysis_study2/STUDY1_REPRODUCTION.md`). The PI accepted it at Checkpoint 1. Every later re-run must give exactly the recorded values: `python study2_analysis.py reproduce-study1 --check` compares a re-run with `analysis_study2/STUDY1_REPRODUCTION.json` and exits 1 on any difference, which is a stop.
 
 ## Unit and handling
 

@@ -92,7 +92,7 @@ Study 2 component separation (docs/STUDY2_PROTOCOL.md, version 1.1). Nothing in 
 - Anthropic requests send sampling fields through `extra_body` and can pin an API version per model (anthropic 2.x has no temperature keyword and sends API version 2026-10-21).
 - Test suite under `tests/` (pytest; network blocked in every test). `pytest` and `PyYAML` added to `requirements.txt`.
 
-## 1.0.0 — Initial public research release
+## 1.0.0: Initial public research release
 
 - Initial Emometria research platform release accompanying the MBA dissertation
 - Multi-model cross-cultural emotion-inference experimental pipeline
