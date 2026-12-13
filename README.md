@@ -67,21 +67,21 @@ The archive is read only: every runner and the desktop application refuse to wri
 python app.py
 ```
 
-The window has a navigation rail with seven screens. The tests of the interface run offscreen: `QT_QPA_PLATFORM=offscreen python -m pytest tests/test_ui_*.py`.
+The window has a navigation rail with seven screens: Setup, Prompts, Run, Results, Studies, Export and About. The tests of the interface run offscreen: `QT_QPA_PLATFORM=offscreen python -m pytest tests/test_ui_*.py`.
 
-- **Setup.** API keys (each with its own Test button; keys stay on this computer, outside the repository) and the choice of how to start.
+- **Setup.** API keys (each with its own Test button; keys stay on this computer, outside the repository) and the choice of how to start. Where the Study 1 archive is not on the computer, the screen says how to get it (results.zip of the release).
 - **Prompts.** Every sentence of the system prompts of the chosen condition and cultural context. Archived prompts are read only; edits are saved as a prompt set under `prompt_sets/<name>/`.
 - **Run.** One main action (Run, Pause run, Resume) next to Stop, progress in plain language, the cost so far against the spending ceiling.
-- **Results.** Every report, chart and table of version 1.0.0 in six tabs (overview, accuracy, emotions, statistics, models, reports), each downloadable: charts as PNG at 300 dpi, SVG and PDF; tables as Excel and CSV; reports as PDF, Word, text and JSON. Bars of plain accuracy state the number of items and carry no interval in 1.1.0, because the frozen reference method gives intervals for contrasts only.
-- **Study 2.** The state of Study 2 read from its records: freeze, registration, run, and the registered results once they exist. Read only: no control on this screen starts or changes a run.
-- **Export.** The project bundle: the raw answers, every table, every chart, a report, the prompts as sent, a run record and SHA-256 checksums. In the terminal: `python export_bundle.py --scope study1 --out <folder>` (scopes `study1`, `latest-run`, `study2`, `all`).
+- **Results.** The sources are the Study 1 archive, Study 2, Study 2b and each run folder. Every report, chart and table of version 1.0.0 in six tabs (Overview, Accuracy, Emotions and errors, Statistics, Models, Reports), and the registered tables of Study 2 and Study 2b (their scenario tables word for word), each downloadable: charts as PNG at 300 dpi, SVG and PDF; tables as Excel and CSV; reports as PDF, Word, text and JSON. Bars of plain accuracy state the number of items and carry no interval in 1.1.0, because the frozen reference method gives intervals for contrasts only.
+- **Studies.** Study 2 and Study 2b, both closed, read from the tracked records: freeze, registration, the run (with the ceilings in force, including those raised by a recorded deviation) and the registered results. Read only: no control on this screen starts or changes a run.
+- **Export.** The project bundle: the raw answers, every table, every chart, a report, the prompts as sent, a run record and SHA-256 checksums. In the terminal: `python export_bundle.py --scope study1 --out <folder>` (scopes `study1`, `latest-run`, `study2`, `study2b`, `all`).
 - **About.** Identity, version, citation, registrations and licences.
 
-Screenshots (TO FILL):
+![The Setup screen: keys and the three ways to start](docs/ui/screenshots/readme_setup.png)
 
-- Setup: `docs/ui/screenshots/01_setup.png` (TO FILL)
-- Results: `docs/ui/screenshots/04_results.png` (TO FILL)
-- Study 2: `docs/ui/screenshots/05_study2.png` (TO FILL)
+![The Results screen: the overview of the Study 1 archive](docs/ui/screenshots/readme_results_overview.png)
+
+![The Studies screen, Study 2b: code frozen, registered before the run, research run complete](docs/ui/screenshots/readme_studies.png)
 
 Screenshots for review are made offscreen with `python tools/ui_screenshots.py --results-dir <archive>`; nothing is sent anywhere.
 

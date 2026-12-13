@@ -42,6 +42,11 @@ After rc5:
 - Prompt sets: archived prompts are read only; edits go to `prompt_sets/<name>/`.
 - Fix: the default folder for new runs is `runs/` (the old default `results/` is refused by the archive guard).
 - Fix: the Study 1 runner sends sampling settings in the form the pinned Anthropic SDK accepts (through `study2_providers`), with an unchanged request body.
+- The closed Studies 2 and 2b are read from the tracked record: the fifth screen, Studies, holds both (freeze, registration, run, registered results), with the ceilings in force where a recorded deviation raised them.
+- Results views of Study 2 and Study 2b: the Results screen reads the sources Study 1 archive, Study 2 and Study 2b, in the tabs Overview, Accuracy, Emotions and errors, Statistics, Models and Reports; the registered scenario tables are shown word for word; the export scopes are `study1`, `latest-run`, `study2`, `study2b` and `all`.
+- The Word report embeds the fonts Inter and Source Serif 4 (SIL OFL 1.1).
+- Setup says how to get the Study 1 archive where it is not on the computer (results.zip of the release).
+- Identity, academic context, AI disclosure, registrations and licences in `__about__.py`; the redaction check of the project bundle allows the frozen `prompts/study2/PROMPT_MANIFEST.json` by its registered sha256.
 
 ### Release merge and checks
 
