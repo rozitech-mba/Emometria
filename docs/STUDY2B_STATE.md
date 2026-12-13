@@ -6,11 +6,12 @@ Work package: docs/STUDY2B_MISSION.md (version 1, 28 November 2026). Protocol: d
 
 | item | value |
 |---|---|
-| Study 2b worktree | `/Users/eryndai/Documents/07_MBA_Dissertation/Emometria_releases/emometria-s2b` |
+| release repository (since 13 December 2026) | `~/Projects/emometria`, branch `main`; `study2b` merged into it for release 1.1.0 (outside iCloud) |
+| Study 2b worktree (archive since 13 December 2026, unchanged) | `~/Documents/07_MBA_Dissertation/Emometria_releases/emometria-s2b` |
 | branch | `study2b` (created with `git worktree add ../emometria-s2b -b study2b v1.1.0-rc5`) |
 | base commit | `cf77fbce8c0e483fc2b353b3a98e48f3f267f589` (tag `v1.1.0-rc5`), tree `0c42aa3a558f11b92dd5b9dee14b93ed994b282a` |
-| main checkout (read only) | `/Users/eryndai/Documents/07_MBA_Dissertation/Emometria_releases/emometria-release` (branch `study2`, Study 2 running there) |
-| other worktree (never touched) | `/Users/eryndai/Documents/07_MBA_Dissertation/Emometria_releases/emometria-ui` (branch `ui-refresh`) |
+| former main checkout (archive since 13 December 2026, unchanged) | `~/Documents/07_MBA_Dissertation/Emometria_releases/emometria-release` (branch `main`) |
+| interface worktree (archive since 13 December 2026, unchanged) | `~/Documents/07_MBA_Dissertation/Emometria_releases/emometria-ui` (branch `ui-refresh`) |
 | package archive | `emometria-release/emometria_s2b_package.zip`, extracted into this worktree's `docs/`; left in place, never committed |
 
 ## Local, uncommitted setup

@@ -2,7 +2,7 @@
 Phase: CP3
 Last completed task: CP3 reply applied (2026-11-30): independent-check record and scripts committed; exploratory valid-pairs table; tag v1.1.0 deleted, v1.1.0-s2 on 2492a34; 218 sync copies deleted; nothing pushed
 Next step: WAIT. Nothing further on Study 2 until Study 2b has ended (PI, CP3 reply). Then: public independent-check copy with '~' paths (D4), push, GitHub Release v1.1.0 with ui-refresh and Study 2b, Zenodo, only on the PI's word.
-MAIN_CHECKOUT: /Users/eryndai/Documents/07_MBA_Dissertation/Emometria_releases/emometria-release
+MAIN_CHECKOUT: ~/Projects/emometria (the release repository since 13 December 2026, outside iCloud; branch main with study2, study2b and ui-refresh merged). Archive, unchanged since 13 December 2026: the former main checkout ~/Documents/07_MBA_Dissertation/Emometria_releases/emometria-release and the worktrees ~/Documents/07_MBA_Dissertation/Emometria_releases/emometria-s2b (study2b) and ~/Documents/07_MBA_Dissertation/Emometria_releases/emometria-ui (ui-refresh), all in iCloud-synced ~/Documents. Second copy of everything outside git: ~/Projects/emometria-artifacts.
 Code tag: v1.1.0-s2 (local, on 2492a34; rc tags v1.1.0-rc1 to rc5; v1.1.0 is reserved for the public release)
 Blockers:
 - none. The push waits for Study 2b, the ui-refresh merge, the external reproduction test and the PI's word (D6). Never switch branches in this checkout (iCloud sync copies); the repository moves out of the synced folder after Study 2b.

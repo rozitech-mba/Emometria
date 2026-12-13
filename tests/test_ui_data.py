@@ -19,13 +19,9 @@ LABELS = ["anger", "fear", "sadness", "joy", "guilt", "neutral"]
 
 
 def archive_dir():
-    """The Study 1 archive: EMOMETRIA_ARCHIVE, results/ in the application folder, or MAIN_CHECKOUT/results."""
+    """The Study 1 archive: EMOMETRIA_ARCHIVE, or results/ of this repository (its ignored, verified copy).
+    The tests never read another checkout (release merge, 13 December 2026)."""
     cands = [os.environ.get("EMOMETRIA_ARCHIVE"), APP_DIR / "results"]
-    state = APP_DIR / "docs" / "ui" / "UI_STATE.md"
-    if state.is_file():
-        m = re.search(r"MAIN_CHECKOUT: `([^`]+)`", state.read_text(encoding="utf-8"))
-        if m:
-            cands.append(Path(m.group(1)) / "results")
     for c in cands:
         if c and study1.is_archive(c):
             return Path(c)

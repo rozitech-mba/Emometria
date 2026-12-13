@@ -2,8 +2,8 @@
 
 - BASE: `v1.1.0-rc5`
 - BASE commit: `cf77fbce8c0e483fc2b353b3a98e48f3f267f589` (the freeze commit of rc5; code commit `b5c0fee14331deb7165cb9878def3b9ca88e1f89`)
-- Worktree: `/Users/eryndai/Documents/07_MBA_Dissertation/Emometria_releases/emometria-ui`, branch `ui-refresh`
-- MAIN_CHECKOUT: `/Users/eryndai/Documents/07_MBA_Dissertation/Emometria_releases/emometria-release` (read only; `results/` is read from `MAIN_CHECKOUT/results` by absolute path and never copied into git)
+- Worktree: `~/Documents/07_MBA_Dissertation/Emometria_releases/emometria-ui`, branch `ui-refresh` (archive since 13 December 2026, unchanged); merged into `main` of the release repository `~/Projects/emometria` on 13 December 2026
+- MAIN_CHECKOUT: `~/Projects/emometria` (the release repository since 13 December 2026; its ignored `results/` holds a verified copy of the Study 1 archive, which the tests read). Former main checkout, archive since 13 December 2026: `~/Documents/07_MBA_Dissertation/Emometria_releases/emometria-release`
 - Specification: `docs/ui/UI_REDESIGN_SPEC.md` version 3, from `emometria_ui_package_v3.zip` (in `Emometria_releases/`, the folder above the main checkout; version 1 came from `emometria_ui_package.zip` in the main checkout). Neither zip is committed.
 - Environment: `.venv` inside the worktree, Python 3.12.13, from `requirements.txt` plus `requirements-ui.txt`.
 
