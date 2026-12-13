@@ -13,6 +13,15 @@ Summary of the development line (1.1.0-dev, rc1 to rc5; entries below):
 - Analysis on the Study 1 reference resampling method (`tools/study1_reference.py`): primary family on the confirmatory models, secondary estimands, replicate stability, interaction, drift, pooled exploratory rows; scenario table; exact Study 1 reproduction check; synthetic validation.
 - Freeze and pilot: rc1 freeze; rc2 pilot cost rule; rc3 pilot rules (Gemini 4 Neon at reasoning effort low; two models dropped); rc4 pilot summary tool; rc5 Neon output limit 2048. All recorded in `docs/DEVIATIONS.md` and `docs/STUDY2_FREEZE.md`.
 
+Interface (merged from branch ui-refresh):
+
+- Interface redesign: navigation rail with step states and a run card, seven screens in the colours of the logo, plain-language progress, money and failure messages (docs/ui/UI_REDESIGN_SPEC.md version 3).
+- Spending ceiling for paid runs from the interface: the run pauses by itself at 90 percent; cost from the usage each response returns and the model's price; unknown price disables paid runs.
+- Every 1.0.0 report, chart and table in six Results tabs, each downloadable (charts PNG 300 dpi, SVG, PDF; tables Excel, CSV; reports PDF, Word, text, JSON); "Download all results"; the project bundle (`export_bundle.py`).
+- Prompt sets: archived prompts are read only; edits go to `prompt_sets/<name>/`.
+- Fix: the default folder for new runs is `runs/` (the old default `results/` is refused by the archive guard).
+- Fix: the Study 1 runner sends sampling settings in the form the pinned Anthropic SDK accepts (through `study2_providers`), with an unchanged request body.
+
 New in 1.1.0 after rc5:
 
 - Research run `S2-2026` complete (28 to 30 November 2026): four models, 212 cells, 84,800 calls, no missing item, no transport failure, 259.57 USD. Run report `docs/STUDY2_RUN_REPORT.md`; invalid replies per model, context and condition `docs/STUDY2_INVALID_REPLIES.md`. Two run decisions by the PI are in `docs/DEVIATIONS.md` (Neon ceiling 200 USD; Sonnet 5.5 invalid-rate pauses resumed).
