@@ -384,8 +384,9 @@ def test_size_cells_and_calls():
 # ---------------------------------------------------------------------------
 
 @pytest.fixture
-def live_ok(monkeypatch, synthetic_prompts, tmp_path):
+def live_ok(monkeypatch, synthetic_prompts, synthetic_data, tmp_path):
     monkeypatch.setattr(rs, "DEFAULT_PROMPTS_DIR", synthetic_prompts)
+    monkeypatch.setattr(rs, "DEFAULT_DATA_DIR", synthetic_data.parent)
     monkeypatch.setattr(rs, "git_tag_commit", lambda tag, root=None: "abc123")
     monkeypatch.setattr(rs, "git_head", lambda root=None: "def456")
     monkeypatch.setattr(rs, "git_is_ancestor", lambda a, d, root=None: a == "abc123")

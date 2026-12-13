@@ -56,6 +56,7 @@ REPO_ROOT = Path(__file__).resolve().parent
 DEFAULT_RUNS_ROOT = REPO_ROOT / "study2_runs"
 DEFAULT_PROMPTS_DIR = REPO_ROOT / "prompts" / "study2"
 FREEZE_FILE = REPO_ROOT / "docs" / "STUDY2_FREEZE.md"
+DEFAULT_DATA_DIR = REPO_ROOT / "data"
 PARSER_VERSION = "study1-normalisation-v1"
 MANIFEST_SCHEMA = "emometria-study2-run-manifest/1"
 
@@ -181,9 +182,12 @@ def code_files_changed_since(commit: str, repo_root: Path = REPO_ROOT) -> list:
     try:
         out = subprocess.run(["git", "diff", "--name-only", commit], cwd=repo_root,
                              capture_output=True, text=True, check=True).stdout.split()
+        # Files git does not track yet count as well (Codex review of 1.1.0, section 4); ignored files do not.
+        out += subprocess.run(["git", "ls-files", "--others", "--exclude-standard"], cwd=repo_root,
+                              capture_output=True, text=True, check=True).stdout.split()
     except Exception:
         return ["(git diff failed)"]
-    return [p for p in out if _is_code_path(p) and not p.startswith(FREEZE_ALLOWED_PREFIXES)]
+    return sorted({p for p in out if _is_code_path(p) and not p.startswith(FREEZE_ALLOWED_PREFIXES)})
 
 
 def git_is_ancestor(ancestor: str, descendant: str, repo_root: Path = REPO_ROOT) -> bool:
@@ -195,8 +199,11 @@ def git_is_ancestor(ancestor: str, descendant: str, repo_root: Path = REPO_ROOT)
 
 
 def git_tag_commit(tag: str, repo_root: Path = REPO_ROOT):
+    """The commit of a tag; None for anything that is not a tag name (a branch, HEAD~1, a commit id)."""
+    if not re.fullmatch(r"v[0-9][A-Za-z0-9._-]*", tag or ""):
+        return None
     try:
-        return subprocess.run(["git", "rev-parse", f"{tag}^{{commit}}"], cwd=repo_root,
+        return subprocess.run(["git", "rev-parse", "--verify", "--quiet", f"refs/tags/{tag}^{{commit}}"], cwd=repo_root,
                               capture_output=True, text=True, check=True).stdout.strip()
     except Exception:
         return None
@@ -424,6 +431,11 @@ def live_problems(args, repo_root: Path = REPO_ROOT, freeze_file: Path = FREEZE_
         problems.append(f"Live mode needs --confirm-study {args.study_id} (repeat the study id).")
     if Path(args.prompts_dir).resolve() != DEFAULT_PROMPTS_DIR.resolve():
         problems.append(f"Live mode reads prompts only from {DEFAULT_PROMPTS_DIR}.")
+    # The data files the freeze check compares with the tag are those of data/; nothing else is read live.
+    data_dir = Path(args.data_file).resolve().parent if args.data_file else Path(args.data_dir).resolve()
+    if data_dir != DEFAULT_DATA_DIR.resolve():
+        problems.append(f"Live mode reads data only from {DEFAULT_DATA_DIR}, whose files the freeze check compares "
+                        f"with the freeze tag.")
     decisions = load_decisions(args.prompts_dir)
     for culture in args.contexts:
         status = None
@@ -1121,7 +1133,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--conditions", nargs="+", choices=list(s2cfg.CONDITION_CODES),
                    default=list(s2cfg.CONDITION_CODES))
     p.add_argument("--replicate", type=int, choices=[1, 2], default=1)
-    p.add_argument("--data-dir", default=str(REPO_ROOT / "data"))
+    p.add_argument("--data-dir", default=str(DEFAULT_DATA_DIR))
     p.add_argument("--data-file", default=None, help="overrides --data-dir (pilot set)")
     p.add_argument("--prompts-dir", default=str(DEFAULT_PROMPTS_DIR))
     p.add_argument("--mode", choices=["offline", "live"], default="offline")

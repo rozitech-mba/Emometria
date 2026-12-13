@@ -215,9 +215,10 @@ def live_args(tmp_path, prompts_dir, data_file, **over):
 
 
 @pytest.fixture
-def live_ok(monkeypatch, synthetic_prompts, tmp_path):
+def live_ok(monkeypatch, synthetic_prompts, synthetic_data, tmp_path):
     """Every live precondition met: approved decisions, freeze tag at HEAD, model, key."""
     monkeypatch.setattr(rs, "DEFAULT_PROMPTS_DIR", synthetic_prompts)
+    monkeypatch.setattr(rs, "DEFAULT_DATA_DIR", synthetic_data.parent)
     freeze = tmp_path / "STUDY2_FREEZE.md"
     freeze.write_text("# Freeze\n\n- Code tag: v1.1.0-rc1\n", encoding="utf-8")
     monkeypatch.setattr(rs, "git_tag_commit", lambda tag, root=None: "abc123")

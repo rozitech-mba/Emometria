@@ -93,3 +93,47 @@ def test_the_entry_point_refuses_a_closed_study_without_building_a_client(study_
     assert rs.run(args, env=FAKE_ENV, out=out.append) == rs.EXIT_REFUSED
     assert any("differ from the freeze tag" in o for o in out)
     assert not (tmp_path / "runs" / study_id).exists()
+
+
+# ---------------------------------------------------------------------------
+# The freeze check itself (Codex review of 1.1.0, section 4): untracked files, tag names, data files
+# ---------------------------------------------------------------------------
+
+def _git_repo(tmp_path):
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    (tmp_path / ".gitignore").write_text("ignored/\n")
+    (tmp_path / "a.py").write_text("x = 1\n")
+    for a in (["add", "."], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "base"],
+              ["tag", "v9.9.9-t"]):
+        subprocess.run(["git", *a], cwd=tmp_path, check=True)
+    return tmp_path
+
+
+def test_an_untracked_run_file_counts_as_a_change_an_ignored_one_does_not(tmp_path):
+    repo = _git_repo(tmp_path)
+    (repo / "data").mkdir()
+    (repo / "data" / "german_eng.json").write_text("[]")
+    (repo / "helper.py").write_text("y = 2\n")
+    (repo / "ignored").mkdir()
+    (repo / "ignored" / "z.py").write_text("z = 3\n")
+    (repo / "notes.md").write_text("text\n")
+    assert rs.code_files_changed_since("HEAD", repo) == ["data/german_eng.json", "helper.py"]
+
+
+def test_only_a_tag_name_resolves_as_the_freeze_tag(tmp_path):
+    repo = _git_repo(tmp_path)
+    assert rs.git_tag_commit("v9.9.9-t", repo)
+    for not_a_tag in ("HEAD", "HEAD~0", "v9.9.9-t~0", "v9.9.9-t^{commit}", "main", "master", "v0-absent", ""):
+        assert rs.git_tag_commit(not_a_tag, repo) is None, not_a_tag
+
+
+def test_live_mode_reads_data_only_from_the_data_folder(tmp_path):
+    for extra in (["--data-file", str(tmp_path / "rows.json")], ["--data-dir", str(tmp_path)]):
+        args = rs.build_parser().parse_args(["--study-id", "S2-2026", "--run-id", "run-x", "--model",
+                                             "claude-sonnet-4-6", "--provider", "anthropic", *extra])
+        args.mode, args.confirm_live, args.confirm_study, args.budget_ceiling = "live", True, "S2-2026", 10.0
+        assert any("reads data only from" in p for p in rs.live_problems(args, env=FAKE_ENV)), extra
+    args = rs.build_parser().parse_args(["--study-id", "S2-2026", "--run-id", "run-x", "--model",
+                                         "claude-sonnet-4-6", "--provider", "anthropic"])
+    args.mode, args.confirm_live, args.confirm_study, args.budget_ceiling = "live", True, "S2-2026", 10.0
+    assert not any("reads data only from" in p for p in rs.live_problems(args, env=FAKE_ENV))
