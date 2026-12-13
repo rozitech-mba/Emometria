@@ -91,7 +91,7 @@ ROLE_NOTES = (
 ROLE_NOTES_S2B = (
     ("Arm Low", "the smallest reasoning level the provider documents."),
     ("Arm High", "the level named high."),
-    ("Every entry", "is its own confirmatory family."),
+    ("Each model and arm", "its own confirmatory family."),
 )
 
 

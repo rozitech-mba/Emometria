@@ -286,6 +286,7 @@ def study2_rows(data, sheets: "StudySheets" = None) -> list:
         return F.interval(Decimal(lo) * 100, Decimal(hi) * 100)
 
     from export_bundle import study2_report_blocks
+    from ui.charts.export import subtitle_for
     report = {}                                              # {table card title: {column: shown values}}
     title = None
     for kind_, v in study2_report_blocks({"root": data.adir, "study": data.study, "app": data.root}):
@@ -323,9 +324,14 @@ def study2_rows(data, sheets: "StudySheets" = None) -> list:
                        t.columns.index("Bonferroni p"))]
             nkey = "n_items" if kind == "rc" else "n_pairs"
             ncol = "Scenarios" if kind == "rc" else "Scenario pairs"
-            q.append(("n", F.count(int(Decimal(r[nkey]))), dcols.index("n"), t.columns.index(ncol)))
+            q.append(("n", F.count(int(Decimal(r[nkey]))), None, t.columns.index(ncol)))
             for label, registered, dcol, tcol in q:
-                places = {f"registered table, {reg[kind]}": registered, f"screen, {disp.name}": drows[i][dcol]}
+                places = {f"registered table, {reg[kind]}": registered}
+                if dcol is None:                      # the n is stated once, in the subtitle of the card (D1)
+                    places[f"screen, subtitle of {sid}"] = re.search(r"n = ([\d,]+)", subtitle_for(
+                        spec, data, None)).group(1)
+                else:
+                    places[f"screen, {disp.name}"] = drows[i][dcol]
                 if label == "95% interval":
                     lo, hi = t.columns.index("CI low"), t.columns.index("CI high")
                     # a bound in the workbook carries the sign of its column's number format (+0.00;-0.00); an
@@ -334,7 +340,7 @@ def study2_rows(data, sheets: "StudySheets" = None) -> list:
                     places[f"sheet, {t.name} (CI low, CI high)"] = f"[{bounds[0]}, {bounds[1]}]"
                 else:
                     places[f"sheet, {t.name}"] = sheets.shown(t.name, i, tcol)
-                rep = report.get(tspec.title, {}).get(dcols[dcol])
+                rep = report.get(tspec.title, {}).get(dcols[dcol]) if dcol is not None else None
                 if rep is not None:
                     places["report, Study 2 section"] = rep[i]
                 if side and label in ("difference", "95% interval"):

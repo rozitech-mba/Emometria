@@ -14,6 +14,7 @@ screen, the chart, the report and the workbook show the digits the table gives.
 
 from __future__ import annotations
 
+import re
 from decimal import Decimal
 from pathlib import Path
 
@@ -202,6 +203,7 @@ def _forest(fig, panels, title_of):
         ax.set_title(title_of(entry), loc="left", fontsize=8)
         ax.set_xlim(-lim, lim)
         ax.xaxis.set_major_formatter(F.axis_points())
+        ax.tick_params(axis="x", labelbottom=True)      # D2: the scale under every panel of a long chart
     axes[-1][0].set_xlabel("Difference in accuracy (points)")
 
 
@@ -253,26 +255,27 @@ def primary_specs(data: Study2Source, contrast: str) -> list:
                                         "registered table": f"{D.STUDIES[d.study]['analysis'].as_posix()}/primary.csv"})
 
     def display(d, m=None):
+        # The screen table (D1): the unit is named once in the subtitle, the n once in the subtitle; the family
+        # interval and the bounds as numbers are in the Table download.
         cols = ["Model"] + (["Arm"] if arm_col else []) + [
-            "Context", "Difference", "95% interval", "Family interval", "Permutation p", "Bonferroni p", "n"]
+            "Context", "Difference", "95% interval", "Permutation p", "Bonferroni p"]
         body = []
         for e in d.entries:
             for r in d.primary_rows(contrast, e):
                 body.append([e[0]] + ([e[1].capitalize()] if arm_col else []) + [
                     ctx_short(r["context"]), F.points(_pp(r["accuracy_diff"]), unit=False),
                     F.interval(_pp(r["accuracy_ci95_low"]), _pp(r["accuracy_ci95_high"])),
-                    F.interval(_pp(r["accuracy_ci_family_low"]), _pp(r["accuracy_ci_family_high"])),
-                    F.perm_p_value(_dec(r["p_value"])), F.perm_p_value(_dec(r["p_bonferroni"])),
-                    F.count(int(Decimal(r["n_pairs"])))])
+                    F.perm_p_value(_dec(r["p_value"])), F.perm_p_value(_dec(r["p_bonferroni"]))])
         return Table(f"{prefix}_{tok}", "", cols, body, kinds={
-            "Difference": "points", "95% interval": "points", "Family interval": "points", "Permutation p": "perm_p",
-            "Bonferroni p": "perm_p", "n": "count"})
+            "Difference": "points_shown", "95% interval": "points_shown", "Permutation p": "perm_p",
+            "Bonferroni p": "perm_p"})
 
     scope = "per model and arm" if arm_col else "per confirmatory model"
     sub = (f"Registered primary family, replicate 1, {scope} and cue context: difference in accuracy (points) with "
            f"its 95% cluster-bootstrap interval; one shared scale")
-    tsub = (f"Permutation p: cluster swap, 19,999 assignments; Bonferroni over the four contrasts {scope}; family "
-            f"interval at the Bonferroni level. The Table download holds each bound in its own column")
+    tsub = (f"Difference and 95% interval in percentage points; permutation p: cluster swap, 19,999 assignments; "
+            f"Bonferroni over the four contrasts {scope}. The Table download adds the family interval (Bonferroni "
+            f"level) and each bound in its own column")
     if cues:
         tsub += " and the cue dose of each context (prompts/study2/CUE_DOSE.md)"
     return [
@@ -311,14 +314,12 @@ def reasoning_specs(data: Study2Source, contrast: str) -> list:
                            "registered table": "analysis_study2/S2B-2026/reasoning_contrast_primary.csv"})
 
     def display(d, m=None):
-        cols = ["Model", "Context", "High minus Low", "95% interval", "Reasoning tokens, High", "Reasoning tokens, Low",
-                "n"]
+        cols = ["Model", "Context", "High minus Low", "95% interval", "Tokens, High", "Tokens, Low"]
         body = [[mo, ctx_short(r["context"]), F.points(_pp(r["accuracy_diff"]), unit=False),
                  F.interval(_pp(r["accuracy_ci95_low"]), _pp(r["accuracy_ci95_high"])),
-                 F.number(_dec(r["mean_reasoning_tokens_high"]), 1), F.number(_dec(r["mean_reasoning_tokens_low"]), 1),
-                 F.count(int(Decimal(r["n_items"])))]
+                 F.number(_dec(r["mean_reasoning_tokens_high"]), 1), F.number(_dec(r["mean_reasoning_tokens_low"]), 1)]
                 for mo in d.models for r in d.reasoning_rows(contrast, mo)]
-        return Table(cid, "", cols, body, kinds={"High minus Low": "points", "95% interval": "points", "n": "count"})
+        return Table(cid, "", cols, body, kinds={"High minus Low": "points_shown", "95% interval": "points_shown"})
 
     title = f"Arm High minus arm Low: {contrast_title(contrast)}"
     sub = ("Registered secondary estimand, not a test: the contrast in arm High minus the same contrast in arm Low, "
@@ -327,7 +328,8 @@ def reasoning_specs(data: Study2Source, contrast: str) -> list:
         CardSpec(cid, data.kind, title, sub, draw, table, per_model=False, height=_height(len(data.models)),
                  sources=(data.kind,)),
         CardSpec(f"{cid}_table", data.kind, f"The values: {title}",
-                 "Intervals only, no p-value, as registered; mean reasoning tokens per answer in each arm", None,
+                 "In percentage points, intervals only, no p-value, as registered; tokens: the mean reasoning tokens "
+                 "per answer in each arm", None,
                  table, per_model=False, sources=(data.kind,), extra={"display": display}),
     ]
 
@@ -359,16 +361,16 @@ def pooled_spec(data: Study2Source) -> CardSpec:
                            "registered table": f"{D.STUDIES[d.study]['analysis'].as_posix()}/pooled_exploratory.csv"})
 
     def display(d, m=None):
-        cols = ["Contrast", "Model", third, "Difference", "95% interval", "n"]
+        cols = ["Contrast", "Model", third, "Difference", "95% interval"]
         body = [lead(d, r) + [F.points(_pp(r["accuracy_diff"]), unit=False),
-                              F.interval(_pp(r["accuracy_ci95_low"]), _pp(r["accuracy_ci95_high"])),
-                              F.count(int(Decimal(r["n_pairs"])))] for r in d.pooled_rows()]
-        return Table(f"{prefix}_pooled", "", cols, body, kinds={"Difference": "points", "95% interval": "points",
-                                                                "n": "count"})
+                              F.interval(_pp(r["accuracy_ci95_low"]), _pp(r["accuracy_ci95_high"]))]
+                for r in d.pooled_rows()]
+        return Table(f"{prefix}_pooled", "", cols, body, kinds={"Difference": "points_shown",
+                                                                "95% interval": "points_shown"})
 
     sub = ("Exploratory, as the registration says of every result pooled across contexts: each contrast over "
-           "Germany, UAE, Ethiopia, India and Mexico together, points with 95% cluster-bootstrap intervals, no "
-           "p-value" + ("" if arm_col else "; generalisation and continuity models in their own rows"))
+           "Germany, UAE, Ethiopia, India and Mexico together, in percentage points with 95% cluster-bootstrap "
+           "intervals, no p-value" + ("" if arm_col else "; generalisation and continuity models in their own rows"))
     return CardSpec(f"{prefix}_pooled", data.kind, "Pooled across the cue contexts (exploratory)", sub, None, table,
                     per_model=False, sources=(data.kind,), extra={"display": display})
 
@@ -402,6 +404,12 @@ def cards(data: Study2Source) -> list:
                                                       "here"))
         v = QTextBrowser()
         v.setProperty("flat", True)
+        # the card names the table, so the file's own first heading is not repeated (D2)
+        # and a heading that is a context key reads by the context's display name (house standard); the numbers
+        # and every other word are the file's own
+        md = re.sub(r"\A\s*# [^\n]*\n", "", md)
+        md = re.sub(r"^(#+) (english|german|arabic|amharic|hindi|spanish)\s*$",
+                    lambda m: f"{m.group(1)} {ctx_short(m.group(2))}", md, flags=re.M)
         v.setMarkdown(md)
         v.setMinimumHeight(360)
         c.lay.addWidget(v)

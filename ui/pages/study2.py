@@ -117,7 +117,8 @@ class Study2Page(Page):
             for part, state in parts:
                 fill, line, fg = PART[state]
                 row_box = QWidget()
-                row_box.setFixedHeight(56 if part == "Content" else 24)   # H6, E3: three lines fit, rows align
+                row_box.setFixedHeight(74 if part == "Content" else 24)   # H6, E3, D1: four lines fit at the narrow
+                #                                                           window, and the rows align
                 r = hbox(row_box, 8)
                 r.addWidget(Swatch(fill, line, 16, 4))
                 words = {"on": "included", "off": "left out", "other": "from another country"}[state]
@@ -157,11 +158,13 @@ class Study2Page(Page):
             c.setObjectName(f"study2_tile_{i}")
             row = hbox(spacing=14)
             state = "done" if value["ok"] else ("next" if first_open == i - 1 else "todo")
-            row.addWidget(NumberBox(i, state))
+            row.addWidget(NumberBox(i, state), 0, Qt.AlignTop)
             col = vbox(spacing=2)
             col.addWidget(caps(cap))
-            v = label(value["value"], 14, kind=kind if value["ok"] else "sans", wrap=True, name=f"study2_tile_{i}_value")
+            v = label(value["value"], 14, kind=kind if value["ok"] else "sans", wrap=True,
+                      name=f"study2_tile_{i}_value")
             col.addWidget(v)
+            col.addStretch(1)                         # D1: the three values start on one line when one wraps
             row.addLayout(col, 1)
             c.lay.addLayout(row)
             self.tiles_row.addWidget(c, 1)

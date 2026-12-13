@@ -34,6 +34,7 @@ def clear_layout(layout) -> None:
         item = layout.takeAt(0)
         w = item.widget()
         if w is not None:
+            w.hide()                  # a widget taken out is never shown as a window of its own before it is deleted
             w.setParent(None)
             w.deleteLater()
         elif item.layout() is not None:
