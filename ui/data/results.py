@@ -20,9 +20,11 @@ from ui.data.runs import PRACTICE_LABEL, is_practice_folder, run_folders
 def sources(archive_dir, runs_dir, app_dir=None) -> list:
     out = [{"kind": "archive", "key": "archive", "label": "Study 1 archive", "root": Path(archive_dir),
             "models": study1.model_folders(archive_dir), "available": bool(study1.model_folders(archive_dir))}]
-    s2 = study2.analysis_dir(app_dir) if app_dir else study2.analysis_dir()
-    out.append({"kind": "study2", "key": "study2", "label": "Study 2", "root": s2, "models": [],
-                "available": s2.is_dir()})
+    for study, kind in (("S2", "study2"), ("S2B", "study2b")):          # C6: both closed studies
+        adir = study2.analysis_dir(app_dir, study) if app_dir else study2.analysis_dir(study=study)
+        out.append({"kind": kind, "key": kind, "label": study2.STUDIES[study]["name"], "root": adir,
+                    "study": study, "app": Path(app_dir) if app_dir else study2.APP_DIR, "models": [],
+                    "available": (adir / "primary.csv").is_file()})
     for folder in run_folders(runs_dir):
         practice = is_practice_folder(folder)   # E3: numbers of a practice run always carry the label
         out.append({"kind": "run", "key": f"run:{folder.name}",

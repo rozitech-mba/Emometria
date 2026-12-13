@@ -253,9 +253,39 @@ def test_study2_status_names_missing_files(tmp_path):
     assert st["registration"]["value"] == "docs/STUDY2_PREREGISTRATION.md is missing"
     assert st["run"]["value"] == "Not started"
     assert not list(tmp_path.iterdir())  # nothing was created
-    real = study2.status()
-    assert real["freeze"]["ok"] and real["registration"]["value"] == "Not registered yet"
-    assert sum(study2.planned_calls().values()) == real["planned"]
+    st = study2.status(tmp_path, "S2B")
+    assert st["freeze"]["value"] == "docs/STUDY2B_FREEZE.md is missing"
+    assert st["registration"]["value"] == "docs/STUDY2B_PREREGISTRATION.md is missing"
+    assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize("study, tag, reg, calls", [
+    ("S2", "v1.1.0-rc5", "Registered 28 November 2026, DOI 10.17605/OSF.IO/HETK3", "84,800 of 84,800 calls, complete"),
+    ("S2B", "v1.1.0-s2b3", "Registered 29 November 2026, DOI 10.17605/OSF.IO/NXRA9",
+     "139,200 of 139,200 calls, complete"),
+])
+def test_closed_studies_read_complete_from_the_tracked_record(tmp_path, study, tag, reg, calls):
+    """W2_002 B1 and B6: a fresh clone (tracked files only, no study2_runs/) shows both studies complete, from the
+    registration text and record, the freeze record, the run report and the analysis folder."""
+    import shutil
+    import subprocess
+    tracked = subprocess.run(["git", "ls-files", "docs", "prompts/study2", "analysis_study2"], cwd=APP_DIR,
+                             capture_output=True, text=True, check=True).stdout.split()
+    root = tmp_path / "clone"
+    for rel in tracked:
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(APP_DIR / rel, root / rel)
+    assert not (root / "study2_runs").exists()
+    for r in (root, APP_DIR):
+        st = study2.status(r, study)
+        assert st["freeze"] == {"ok": True, "value": tag}
+        assert st["registration"]["ok"] and st["registration"]["value"] == reg
+        assert st["run"]["ok"] and st["run"]["value"] == calls and st["run"]["state"] == "complete"
+        assert sum(study2.planned_calls(r, study=study).values()) == st["planned"]
+        assert st["rail"]["state"] == "analysed"
+        foot = study2.footer(st)
+        assert "only reads its tracked records" in foot and "not registered" not in foot
+    assert study2.rail_state(root)["state"] == "analysed"
 
 
 def test_about_texts_come_from_the_sources():
@@ -398,11 +428,13 @@ def study2_fixture(tmp_path, state) -> Path:
     shutil.copy(APP_DIR / "docs" / "STUDY2_FREEZE.md", root / "docs" / "STUDY2_FREEZE.md")
     shutil.copytree(APP_DIR / "prompts" / "study2", root / "prompts" / "study2")
     prereg = (APP_DIR / "docs" / "STUDY2_PREREGISTRATION.md").read_text(encoding="utf-8")
-    if state != "not registered":
+    head = prereg.split("## 11.")[0] if "## 11." in prereg else prereg
+    if state == "not registered":           # a true "not registered": the record section before it was filled
+        prereg = head + "## 11. Registration record\n\nTo be completed after registration on OSF.\n"
+    else:
         record = ("## 11. Registration record\n\nRegistered on OSF on 28 November 2026, in the name of Rozi Qzamil "
                   "only. URL https://osf.io/hetk3; DOI 10.17605/OSF.IO/HETK3 (https://doi.org/10.17605/OSF.IO/HETK3); "
                   "licence CC-By Attribution 4.0 International.\n")
-        head = prereg.split("## 11.")[0] if "## 11." in prereg else prereg
         prereg = head + record
     (root / "docs" / "STUDY2_PREREGISTRATION.md").write_text(prereg, encoding="utf-8")
     if state in ("running", "paused", "complete"):
@@ -446,11 +478,16 @@ def test_primary_family_is_the_registered_one():
 
 
 def test_study2_models_table_money_and_names():
-    """C2 and C3: ceilings with two decimals and a total of $321.00; S2-H is the historical bridge."""
+    """C2 and C3: ceilings with two decimals; S2-H is the historical bridge. W2_002 B3: the ceiling in force, the
+    registered one beside it where a recorded deviation changed it, with the deviation named."""
     from ui.widgets.base import money as fmt
     rows = study2.models()
-    assert [fmt(r["ceiling"]) for r in rows] == ["$42.00", "$170.00", "$84.00", "$25.00"]
-    assert fmt(study2.total_ceiling()) == "$321.00"
+    assert [fmt(r["registered"]) for r in rows] == ["$42.00", "$170.00", "$84.00", "$25.00"]
+    assert [fmt(r["ceiling"]) for r in rows] == ["$42.00", "$200.00", "$84.00", "$25.00"]
+    assert fmt(study2.total_ceiling()) == "$321.00" and fmt(study2.total_ceiling(in_force=True)) == "$351.00"
+    neon = rows[1]
+    assert neon["id"] == "google/gemini-4-neon" and "docs/DEVIATIONS.md" in neon["deviation"]
+    assert "google/gemini-4-neon: $200.00 (registered $170.00)" in study2.ceiling_note()
     h = [c for c in study2.CONDITION_CARDS if c[0] == "s2h"][0]
     assert h[2] == "Historical bridge" and study2.SUB_LINES["s2h"] == "the original Study 1 prompt"
 
@@ -572,3 +609,103 @@ def test_practice_folder_is_labelled_everywhere(tmp_path):
     rec[0]["predicted_emotion"] = "joy"
     runs.write_json(folder / "german_condition1.json", rec)
     assert not runs.is_practice_folder(folder)
+
+
+def test_study2b_models_arms_ceilings_and_billed():
+    """W2_002 B2 and B3: Study 2b per model and arm, with output limit, calls, spent of the ceiling in force; D2 and D4
+    named; the billed amount where the provider's charge differs from the runner's measure."""
+    from ui.widgets.base import money as fmt
+    rows = study2.models(study="S2B")
+    assert [(r["id"], r["arm"]) for r in rows] == [(m, a) for m in ("claude-fable-5-2", "openai/gpt-6.2-astra",
+                                                                    "google/gemini-4-argon") for a in ("low", "high")]
+    assert all(r["calls"] == r["done"] == 23200 for r in rows)
+    assert [r["limit"] for r in rows] == [2048, 2048, 2048, 2048, 8192, 8192]
+    assert [fmt(r["ceiling"]) for r in rows] == ["$90.00", "$215.00", "$197.98", "$232.28", "$45.33", "$400.00"]
+    assert [r["deviation"] for r in rows] == ["D2", "D2", None, None, None, "D4"]
+    assert [fmt(r["billed"]) if r["billed"] is not None else None for r in rows] == \
+        [None, None, None, None, "$41.72", "$599.11"]
+    note = study2.ceiling_note(study="S2B")
+    assert "D2 and D4 of docs/STUDY2B_DEVIATIONS.md" in note and "arm High $400.00 (registered $169.14)" in note
+    assert all(("effort" in r["decoding"]) or ("reasoning" in r["decoding"]) for r in rows), [r["decoding"] for r in rows]
+
+
+# ---------------------------------------------------------------------------
+# W2_002 B4 and B5: the Results views of Study 2 and Study 2b against the registered tables and the records
+# ---------------------------------------------------------------------------
+def _study_data(study):
+    from ui.charts import study2 as C2
+    return C2.Study2Source(study2.analysis_dir(APP_DIR, study), study)
+
+
+@pytest.mark.parametrize("study, n_rows", [("S2", 296), ("S2B", 924)])
+def test_study_views_show_the_registered_tables_in_every_place(study, n_rows):
+    """Each difference, interval, permutation p and n: registered table (house form of its exact value), screen
+    table, chart label and workbook cell (through LibreOffice when installed) show the same digits."""
+    from ui.data import crosscheck as X
+    rows = X.study2_rows(_study_data(study))
+    assert len(rows) == n_rows
+    assert [r for r in rows if not r["agree"]] == []
+    assert any(r["places"].get("registered table, primary.csv") == "+13.75" for r in rows) or study == "S2B"
+
+
+def _runs_root(study):
+    """The record files: EMOMETRIA_STUDY2_RUNS (a folder holding S2-2026/ and S2B-2026/, read only) or the ignored
+    study2_runs/ of the workspace; the test is skipped where neither holds them (a fresh clone)."""
+    import os
+    sid = study2.STUDIES[study]["id"]
+    for base in (os.environ.get("EMOMETRIA_STUDY2_RUNS"), APP_DIR / "study2_runs"):
+        if base and (Path(base) / sid).is_dir():
+            return Path(base) / sid
+    pytest.skip("the Study 2 record files are not in this workspace")
+
+
+@pytest.mark.parametrize("study, n_cells, n_cards", [("S2", 72, 5), ("S2B", 228, 9)])
+def test_study_views_n_and_differences_recounted_from_the_records(study, n_cells, n_cards):
+    from ui.data import ncheck as N
+    rows = N.study2_rows(_study_data(study), _runs_root(study))
+    cards = [r for r in rows if r["row"] == "n stated in the subtitle"]
+    assert len(cards) == n_cards and len(rows) - len(cards) == n_cells
+    assert [r for r in rows if not r["agree"]] == []
+
+
+def test_study_views_follow_the_house_standard():
+    """Signed points, intervals in points, p in five decimals (never 0.00), context display names, registered and
+    plain contrast names, the n, a source line; Study 2b per model and arm, with the reasoning contrast (no test)
+    and the exploratory pooled table labelled so; sheet names within 31 characters; no long dash."""
+    from ui.charts import study2 as C2
+    from ui.charts.export import source_line, subtitle_for, table_of
+    for study in ("S2", "S2B"):
+        d = _study_data(study)
+        specs = C2.specs(d)
+        titles = [s.title for s in specs]
+        assert "S2-X minus S2-B, cultural content alone" in titles
+        assert "Pooled across the cue contexts (exploratory)" in titles
+        for s in specs:
+            t = table_of(s, d, None)
+            assert len(t.name) <= 31
+            sub, src = subtitle_for(s, d, None), source_line(s, d, None)
+            assert "n = " in sub and src.startswith(f"Source: {study2.STUDIES[study]['name']}, Emometria ")
+            for text in [s.title, sub, src] + [c for row in s.extra.get("display", s.table)(d, None).display_rows()
+                                                for c in row]:
+                assert "–" not in text and "—" not in text and "0.00 " != text
+            if "display" in s.extra:
+                disp = s.extra["display"](d, None)
+                shown = disp.display_rows()
+                if "Context" in disp.columns:
+                    ctx = {r[disp.columns.index("Context")] for r in shown}
+                    assert ctx <= {"Germany", "UAE", "Ethiopia", "India", "Mexico"}, ctx
+                for col in ("Permutation p", "Bonferroni p"):
+                    if col in disp.columns:
+                        ps = [r[disp.columns.index(col)] for r in shown]
+                        assert all(re.fullmatch(r"\d\.\d{5}", p) and float(p) > 0 for p in ps), ps
+                diff = next(c for c in ("Difference", "High minus Low") if c in disp.columns)
+                assert all(re.fullmatch(r"[+-]?\d+\.\d\d", r[disp.columns.index(diff)]) for r in shown)
+                assert all(re.fullmatch(r"\[-?\d+\.\d\d, -?\d+\.\d\d\]", r[disp.columns.index("95% interval")])
+                           for r in shown)
+        if study == "S2B":
+            assert [e for e in d.entries] == [(m, a) for m in ("claude-fable-5-2", "openai/gpt-6.2-astra",
+                                                                "google/gemini-4-argon") for a in ("low", "high")]
+            rc = [s for s in specs if s.id.startswith("s2b_rc_")]
+            assert len(rc) == 8 and all("not a test" in s.subtitle or "no p-value" in s.subtitle for s in rc)
+            assert all("p" not in [c.split()[-1] for c in s.extra.get("display", s.table)(d, None).columns]
+                       for s in rc)

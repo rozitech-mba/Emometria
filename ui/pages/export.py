@@ -154,16 +154,18 @@ class ExportPage(Page):
         self.scope.addItem(f"Study 1 archive: {n:,} predictions" if n else "Study 1 archive: not found", "study1")
         self.scope.addItem(f"The latest run only: {runs[0]['models'][0]}" + (" (practice run, no model was called)" if runs[0].get("practice") else "") if runs else "The latest run only: no run yet",
                            "latest-run")
-        self.scope.addItem("Study 2" if srcs.get("study2", {}).get("available") else "Study 2: analysis not there yet",
-                           "study2")
+        for kind, name in (("study2", "Study 2"), ("study2b", "Study 2b")):        # C6: both closed studies
+            self.scope.addItem(name if srcs.get(kind, {}).get("available") else f"{name}: analysis not there", kind)
         self.scope.addItem("Everything in this workspace", "all")
         model = self.scope.model()
         model.item(0).setEnabled(bool(n))
         model.item(1).setEnabled(bool(runs))
         model.item(2).setEnabled(bool(srcs.get("study2", {}).get("available")))
+        model.item(3).setEnabled(bool(srcs.get("study2b", {}).get("available")))
+        last = self.scope.count() - 1
         idx = self.scope.findData(current) if current else -1
         if idx < 0 or not model.item(idx).isEnabled():
-            idx = next((i for i in range(4) if model.item(i).isEnabled()), 3)
+            idx = next((i for i in range(last) if model.item(i).isEnabled()), last)
         self.scope.setCurrentIndex(idx)
         self.scope.blockSignals(False)
         self._update_name()

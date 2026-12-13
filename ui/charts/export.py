@@ -43,6 +43,8 @@ def file_stem(spec, data, model) -> str:
 
 def models_of(spec, data, model) -> list:
     """The model folders a chart or table draws from."""
+    if hasattr(data, "models_of"):              # Study 2 and Study 2b name the models of each card
+        return data.models_of(spec)
     return [model] if (spec.per_model and model) else list(data.models)
 
 

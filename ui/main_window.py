@@ -119,7 +119,7 @@ class MainWindow(QMainWindow):
         try:
             from ui.data import APP_DIR, study2 as D2
             page = self.pages.get("study2") if hasattr(self, "pages") else None
-            self.state.study2_state = D2.status(getattr(page, "root", None) or APP_DIR)["rail"]
+            self.state.study2_state = D2.rail_state(getattr(page, "root", None) or APP_DIR)
         except Exception:  # noqa: BLE001 (a missing file must never stop the rail)
             pass
 

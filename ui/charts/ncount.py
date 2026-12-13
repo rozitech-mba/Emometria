@@ -54,6 +54,8 @@ def _cmp_pooled_condition(c):
 
 def n_parts(card: str, d, m=None) -> list:
     """[(n, what)] for a card, from the data it draws; [] when the card has no data."""
+    if hasattr(d, "n_parts_of"):                 # Study 2 and Study 2b: the n of the registered rows drawn
+        return d.n_parts_of(card)
     try:
         return _N[card](d, m) if card in _N else []
     except Exception:  # noqa: BLE001 (no data: no n)
