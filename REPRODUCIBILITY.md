@@ -84,7 +84,7 @@ Preregistered on OSF before the first research call: https://osf.io/hetk3, DOI [
 | Study 2 record package, private record of identity (kept by the PI) | `emometria_S2-2026_independent_check.zip` | `e9028b47f56109ad3176bf5dcbd8ebd12153613ba47bb5599131dec254338d8e` |
 | Study 2 record package, public copy (release asset; home-folder prefix as `~` in run manifests and event logs only; both SHA256 lists inside) | `emometria_S2-2026_independent_check_public.zip` | `535b1b77297a0fc37c0a117087a727f1257b1caddb4004f77f61b13de53e3904` |
 
-Every Study 2 record carries the sha256 of its system prompt, user message, request body and data file and the code revision; `tools/study2_run_report.py` checks every record against `PROMPT_MANIFEST.json` and the frozen decoding (0 problems for S2-2026).
+Every Study 2 record carries the sha256 of its system prompt, user message and request body and the code revision; the sha256 of each data file is in the run manifest, not in the records: `run_manifest.json` of the record's run (`study2_runs/<study id>/<run id>/`), under `data_files` → `<context>` → `sha256`, where `<context>` is the record's `culture_key`; `tools/study2_run_report.py` checks every record against `PROMPT_MANIFEST.json` and the frozen decoding (0 problems for S2-2026).
 
 ### Code tags
 
