@@ -1,5 +1,7 @@
 # Emometria 1.1.0: Study 2, Study 2b and the new interface
 
+Released 14 December 2026.
+
 Emometria 1.1.0 adds two preregistered studies on the CuLEmo items and a new desktop interface. Nothing in Study 1, its data or its reported numbers changes.
 
 - **Study 2** separates the components of the Study 1 cultural prompt (cultural exposition and label cues) under one fixed wrapper. Registered on OSF before the first research call: https://osf.io/hetk3, DOI [10.17605/OSF.IO/HETK3](https://doi.org/10.17605/OSF.IO/HETK3) (28 November 2026). Research run S2-2026: four models in three roles, 212 cells of 400 items, 84,800 calls, no missing item, 259.57 USD (`docs/STUDY2_RUN_REPORT.md`).

@@ -2,7 +2,7 @@
 
 All notable changes to Emometria are documented in this file.
 
-## 1.1.0 (Study 2, Study 2b and the new interface; release date set at tagging)
+## 1.1.0 (Study 2, Study 2b and the new interface; 14 December 2026)
 
 Emometria 1.1.0 adds two preregistered studies and a new desktop interface. Study 2 separates the components of the Study 1 cultural prompt (cultural exposition and label cues) under one fixed wrapper (OSF, DOI 10.17605/OSF.IO/HETK3, registered 28 November 2026). Study 2b runs the same separation for three flagship models at two reasoning levels (OSF, DOI 10.17605/OSF.IO/NXRA9, registered 29 November 2026). Both were registered before their first research call. Nothing in Study 1, its data or its reported numbers changes; the Study 1 archive is verified against `study1_manifest.json`.
 
