@@ -335,7 +335,7 @@ def test_scenario_table_per_model_grouped_by_role(tmp_path):
     write_run(tmp_path / "runs", run="run-g", model="gen/model", role="generalisation")
     sa.analyse_study("S2-2026", tmp_path / "runs", tmp_path / "out", REPO_ROOT / "results", data, **FAST)
     text = (tmp_path / "out/SCENARIO_TABLE.md").read_text()
-    assert text.index("## conf/model (confirmatory)") < text.index("## gen/model (generalisation)")
+    assert text.index("## conf/model (confirmatory, run run-c)") < text.index("## gen/model (generalisation, run run-g)")
     assert "| content and cues interact |" in text and "verdict" not in text.split("\n", 3)[3].lower()
 
 

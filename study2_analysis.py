@@ -660,7 +660,8 @@ def scenario_table(report: dict) -> str:
              "intervals) and whether each criterion holds. Grouped by role; no verdict is given.", ""]
     for role in ROLE_ORDER:
         for g in [g for g in report["groups"] if g["role"] == role]:
-            lines += [f"## {g['model_id']} ({role})", ""]
+            # The run id names the group: two reasoning arms of one model are two runs (Study 2b merge note 5).
+            lines += [f"## {g['model_id']} ({role}, run {g['run_id']})", ""]
             rows = {(r["context"], r["contrast"]): r for r in g["primary"] + g["secondary"] if r["mode"] == "complete"}
             inter = {r["context"]: r for r in g["interaction"]}
             for culture in [c for c in CONTEXT_ORDER if any(k[0] == c for k in rows)]:
