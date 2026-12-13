@@ -39,7 +39,7 @@ Study 2b (registered on OSF, DOI 10.17605/OSF.IO/NXRA9)
 - [STUDY2B_INDEPENDENT_CHECK.md](STUDY2B_INDEPENDENT_CHECK.md): the independent recomputation of the results from the raw records (scripts in `../tools/independent_check_s2b/`).
 - [../analysis_study2/S2B-2026/](../analysis_study2/S2B-2026/): the registered tables, `summary.md`, `SCENARIO_TABLE.md` and the reasoning contrast.
 - [s2b_pilot_summary.json](s2b_pilot_summary.json): the summary of the Study 2b pilots.
-- The run report of S2B-2026 is `RUN_REPORT.md` in the Study 2b record package (a release asset).
+- [STUDY2B_RUN_REPORT.md](STUDY2B_RUN_REPORT.md): the research run S2B-2026: the six runs, counts, cost counted by the runner and billed by the providers, tokens, pauses and resumes. A byte-for-byte copy of `RUN_REPORT.md` of the Study 2b record package (sha256 `a2aff7beb75623bf53a1c98d8dddcb5e2159e603a6490b84c777d84a6309941c`).
 
 The release
 
