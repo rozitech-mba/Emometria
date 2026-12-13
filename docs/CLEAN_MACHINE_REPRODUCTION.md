@@ -17,7 +17,7 @@ The fourth release candidate, as the development agent placed it for the advisor
 | `emometria_S2-2026_independent_check_public.zip` | 20,544,844 | `535b1b77297a0fc37c0a117087a727f1257b1caddb4004f77f61b13de53e3904` |
 | `emometria_S2B-2026_independent_check.zip` | 31,474,519 | `a563fd9ef462c00942cfee22aa46f9cc109cec16d308678b7d34a1c2a6e34cc9` |
 
-The tag `v1.1.0` is this commit followed by document changes only: this report, the lines that name it, the two presentation rows of the release notes and the release date. `git diff 475747a v1.1.0 --stat` lists them. The three record files are the release assets themselves.
+The tag `v1.1.0` is this commit followed by changes to documents only (this report, the lines that name it, the two presentation rows of the release notes, the release date); no code file, test file or record differs. `git diff 475747a v1.1.0 --stat` lists them. The three record files are the release assets themselves.
 
 ## 3. The machine
 
@@ -67,7 +67,7 @@ Name (optional): AI advisor of the investigator (an Anthropic Claude model)
 Operating system and Python version: Ubuntu 24.04.5 LTS (Linux, x86-64), Python 3.12.3
 
 (a) Steps where README.md was not enough:
-  None in this run. The earlier runs found eight places; all were corrected before this run (Section 6).
+  None in this run. The earlier runs found seven points; every one that needed a correction was corrected before this run (Section 6).
 
 (b) Did the numbers match?
   Study 1, accuracy_matrix.csv:                                identical
@@ -91,16 +91,15 @@ Anything else: Section 6 and Section 7 of this report.
 
 ## 6. What the earlier runs found
 
-Three runs came before this one, on earlier candidates of the same day (commits `395f843`, `ee90647` and `2728498`). In every run the numbers matched. The runs found eight gaps in the documents and the tests, and each was corrected before the next candidate:
+Three runs came before this one, on earlier candidates of the same day (commits `395f843`, `ee90647` and `2728498`). In every run the numbers matched. The runs found seven points in the documents and the tests. Six needed a correction, and each was made before the next candidate; one (item 4) needed none:
 
 1. The README said `run_metadata.csv` differs only in sub-second run times. With the rebuilt `results.zip` it is not reproduced at all, because its times come from file modification times. The README now says so and leaves the file out of the comparison.
 2. The README gave "about three minutes" for the one-command check. It takes about six minutes on this machine. The README now gives a range.
 3. The suite could not be collected from a source archive, because one test file called git at import. The tests that need the git history now skip with a message, and the documents say so.
-4. The export bundle test failed on Linux (item 8).
-5. The whole suite takes 51 to 55 minutes on this machine, against about 23 on the investigator's Mac. The documents now give a range.
-6. `docs/EXTERNAL_REPRO_TEST.md` named an old count of tests for the one-command check. It now says "all tests passed, none skipped".
-7. One interface test called `git ls-files` and failed in a source archive. It now lists the files from the disk when there is no git checkout.
-8. The export bundle: over 28 fresh builds on this machine, every answer file, table, prompt and PNG chart was byte-identical, and 44 of 46 SVG charts as well. Two SVG charts came in two forms that differ in one coordinate by 0.000001. The cause is not established, and the investigator's Mac gives one form every time. The documents and the test now state and check what holds: the data files byte for byte, the SVG charts to the sixth decimal (`docs/ui/DECISIONS_LOG.md`, decision 14). An earlier diagnosis by the advisor, from one pair of builds, was wrong and is withdrawn there.
+4. The whole suite takes 51 to 55 minutes on this machine, against about 23 on the investigator's Mac. No document states a time for the whole suite, so no document changed; the times are recorded here.
+5. `docs/EXTERNAL_REPRO_TEST.md` named an old count of tests for the one-command check. It now says "all tests passed, none skipped".
+6. One interface test called `git ls-files` and failed in a source archive. It now lists the files from the disk when there is no git checkout.
+7. The export bundle test failed on Linux. Over 28 fresh builds on this machine, every answer file, table, prompt and PNG chart was byte-identical, and 44 of 46 SVG charts as well. Two SVG charts came in two forms that differ in one coordinate by 0.000001. The cause is not established, and the investigator's Mac gives one form every time. The documents and the test now state and check what holds: the data files byte for byte, the SVG charts to the sixth decimal (`docs/ui/DECISIONS_LOG.md`, decision 14). An earlier diagnosis by the advisor, from one pair of builds, was wrong and is withdrawn there.
 
 A review of the release code by Codex (an OpenAI system) found, independently, the first and the third of these (`docs/CODEX_REVIEW_1.1.0.md`).
 
