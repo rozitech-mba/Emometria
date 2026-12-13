@@ -167,6 +167,25 @@ def build_all(data, out_dir: Path, progress=None, formats=CHART_FORMATS, about_d
     return {"tables": tables, "figures": figures}
 
 
+def download_all_closed_study(src: dict, zip_path: Path, work_dir: Path, progress=None):
+    """'Download all results' of Study 2 or Study 2b (Codex review of 1.1.0, section 3): the study's own exporter
+    (export_bundle.study2_outputs: every table as CSV, one workbook, every chart in three formats)."""
+    import export_bundle as EB
+    work_dir = Path(work_dir)
+    if progress:
+        progress("Building tables and charts", 0, 1)
+    tables = EB.study2_outputs(src, work_dir, CHART_FORMATS, 300)
+    TB.write_xlsx(tables, work_dir / "tables" / "results.xlsx", about=EB._about([src], []), index=True)
+    files = sorted(p for p in work_dir.rglob("*") if p.is_file())
+    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
+        for i, f in enumerate(files):
+            if progress:
+                progress("Packing the zip file", i, len(files))
+            z.write(f, f.relative_to(work_dir).as_posix())
+    return Path(zip_path), {"tables": sorted(work_dir.glob("tables/csv/*.csv")) + [work_dir / "tables" / "results.xlsx"],
+                            "figures": sorted((work_dir / "figures").glob("*"))}
+
+
 def download_all(data, zip_path: Path, work_dir: Path, progress=None):
     """'Download all results': one zip with every table (Excel and CSV) and every chart in three formats."""
     res = build_all(data, work_dir, progress)

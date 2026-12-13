@@ -500,9 +500,14 @@ class ResultsPage(Page):
     # ----- download all -----
     def download_all(self, path=None):
         from datetime import datetime
-        from ui.charts.export import download_all
+        from ui.charts.export import download_all, download_all_closed_study
         d = self.data()
-        if not d.models:
+        closed = self.source().get("kind") in ("study2", "study2b")   # their models are not in the source list
+        if closed and not self.source().get("available"):
+            self.dl_note.setText("The registered tables of this study are not in this copy of the repository.")
+            self.dl_note.setVisible(True)
+            return None
+        if not closed and not d.models:
             self.dl_note.setText("There are no results to download for this source.")
             self.dl_note.setVisible(True)
             return None
@@ -529,7 +534,9 @@ class ResultsPage(Page):
             self.dl_all.setEnabled(True)
             self.task.finish(msg)
 
-        job = run_task(lambda progress: download_all(d, path, work, progress), on_step=self.task.step, on_done=done,
+        src = self.source()
+        job = run_task((lambda progress: download_all_closed_study(src, path, work, progress)) if closed else
+                       (lambda progress: download_all(d, path, work, progress)), on_step=self.task.step, on_done=done,
                        on_failed=failed)
         self._jobs.append(job)
         return job
