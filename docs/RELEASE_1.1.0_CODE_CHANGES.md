@@ -75,3 +75,4 @@ Evidence named in the last column:
 | `run_experiment.py` | Codex review | the Study 1 command-line runner refuses to continue (or rerun the invalid items of) a practice file with paid calls, and a paid file with a dry run | none: refuses runs; the request is unchanged |
 | `ui/` (Results screen, `ui/charts/export.py`) | Codex review | "Download all results" of Study 2 or Study 2b uses the study's own exporter (tables, workbook, charts) instead of reporting that there are no results | none: reads the committed tables |
 | `tests/test_release_ui_downloads.py` | Codex review | tests of the interface downloads of the closed studies | none |
+| `ui/` (`ui/charts/study2.py`) | Codex review | the Study 2b reasoning cards and their downloads show, beside each estimate, the reasoning uptake and the replicate agreement of each arm and the protocol's marks, from the registered table | none: reads the committed tables |

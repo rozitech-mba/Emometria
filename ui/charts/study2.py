@@ -288,6 +288,16 @@ def primary_specs(data: Study2Source, contrast: str) -> list:
 # ---------------------------------------------------------------------------
 # Study 2b: reasoning contrast, arm High minus arm Low (registered secondary estimand; no test)
 # ---------------------------------------------------------------------------
+def reasoning_marks(r: dict) -> str:
+    """The interpretation marks of a registered reasoning row (protocol 3.3), as the CSV states them; "none" if none."""
+    marks = [r.get(k, "").strip() for k in ("marking", "uptake_marking", "replicate_agreement_note")]
+    if r.get("informative_about_reasoning") == "False" and not any("uninformative" in m for m in marks):
+        marks.append("uninformative about reasoning")
+    if r.get("low_reasoning_uptake") == "True" and not any("uptake" in m for m in marks):
+        marks.append("low reasoning uptake")
+    return "; ".join(m for m in marks if m) or "none"
+
+
 def reasoning_specs(data: Study2Source, contrast: str) -> list:
     tok = TOKEN[contrast]
     cid = f"s2b_rc_{tok}"
@@ -299,24 +309,36 @@ def reasoning_specs(data: Study2Source, contrast: str) -> list:
         _forest(fig, panels, lambda e: e[0])
 
     def table(d, m=None):
+        # Uptake, agreement and marks beside the estimate, as the protocol reports them (Codex review of 1.1.0).
         cols = ["Model", "Context", "High minus Low", "CI low", "CI high", "Mean reasoning tokens, High",
-                "Mean reasoning tokens, Low", "Scenarios"]
+                "Mean reasoning tokens, Low", "Reasoning uptake, High", "Reasoning uptake, Low",
+                "Replicate agreement, High", "Replicate agreement, Low", "Marks", "Scenarios"]
         body = [[mo, ctx_short(r["context"]), _fl(r["accuracy_diff"]), _fl(r["accuracy_ci95_low"]),
                  _fl(r["accuracy_ci95_high"]), _fl(r["mean_reasoning_tokens_high"]),
-                 _fl(r["mean_reasoning_tokens_low"]), int(Decimal(r["n_items"]))]
+                 _fl(r["mean_reasoning_tokens_low"]), _fl(r["reasoning_share_high"]), _fl(r["reasoning_share_low"]),
+                 _fl(r["replicate_agreement_high"]) if r["replicate_agreement_high"] else None,
+                 _fl(r["replicate_agreement_low"]) if r["replicate_agreement_low"] else None,
+                 reasoning_marks(r), int(Decimal(r["n_items"]))]
                 for mo in d.models for r in d.reasoning_rows(contrast, mo)]
         return Table(cid, f"Arm High minus arm Low: {contrast_title(contrast)} (Study 2b)", cols, body,
                      kinds={"High minus Low": "points_prop", "CI low": "points_prop", "CI high": "points_prop",
                             "Mean reasoning tokens, High": "stat", "Mean reasoning tokens, Low": "stat",
-                            "Scenarios": "count"},
+                            "Reasoning uptake, High": "share", "Reasoning uptake, Low": "share",
+                            "Replicate agreement, High": "share", "Replicate agreement, Low": "share",
+                            "Marks": "text", "Scenarios": "count"},
                      meta={"unit": "percentage points", "chart": f"{cid}.png",
                            "registered table": "analysis_study2/S2B-2026/reasoning_contrast_primary.csv"})
 
     def display(d, m=None):
-        cols = ["Model", "Context", "High minus Low", "95% interval", "Tokens, High", "Tokens, Low"]
+        cols = ["Model", "Context", "High minus Low", "95% interval", "Tokens, High", "Tokens, Low",
+                "Uptake, High", "Uptake, Low", "Agreement, High", "Agreement, Low", "Marks"]
         body = [[mo, ctx_short(r["context"]), F.points(_pp(r["accuracy_diff"]), unit=False),
                  F.interval(_pp(r["accuracy_ci95_low"]), _pp(r["accuracy_ci95_high"])),
-                 F.number(_dec(r["mean_reasoning_tokens_high"]), 1), F.number(_dec(r["mean_reasoning_tokens_low"]), 1)]
+                 F.number(_dec(r["mean_reasoning_tokens_high"]), 1), F.number(_dec(r["mean_reasoning_tokens_low"]), 1),
+                 F.share(r["reasoning_share_high"]), F.share(r["reasoning_share_low"]),
+                 F.share(r["replicate_agreement_high"]) if r["replicate_agreement_high"] else "not given",
+                 F.share(r["replicate_agreement_low"]) if r["replicate_agreement_low"] else "not given",
+                 reasoning_marks(r)]
                 for mo in d.models for r in d.reasoning_rows(contrast, mo)]
         return Table(cid, "", cols, body, kinds={"High minus Low": "points_shown", "95% interval": "points_shown"})
 
@@ -328,7 +350,8 @@ def reasoning_specs(data: Study2Source, contrast: str) -> list:
                  sources=(data.kind,)),
         CardSpec(f"{cid}_table", data.kind, f"The values: {title}",
                  "In percentage points, intervals only, no p-value, as registered; tokens: the mean reasoning tokens "
-                 "per answer in each arm", None,
+                 "per answer in each arm; uptake: the share of answers that billed reasoning tokens; agreement: "
+                 "replicate 1 against replicate 2 in each arm; marks: the protocol's marks (Section 3.3)", None,
                  table, per_model=False, sources=(data.kind,), extra={"display": display}),
     ]
 
