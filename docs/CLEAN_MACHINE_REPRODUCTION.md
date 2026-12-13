@@ -17,7 +17,7 @@ The fourth release candidate, as the development agent placed it for the advisor
 | `emometria_S2-2026_independent_check_public.zip` | 20,544,844 | `535b1b77297a0fc37c0a117087a727f1257b1caddb4004f77f61b13de53e3904` |
 | `emometria_S2B-2026_independent_check.zip` | 31,474,519 | `a563fd9ef462c00942cfee22aa46f9cc109cec16d308678b7d34a1c2a6e34cc9` |
 
-The tag `v1.1.0` is this commit followed by changes to documents only (this report, the lines that name it, the two presentation rows of the release notes, the release date); no code file, test file or record differs. `git diff 475747a v1.1.0 --stat` lists them. The three record files are the release assets themselves.
+The tag `v1.1.0` is this commit followed by changes to documents only; no code file, test file or record differs. `git diff 475747a v1.1.0 --stat` lists them. The three record files are the release assets themselves.
 
 ## 3. The machine
 
