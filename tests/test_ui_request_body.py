@@ -1,4 +1,4 @@
-"""E1: the request body of every Study 1 and Study 2 model is unchanged against tag v1.1.0-rc5, without a call.
+"""E1: the request body of every Study 1 and Study 2 model is unchanged against tag v1.1.0-s2b3, without a call.
 
 The code of the tag is read with `git show` (read only) and loaded as its own module. Both versions build the
 request for every model, context and condition; the old code is driven with fake clients that record what it
@@ -6,7 +6,8 @@ would send, the new code with the pinned SDK on a mock transport (Anthropic) or 
 the new body is the one that would go on the wire. Bodies are compared as canonical JSON bytes (UTF-8, sorted
 keys, compact separators). The socket guard of tests/conftest.py stays in force: no request leaves the machine.
 
-At the merge the same comparison runs against v1.1.0-s2b3 (UI_MERGE_NOTES.md, RELEASE).
+Since the release merge the comparison runs against v1.1.0-s2b3, the freeze tag of Study 2b (UI_MERGE_NOTES.md Section 7
+item 2, E1); before the merge it ran against v1.1.0-rc5. The test names keep their original wording.
 """
 
 import importlib.util
@@ -19,7 +20,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-TAG = "v1.1.0-rc5"
+TAG = "v1.1.0-s2b3"
 
 # Study 1: the three archived models (OpenRouter path of the 1.0.0 runner) and the two Anthropic models the
 # window offers on the direct path. Study 2: the four registered models (study2_config.MODELS).
