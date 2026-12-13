@@ -29,11 +29,28 @@ FIRST = {"Anthropic": "claude-fable-5-2", "OpenAI": "openai/gpt-6.2-astra", "Goo
 REPLACEMENT = {"Anthropic": "claude-opus-5-5", "OpenAI": "openai/gpt-6.2-sol", "Google": "google/gemini-4-argon"}
 
 
+def _have_tags() -> bool:
+    """A git checkout with the freeze tags; a source archive has none (Codex review of 1.1.0, section 5)."""
+    try:
+        return all(subprocess.run(["git", "rev-parse", "--verify", "--quiet", f"{t}^{{commit}}"], cwd=REPO_ROOT,
+                                  capture_output=True).returncode == 0 for t in (BASE_TAG, "v1.1.0-s2b2", "v1.1.0-s2b"))
+    except OSError:
+        return False
+
+
+HAVE_TAGS = _have_tags()
+NO_TAGS = "needs a git checkout with the freeze tags (v1.1.0-rc5, v1.1.0-s2b2, v1.1.0-s2b); a source archive has none"
+
+
 def git(*args) -> str:
+    if not HAVE_TAGS:
+        pytest.skip(NO_TAGS)
     return subprocess.run(["git", *args], cwd=REPO_ROOT, capture_output=True, check=True).stdout.decode("utf-8")
 
 
 def git_bytes(*args) -> bytes:
+    if not HAVE_TAGS:
+        pytest.skip(NO_TAGS)
     return subprocess.run(["git", *args], cwd=REPO_ROOT, capture_output=True, check=True).stdout
 
 
@@ -57,6 +74,8 @@ CHANGES_LIST = REPO_ROOT / "docs" / "RELEASE_1.1.0_CODE_CHANGES.md"
 
 
 def tracked_at_tag(prefix: str) -> list:
+    if not HAVE_TAGS:     # called while the module is imported: no skip there, the tests below skip instead
+        return []
     return [p for p in git("ls-tree", "-r", "--name-only", BASE_TAG, prefix).splitlines() if p]
 
 
@@ -71,6 +90,8 @@ def test_study2b_protocol_identical_to_the_study2b_tag():
 
 
 def test_no_prompt_or_data_file_added():
+    if not HAVE_TAGS:
+        pytest.skip(NO_TAGS)
     present = {str(p.relative_to(REPO_ROOT)) for d in ("prompts", "data") for p in (REPO_ROOT / d).rglob("*")
                if p.is_file() and p.name != ".DS_Store"}
     assert present == set(tracked_at_tag("prompts/") + tracked_at_tag("data/"))
