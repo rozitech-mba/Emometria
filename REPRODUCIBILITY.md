@@ -59,8 +59,10 @@ It reproduces every published point estimate and count exactly and the interval 
 The Study 1 records were produced with the desktop application of version 1.0.0. In 1.1.0 the desktop application (`python app.py`) and the command-line runner (`run_experiment.py`) send the same request as 1.0.0 (byte-identical request bodies, `tests/test_ui_request_body.py`). Keys go in `.env` (see `.env.example`): `ANTHROPIC_API_KEY` for Claude through the Anthropic SDK, `OPENROUTER_API_KEY` for GPT-4o and Gemini through OpenRouter; see `SECURITY.md`. The full Study 1 makes 28,800 calls and cost roughly 47 USD; the original per-model runs (9,600 calls each) took about 25 minutes to 3.5 hours (`dissertation_ch4_export/run_metadata.csv`); both as recorded for version 1.0.0. A smoke test first:
 
 ```bash
+python run_experiment.py --data-dir ./data --prompts-dir ./prompts --output-dir ./runs/practice \
+  --culture german --condition 3 --max-items 1 --dry-run     # free: nothing is sent
 python run_experiment.py --data-dir ./data --prompts-dir ./prompts --output-dir ./runs \
-  --culture german --condition 3 --max-items 1 --dry-run     # drop --dry-run for one paid call
+  --culture german --condition 3 --max-items 1               # one paid call, in another folder
 ```
 
 ## Study 2

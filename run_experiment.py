@@ -308,6 +308,19 @@ def _call_openrouter(client, system, messages, max_retries, model):
 # Main experiment loop
 # ---------------------------------------------------------------------------
 
+def mixed_mode_problem(results: list, dry_run: bool, result_file) -> str:
+    """A practice (dry-run) file is never continued by a paid run, nor a paid file by a dry run
+    (Codex review of 1.1.0, section 5). Empty string: no problem."""
+    dry = sum(1 for r in results if r.get("predicted_emotion") == "DRYRUN")
+    if not dry_run and dry:
+        return (f"Refused: {result_file} holds {dry} practice (dry-run) predictions; a paid run does not continue "
+                f"it. Use another --output-dir for the paid run, or --overwrite to start the file again.")
+    if dry_run and dry < len(results):
+        return (f"Refused: {result_file} holds paid predictions; a dry run does not add to it or change it. "
+                f"Use another --output-dir for the dry run.")
+    return ""
+
+
 def run_experiment(args):
     from study2_guard import refuse_protected_output
     refuse_protected_output(args.output_dir)  # never write into the Study 1 archive or prompts/
@@ -373,6 +386,9 @@ def run_experiment(args):
                     print(f"  Condition {condition}: no results file, skipping.")
                     continue
                 results = read_json(result_file)
+                problem = mixed_mode_problem(results, args.dry_run, result_file)
+                if problem:
+                    raise SystemExit(problem)
                 invalid_indices = [j for j, r in enumerate(results) if not r["valid"]]
                 if not invalid_indices:
                     print(f"  Condition {condition}: no invalid predictions, skipping.")
@@ -437,6 +453,9 @@ def run_experiment(args):
 
             if result_file.exists() and not args.overwrite:
                 existing_results = read_json(result_file)
+                problem = mixed_mode_problem(existing_results, args.dry_run, result_file)
+                if problem:
+                    raise SystemExit(problem)
                 start_idx = len(existing_results)
                 if start_idx >= len(data):
                     print(f"  Condition {condition}: already complete ({start_idx}/{len(data)}), skipping.")

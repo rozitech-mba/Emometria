@@ -138,6 +138,39 @@ def test_legacy_cli_refuses_archive_output(tmp_path):
     assert not (REPO_ROOT / "results" / "claude-opus-4-6").exists()
 
 
+def _legacy_args(tmp_path, **over):
+    a = SimpleNamespace(data_dir=str(REPO_ROOT / "data"), prompts_dir=str(REPO_ROOT / "prompts"),
+                        output_dir=str(tmp_path / "runs"), model="claude-opus-4-6", provider="anthropic",
+                        api_key="placeholder", culture="german", condition=3, max_items=1, rerun_invalid=False,
+                        overwrite=False, dry_run=False)
+    for k, v in over.items():
+        setattr(a, k, v)
+    return a
+
+
+@pytest.mark.parametrize("rerun_invalid", [False, True])
+def test_legacy_cli_refuses_mixing_a_practice_file_and_a_paid_run(tmp_path, monkeypatch, rerun_invalid):
+    """Codex review of 1.1.0, section 5: dropping --dry-run must not continue the practice file with paid calls,
+    and a dry run must not add practice predictions to a paid file. No call is made."""
+    def no_call(**kw):
+        raise AssertionError("a provider call was made")
+    monkeypatch.setattr(run_experiment, "call_api", no_call)
+    d = tmp_path / "runs" / run_experiment.model_subdir("claude-opus-4-6")
+    d.mkdir(parents=True)
+    f = d / "german_condition3.json"
+    row = {"index": 0, "question": "q", "gold_emotion": "joy", "gold_sentiment": "positive", "valid": False,
+           "correct": False, "usage": {}}
+    f.write_text(json.dumps([{**row, "predicted_emotion": "DRYRUN"}]))
+    with pytest.raises(SystemExit, match="practice"):
+        run_experiment.run_experiment(_legacy_args(tmp_path, rerun_invalid=rerun_invalid))
+    f.write_text(json.dumps([{**row, "predicted_emotion": "joy", "valid": True, "correct": True},
+                             {**row, "index": 1, "predicted_emotion": "maybe"}]))
+    before = f.read_bytes()
+    with pytest.raises(SystemExit, match="paid predictions"):
+        run_experiment.run_experiment(_legacy_args(tmp_path, dry_run=True, max_items=2, rerun_invalid=rerun_invalid))
+    assert f.read_bytes() == before
+
+
 def test_legacy_gui_refuses_archive_output():
     app = pytest.importorskip("app")
     messages = []
