@@ -40,7 +40,7 @@ The desktop application offers the same three choices on its Setup screen.
 
 ## Installation
 
-Emometria 1.1.0 was built and tested with Python 3.12 (3.12.13). Developed on macOS. The clean-machine reproduction of this release ran on Linux (docs/CLEAN_MACHINE_REPRODUCTION.md, TO FILL). `requirements.lock` holds the full environment of the release; `requirements.txt` the pinned direct dependencies.
+Emometria 1.1.0 was built and tested with Python 3.12 (3.12.13). Developed on macOS. The clean-machine reproduction of this release ran on Linux (docs/CLEAN_MACHINE_REPRODUCTION.md). `requirements.lock` holds the full environment of the release; `requirements.txt` the pinned direct dependencies.
 
 ```bash
 python3.12 -m venv .venv

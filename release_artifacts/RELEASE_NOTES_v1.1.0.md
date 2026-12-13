@@ -10,7 +10,7 @@ Emometria 1.1.0 adds two preregistered studies on the CuLEmo items and a new des
 
 - The analysis of both studies (`analysis_study2/S2-2026/`, `analysis_study2/S2B-2026/`): the registered tables, summaries and scenario tables (criterion by criterion, without a verdict), the Study 2b reasoning contrast, and the deviations next to the results they could affect (`docs/DEVIATIONS.md`, `docs/STUDY2B_DEVIATIONS.md`).
 - An independent recomputation of each study from its raw records, carried out by the AI advisor of the investigator, as each report states (`docs/STUDY2_INDEPENDENT_CHECK.md`, `docs/STUDY2B_INDEPENDENT_CHECK.md`).
-- A clean-machine reproduction of this release (docs/CLEAN_MACHINE_REPRODUCTION.md, TO FILL).
+- A clean-machine reproduction of this release (docs/CLEAN_MACHINE_REPRODUCTION.md): on Linux, from the four release files, without a key: every compared table byte for byte, the one-command check passed, the whole suite 520 passed, 26 skipped (they need the git history or a case-insensitive file system), none failed.
 - Reproduction without any API call: every Study 1, Study 2 and Study 2b table is rebuilt from the stored records; `python -m pytest tests/test_release_reproduction.py` recomputes the registered tables of both studies and compares them byte for byte (`README.md`, `REPRODUCIBILITY.md`).
 - The runner `run_study2.py` (offline by default; live mode paid and guarded by confirmation flags, a freeze check and a spending ceiling); the closed studies cannot collect again on this code.
 - New Study 1 runs (`python app.py`, `run_experiment.py`) send the request body of 1.0.0, with the API-version header `2023-06-01` for `claude-sonnet-4-6` and for the default model `claude-opus-4-6`; the default model was checked with one live call approved by the PI on 13 December 2026 (`REPRODUCIBILITY.md`, A new Study 1 run).
@@ -26,11 +26,11 @@ Emometria 1.1.0 adds two preregistered studies on the CuLEmo items and a new des
 | `emometria_S2-2026_analysis_tables.zip` | `analysis_study2/S2-2026/` at tag `v1.1.0-s2` (archived from `e4842a5`, whose `analysis_study2/S2-2026/` tree is the same) | 1,360,663 | `3ffe97d6ad814f463213177adcc90d225c60d125b169ef7cbe1fa394b02ef3d1` |
 | `emometria_S2B-2026_analysis_tables.zip` | `analysis_study2/S2B-2026/` at tag `v1.1.0-s2b` (`git archive`; the same tree on `main`) | 232,863 | `890811bd7a65a08a234da1d1532e060830637f618f0596cbba820429d05ad870` |
 | `STUDY2B_independent_check_scripts.zip` | scripts and tables of the Study 2b independent check | 30,037 | `11e3f83ffdb1ac1fed14d432787162151b2c14c3dada8353076b9eb6e87c3029` |
-| `Emometria_Results_Study2_Study2b.pdf` | presentation: the design and the results of Study 2 and Study 2b (CC BY 4.0) | TO FILL | TO FILL |
-| `Emometria_System_Overview.pdf` | presentation of the application (CC BY 4.0) | TO FILL | TO FILL |
+| `Emometria_Results_Study2_Study2b.pdf` | presentation: the design and the results of Study 2 and Study 2b (CC BY 4.0) | 2,642,808 | `dc2a764e534921a4ebba9142c6dd28d4f6af526ab423b5393b73a41a6741598d` |
+| `Emometria_System_Overview.pdf` | presentation of the application (CC BY 4.0) | 8,873,838 | `91c5ea7c144eda97ff753cc9b8fc3c9ba15a677866308bca4673f1052c386969` |
 | source archive of tag `v1.1.0` | made at tagging | | |
 
-Every asset with a sha256 above was scanned before publication for the home-folder path, the user name of the collecting machine, key patterns and the exact key values used in the runs: no hit. The two presentations are scanned when they are added.
+Every asset with a sha256 above was scanned before publication for the home-folder path, the user name of the collecting machine, key patterns and the exact key values used in the runs: no hit. The two presentations were scanned in their text (`pdftotext`) and their metadata in the same way: no hit.
 
 ## Data and licences
 

@@ -2,7 +2,7 @@
 
 **For:** one person who has never seen this project. **Time:** about one hour. **Cost:** nothing; no API key and no paid call is needed, and none should be made.
 
-Before the release this test was carried out on a clean machine by the AI advisor of the investigator (docs/CLEAN_MACHINE_REPRODUCTION.md, TO FILL). A person outside the project is invited to repeat it and to send the report block to the author.
+Before the release this test was carried out on a clean machine by the AI advisor of the investigator (docs/CLEAN_MACHINE_REPRODUCTION.md). A person outside the project is invited to repeat it and to send the report block to the author.
 
 ## What you receive
 
