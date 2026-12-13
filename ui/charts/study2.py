@@ -298,6 +298,22 @@ def reasoning_marks(r: dict) -> str:
     return "; ".join(m for m in marks if m) or "none"
 
 
+RC_DIFF = "High minus\nLow"                      # the header of the difference in the reasoning values table
+
+
+def _pair(high: str, low: str) -> str:
+    """Arm High and arm Low in one cell: "89.5% / 11.0%"."""
+    return F._rec(f"{high} / {low}")
+
+
+def reasoning_marks_line(d: Study2Source, contrast: str) -> str:
+    """The marks of the protocol (Section 3.3) of one reasoning contrast, in one line: none, or the marked rows by
+    model and context (W2_005)."""
+    marked = [f"{mo}, {ctx_short(r['context'])}: {reasoning_marks(r)}" for mo in d.models
+              for r in d.reasoning_rows(contrast, mo) if reasoning_marks(r) != "none"]
+    return "Marks (protocol Section 3.3): " + ("; ".join(marked) if marked else "none in this contrast")
+
+
 def reasoning_specs(data: Study2Source, contrast: str) -> list:
     tok = TOKEN[contrast]
     cid = f"s2b_rc_{tok}"
@@ -330,17 +346,19 @@ def reasoning_specs(data: Study2Source, contrast: str) -> list:
                            "registered table": "analysis_study2/S2B-2026/reasoning_contrast_primary.csv"})
 
     def display(d, m=None):
-        cols = ["Model", "Context", "High minus Low", "95% interval", "Tokens, High", "Tokens, Low",
-                "Uptake, High", "Uptake, Low", "Agreement, High", "Agreement, Low", "Marks"]
+        # W2_005: one column per pair, so that the table fits its card; the marks stand in one line under the
+        # table (reasoning_marks_line). The Table download keeps every column.
+        cols = ["Model", "Context", RC_DIFF, "95% interval", "Tokens,\nHigh / Low", "Uptake,\nHigh / Low",
+                "Agreement,\nHigh / Low"]                 # two-line headers: the table fits at the narrow window
         body = [[mo, ctx_short(r["context"]), F.points(_pp(r["accuracy_diff"]), unit=False),
                  F.interval(_pp(r["accuracy_ci95_low"]), _pp(r["accuracy_ci95_high"])),
-                 F.number(_dec(r["mean_reasoning_tokens_high"]), 1), F.number(_dec(r["mean_reasoning_tokens_low"]), 1),
-                 F.share(r["reasoning_share_high"]), F.share(r["reasoning_share_low"]),
-                 F.share(r["replicate_agreement_high"]) if r["replicate_agreement_high"] else "not given",
-                 F.share(r["replicate_agreement_low"]) if r["replicate_agreement_low"] else "not given",
-                 reasoning_marks(r)]
+                 _pair(F.number(_dec(r["mean_reasoning_tokens_high"]), 1),
+                       F.number(_dec(r["mean_reasoning_tokens_low"]), 1)),
+                 _pair(F.share(r["reasoning_share_high"]), F.share(r["reasoning_share_low"])),
+                 _pair(F.share(r["replicate_agreement_high"]) if r["replicate_agreement_high"] else "not given",
+                       F.share(r["replicate_agreement_low"]) if r["replicate_agreement_low"] else "not given")]
                 for mo in d.models for r in d.reasoning_rows(contrast, mo)]
-        return Table(cid, "", cols, body, kinds={"High minus Low": "points_shown", "95% interval": "points_shown"})
+        return Table(cid, "", cols, body, kinds={RC_DIFF: "points_shown", "95% interval": "points_shown"})
 
     title = f"Arm High minus arm Low: {contrast_title(contrast)}"
     sub = ("Registered secondary estimand, not a test: the contrast in arm High minus the same contrast in arm Low, "
@@ -351,7 +369,8 @@ def reasoning_specs(data: Study2Source, contrast: str) -> list:
         CardSpec(f"{cid}_table", data.kind, f"The values: {title}",
                  "In percentage points, intervals only, no p-value, as registered; tokens: the mean reasoning tokens "
                  "per answer in each arm; uptake: the share of answers that billed reasoning tokens; agreement: "
-                 "replicate 1 against replicate 2 in each arm; marks: the protocol's marks (Section 3.3)", None,
+                 "replicate 1 against replicate 2 in each arm; each pair reads arm High / arm Low; the marks of the "
+                 "protocol (Section 3.3) in the line under the table", None,
                  table, per_model=False, sources=(data.kind,), extra={"display": display}),
     ]
 
@@ -416,7 +435,18 @@ def cards(data: Study2Source) -> list:
     from PySide6.QtWidgets import QTextBrowser
     from ui.widgets.base import Card, card_header
     from ui.widgets.cards import ResultCard, make_table_widget
-    out = [ResultCard(spec, data, None) for spec in specs(data)]
+    from ui import tokens as TK
+    from ui.widgets.base import label
+    out = []
+    for spec in specs(data):
+        card = ResultCard(spec, data, None)
+        tok = next((t for c, t in TOKEN.items() if spec.id == f"s2b_rc_{t}_table"), None)
+        if tok is not None:                    # W2_005: the marks in one line under the values table
+            contrast = next(c for c, t in TOKEN.items() if t == tok)
+            line = label(reasoning_marks_line(data, contrast), 12.5, colour=TK.MUTED, wrap=True,
+                         name=f"{spec.id}_marks")
+            card.lay.insertWidget(card.lay.indexOf(card.message), line)
+        out.append(card)
     md = D.scenario_table_with_runs(data.adir)
     if md:
         c = Card(padding=(22, 18, 22, 20), spacing=12)
