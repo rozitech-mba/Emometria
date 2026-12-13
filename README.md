@@ -74,7 +74,9 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the module inventory, stora
 emometria/
 ├── __about__.py                  Platform identity (name, version, author) — single source of truth
 ├── config.py                     Operational configuration (model, endpoints, decoding, pricing)
-├── app.py                        PySide6 desktop GUI — the authoritative execution path
+├── app.py                        Thin entry point of the desktop app; screens in `ui/`
+├── ui/                           Desktop interface: navigation rail, seven screens, charts, reports, settings
+├── export_bundle.py              Project bundle: raw answers, tables, charts, report, prompts, checksums
 ├── run_experiment.py             CLI runner — equivalent alternative execution path
 ├── analyse_results.py            Summary statistics and per-culture breakdowns
 ├── statistical_analysis.py       Inferential statistics (omnibus, contrasts, trend, effect sizes)
@@ -85,6 +87,7 @@ emometria/
 ├── build_severity_analysis.py    Error-severity breakdown for Chapter 4
 ├── generate_dummy_results.py     Synthetic results for testing the analysis path (no API calls)
 ├── requirements.txt              Python dependencies (pinned); requirements.lock: full environment
+├── requirements-ui.txt           The two interface dependencies (openpyxl, python-docx), also in requirements.txt
 │
 ├── run_study2.py                 Study 2 runner (offline by default; live is paid and guarded)
 ├── study2_config.py              Study 2 models, roles, decoding, prices, ceilings
@@ -96,7 +99,8 @@ emometria/
 ├── study2_report.py              One report per comparison
 ├── study2_figures.py             Black-and-white figures
 ├── study2_sensitivity.py         Minimum detectable effects from the Study 1 inputs
-├── tools/                        Reference resampling, run report, result notes, packaging, pilot tools
+├── tools/                        Reference resampling, run report, result notes, packaging, pilot tools,
+│                                 ui_screenshots.py (offscreen screenshots for review)
 ├── tests/                        Offline tests (network blocked)
 │
 ├── prompts/study2/               Built Study 2 prompts, decisions, manifests, cue dose, boundary sentences
@@ -172,6 +176,12 @@ There are two equivalent execution paths that share the same core classification
   python app.py
   ```
   Configure the provider, model, and API key in the interface, then run conditions and cultures interactively. This is the authoritative execution path.
+
+  The window has a navigation rail with seven screens: Setup, Prompts, Run, Results, Study 2, Export and About. Choose how to start on the Setup screen (explore the published results, practice without spending, or a new paid run with a spending ceiling).
+
+- **Download the whole project:** `python export_bundle.py --scope study1 --out <folder>` (scopes: `study1`, `latest-run`, `study2`, `all`). The zip holds the raw answers, every table (Excel and CSV), every chart (PNG, SVG, PDF), a report (PDF, Word), the prompts as sent, a run record and SHA-256 checksums.
+
+- **Screenshots for review:** `python tools/ui_screenshots.py --results-dir <archive>` (offscreen; nothing is sent anywhere).
 
 - **CLI runner (equivalent alternative):**
   ```bash
@@ -249,7 +259,7 @@ Provenance. Each record stores the redacted request body, the raw response text 
 
 Study 1 identity. `study1_manifest.json` holds the sha256 of the 72 archived result files, the 12 Study 1 prompt files, the six data files and the protocol. `python study2_guard.py verify` checks the tree against it; `run_experiment.py`, the GUI and the Study 2 runner refuse output folders inside the archive or `prompts/`.
 
-Tests: `python -m pytest tests` (network access is blocked inside every test).
+Tests: `python -m pytest tests` (network access is blocked inside every test). The interface tests run offscreen: `QT_QPA_PLATFORM=offscreen python -m pytest tests/test_ui_*.py`.
 
 ## Reproducing available analyses
 
@@ -347,6 +357,8 @@ See [DATA_NOTICE.md](DATA_NOTICE.md) for the CuLEmo licence terms; the CuLEmo so
 ## License
 
 Emometria's code is released under the MIT License — see [LICENSE](LICENSE). Any included CuLEmo-derived data remains under its original terms; see [DATA_NOTICE.md](DATA_NOTICE.md).
+
+The interface bundles the fonts Inter, Source Serif 4 and JetBrains Mono under the SIL Open Font Licence 1.1; their licence files are in `ui/fonts/`. The MIT licence of Emometria does not cover them. See [NOTICE](NOTICE).
 
 ## Authorship and acknowledgement
 
