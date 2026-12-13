@@ -1,23 +1,37 @@
-# Emometria 1.1.0: Study 2
+# Emometria 1.1.0: Study 2, Study 2b and the new interface
 
-Emometria 1.1.0 adds **Study 2**, a preregistered experiment that separates the components of the Study 1 cultural prompt (cultural exposition and label cues) under one fixed wrapper, on the CuLEmo items. Preregistration: https://osf.io/hetk3, DOI [10.17605/OSF.IO/HETK3](https://doi.org/10.17605/OSF.IO/HETK3) (28 November 2026), registered before the first research call. Nothing in Study 1, its data or its reported numbers changes.
+Emometria 1.1.0 adds two preregistered studies on the CuLEmo items and a new desktop interface. Nothing in Study 1, its data or its reported numbers changes.
+
+- **Study 2** separates the components of the Study 1 cultural prompt (cultural exposition and label cues) under one fixed wrapper. Registered on OSF before the first research call: https://osf.io/hetk3, DOI [10.17605/OSF.IO/HETK3](https://doi.org/10.17605/OSF.IO/HETK3) (28 November 2026). Research run S2-2026: four models in three roles, 212 cells of 400 items, 84,800 calls, no missing item, 259.57 USD (`docs/STUDY2_RUN_REPORT.md`).
+- **Study 2b** runs the same separation for three flagship models (claude-fable-5-2, openai/gpt-6.2-astra, google/gemini-4-argon) at two reasoning levels. Registered on OSF before the first research call: https://osf.io/nxra9, DOI [10.17605/OSF.IO/NXRA9](https://doi.org/10.17605/OSF.IO/NXRA9) (29 November 2026). Research run S2B-2026: six runs of 23,200 calls each (139,200 calls), no missing item, 835.05 USD by the runner's price table (RUN_REPORT.md in the Study 2b record package).
+- **The desktop interface** has a navigation rail with seven screens (Setup, Prompts, Run, Results, Study 2, Export, About), three ways to start (explore the published results offline, a practice run that sends nothing, a new paid run with a spending ceiling), every 1.0.0 report, chart and table in downloadable form, and a project bundle.
 
 ## What is in this release
 
-- **Study 2 runner** (`run_study2.py`): offline by default (no network, dry-run records only); live mode paid and guarded (confirmation flags, freeze check, budget ceiling, pause rules, manifest-verified resume), with full per-record provenance.
-- **Prompts and partition** (`prompts/study2/`): seven conditions (s2a, s2b, s2x, s2l, s2xl, s2m, s2h) built from a partition decided by the PI, with the audit tool (`prompt_audit.py`), the builder, boundary sentences, cue dose and the agreement of two blind codings.
-- **Research run S2-2026** (28 to 30 November 2026): four models in three roles (confirmatory: claude-sonnet-4-6, google/gemini-4-neon; continuity: anthropic/claude-opus-4.6; generalisation: claude-sonnet-5-5), 212 cells of 400 items, 84,800 calls, no missing item, no transport failure, 259.57 USD. Run report: `docs/STUDY2_RUN_REPORT.md`; invalid replies: `docs/STUDY2_INVALID_REPLIES.md`; deviations: `docs/DEVIATIONS.md`.
-- **Analysis** (`analysis_study2/S2-2026/`): primary family (confirmatory models, five cue contexts, four contrasts, Bonferroni over four), secondary estimands with intervals only, replicate stability, interaction, drift, `SCENARIO_TABLE.md`, `DEVIATIONS_AND_VALIDITY.md`, 172 comparison reports and 16 black-and-white figures, all computed offline at the registered resampling counts.
-- **Reproducibility**: every Study 1 and Study 2 table can be rebuilt without an API call (`README.md`, `REPRODUCIBILITY.md`).
+- The analysis of both studies (`analysis_study2/S2-2026/`, `analysis_study2/S2B-2026/`): the registered tables, summaries and scenario tables (criterion by criterion, without a verdict), the Study 2b reasoning contrast, and the deviations next to the results they could affect (`docs/DEVIATIONS.md`, `docs/STUDY2B_DEVIATIONS.md`).
+- An independent recomputation of each study from its raw records (`docs/STUDY2_INDEPENDENT_CHECK.md`, `docs/STUDY2B_INDEPENDENT_CHECK.md`).
+- Reproduction without any API call: every Study 1, Study 2 and Study 2b table is rebuilt from the stored records; `python -m pytest tests/test_release_reproduction.py` recomputes the registered tables of both studies and compares them byte for byte (`README.md`, `REPRODUCIBILITY.md`).
+- The runner `run_study2.py` (offline by default; live mode paid and guarded by confirmation flags, a freeze check and a spending ceiling); the closed studies cannot collect again on this code.
+- Every code change since the Study 2 freeze, with its reason and its effect on any result: `docs/RELEASE_1.1.0_CODE_CHANGES.md`. Full list of changes: `CHANGELOG.md`.
 
 ## Assets
 
-| file | what | sha256 |
-|---|---|---|
-| Study 2 independent-check package, public copy (built at release time) | Study 2 records (requests redacted) and analysis; home-folder prefix replaced by `~` in `run_manifest.json` and `events.jsonl` only; both SHA256 lists | to be filled at release; private record `e9028b47f56109ad3176bf5dcbd8ebd12153613ba47bb5599131dec254338d8e` |
-| `results.zip` | the 72 Study 1 result files (not in git), with the CuLEmo licence notice of `DATA_NOTICE.md` | `9f59afffd7723206de5468323f0799dc9b8b49bd476c87a377f9d917eeb43355` |
-| `emometria_S2-2026_analysis_tables.zip` | `analysis_study2/S2-2026/` at tag `v1.1.0-s2` (archived from `e4842a5`, whose `analysis_study2/S2-2026/` tree is the same) | `3ffe97d6ad814f463213177adcc90d225c60d125b169ef7cbe1fa394b02ef3d1` |
+| file | what | size (bytes) | sha256 |
+|---|---|---|---|
+| `emometria_S2-2026_independent_check_public.zip` | Study 2 records (requests redacted) and analysis. Public copy of the private record package `e9028b47f56109ad3176bf5dcbd8ebd12153613ba47bb5599131dec254338d8e`: the home-folder prefix is written as `~` in `run_manifest.json` and `events.jsonl` only, every other file byte for byte; carries `SHA256SUMS.txt` (public files) and `SHA256SUMS_private.txt` (the private package) | 20,544,844 | `535b1b77297a0fc37c0a117087a727f1257b1caddb4004f77f61b13de53e3904` |
+| `emometria_S2B-2026_independent_check.zip` | Study 2b records, run report, deviations and analysis, with `SHA256SUMS.txt` (the record package as built) | 31,474,519 | `a563fd9ef462c00942cfee22aa46f9cc109cec16d308678b7d34a1c2a6e34cc9` |
+| `results.zip` | the 72 Study 1 result files (not in git), identity in `study1_manifest.json` | 998,636 | `9f59afffd7723206de5468323f0799dc9b8b49bd476c87a377f9d917eeb43355` |
+| `emometria_S2-2026_analysis_tables.zip` | `analysis_study2/S2-2026/` at tag `v1.1.0-s2` (archived from `e4842a5`, whose `analysis_study2/S2-2026/` tree is the same) | 1,360,663 | `3ffe97d6ad814f463213177adcc90d225c60d125b169ef7cbe1fa394b02ef3d1` |
+| `emometria_S2B-2026_analysis_tables.zip` | `analysis_study2/S2B-2026/` at tag `v1.1.0-s2b` (`git archive`; the same tree on `main`) | 232,863 | `890811bd7a65a08a234da1d1532e060830637f618f0596cbba820429d05ad870` |
+| `STUDY2B_independent_check_scripts.zip` | scripts and tables of the Study 2b independent check | 30,037 | `11e3f83ffdb1ac1fed14d432787162151b2c14c3dada8353076b9eb6e87c3029` |
+| source archive of tag `v1.1.0` | made at tagging | | |
 
-CuLEmo-derived materials (items and gold labels, including those inside the records) remain under their original authors' terms and are not relicensed under MIT (`DATA_NOTICE.md`). Emometria code is MIT.
+Every asset was scanned before publication for the home-folder path, the user name of the collecting machine, key patterns and the exact key values used in the runs: no hit.
 
-Full list of changes: `CHANGELOG.md`.
+## Data and licences
+
+CuLEmo-derived materials (the items and the gold labels, including those inside the records and in `results.zip`) remain under their original authors' terms and attribution (Belay et al., 2025) and are not relicensed under MIT; the CuLEmo licence statements are reproduced as found in `DATA_NOTICE.md`, which goes with the data. Emometria code is MIT. The interface fonts are under the SIL Open Font Licence 1.1 (`NOTICE`).
+
+## Author
+
+Rozi Qzamil, Independent Researcher, Cascais, Portugal. ORCID 0009-0008-0747-8660. How AI systems took part is stated in both registrations and quoted in `README.md`.
