@@ -18,7 +18,7 @@ It recomputes every registered table of S2-2026 and of S2B-2026 (including the r
 
 ### The archive
 
-The 72 result files of Study 1 (three models, Claude Opus 4.6, GPT-4o and Gemini 3 Flash Preview; six cultures; four conditions; 400 items each) are the release asset `results.zip` (sha256 `9f59afffd7723206de5468323f0799dc9b8b49bd476c87a377f9d917eeb43355`). Unzip it at the repository root so that they are in `results/` (it also creates a `__MACOSX/` folder of macOS metadata, which can be deleted) and check them:
+The 72 result files of Study 1 (three models, Claude Opus 4.6, GPT-4o and Gemini 3 Flash Preview; six cultures; four conditions; 400 items each) are the release asset `results.zip` (992,392 bytes, sha256 `cafe33a88c5d6c467c12985ee2419a720624926bef452e22b220e3e4ddea987f`; the 72 files and nothing else, written deterministically by `tools/build_results_zip.py`). Unzip it at the repository root so that they are in `results/` and check them:
 
 ```bash
 python study2_guard.py verify      # every hash matches study1_manifest.json (72 result files, 12 prompts, 6 data files, protocol)
@@ -56,7 +56,7 @@ It reproduces every published point estimate and count exactly and the interval 
 
 ### A new Study 1 run
 
-The Study 1 records were produced with the desktop application of version 1.0.0. In 1.1.0 the desktop application (`python app.py`) and the command-line runner (`run_experiment.py`) send the same request as 1.0.0 (byte-identical request bodies, `tests/test_ui_request_body.py`). Keys go in `.env` (see `.env.example`): `ANTHROPIC_API_KEY` for Claude through the Anthropic SDK, `OPENROUTER_API_KEY` for GPT-4o and Gemini through OpenRouter; see `SECURITY.md`. The full Study 1 makes 28,800 calls and cost roughly 47 USD; the original per-model runs (9,600 calls each) took about 25 minutes to 3.5 hours (`dissertation_ch4_export/run_metadata.csv`). A smoke test first:
+The Study 1 records were produced with the desktop application of version 1.0.0. In 1.1.0 the desktop application (`python app.py`) and the command-line runner (`run_experiment.py`) send the same request as 1.0.0 (byte-identical request bodies, `tests/test_ui_request_body.py`). Keys go in `.env` (see `.env.example`): `ANTHROPIC_API_KEY` for Claude through the Anthropic SDK, `OPENROUTER_API_KEY` for GPT-4o and Gemini through OpenRouter; see `SECURITY.md`. The full Study 1 makes 28,800 calls and cost roughly 47 USD; the original per-model runs (9,600 calls each) took about 25 minutes to 3.5 hours (`dissertation_ch4_export/run_metadata.csv`); both as recorded for version 1.0.0. A smoke test first:
 
 ```bash
 python run_experiment.py --data-dir ./data --prompts-dir ./prompts --output-dir ./runs \
@@ -122,7 +122,7 @@ The exact JSON body of every call is stored (redacted; no headers) with its sha2
 
 ### Registration
 
-Preregistered on OSF before the first research call: https://osf.io/nxra9, DOI [10.17605/OSF.IO/NXRA9](https://doi.org/10.17605/OSF.IO/NXRA9), 29 November 2026, 10:25 UTC, CC BY 4.0. The registered text is `docs/STUDY2B_PREREGISTRATION.md` (Section 11 records the registration and the attached files). Deviations D1 to D6: `docs/STUDY2B_DEVIATIONS.md`.
+Preregistered on OSF before the first research call: https://osf.io/nxra9, DOI [10.17605/OSF.IO/NXRA9](https://doi.org/10.17605/OSF.IO/NXRA9), 29 November 2026, 10:25 UTC, CC BY 4.0. The registered text is `docs/STUDY2B_PREREGISTRATION.md` (Section 11 records the registration and the attached files). Deviations D1 to D6: `docs/STUDY2B_DEVIATIONS.md`. Run report: `docs/STUDY2B_RUN_REPORT.md` (a byte-for-byte copy of `RUN_REPORT.md` of the record package).
 
 ### Identity
 
