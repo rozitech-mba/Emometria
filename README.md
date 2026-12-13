@@ -104,7 +104,7 @@ diff -r <repository>/dissertation_ch4_export ./dissertation_ch4_export
 
 The Chapter 4 tables are rebuilt byte for byte; the figures show the same numbers but are not byte-identical (plotting library version), and `run_metadata.csv` differs only in sub-second run times.
 
-**Study 2 and Study 2b.** The raw records are not in git; they are the record packages attached to the release. Unzip both at the repository root (`emometria_S2-2026_independent_check_public.zip` puts the Study 2 records in `study2_runs/S2-2026/`; `emometria_S2B-2026_independent_check.zip` puts the Study 2b records in `emometria_S2B-2026_independent_check/records/S2B-2026/`). Then one command recomputes every registered table of both studies from the records and compares it byte for byte with `analysis_study2/`:
+**Study 2 and Study 2b.** The raw records are not in git; they are the record packages attached to the release. From the Study 2 package take only its records, so that the tracked tables you compare with stay as they are: `unzip emometria_S2-2026_independent_check_public.zip 'study2_runs/*'` puts them in `study2_runs/S2-2026/`. Unzip the Study 2b package whole at the repository root: `unzip emometria_S2B-2026_independent_check.zip` puts its records in `emometria_S2B-2026_independent_check/records/S2B-2026/` (it touches no tracked file). Then one command recomputes every registered table of both studies from the records and compares it byte for byte with `analysis_study2/`:
 
 ```bash
 python -m pytest tests/test_release_reproduction.py     # about three minutes; skipped with a message if the records are absent

@@ -6,7 +6,7 @@ The raw records are not in git. They are assets of the release v1.1.0 (https://g
 
 ## One command for Study 2 and Study 2b
 
-Unzip the two record packages at the repository root, put the Study 1 archive in `results/` (below), then:
+At the repository root, take the records from the two record packages (`unzip emometria_S2-2026_independent_check_public.zip 'study2_runs/*'`, which leaves the tracked tables untouched; `unzip emometria_S2B-2026_independent_check.zip`, which creates its own folder), put the Study 1 archive in `results/` (below), then:
 
 ```bash
 python -m pytest tests/test_release_reproduction.py
@@ -103,7 +103,7 @@ Between `v1.1.0-rc5` and the end of the Study 2 data collection only documentati
 python study2_analysis.py validate-synthetic                   # 20 of 20 synthetic checks
 python study2_sensitivity.py                                   # analysis_study2/SENSITIVITY.md
 
-# Study 2: unzip emometria_S2-2026_independent_check_public.zip at the repository root first
+# Study 2: at the repository root first: unzip emometria_S2-2026_independent_check_public.zip 'study2_runs/*'
 python tools/study2_run_report.py --study-id S2-2026 --report /tmp/RUN_REPORT.md --invalid-table /tmp/INVALID.md
 python study2_analysis.py analyse --study-id S2-2026 --out-dir /tmp/s2check
 diff analysis_study2/S2-2026/summary.md /tmp/s2check/summary.md

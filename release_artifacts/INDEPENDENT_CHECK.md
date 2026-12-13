@@ -8,7 +8,7 @@
 - Rebuilt with `python tools/build_independent_check.py --study-id S2-2026`: entries sorted, fixed timestamps, so the same files give the same sha256.
 - The records contain CuLEmo-derived items and gold labels; they remain under their original authors' terms (`DATA_NOTICE.md`).
 
-Check without an API call: unzip into a checkout of tag `v1.1.0-s2`, then
+Check without an API call: in a checkout of tag `v1.1.0-s2`, take only the records (`unzip <package> 'study2_runs/*'`, so the tracked tables stay as they are), then
 
 ```bash
 python study2_analysis.py analyse --study-id S2-2026 --out-dir /tmp/s2check
