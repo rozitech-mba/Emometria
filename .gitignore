@@ -44,3 +44,8 @@ release_artifacts/*.zip
 runs/
 prompt_sets/
 visuals/
+
+# Left at the root by unzipping the record packages there (docs/EXTERNAL_REPRO_TEST.md)
+/SHA256SUMS.txt
+/SHA256SUMS_private.txt
+/emometria_S2B-2026_independent_check/
