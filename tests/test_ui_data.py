@@ -664,11 +664,14 @@ def test_study_views_show_the_registered_tables_in_every_place(study, n_rows):
 
 
 def _runs_root(study):
-    """The record files: EMOMETRIA_STUDY2_RUNS (a folder holding S2-2026/ and S2B-2026/, read only) or the ignored
-    study2_runs/ of the workspace; the test is skipped where neither holds them (a fresh clone)."""
+    """The record files: EMOMETRIA_STUDY2_RUNS (a folder holding S2-2026/ and S2B-2026/, read only), the ignored
+    study2_runs/ of the workspace, or the folder of the unzipped record package where the documents put it
+    (emometria_S2B-2026_independent_check/records/, W1_007); the test is skipped where none holds them (a fresh
+    clone)."""
     import os
     sid = study2.STUDIES[study]["id"]
-    for base in (os.environ.get("EMOMETRIA_STUDY2_RUNS"), APP_DIR / "study2_runs"):
+    for base in (os.environ.get("EMOMETRIA_STUDY2_RUNS"), APP_DIR / "study2_runs",
+                 APP_DIR / f"emometria_{sid}_independent_check" / "records"):
         if base and (Path(base) / sid).is_dir():
             return Path(base) / sid
     pytest.skip("the Study 2 record files are not in this workspace")
