@@ -733,3 +733,22 @@ def test_study_views_follow_the_house_standard():
             assert len(rc) == 8 and all("not a test" in s.subtitle or "no p-value" in s.subtitle for s in rc)
             assert all("p" not in [c.split()[-1] for c in s.extra.get("display", s.table)(d, None).columns]
                        for s in rc)
+
+
+# CFF 1.2.0 root keys (https://citation-file-format.github.io/1.2.0/schema.json); `year` is not one of them.
+CFF_1_2_0_KEYS = {"abstract", "authors", "cff-version", "commit", "contact", "date-released", "doi", "identifiers",
+                  "keywords", "license", "license-url", "message", "preferred-citation", "references", "repository",
+                  "repository-artifact", "repository-code", "title", "type", "url", "version"}
+
+
+def test_citation_of_the_interface_reads_the_year_of_the_release_date():
+    """W1_015: the year comes from date-released; the citation text is unchanged."""
+    assert about.citation() == ("Qzamil, R. (2026). Emometria: Measuring Cultural Context Effects on LLM Emotion "
+                                "Inference (version 1.1.0) [Software]. https://github.com/rozitech-mba/Emometria")
+
+
+def test_citation_file_uses_only_keys_of_the_cff_1_2_0_schema():
+    """W1_015: GitHub and Zenodo validate CITATION.cff; every top-level key must be a CFF 1.2.0 key."""
+    data = about.citation_data()
+    assert data and set(data) <= CFF_1_2_0_KEYS, sorted(set(data) - CFF_1_2_0_KEYS)
+    assert str(data["date-released"]) == "2026-12-14"

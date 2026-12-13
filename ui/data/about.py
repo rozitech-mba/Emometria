@@ -48,16 +48,16 @@ def citation_data(path: Path = APP_DIR / "CITATION.cff") -> dict:
 def citation() -> str:
     """The one citation of About, Export and README.pdf (B5).
 
-    Authors, year and title from CITATION.cff; the version from the package version (__about__.VERSION), never the
-    version field of CITATION.cff. It ends after the repository URL until a software DOI exists; the DOI is then set
-    in one place, the doi field of CITATION.cff (release item C2), and About, Export, the reports and README.pdf
-    carry it.
+    Authors, title and the year of date-released from CITATION.cff; the version from the package version
+    (__about__.VERSION), never the version field of CITATION.cff. It ends after the repository URL until a software
+    DOI exists; the DOI is then set in one place, the doi field of CITATION.cff (release item C2), and About,
+    Export, the reports and README.pdf carry it.
     """
     c = citation_data()
     authors = c.get("authors") or [{"family-names": A.AUTHOR.split()[-1], "given-names": A.AUTHOR.split()[0]}]
     names = ", ".join(f"{a['family-names']}, {a['given-names'][0]}." for a in authors)
     title = c.get("title", A.APP_NAME)
-    year = c.get("year", "")
+    year = str(c.get("date-released", ""))[:4]      # CFF 1.2.0 has no top-level year (W1_015)
     doi = c.get("doi")
     out = f"{names} ({year}). {title} (version {A.VERSION}) [Software]. {c.get('repository-code', A.REPOSITORY)}"
     return out + (f". https://doi.org/{doi}" if doi else "")
