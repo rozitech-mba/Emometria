@@ -135,7 +135,7 @@ def test_no_colour_literal_outside_tokens():
 def test_no_em_or_en_dashes_in_interface_text_or_documents():
     files = [ROOT / "app.py", ROOT / "export_bundle.py"] + sorted((ROOT / "ui").rglob("*.py")) + \
             [p for p in sorted((ROOT / "docs" / "ui").glob("*.md")) if p.name != "UI_REDESIGN_SPEC.md"]
-    offenders = [str(f.relative_to(ROOT)) for f in files if re.search("[–—]", f.read_text(encoding="utf-8"))]
+    offenders = [str(f.relative_to(ROOT)) for f in files if re.search("[\u2013\u2014]", f.read_text(encoding="utf-8"))]
     assert not offenders, offenders
 
 

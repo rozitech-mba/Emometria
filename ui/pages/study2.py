@@ -278,7 +278,7 @@ class Study2Page(Page):
         if any(m.get("billed") is not None for m in rows):
             lay.addWidget(label("Spent is the cost the runner counted against the ceiling, from the usage each "
                                 "response returned and the prices of study2_config.py; billed is the provider's "
-                                "charge where it is recorded and differs, as the run report gives it.", 12,
+                                "charge where it is recorded and differs by one cent or more, as the run report gives it.", 12,
                                 colour=T.MUTED, wrap=True, name="study2_billed_note"))
         notes = hbox(spacing=18)
         for role, text in (D.ROLE_NOTES if study == "S2" else D.ROLE_NOTES_S2B):

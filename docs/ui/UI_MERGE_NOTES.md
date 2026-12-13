@@ -70,3 +70,10 @@ No other existing file was changed (check: `git diff --stat v1.1.0-rc5 -- . ':!u
 10. Round 3, A3: analysis_study2/STUDY1_REPRODUCTION.md prints the pooled C3 minus C2 cluster-swap p as 0.0050. It is a permutation p-value, (1 + 100) / (19,999 + 1) = 101 / 20,000 = 0.00505 exactly (tools/study1_reference.py, 19,999 assignments, 100 exceedances, seed 42). The release prints it as 0.00505 there as well (house standard version 5, Section 3), as the interface, the charts, the reports and the workbook now do.
 11. Round 3, D1: the Word reports name Source Serif 4 and Inter; a reader without these fonts gets Word's fallback. The release may embed the fonts or ship them with the bundle (licence: SIL Open Font License 1.1, NOTICE at the merge).
 
+
+## 8. Decided by the PI on 13 December 2026 (work order W2_003)
+
+1. prompts/study2/PROMPT_MANIFEST.json is published byte for byte, with the absolute path in `decisions_file`: the file is attached to both OSF registrations, no code reads that value, and the registered freeze requires the history unchanged. The home-folder check of the bundle (`export_bundle.redaction_problems`) allows exactly this file, by its registered sha256 (`FROZEN_HOME_PATH_FILES`); every other file is checked as before (test `test_bundle_of_a_closed_study_on_the_computer_of_the_manifest`).
+2. The repository URL is written with a capital E (`__about__.REPOSITORY`, the About mock-up); the citation takes it from CITATION.cff of main.
+3. The provider's billed amount is shown only where it differs from the runner's count by one cent or more, on the unrounded values; google/gemini-4-neon (165.555 against 165.55) shows the spend only.
+4. The scenario table cards show the registered SCENARIO_TABLE.md word for word, and their subtitle says so.

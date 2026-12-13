@@ -13,7 +13,7 @@ APP_NAME    = "Emometria"
 VERSION     = "1.1.0"
 AUTHOR      = "Rozi Qzamil"
 LICENSE     = "MIT"
-REPOSITORY  = "https://github.com/rozitech-mba/emometria"
+REPOSITORY  = "https://github.com/rozitech-mba/Emometria"
 
 DESCRIPTION = (
     "A multi-model research platform for evaluating cultural-context effects "

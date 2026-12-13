@@ -404,6 +404,16 @@ def readme_doc(scope: str, sources_, options: dict) -> list:
 # ---------------------------------------------------------------------------
 # Checks
 # ---------------------------------------------------------------------------
+# W2_003, PI decision of 13 December 2026: prompts/study2/PROMPT_MANIFEST.json holds an absolute path of the computer
+# it was built on (decisions_file). The file is attached to both OSF registrations and is therefore already public,
+# no code reads that value, and the registered freeze of Study 2 requires the history to be published unchanged: it
+# is published byte for byte. The home-folder check allows exactly this file, identified by the sha256 that the
+# registrations cite; every other file is checked as before, and this one too for keys and the application folder.
+FROZEN_HOME_PATH_FILES = {
+    "cfdedbe534fd5de0706b80ec3648fb1ad08253002a3dc03ef56ad02caeeafe7e": "PROMPT_MANIFEST.json",
+}
+
+
 def redaction_problems(folder: Path, known_secrets=()) -> list:
     """Files whose text the repository's redaction check (run_study2.redact) would change, or that hold a known
     secret, a forbidden file name, or an absolute path outside the application folder."""
@@ -423,7 +433,7 @@ def redaction_problems(folder: Path, known_secrets=()) -> list:
         text = f.read_text(encoding="utf-8", errors="replace")
         if redact(text, known_secrets) != text:
             problems.append(f"{rel}: contains a value that looks like an API key")
-        elif home and home in text:
+        elif home and home in text and FROZEN_HOME_PATH_FILES.get(sha256(f)) != f.name:
             problems.append(f"{rel}: contains a path in the user's home folder")
         elif app in text:
             problems.append(f"{rel}: contains an absolute path of the application folder")

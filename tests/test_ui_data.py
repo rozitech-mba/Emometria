@@ -294,7 +294,7 @@ def test_about_texts_come_from_the_sources():
     assert __about__.VERSION in cite and "Qzamil, R. (2026)" in cite
     # B5: no bracket placeholder; the citation ends after the repository URL until a software DOI exists
     assert "[" not in cite.replace("[Software]", "") and cite.endswith(__about__.REPOSITORY)
-    assert "—" not in about.name_meaning()["sentence"]
+    assert "\u2014" not in about.name_meaning()["sentence"]
     assert about.academic_context()["title"] in __about__.ACADEMIC_CONTEXT
 
 
@@ -488,6 +488,8 @@ def test_study2_models_table_money_and_names():
     neon = rows[1]
     assert neon["id"] == "google/gemini-4-neon" and "docs/DEVIATIONS.md" in neon["deviation"]
     assert "google/gemini-4-neon: $200.00 (registered $170.00)" in study2.ceiling_note()
+    # W2_003: the billed amount only where it differs by one cent or more (165.555 against 165.55: not shown)
+    assert neon["billed"] is None and all(r["billed"] is None for r in rows)
     h = [c for c in study2.CONDITION_CARDS if c[0] == "s2h"][0]
     assert h[2] == "Historical bridge" and study2.SUB_LINES["s2h"] == "the original Study 1 prompt"
 
@@ -588,10 +590,11 @@ def test_software_doi_is_set_in_one_place(monkeypatch):
     CITATION.cff is the one place that adds it to every citation."""
     import __about__ as A
     data = about.citation_data()
+    repo = data.get("repository-code", A.REPOSITORY)          # the citation takes the URL from CITATION.cff
     assert "doi" not in data
-    assert about.citation().endswith(A.REPOSITORY)
+    assert about.citation().endswith(repo)
     monkeypatch.setattr(about, "citation_data", lambda path=None: {**data, "doi": "10.5281/zenodo.1"})
-    assert about.citation().endswith(f"{A.REPOSITORY}. https://doi.org/10.5281/zenodo.1")
+    assert about.citation().endswith(f"{repo}. https://doi.org/10.5281/zenodo.1")
 
 
 def test_glance_tiles_never_show_a_sentence(tmp_path):
@@ -699,7 +702,7 @@ def test_study_views_follow_the_house_standard():
             assert "n = " in sub and src.startswith(f"Source: {study2.STUDIES[study]['name']}, Emometria ")
             for text in [s.title, sub, src] + [c for row in s.extra.get("display", s.table)(d, None).display_rows()
                                                 for c in row]:
-                assert "–" not in text and "—" not in text and "0.00 " != text
+                assert "\u2013" not in text and "\u2014" not in text and "0.00 " != text
             if "display" in s.extra:
                 disp = s.extra["display"](d, None)
                 shown = disp.display_rows()

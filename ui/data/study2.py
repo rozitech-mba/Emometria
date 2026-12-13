@@ -413,6 +413,12 @@ def decoding_text(decoding: dict) -> str:
     return ", ".join(parts)
 
 
+def _billed_differs(billed, spent) -> bool:
+    """W2_003, PI decision of 13 December 2026: the provider's billed amount is shown only where it differs from the
+    runner's count by one cent or more, on the unrounded values (165.555 against 165.55 shows the spend only)."""
+    return billed is not None and abs(float(billed) - float(spent or 0)) >= 0.01 - 1e-9
+
+
 def models(root: Path = APP_DIR, study: str = "S2") -> list:
     """One row per model (Study 2) or per model and arm (Study 2b): decoding, output limit, planned and done calls,
     the ceiling registered and in force (with the deviation that changed it), the runner's cost and, where it is
@@ -436,7 +442,7 @@ def models(root: Path = APP_DIR, study: str = "S2") -> list:
                          "decoding": decoding_text(e["decoding"]), "limit": e["decoding"].get("max_tokens"),
                          "calls": calls.get(mid), "done": rec.get("calls"), "ceiling": in_force, "registered": reg_c,
                          "spent": spent,
-                         "billed": billed if billed is not None and round(billed, 2) != round(spent or 0, 2) else None,
+                         "billed": billed if _billed_differs(billed, spent) else None,
                          "deviation": (changes.get(mid) or {}).get("deviation") if in_force != reg_c else None,
                          "state": rec.get("state") or prog["states"].get(mid)})
         return rows
@@ -454,7 +460,7 @@ def models(root: Path = APP_DIR, study: str = "S2") -> list:
                          "decoding": decoding_text(e.get("decoding", {})), "limit": limits[mid],
                          "calls": calls.get((mid, arm)), "done": rec.get("calls"), "ceiling": in_force,
                          "registered": reg_c, "spent": spent,
-                         "billed": billed if billed is not None and round(billed, 2) != round(spent or 0, 2) else None,
+                         "billed": billed if _billed_differs(billed, spent) else None,
                          "deviation": ch["deviation"] if ch and in_force != reg_c else None,
                          "state": rec.get("state")})
     return rows

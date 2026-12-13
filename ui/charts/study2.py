@@ -14,7 +14,6 @@ screen, the chart, the report and the workbook show the digits the table gives.
 
 from __future__ import annotations
 
-import re
 from decimal import Decimal
 from pathlib import Path
 
@@ -399,18 +398,12 @@ def cards(data: Study2Source) -> list:
     if md:
         c = Card(padding=(22, 18, 22, 20), spacing=12)
         c.setObjectName(f"{data.prefix}_scenario_table")
-        c.lay.addWidget(card_header("Scenario table", "The competing scenarios of the registration with the observed "
-                                                      "numbers, as SCENARIO_TABLE.md gives them; no verdict is added "
-                                                      "here"))
+        c.lay.addWidget(card_header("Scenario table", "The registered scenario table, word for word "
+                                                      f"({D.STUDIES[data.study]['analysis'].as_posix()}/"
+                                                      "SCENARIO_TABLE.md); no verdict is added here"))
         v = QTextBrowser()
         v.setProperty("flat", True)
-        # the card names the table, so the file's own first heading is not repeated (D2)
-        # and a heading that is a context key reads by the context's display name (house standard); the numbers
-        # and every other word are the file's own
-        md = re.sub(r"\A\s*# [^\n]*\n", "", md)
-        md = re.sub(r"^(#+) (english|german|arabic|amharic|hindi|spanish)\s*$",
-                    lambda m: f"{m.group(1)} {ctx_short(m.group(2))}", md, flags=re.M)
-        v.setMarkdown(md)
+        v.setMarkdown(md)                     # word for word (W2_003, PI decision of 13 December 2026)
         v.setMinimumHeight(360)
         c.lay.addWidget(v)
         out.append(c)

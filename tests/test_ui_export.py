@@ -350,3 +350,38 @@ def test_no_long_dash_in_an_exported_file(qapp, tmp_path, scope):
     assert any(n.endswith("report.docx") for n in texts) and any(n.startswith("tables/") for n in texts)
     bad = {n: [t[max(0, t.find(d) - 40):t.find(d) + 40] for d in LONG_DASHES if d in t] for n, t in texts.items()}
     assert {n: v for n, v in bad.items() if v} == {}
+
+
+@pytest.mark.parametrize("scope", ["study2", "study2b"])
+def test_bundle_of_a_closed_study_on_the_computer_of_the_manifest(qapp, tmp_path, monkeypatch, scope):
+    """W2_003, PI decision of 13 December 2026: prompts/study2/PROMPT_MANIFEST.json is published byte for byte, though
+    it holds an absolute path of the computer it was built on. On a computer whose home folder is that path, the
+    bundle of Study 2 and of Study 2b is built and carries the file unchanged; a home path in any other file is
+    still refused."""
+    import hashlib
+    import pathlib
+    import shutil
+    import export_bundle as EB
+    from ui.data import APP_DIR
+    manifest = APP_DIR / "prompts" / "study2" / "PROMPT_MANIFEST.json"
+    data = manifest.read_bytes()
+    assert hashlib.sha256(data).hexdigest() in EB.FROZEN_HOME_PATH_FILES
+    parts = pathlib.PurePosixPath(json.loads(data)["decisions_file"]).parts
+    home = str(pathlib.PurePosixPath(*parts[:3]))                 # "/", users folder, name
+    monkeypatch.setattr(pathlib.Path, "home", classmethod(lambda cls: pathlib.Path(home)))
+    assert pathlib.Path.home() == pathlib.Path(home) and home in data.decode("utf-8")
+    zpath = EB.build_bundle(scope, tmp_path / "out", results_dir=tmp_path / "none", runs_dir=tmp_path / "no_runs",
+                            options={"print_quality": False}, now=FIXED_NOW)
+    with zipfile.ZipFile(zpath) as z:
+        assert z.read("prompts/study2/PROMPT_MANIFEST.json") == data
+    # Any other file with the home path is refused, and so is a changed copy of the manifest.
+    folder = tmp_path / "check"
+    (folder / "prompts" / "study2").mkdir(parents=True)
+    shutil.copyfile(manifest, folder / "prompts" / "study2" / "PROMPT_MANIFEST.json")
+    assert EB.redaction_problems(folder) == []
+    (folder / "notes.md").write_text(f"saved in {home}/Documents\n", encoding="utf-8")
+    (folder / "PROMPT_MANIFEST.json").write_bytes(data.replace(b"decisions.yaml", b"decisions2.yaml"))
+    found = EB.redaction_problems(folder)
+    assert any(p.startswith("notes.md: contains a path in the user's home folder") for p in found)
+    assert any(p.startswith("PROMPT_MANIFEST.json: contains a path in the user's home folder") for p in found)
+    assert len(found) == 2
