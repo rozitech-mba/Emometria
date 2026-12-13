@@ -1,0 +1,52 @@
+# Release 1.1.0: code changes since the Study 2 freeze
+
+Every code, prompt, data or requirements file that differs on `main` from tag `v1.1.0-rc5` (the code of every Study 2 research call), with the commit, the reason and the effect on any result. `tests/test_study2b.py::test_only_the_listed_code_files_differ_from_rc5` reads the table below and fails on any changed, added or deleted file that it does not name; an entry ending in `/` covers a folder, an entry with `*` a file pattern. No prompt or data file differs from `v1.1.0-rc5`, and no file was deleted (both checked by tests).
+
+Evidence named in the last column:
+
+- **E1**: `tests/test_ui_request_body.py`: the request body of every Study 1 and Study 2 model, context and condition is byte-identical to tag `v1.1.0-s2b3` (Study 1 runner and Study 2 providers).
+- **E2**: `tests/test_study2b_request_body.py`: the request body, headers and read timeout of every Study 2b model and arm, for both Study 2b study ids and every output limit, are byte-identical to tag `v1.1.0-s2b2`.
+- **E3**: `tests/test_release_reproduction.py`: the registered tables of S2-2026 and S2B-2026 (including the reasoning contrast) are recomputed from the records with the code of `main` and are byte-identical to `analysis_study2/`, apart from the group headings of `SCENARIO_TABLE.md` (Study 2b merge note 5).
+- **E4**: `tests/test_study2b.py::test_runner_provider_and_configuration_identical_to_the_pilot_tag`: `study2_providers.py` and `study2_config.py` are byte-identical to `v1.1.0-s2b2`; `test_study2_config_lines_untouched`: every line of the `v1.1.0-rc5` configuration is unchanged.
+- **E5**: `tests/test_release_freeze.py`: a live run of each closed study id is refused on this code.
+
+| path | commits | reason | effect on any result |
+|---|---|---|---|
+| `__about__.py` | 927aa82, ed36895 | version string 1.1.0 (Study 2 release commit; the Study 2b merge kept 1.1.0) | none: the version is written into new run manifests only |
+| `app.py` | 7383bba | interface redesign (branch ui-refresh): thin entry point of the desktop app | none: no request, record or result changes (E1) |
+| `ui/` | ui-refresh, merged in feb7c84 | interface redesign: the screens, widgets, charts, reports, settings store and run engine | none: the run engine sends the 1.0.0 request (E1); the screens read the committed tables |
+| `export_bundle.py` | e46380c, 96460a8, df8a9fa, 1ece78c | interface redesign: the project bundle | none: reads records and tables, writes a zip |
+| `tools/ui_screenshots.py` | 0a9dd61, 34ef123, e46380c, 96460a8, 3d1547f | interface redesign: offscreen screenshots for review | none |
+| `tests/test_ui_*` | ui-refresh, merged in feb7c84; 7ef98fd; 9b15fc9 | interface tests; the request-body test runs against `v1.1.0-s2b3` (UI merge note line 62); the archive is read from this repository only | none |
+| `run_experiment.py` | e3aa324 | interface redesign, CP1 reply Section 10 item 2: the Study 1 runner sends sampling through `study2_providers` in the form the pinned Anthropic SDK accepts | none: the request body is unchanged (E1) |
+| `requirements.txt` | 685d289 | UI merge note line 7: openpyxl 3.1.5 and python-docx 1.2.0 for the interface | none: no package of the studies changes version |
+| `requirements.lock` | 685d289 | UI merge note line 7: openpyxl 3.1.5, et_xmlfile 2.0.0, python-docx 1.2.0, lxml 6.2.0 added; every other line unchanged | none |
+| `run_study2.py` | faa249c, 9a9638a | Study 2b support (freeze tags s2b1 and s2b2): study ids, arms, output limits, Study 2b guards | none for Study 2: its requests are unchanged (E1) and its tables reproduce (E3) |
+| `run_study2.py` | 3545669, 9b38816, 6298d0d, 2afd523 | Study 2b merge notes 1 (pause text at the last rung), 2 (help text of `--output-limit`), 4 (budget per model and arm), 6 (freeze check allows `tools/independent_check_s2b/` and `tools/ops_s2b/`) | none: no request, record or result changes (E2, E3) |
+| `study2_config.py` | faa249c, 9a9638a | Study 2b models and settings appended in their own table | none: every Study 2 line unchanged; identical to `v1.1.0-s2b2` (E4) |
+| `study2_providers.py` | faa249c, 9a9638a | Study 2b reasoning settings and read timeout | none: Study 2 requests unchanged (E1); identical to `v1.1.0-s2b2` (E4) |
+| `study2_analysis.py` | 54c24a4 | Study 2b merge note 5: the scenario table names the run in each heading | none: headings only; every number reproduces (E3) |
+| `study2_analysis.py` | 87c8399 | UI merge note line 70: `STUDY1_REPRODUCTION.md` prints the permutation p as 0.00505 (was rounded to 0.0050) | none: one printed line; `STUDY1_REPRODUCTION.json` unchanged, `reproduce-study1 --check` passes |
+| `study2_figures.py` | c341003 | Study 2 Phase 3: the forest-plot legend names all four contrasts | none: presentation only, no number changes |
+| `study2_guard.py` | 505066b | Study 2 release dry run: a protected folder that is a symlink is refused | none: refuses writes; reads nothing new |
+| `study2b_analyse.py` | faa249c | Study 2b analysis entry point (runs the unchanged Study 2 analysis on S2B-2026) | produces the Study 2b tables (E3) |
+| `study2b_guard.py` | faa249c, 9a9638a | Study 2b rules for the runner and the analysis | none for Study 2 |
+| `study2b_reasoning_contrast.py` | 9a9638a, a3b5b5f | Study 2b reasoning contrast (protocol Section 3.3) | produces the reasoning-contrast tables (E3) |
+| `tools/s2b_pilot_summary.py` | faa249c, 9a9638a | Study 2b pilot summary | none: pilot only |
+| `tools/study2_run_report.py` | ad7cc7b | Study 2 run report and invalid-reply table | none: reads records |
+| `tools/study2_result_notes.py` | c341003 | Study 2 deviations and validity next to the results | none: reads `results.json` |
+| `tools/study2_valid_pairs.py` | 8d0c220 | Study 2 exploratory valid-pairs table (CP3 reply item B) | exploratory, not registered; registered results unchanged |
+| `tools/build_independent_check.py` | c341003 | Study 2 redaction test and record package | none: reads and packages |
+| `tools/build_public_package.py` | W1_003 | public copy of a record package: the home-folder prefix written as `~` in `run_manifest.json` and `events.jsonl` only, both SHA256 lists (DATA_NOTICE.md) | none: reads a package, writes a copy; record files untouched |
+| `tools/independent_check/compare.py` | ccc3026 | Study 2 independent check, PI's script, copied unchanged | none |
+| `tools/independent_check/load.py` | ccc3026 | as above | none |
+| `tools/independent_check/primary.py` | ccc3026 | as above | none |
+| `tools/independent_check_s2b/` | 2afd523 | Study 2b merge note 6: scripts of the Study 2b independent check, copied unchanged | none |
+| `tools/ops_s2b/` | 2afd523, d774445 | Study 2b merge notes 6 and 7: operations scripts of the Study 2b runs (launcher with the home path written as `~`) | none: records of how the runs were operated |
+| `tests/test_study2_analysis.py` | 54c24a4 | expected scenario-table heading of note 5 | none |
+| `tests/test_study2_runner.py` | 505066b | symlink test of the archive guard; git test skips outside a checkout | none |
+| `tests/test_study2_tools.py` | c341003, 8d0c220 | tests of the Study 2 post-collection tools | none |
+| `tests/test_study2b.py` | faa249c, 9a9638a, a3b5b5f, 3545669, 84b68a3, 6298d0d, 2afd523, and the release freeze tests | Study 2b tests; merge notes 1, 3, 4, 6; the permanent identity test and this list check (W1_003) | none |
+| `tests/test_study2b_request_body.py` | W1_003 | E2 | none |
+| `tests/test_release_freeze.py` | W1_003 | E5 | none |
+| `tests/test_release_reproduction.py` | W1_003 | E3 | none |

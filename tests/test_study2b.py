@@ -1,6 +1,7 @@
 """Study 2b tests (protocol 1.1; mission Section 4 items 3 and 4; PI message at Checkpoint B1, item 3d).
 No test calls a provider."""
 
+import fnmatch
 import importlib.util
 import json
 import os
@@ -44,18 +45,15 @@ def load_pilot_summary():
 
 
 # ---------------------------------------------------------------------------
-# Item 3: identity with v1.1.0-rc5 (unchanged check; the added analysis file is listed)
+# Identity with the freeze tags after the release merge (W1_003, decisions 2a and 2b)
 # ---------------------------------------------------------------------------
 
-IDENTICAL = ("tools/study1_reference.py", "study2_analysis.py", "study2_sensitivity.py", "study2_report.py",
-             "study2_figures.py", "build_study2_prompts.py", "study2_guard.py", "study1_manifest.json",
-             "run_experiment.py", "config.py", "requirements.txt", "requirements.lock",
-             "docs/STUDY2_PROTOCOL.md")
-
-# Code files that may differ from v1.1.0-rc5, each listed with its changed lines in docs/STUDY2B_FREEZE.md.
-ALLOWED_MODIFIED = {"study2_config.py", "run_study2.py", "study2_providers.py", "__about__.py"}
-ALLOWED_ADDED = {"study2b_guard.py", "study2b_analyse.py", "study2b_reasoning_contrast.py",
-                 "tools/s2b_pilot_summary.py", "tests/test_study2b.py"}
+# Permanent identity: what must never change for the records of Study 1, Study 2 and Study 2b to stay
+# reproducible, byte for byte against v1.1.0-rc5 (W1_003 2a).
+IDENTICAL = ("tools/study1_reference.py", "study2_report.py", "study2_sensitivity.py", "build_study2_prompts.py",
+             "study1_manifest.json", "config.py", "docs/STUDY2_PROTOCOL.md")
+STUDY2B_PROTOCOL_TAG = "v1.1.0-s2b"   # docs/STUDY2B_PROTOCOL.md, protocol 1.3, against the Study 2b analysis tag
+CHANGES_LIST = REPO_ROOT / "docs" / "RELEASE_1.1.0_CODE_CHANGES.md"
 
 
 def tracked_at_tag(prefix: str) -> list:
@@ -67,24 +65,55 @@ def test_byte_identical_to_rc5(rel):
     assert (REPO_ROOT / rel).read_bytes() == git_bytes("show", f"{BASE_TAG}:{rel}"), rel
 
 
+def test_study2b_protocol_identical_to_the_study2b_tag():
+    rel = "docs/STUDY2B_PROTOCOL.md"
+    assert (REPO_ROOT / rel).read_bytes() == git_bytes("show", f"{STUDY2B_PROTOCOL_TAG}:{rel}")
+
+
 def test_no_prompt_or_data_file_added():
     present = {str(p.relative_to(REPO_ROOT)) for d in ("prompts", "data") for p in (REPO_ROOT / d).rglob("*")
                if p.is_file() and p.name != ".DS_Store"}
     assert present == set(tracked_at_tag("prompts/") + tracked_at_tag("data/"))
 
 
+def listed_changes() -> list:
+    """The paths of the table in docs/RELEASE_1.1.0_CODE_CHANGES.md (first column, in backticks)."""
+    out = []
+    for line in CHANGES_LIST.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"^\|\s*`([^`]+)`\s*\|", line)
+        if m:
+            out.append(m.group(1))
+    return out
+
+
+def covered(path: str, entries: list) -> bool:
+    return any(path == e or (e.endswith("/") and path.startswith(e)) or ("*" in e and fnmatch.fnmatch(path, e))
+               for e in entries)
+
+
 def test_only_the_listed_code_files_differ_from_rc5():
+    """Every code, prompt, data or requirements file that differs from v1.1.0-rc5 (committed, staged, modified or
+    untracked) is named in docs/RELEASE_1.1.0_CODE_CHANGES.md; nothing is deleted; and every single-file entry
+    of the list still differs (W1_003 2b; replaces the two allowlists of the Study 2b freeze)."""
     status = [line.split("\t") for line in git("diff", "--name-status", BASE_TAG).splitlines() if line]
     untracked = [p for p in git("ls-files", "--others", "--exclude-standard").splitlines() if p]
-    modified = {p for s, p, *_ in status if s == "M" and rs._is_code_path(p)}
-    added = {p for s, p, *_ in status if s == "A" and rs._is_code_path(p)}
-    added |= {p for p in untracked if rs._is_code_path(p)}
-    # The two folders of Study 2b merge note 6 may be added (independent check, operations scripts).
-    added = {p for p in added if not p.startswith(rs.FREEZE_ALLOWED_PREFIXES)}
+    changed = {p for s, p, *_ in status if rs._is_code_path(p)} | {p for p in untracked if rs._is_code_path(p)}
     deleted = {p for s, p, *_ in status if s == "D"}
-    assert modified <= ALLOWED_MODIFIED, modified - ALLOWED_MODIFIED
-    assert added <= ALLOWED_ADDED, added - ALLOWED_ADDED
-    assert not deleted
+    entries = listed_changes()
+    assert entries, "docs/RELEASE_1.1.0_CODE_CHANGES.md lists no file"
+    assert not deleted, deleted
+    unlisted = sorted(p for p in changed if not covered(p, entries))
+    assert not unlisted, f"changed, added or deleted but not in docs/RELEASE_1.1.0_CODE_CHANGES.md: {unlisted}"
+    stale = sorted({e for e in entries if not e.endswith("/") and "*" not in e} - changed)
+    assert not stale, f"listed in docs/RELEASE_1.1.0_CODE_CHANGES.md but identical to {BASE_TAG}: {stale}"
+    assert not any(p.startswith(("prompts/", "data/")) for p in changed)
+
+
+def test_the_changes_list_matcher():
+    entries = ["ui/", "tests/test_ui_*", "run_study2.py"]
+    assert covered("ui/pages/run.py", entries) and covered("tests/test_ui_data.py", entries)
+    assert covered("run_study2.py", entries)
+    assert not covered("uix.py", entries) and not covered("tests/test_study2.py", entries)
 
 
 def test_study2_config_lines_untouched():
@@ -107,9 +136,12 @@ def test_protocol_is_version_1_3():
         "5e516be9591e64bfcc364846d220ed8b9dc10f123e4cb38d8f271dbe4f89b083"
 
 
-@pytest.mark.parametrize("rel", ["run_study2.py", "study2_providers.py", "study2_config.py"])
+@pytest.mark.parametrize("rel", ["study2_providers.py", "study2_config.py"])
 def test_runner_provider_and_configuration_identical_to_the_pilot_tag(rel):
-    """Protocol 1.2 Section 3.6: byte-identical between v1.1.0-s2b2 (pilot) and the research tag."""
+    """Protocol 1.2 Section 3.6: byte-identical between v1.1.0-s2b2 (pilot) and the research tag. Since the
+    release merge run_study2.py is no longer pinned here: its changes (Study 2b merge notes 1, 2, 4, 6) are in
+    docs/RELEASE_1.1.0_CODE_CHANGES.md, and the Study 2b requests are checked against v1.1.0-s2b2 by
+    tests/test_study2b_request_body.py (W1_003 2d)."""
     assert (REPO_ROOT / rel).read_bytes() == git_bytes("show", f"v1.1.0-s2b2:{rel}"), rel
 
 
