@@ -340,7 +340,6 @@ def study2_report_blocks(src) -> list:
     line and screen table (W2_002 B4)."""
     from ui import reports as RP
     from ui.charts import study2 as C2
-    from dataclasses import replace
     from ui.charts.export import source_line, subtitle_for
     data = C2.Study2Source(src["root"], src.get("study"), src.get("app"))
     out = [("h2", f"{data.source['label']}: results of the registered analysis")]
@@ -350,16 +349,25 @@ def study2_report_blocks(src) -> list:
         t = spec.extra["display"](data, None)
         out += [("h3", spec.title), ("p", subtitle_for(spec, data, None)), ("p", source_line(spec, data, None))]
         keep = next(i for i, c in enumerate(t.columns) if t.kinds.get(c))      # the label columns (model, arm, context)
-        if len(t.columns) <= RP.MAX_COLS or keep >= RP.MAX_COLS - 1:
-            out += RP.tables(t)
-            continue
-        rest = list(range(keep, len(t.columns)))
-        step = RP.MAX_COLS - keep
-        for i in range(0, len(rest), step):                # wide tables in blocks, each repeating every label column
-            idx = list(range(keep)) + rest[i:i + step]
-            out.append(("table", replace(t, columns=[t.columns[j] for j in idx], rows=[[r[j] for j in idx]
-                                                                                       for r in t.rows])))
+        shown = t.display_rows()
+        num = [bool(t.kinds.get(c)) for c in t.columns]
+        block = []
+        # Wide tables in blocks that fit the page of the PDF and of the Word file without breaking a number or a
+        # word, each block repeating every label column.
+        for j in range(keep, len(t.columns)):
+            idx = list(range(keep)) + block + [j]
+            if block and (len(idx) > RP.MAX_COLS or not RP.fits_word_page(
+                    [t.columns[k] for k in idx], [[r[k] for k in idx] for r in shown], [num[k] for k in idx])):
+                out.append(_block(t, list(range(keep)) + block))
+                block = []
+            block.append(j)
+        out.append(_block(t, list(range(keep)) + block))
     return out
+
+
+def _block(t, idx):
+    from dataclasses import replace
+    return ("table", replace(t, columns=[t.columns[j] for j in idx], rows=[[r[j] for j in idx] for r in t.rows]))
 
 
 def readme_doc(scope: str, sources_, options: dict) -> list:

@@ -272,12 +272,14 @@ class ResultsPage(Page):
         grid.setHorizontalSpacing(18)
         grid.setVerticalSpacing(18)
         lay.addLayout(grid)
-        legacy = {"accuracy": ("legacy_visualize", "Save the 1.0 figure files",
-                               "The seven Visualize Results files under their 1.0 names, in png, pdf or svg."),
-                  "statistics": ("legacy_stat_plots", "Save the 1.0 figure files",
-                                 "The five Statistical Plots files and stats_report.json, as 1.0 wrote them."),
-                  "models": ("legacy_compare_models", "Save the 1.0 figure files",
-                             "The nine Compare Models files and comparison_report.json, as 1.0 wrote them.")}
+        hist = ("Historical figures of the dissertation: Emometria 1.0.0 drew them in its own style, kept unchanged "
+                "(the charts above are those of 1.1.0).")
+        legacy = {"accuracy": ("legacy_visualize", "Save the historical 1.0 figure files",
+                               f"The seven Visualize Results files under their 1.0 names, in png, pdf or svg. {hist}"),
+                  "statistics": ("legacy_stat_plots", "Save the historical 1.0 figure files",
+                                 f"The five Statistical Plots files and stats_report.json, as 1.0 wrote them. {hist}"),
+                  "models": ("legacy_compare_models", "Save the historical 1.0 figure files",
+                             f"The nine Compare Models files and comparison_report.json, as 1.0 wrote them. {hist}")}
         if tab in legacy:
             name, text, note = legacy[tab]
             row = hbox(spacing=12)

@@ -232,11 +232,173 @@ def to_html(doc: list, title_family: str = T.SERIF, body_family: str = T.SANS) -
     return "".join(out)
 
 
+# Release item C4: the fonts of the Word report travel inside it. Word embeds TrueType fonts per family and style
+# (ECMA-376 Part 1, 17.8.3: w:embedRegular and w:embedBold in the font table, obfuscated font parts, and
+# w:embedTrueTypeFonts in the settings); Word for Windows and Word for Mac (16.17 and later) read them. The four
+# files are static TrueType fonts under the SIL Open Font License 1.1, whose embedding flags (OS/2 fsType 0) allow
+# it. Where a reader cannot use them, the font table names the fallback that exists on macOS and on Windows.
+EMBEDDED_FONTS = (
+    # (family, {style: file under ui/fonts}, family class, fallback on macOS and Windows)
+    (T.SANS, {"Regular": "Inter/Inter-Regular.ttf", "Bold": "Inter/Inter-Bold.ttf"}, "swiss", "Arial"),
+    (T.SERIF, {"Regular": "SourceSerif4/SourceSerif4-Regular.ttf", "Bold": "SourceSerif4/SourceSerif4-Bold.ttf"},
+     "roman", "Georgia"),
+)
+_FONT_NS = "6f2b6c1e-6d1a-4d36-9a3c-5b1e2f0c7a10"         # fixed, so a font key and the file depend on nothing else
+
+
+def _font_key(family: str, style: str) -> str:
+    import uuid
+    return "{" + str(uuid.uuid5(uuid.UUID(_FONT_NS), f"{family} {style}")).upper() + "}"
+
+
+def _obfuscate(data: bytes, key: str) -> bytes:
+    """ECMA-376 Part 1, 17.8.1: the first 32 bytes XOR the 16 bytes of the key GUID, read from right to left."""
+    k = bytes.fromhex(key.strip("{}").replace("-", ""))[::-1]
+    b = bytearray(data)
+    for i in range(32):
+        b[i] ^= k[i % 16]
+    return bytes(b)
+
+
+def embed_fonts(d) -> None:
+    """Embed EMBEDDED_FONTS in a python-docx Document (font table, font parts, settings)."""
+    from docx.opc.packuri import PackURI
+    from docx.opc.part import Part
+    from docx.oxml import OxmlElement, parse_xml
+    from docx.oxml.ns import qn
+    from fontTools.ttLib import TTFont
+    fonts_dir = Path(__file__).resolve().parent / "fonts"
+    ft = next(r.target_part for r in d.part.rels.values() if r.reltype.endswith("/fontTable"))
+    root = parse_xml(ft.blob)
+    n = 0
+    for family, files, cls, fallback in EMBEDDED_FONTS:
+        for old in root.findall(qn("w:font")):
+            if old.get(qn("w:name")) == family:
+                root.remove(old)
+        font = OxmlElement("w:font")
+        font.set(qn("w:name"), family)
+        alt = OxmlElement("w:altName")
+        alt.set(qn("w:val"), fallback)
+        font.append(alt)
+        tt = TTFont(fonts_dir / files["Regular"])
+        pan = tt["OS/2"].panose
+        el = OxmlElement("w:panose1")
+        el.set(qn("w:val"), "".join(f"{getattr(pan, f):02X}" for f in (
+            "bFamilyType", "bSerifStyle", "bWeight", "bProportion", "bContrast", "bStrokeVariation", "bArmStyle",
+            "bLetterForm", "bMidline", "bXHeight")))
+        font.append(el)
+        for tag, val in (("w:charset", "00"), ("w:family", cls), ("w:pitch", "variable")):
+            el = OxmlElement(tag)
+            el.set(qn("w:val"), val)
+            font.append(el)
+        for style in ("Regular", "Bold"):
+            n += 1
+            key = _font_key(family, style)
+            blob = _obfuscate((fonts_dir / files[style]).read_bytes(), key)
+            part = Part(PackURI(f"/word/fonts/font{n}.odttf"),
+                        "application/vnd.openxmlformats-officedocument.obfuscatedFont", blob, d.part.package)
+            rid = ft.relate_to(part, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/font")
+            el = OxmlElement(f"w:embed{style}")
+            el.set(qn("r:id"), rid)
+            el.set(qn("w:fontKey"), key)
+            font.append(el)
+        root.append(font)
+    from lxml import etree
+    ft._blob = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
+    st = d.settings.element
+    if st.find(qn("w:embedTrueTypeFonts")) is None:
+        el = OxmlElement("w:embedTrueTypeFonts")
+        before = ("w:writeProtection", "w:view", "w:zoom", "w:removePersonalInformation", "w:removeDateAndTime",
+                  "w:doNotDisplayPageBoundaries", "w:displayBackgroundShape", "w:printPostScriptOverText",
+                  "w:printFractionalCharacterWidth", "w:printFormsData")
+        prev = [c for c in st if c.tag in {qn(t) for t in before}]
+        if prev:
+            prev[-1].addnext(el)
+        else:
+            st.insert(0, el)
+
+
+_ADVANCES = {}
+
+
+def _text_pt(text: str, bold: bool = False, size: float = 8.5) -> float:
+    """The width of a text in points, set in Inter at the size of the Word tables (font metrics, no renderer)."""
+    key = "Bold" if bold else "Regular"
+    if key not in _ADVANCES:
+        from fontTools.ttLib import TTFont
+        f = TTFont(Path(__file__).resolve().parent / "fonts" / "Inter" / f"Inter-{key}.ttf")
+        cmap, hmtx, upm = f.getBestCmap(), f["hmtx"], f["head"].unitsPerEm
+        _ADVANCES[key] = ({c: hmtx[g][0] for c, g in cmap.items()}, upm)
+    adv, upm = _ADVANCES[key]
+    return sum(adv.get(ord(ch), upm // 2) for ch in text) * size / upm
+
+
+WORD_TEXT_DXA = 8640                                     # the text width of the Word report (A4 or Letter, 1.25 in)
+
+
+def _needs(cols, rows, num):
+    """([natural width], [narrowest width without breaking a number or a word]) of each column, in dxa."""
+    pad = 2 * 108 + 40                                   # Word's default cell margins and a little air
+    need, floor = [], []
+    for i, c in enumerate(cols):
+        head_word = max((_text_pt(w, True) for w in str(c).split()), default=0)
+        body = [str(r[i]) for r in rows if i < len(r)]
+        full = max([_text_pt(v) for v in body] + [head_word])
+        words = max([_text_pt(w) for v in body for w in v.split()] + [head_word])
+        need.append(int(full * 20) + pad)
+        floor.append(int((full if num[i] else words) * 20) + pad)
+    return need, floor
+
+
+def fits_word_page(cols, rows, num, avail_dxa: int = WORD_TEXT_DXA) -> bool:
+    return sum(_needs(cols, rows, num)[1]) <= avail_dxa
+
+
+def word_blocks(t, avail_dxa: int = WORD_TEXT_DXA) -> list:
+    """A table in blocks that fit the Word page without breaking a number or a word; each block repeats the label
+    columns (the leading text columns)."""
+    from dataclasses import replace
+    num = [t.kind(c) not in ("text", None) for c in t.columns]
+    keep = next((i for i, n in enumerate(num) if n), len(num)) or 1
+    cols, rows = _rows(t)
+    if fits_word_page(cols, rows, num, avail_dxa) or keep >= len(num):
+        return [t]
+    out, block = [], []
+    for j in range(keep, len(num)):
+        idx = list(range(keep)) + block + [j]
+        if block and not fits_word_page([cols[k] for k in idx], [[r[k] for k in idx] for r in rows],
+                                        [num[k] for k in idx], avail_dxa):
+            out.append(list(range(keep)) + block)
+            block = []
+        block.append(j)
+    out.append(list(range(keep)) + block)
+    return [replace(t, columns=[t.columns[j] for j in idx], rows=[[r[j] for j in idx] for r in t.rows])
+            for idx in out]
+
+
+def column_widths(cols, rows, num, avail_dxa: int) -> list:
+    """Column widths in twentieths of a point for a Word table (release item C4, D1): a column is as wide as its
+    widest number or label and its longest header word, so no number and no word breaks; label columns give way
+    first when the page is too narrow (they wrap between words); any width left over is shared out."""
+    need, floor = _needs(cols, rows, num)
+    total = sum(need)
+    if total > avail_dxa:                                # labels wrap between words, down to their longest word
+        over = total - avail_dxa
+        give = [n - f for n, f in zip(need, floor)]
+        room = sum(give)
+        if room:
+            need = [n - (over * g // room if room >= over else g) for n, g in zip(need, give)]
+    elif total < avail_dxa:
+        extra = avail_dxa - total
+        need = [n + extra * n // total for n in need]
+    return need
+
+
 def to_docx(doc: list, path: Path, footer: str = "") -> Path:
     """Word file in the house design of the PDF (round 3, D1): titles in Source Serif 4, text in Inter, the table
     header in ink with white text, hairline row rules, no banding, numbers right-aligned and never wrapped; footer
-    with version, study, date and page x of y. Fixed properties, so the file depends on the content only. A reader
-    without the fonts gets Word's fallback."""
+    with version, study, date and page x of y. Fixed properties, so the file depends on the content only. The two
+    fonts are embedded (release item C4, EMBEDDED_FONTS); the font table names Arial and Georgia as fallbacks."""
     import docx
     from docx.enum.text import WD_ALIGN_PARAGRAPH
     from docx.oxml import OxmlElement
@@ -257,6 +419,8 @@ def to_docx(doc: list, path: Path, footer: str = "") -> Path:
             rpr.insert(0, fonts)
         for attr in ("w:ascii", "w:hAnsi", "w:cs", "w:eastAsia"):
             fonts.set(qn(attr), name)
+        for attr in ("w:asciiTheme", "w:hAnsiTheme", "w:cstheme", "w:eastAsiaTheme"):   # a theme font would win
+            fonts.attrib.pop(qn(attr), None)
 
     def shade(cell, hex_colour):
         tcpr = cell._tc.get_or_add_tcPr()
@@ -332,6 +496,9 @@ def to_docx(doc: list, path: Path, footer: str = "") -> Path:
         r.font.color.rgb = rgb(T.MUTED)
         r.font.name = T.SANS
         font_of(r, T.SANS)
+    # a table wider than the page goes in blocks that fit it (release item C4)
+    doc = [x for kind, val in doc for x in ([("table", b) for b in word_blocks(val)] if kind == "table"
+                                             else [(kind, val)])]
     for kind, val in doc:
         if kind in ("h1", "h2", "h3"):
             d.add_heading(val, level={"h1": 1, "h2": 2, "h3": 3}[kind])
@@ -366,10 +533,25 @@ def to_docx(doc: list, path: Path, footer: str = "") -> Path:
                             run.font.size = Pt(8.5)
                             run.font.bold = ri == 0
                             run.font.color.rgb = rgb(T.WHITE if ri == 0 else T.TEXT)
-                    if num[i]:                                   # numbers never break across lines
-                        tcpr = cell._tc.get_or_add_tcPr()
-                        tcpr.append(OxmlElement("w:noWrap"))
+                    if ri > 0 and num[i]:                        # a number never breaks across lines
+                        cell._tc.get_or_add_tcPr().append(OxmlElement("w:noWrap"))
+                        for p in cell.paragraphs:
+                            for run in p.runs:
+                                run.text = run.text.replace(" ", "\u00a0")
+            sec_ = d.sections[0]
+            widths = column_widths(cols, rows, num, (sec_.page_width - sec_.left_margin - sec_.right_margin) // 635)
+            layout = OxmlElement("w:tblLayout")                  # the widths below, in Word and in LibreOffice
+            layout.set(qn("w:type"), "fixed")
+            t._tbl.tblPr.append(layout)
+            for gc, w in zip(t._tbl.tblGrid.findall(qn("w:gridCol")), widths):
+                gc.set(qn("w:w"), str(w))
+            for row in t.rows:
+                for cell, w in zip(row.cells, widths):
+                    tcw = cell._tc.get_or_add_tcPr().get_or_add_tcW()
+                    tcw.set(qn("w:w"), str(w))
+                    tcw.set(qn("w:type"), "dxa")
             d.add_paragraph("")
+    embed_fonts(d)
     d.save(str(path))
     from ui.data.tables import _normalise_zip
     _normalise_zip(Path(path).read_bytes(), Path(path))

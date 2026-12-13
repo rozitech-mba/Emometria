@@ -184,6 +184,9 @@ def test_about_texts_from_about_module(window, qapp):
     assert find(window, "about_new_studies").text() == "Study 2 and Study 2b are new preregistered studies."
     # B3, B4, B5, B6
     assert find(window, "about_ai_note").text() == I.AI_DISCLOSURE
+    assert find(window, "about_ai_note_2b").text() == A.AI_DISCLOSURE_STUDY2B          # C1: both studies
+    assert "docs/STUDY2B_PREREGISTRATION.md, Section 3 (Disclosures), line 28" in find(window, "about_ai_source").text()
+    assert find(window, "about_version").text() == "Version 1.1.0"
     assert "HETK3" in find(window, "about_registration_study_2").text()
     assert "NXRA9" in find(window, "about_registration_study_2b").text()
     cite = find(window, "about_citation").text()
@@ -636,6 +639,73 @@ def test_study2_screen_shows_the_closed_studies_complete(window, qapp, study, ta
     # Read only: no control on this screen starts or changes a run.
     assert not [b for b in page.findChildren(QPushButton) if any(w in b.text().lower() for w in ("run", "start"))]
     find(page, "study2_switch_s2", QPushButton).click()
+
+
+def test_setup_says_how_to_get_the_archive(window, qapp, tmp_path):
+    """Release item C3: without the Study 1 archive, Setup names results.zip on the release page of 1.1.0 and the
+    folder results/; with the archive the note is hidden."""
+    from ui import settings as S
+    S.set(S.RESULTS_DIR, str(tmp_path / "no_archive"))
+    window.state.settings_changed.emit()
+    window.show_page("setup")
+    page = window.pages["setup"]
+    page.load()
+    qapp.processEvents()
+    note = find(page, "setup_archive_missing")
+    text = find(page, "setup_archive_missing_text", QLabel).text()
+    assert note.isVisible()
+    assert "results.zip" in text and "https://github.com/rozitech-mba/Emometria/releases/tag/v1.1.0" in text
+    assert "results/" in text
+    S.set(S.RESULTS_DIR, str(make_source(tmp_path / "archive", n=4)))
+    page.load()
+    assert not note.isVisible()
+
+
+def _shown_texts(widget) -> list:
+    """Every text a reader sees in a widget tree: labels, buttons, tool tips, text views, table cells, list items."""
+    from PySide6.QtWidgets import QAbstractButton, QComboBox, QTableWidget, QTextBrowser
+    out = []
+    for w in [widget] + widget.findChildren(QWidget):
+        if isinstance(w, (QLabel, QAbstractButton)):
+            out.append(w.text())
+        if isinstance(w, QTextBrowser):
+            out.append(w.toPlainText())
+        if isinstance(w, QComboBox):
+            out += [w.itemText(i) for i in range(w.count())]
+        if isinstance(w, QTableWidget):
+            out += [w.horizontalHeaderItem(c).text() for c in range(w.columnCount()) if w.horizontalHeaderItem(c)]
+            out += [w.item(r, c).text() for r in range(w.rowCount()) for c in range(w.columnCount()) if w.item(r, c)]
+        if w.toolTip():
+            out.append(w.toolTip())
+    return out
+
+
+def test_no_long_dash_on_any_screen(window, qapp):
+    """Release item C7: no en dash and no em dash in a text of the interface. Prompt texts and benchmark items are
+    shown exactly as they are, so a text that is part of a prompt file or a data file is left out."""
+    from ui.data import APP_DIR
+    sources = " ".join(p.read_text(encoding="utf-8", errors="replace") for p in
+                       list((APP_DIR / "prompts").rglob("*.txt")) + list((APP_DIR / "data").glob("*.json")))
+    bad = []
+    for key in ("setup", "prompts", "run", "results", "study2", "export", "about"):
+        window.show_page(key)
+        qapp.processEvents()
+        pages = [key]
+        if key == "study2":
+            window.pages["study2"].show_study("S2B")
+            qapp.processEvents()
+        if key == "results":
+            for src in ("study2", "study2b"):
+                window.pages["results"].pick_source(src)
+                qapp.processEvents()
+                bad += [(src, t) for t in _shown_texts(window.pages["results"]) if any(
+                    d in t for d in ("\u2013", "\u2014"))]
+        for t in _shown_texts(window.pages[key]):
+            if any(d in t for d in ("\u2013", "\u2014")) and t.strip() not in sources:
+                bad.append((pages[0], t[:80]))
+    window.pages["study2"].show_study("S2")
+    window.pages["results"].pick_source("archive")
+    assert bad == []
 
 
 def test_results_views_of_both_closed_studies(window, qapp):

@@ -1,7 +1,7 @@
 """About screen and citation text (specification Sections 6.6 and 6.7).
 
-Text comes from __about__.py, CITATION.cff and ui/data/identity.py (house standard
-Section 7 and the Study 2 registration); nothing new is claimed.
+Text comes from __about__.py and CITATION.cff (house standard Section 7 and the two
+registrations); nothing new is claimed.
 Dashes inside the source strings are rendered as commas and colons, because the
 interface uses no em or en dashes (Section 7 rule 7).
 """
@@ -15,9 +15,6 @@ import yaml
 
 import __about__ as A
 from ui.data import APP_DIR
-
-# B5: no placeholder is shown or copied; the citation ends after the repository URL until a software DOI exists.
-SOFTWARE_DOI = None
 
 
 def no_dashes(text: str) -> str:
@@ -52,14 +49,16 @@ def citation() -> str:
     """The one citation of About, Export and README.pdf (B5).
 
     Authors, year and title from CITATION.cff; the version from the package version (__about__.VERSION), never the
-    version field of CITATION.cff. It ends after the repository URL until a software DOI exists.
+    version field of CITATION.cff. It ends after the repository URL until a software DOI exists; the DOI is then set
+    in one place, the doi field of CITATION.cff (release item C2), and About, Export, the reports and README.pdf
+    carry it.
     """
     c = citation_data()
     authors = c.get("authors") or [{"family-names": A.AUTHOR.split()[-1], "given-names": A.AUTHOR.split()[0]}]
     names = ", ".join(f"{a['family-names']}, {a['given-names'][0]}." for a in authors)
     title = c.get("title", A.APP_NAME)
     year = c.get("year", "")
-    doi = c.get("doi") or SOFTWARE_DOI
+    doi = c.get("doi")
     out = f"{names} ({year}). {title} (version {A.VERSION}) [Software]. {c.get('repository-code', A.REPOSITORY)}"
     return out + (f". https://doi.org/{doi}" if doi else "")
 

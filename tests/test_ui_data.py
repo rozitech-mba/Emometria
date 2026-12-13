@@ -568,18 +568,30 @@ def test_about_identity_follows_the_house_standard():
 
 
 def test_ai_disclosure_is_the_registration_wording():
-    """B3: docs/STUDY2_PREREGISTRATION.md on branch study2, line 27, word for word (read with git show)."""
-    import shutil
-    import subprocess
+    """B3 and release item C1: the AI assistance of both studies, word for word from the registration texts (the
+    Markdown bold label and code marks removed); the texts live in __about__.py and identity.py only re-exports."""
+    import __about__ as A
     from ui.data import identity as I
-    if shutil.which("git") is None:
-        pytest.skip("git is not available")
-    r = subprocess.run(["git", "-C", str(APP_DIR), "show", "study2:docs/STUDY2_PREREGISTRATION.md"],
-                       capture_output=True, text=True)
-    if r.returncode != 0:
-        pytest.skip("branch study2 is not in this repository")
-    line27 = r.stdout.splitlines()[26]
-    assert line27 == "- " + I.AI_DISCLOSURE
+    texts = {21: A.AI_ROLES_STUDY2, 27: A.AI_DISCLOSURE_STUDY2, 28: A.AI_DISCLOSURE_STUDY2B}
+    for study, path, lines in A.AI_SOURCES:
+        reg = (APP_DIR / path).read_text(encoding="utf-8").splitlines()
+        for n in lines:
+            line = re.sub(r"^- (\*\*[^*]+\*\* )?", "", reg[n - 1]).replace("`", "")
+            assert line.startswith(texts[n]), (study, n)
+            assert n == 21 or line == texts[n], (study, n)       # line 21 is quoted from its opening
+    assert I.AI_DISCLOSURE is A.AI_DISCLOSURE_STUDY2 and I.ROLES is A.AI_ROLES_STUDY2
+    assert I.CREDENTIAL is A.CREDENTIAL and I.LICENCES is A.LICENCES and A.VERSION == "1.1.0"
+
+
+def test_software_doi_is_set_in_one_place(monkeypatch):
+    """Release item C2: no software DOI yet, so the citation ends after the repository URL; the doi field of
+    CITATION.cff is the one place that adds it to every citation."""
+    import __about__ as A
+    data = about.citation_data()
+    assert "doi" not in data
+    assert about.citation().endswith(A.REPOSITORY)
+    monkeypatch.setattr(about, "citation_data", lambda path=None: {**data, "doi": "10.5281/zenodo.1"})
+    assert about.citation().endswith(f"{A.REPOSITORY}. https://doi.org/10.5281/zenodo.1")
 
 
 def test_glance_tiles_never_show_a_sentence(tmp_path):

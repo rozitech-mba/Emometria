@@ -9,16 +9,21 @@ card on every screen. Writes docs/ui/screenshots/01_setup.png to 07_about.png,
 13_chart_export.png; full-length images of every screen go to
 docs/ui/screenshots/full/.
 
-    python tools/ui_screenshots.py --results-dir /path/to/results
+    python tools/ui_screenshots.py --results-dir results
     python tools/ui_screenshots.py --review      # the review pack of UI corrections round 1, item F
 
 The review pack is one zip under docs/ui/review/ (not committed): full-length
 screenshots of every screen; the six Results tabs with the Study 1 archive (read
 only); Setup with the advanced settings open; Run during a practice run, paused
-at a ceiling and with a failure message; Study 2 with the registered texts (read
-with git show from branch study2) and the run progress of the main checkout
-(read only); the analysis and statistical reports as PDF and Word; the tables
-workbook; every chart as PNG. It holds no key and no raw answer.
+at a ceiling and with a failure message; Study 2 and Study 2b from the tracked
+records of the repository the tool runs in (read only); the analysis and
+statistical reports as PDF and Word; the tables workbook; every chart as PNG;
+NUMBERS.md and N_CHECK.md, Study 2 and Study 2b included. It holds no key and no
+raw answer. The tool uses only the repository it runs in: the Study 1 archive is
+its ignored results/, the Study 2 records (for N_CHECK) are EMOMETRIA_STUDY2_RUNS
+or its ignored study2_runs/.
+
+    python tools/ui_screenshots.py --study-checks OUT_DIR    # NUMBERS_STUDY2.md and N_CHECK_STUDY2.md
 
 The settings live in a temporary file; the user's settings and keys are never
 read or changed. Every provider call is a local fake: nothing is sent anywhere.
@@ -29,7 +34,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import re
 import sys
 import tempfile
 import time
@@ -47,13 +51,7 @@ MODEL = "claude-sonnet-4-6"
 
 
 def default_archive() -> Path:
-    if (APP_DIR / "results").is_dir():
-        return APP_DIR / "results"
-    state = APP_DIR / "docs" / "ui" / "UI_STATE.md"
-    if state.is_file():
-        m = re.search(r"MAIN_CHECKOUT: `([^`]+)`", state.read_text(encoding="utf-8"))
-        if m:
-            return Path(m.group(1)) / "results"
+    """The Study 1 archive of the repository the tool runs in (its ignored results/; W2_002 item C5)."""
     return APP_DIR / "results"
 
 
@@ -192,28 +190,43 @@ def main(argv=None) -> int:
 REVIEW = APP_DIR / "docs" / "ui" / "review"
 
 
-def main_checkout() -> Path:
-    state = APP_DIR / "docs" / "ui" / "UI_STATE.md"
-    m = re.search(r"MAIN_CHECKOUT: `([^`]+)`", state.read_text(encoding="utf-8")) if state.is_file() else None
-    return Path(m.group(1)) if m else APP_DIR
-
-
-def study2_root(tmp: Path) -> Path:
-    """A read-only view for the Study 2 screen: the registered texts (git show study2) and the main checkout's
-    PROGRESS.md, copied into a temporary folder. Nothing in the main checkout is written."""
-    import shutil
-    import subprocess
-    root = tmp / "study2_view"
-    (root / "docs").mkdir(parents=True)
-    for rel in ("docs/STUDY2_PREREGISTRATION.md", "docs/STUDY2_FREEZE.md"):
-        r = subprocess.run(["git", "-C", str(APP_DIR), "show", f"study2:{rel}"], capture_output=True)
-        (root / rel).write_bytes(r.stdout if r.returncode == 0 else (APP_DIR / rel).read_bytes())
-    shutil.copytree(APP_DIR / "prompts" / "study2", root / "prompts" / "study2")
-    progress = main_checkout() / "study2_runs" / "S2-2026" / "PROGRESS.md"
-    if progress.is_file():
-        (root / "study2_runs" / "S2-2026").mkdir(parents=True)
-        shutil.copyfile(progress, root / "study2_runs" / "S2-2026" / "PROGRESS.md")
-    return root
+def study_checks(runs_root: Path = None) -> tuple:
+    """NUMBERS and N_CHECK sections of the Results views of Study 2 and Study 2b (W2_002 item B5): every number in
+    registered table, screen, chart, workbook and report; the n and the differences counted again from the record
+    files. The records are read from EMOMETRIA_STUDY2_RUNS or the repository's ignored study2_runs/ (read only)."""
+    from ui.charts import study2 as C2
+    from ui.data import crosscheck as X, ncheck as N, study2 as D2
+    runs_root = Path(runs_root or os.environ.get("EMOMETRIA_STUDY2_RUNS") or APP_DIR / "study2_runs")
+    numbers, ns = ["", "# Study 2 and Study 2b", ""], ["", "# Study 2 and Study 2b", ""]
+    totals = {"numbers": [0, 0], "cells": [0, 0], "cards": [0, 0]}
+    for study in ("S2", "S2B"):
+        name, sid = D2.STUDIES[study]["name"], D2.STUDIES[study]["id"]
+        data = C2.Study2Source(D2.analysis_dir(APP_DIR, study), study)
+        rows_ = X.study2_rows(data)
+        numbers += [f"## {name}", "", "| quantity | places and values | all agree |", "|---|---|---|"]
+        numbers += [f"| {r['quantity']} | {'; '.join(f'{k}: {v}' for k, v in r['places'].items())} | "
+                    f"{'yes' if r['agree'] else 'NO'} |" for r in rows_]
+        agree = sum(r["agree"] for r in rows_)
+        numbers += ["", f"{agree} of {len(rows_)} quantities agree in every place (workbook read through "
+                        f"{X.study2_rows.via}).", ""]
+        totals["numbers"][0] += agree
+        totals["numbers"][1] += len(rows_)
+        if (runs_root / sid).is_dir():
+            nrows = N.study2_rows(data, runs_root / sid)
+            ns.append(N.study2_markdown(name, nrows))
+            cards = [r for r in nrows if r["row"] == "n stated in the subtitle"]
+            cells = [r for r in nrows if r["row"] != "n stated in the subtitle"]
+            totals["cards"][0] += sum(r["agree"] for r in cards)
+            totals["cards"][1] += len(cards)
+            totals["cells"][0] += sum(r["agree"] for r in cells)
+            totals["cells"][1] += len(cells)
+        else:
+            ns += [f"## {name}", "", f"The record files of {sid} are not in this workspace; not counted.", ""]
+    numbers.append(f"Study 2 and Study 2b: {totals['numbers'][0]} of {totals['numbers'][1]} quantities agree in "
+                   f"every place.")
+    ns.append(f"Study 2 and Study 2b: {totals['cards'][0]} of {totals['cards'][1]} charts and tables state the n "
+              f"that the records give; {totals['cells'][0]} of {totals['cells'][1]} rows agree with the records.")
+    return "\n".join(numbers) + "\n", "\n".join(ns) + "\n", totals
 
 
 def review(results_dir: Path) -> Path:
@@ -278,7 +291,7 @@ def review(results_dir: Path) -> Path:
         w.resize(1360, 900)
         settle(timeout=0.3)
 
-    w.pages["study2"].root = study2_root(tmp)
+    w.pages["study2"].root = None            # the tracked records of the repository the tool runs in
     w._refresh_study2_state(force=True)               # E4: the badge reads the Study 2 files, on every screen
     # Every screen, full length
     full("01_setup", "setup")
@@ -413,6 +426,12 @@ def review(results_dir: Path) -> Path:
     nrows = N.rows(d)
     (pack / "N_CHECK.md").write_text(N.markdown(nrows), encoding="utf-8")
     assert all(r["agree"] for r in nrows), [r for r in nrows if not r["agree"]][:3]
+    s_numbers, s_n, totals = study_checks()
+    with open(pack / "NUMBERS.md", "a", encoding="utf-8") as fh:
+        fh.write(s_numbers)
+    with open(pack / "N_CHECK.md", "a", encoding="utf-8") as fh:
+        fh.write(s_n)
+    assert totals["numbers"][0] == totals["numbers"][1] and totals["cells"][0] == totals["cells"][1], totals
     print(f"Charts at {chart_dpi} dpi; NUMBERS.md via {X.rows.via}")
     # No key and no raw answer: the pack holds images, reports, one workbook, charts and three Markdown files.
     allowed = {".png", ".pdf", ".docx", ".xlsx", ".md"}
@@ -461,6 +480,14 @@ def closing(results_dir: Path) -> Path:
 
 
 if __name__ == "__main__":
+    if "--study-checks" in sys.argv[1:]:
+        out_dir = Path(sys.argv[sys.argv.index("--study-checks") + 1])
+        out_dir.mkdir(parents=True, exist_ok=True)
+        s_numbers, s_n, totals = study_checks()
+        (out_dir / "NUMBERS_STUDY2.md").write_text(s_numbers, encoding="utf-8")
+        (out_dir / "N_CHECK_STUDY2.md").write_text(s_n, encoding="utf-8")
+        print(totals)
+        sys.exit(0)
     if "--closing" in sys.argv[1:]:
         closing(Path(default_archive()))
         sys.exit(0)

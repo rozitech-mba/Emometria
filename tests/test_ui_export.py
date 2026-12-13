@@ -252,3 +252,101 @@ def test_command_line_entry(qapp, tmp_path):
     rc = EB.main(["--scope", "study1", "--out", str(tmp_path / "cli"), "--results-dir", str(src),
                   "--runs-dir", str(tmp_path / "none"), "--draft-charts"])
     assert rc == 0 and len(list((tmp_path / "cli").glob("emometria_project_study1_*.zip"))) == 1
+
+
+def test_word_report_carries_its_fonts_and_fits_the_page(qapp, tmp_path):
+    """Release item C4: Inter and Source Serif 4 (regular and bold) are embedded as obfuscated TrueType parts
+    (ECMA-376 Part 1, 17.8), each part gives back its font file byte for byte under its key, the settings ask Word to
+    use them, the font table names Arial and Georgia as fallbacks, no theme font overrides a heading, and every
+    table fits the text width without breaking a number."""
+    import re
+    import zipfile
+    from ui import reports as RP
+    from ui.data.tables import Table
+    doc = [("h1", "Title"), ("h2", "Section"), ("p", "Text."),
+           ("table", Table("t", "T", ["Model", "Context", "Difference", "95% interval", "Family interval",
+                                      "Permutation p", "Bonferroni p", "n"],
+                           [["google/gemini-4-neon", "Germany", "+13.75", "[10.00, 17.54]", "[9.02, 18.55]",
+                             "0.00005", "0.00020", "400"]],
+                           kinds={"Difference": "points", "95% interval": "points", "Family interval": "points",
+                                  "Permutation p": "perm_p", "Bonferroni p": "perm_p", "n": "count"}))]
+    p = RP.to_docx(doc, tmp_path / "r.docx")
+    z = zipfile.ZipFile(p)
+    fonts = z.read("word/fontTable.xml").decode()
+    rels = dict(re.findall(r'Id="(rId\d+)"[^>]*Target="([^"]+)"', z.read("word/_rels/fontTable.xml.rels").decode()))
+    root = Path(RP.__file__).resolve().parent / "fonts"
+    for family, files, _, fallback in RP.EMBEDDED_FONTS:
+        block = re.search(rf'<w:font w:name="{family}">(.*?)</w:font>', fonts, re.S).group(1)
+        assert f'<w:altName w:val="{fallback}"/>' in block
+        for style in ("Regular", "Bold"):
+            rid, key = re.search(rf'<w:embed{style} r:id="(rId\d+)" w:fontKey="(\{{[^}}]+\}})"', block).groups()
+            assert RP._obfuscate(z.read("word/" + rels[rid]), key) == (root / files[style]).read_bytes()
+    assert "<w:embedTrueTypeFonts/>" in z.read("word/settings.xml").decode()
+    assert "obfuscatedFont" in z.read("[Content_Types].xml").decode()
+    assert "asciiTheme" not in z.read("word/styles.xml").decode().split('w:styleId="Heading1"')[1].split("</w:style>")[0]
+    body = z.read("word/document.xml").decode()
+    for grid in re.findall(r"<w:tblGrid>(.*?)</w:tblGrid>", body):
+        assert sum(int(w) for w in re.findall(r'w:w="(\d+)"', grid)) <= RP.WORD_TEXT_DXA
+    assert "[10.00, 17.54]" in body                  # a number does not break at its space
+    assert RP.to_docx(doc, tmp_path / "s.docx").read_bytes() == p.read_bytes()      # deterministic
+
+
+LONG_DASHES = ("–", "—")
+
+
+def _written_texts(zpath):
+    """{name: text} of every file of a bundle that the application writes itself; copies of record files, prompt
+    texts, the registered analysis tables and the data notice keep their own text and are left out (C7)."""
+    import shutil
+    import subprocess
+    import tempfile
+    out = {}
+    copied = ("results/", "prompts/", "study2_analysis/", "study2b_analysis/", "DATA_NOTICE.md")
+    with zipfile.ZipFile(zpath) as z:
+        for n in z.namelist():
+            if n.startswith(copied) or n.endswith("/"):
+                continue
+            data = z.read(n)
+            if n.endswith((".csv", ".md", ".json", ".txt", ".svg")):
+                out[n] = data.decode("utf-8", "replace")
+            elif n.endswith((".docx", ".xlsx")):
+                import io
+                with zipfile.ZipFile(io.BytesIO(data)) as inner:
+                    out[n] = " ".join(inner.read(m).decode("utf-8", "replace") for m in inner.namelist()
+                                      if m.endswith(".xml"))
+            elif n.endswith(".pdf") and shutil.which("pdftotext"):
+                with tempfile.NamedTemporaryFile(suffix=".pdf") as fh:
+                    fh.write(data)
+                    fh.flush()
+                    out[n] = subprocess.run(["pdftotext", fh.name, "-"], capture_output=True, text=True).stdout
+    return out
+
+
+@pytest.mark.parametrize("scope", ["study1", "study2", "study2b"])
+def test_no_long_dash_in_an_exported_file(qapp, tmp_path, scope):
+    """Release item C7: no en dash and no em dash in any file the application writes itself (charts, tables,
+    workbook, reports, README.pdf, run record)."""
+    import export_bundle as EB
+    if scope == "study1":
+        zpath = EB.build_bundle(scope, tmp_path / "out", results_dir=make_source(tmp_path / "archive", n=12),
+                                runs_dir=tmp_path / "no_runs", options={"print_quality": False}, now=FIXED_NOW)
+    else:
+        # The whole bundle of a closed study copies prompts/study2/PROMPT_MANIFEST.json, a frozen record that holds
+        # an absolute path of the computer it was built on (named in the W2_002 report); the parts are what the
+        # application writes itself, so they are scanned here.
+        zpath = tmp_path / "parts.zip"
+        with zipfile.ZipFile(zpath, "w") as z:
+            for part, fmt in (("tables", "xlsx"), ("tables", "csv"), ("charts", "svg"), ("report", "pdf"),
+                              ("report", "docx")):
+                p = EB.build_part(scope, part, fmt, tmp_path / "parts", results_dir=tmp_path / "none",
+                                  runs_dir=tmp_path / "no_runs", now=FIXED_NOW)
+                if p.suffix == ".zip":
+                    with zipfile.ZipFile(p) as inner:
+                        for n in inner.namelist():
+                            z.writestr(f"{'figures' if part == 'charts' else 'tables'}/{n}", inner.read(n))
+                else:
+                    z.write(p, f"{'tables' if part == 'tables' else 'report'}/{part}.{fmt}")
+    texts = _written_texts(zpath)
+    assert any(n.endswith("report.docx") for n in texts) and any(n.startswith("tables/") for n in texts)
+    bad = {n: [t[max(0, t.find(d) - 40):t.find(d) + 40] for d in LONG_DASHES if d in t] for n, t in texts.items()}
+    assert {n: v for n, v in bad.items() if v} == {}
