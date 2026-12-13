@@ -38,6 +38,6 @@ These are not required for the release and are left to the author's discretion:
 
 - [ ] **Archive a release on Zenodo** to obtain a citable DOI, then add the DOI badge and update `CITATION.cff` and `DATA_NOTICE.md` with the real identifiers.
 - [ ] **Tag a GitHub release** `v1.0.0` matching `__about__.py`.
-- [ ] **Add the authoritative CuLEmo citation** (full bibliographic details and DOI) once confirmed from the original source, replacing the placeholder in `DATA_NOTICE.md`.
+- [x] **Add the authoritative CuLEmo citation** (full bibliographic details and DOI) once confirmed from the original source, replacing the placeholder in `DATA_NOTICE.md`. Done: `CITATION.cff` carries the ACL 2025 citation with DOI 10.18653/v1/2025.acl-long.925, and `DATA_NOTICE.md` the same citation.
 - [ ] **Pin dependency versions** in `requirements.txt` if exact-environment reproduction becomes a priority.
 - [ ] **Add a CI smoke check** that imports the modules and runs `generate_dummy_results.py` through the analysis path, if the repository becomes actively maintained.
