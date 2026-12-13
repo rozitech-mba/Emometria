@@ -47,3 +47,49 @@ def test_live_run_of_a_closed_study_is_refused_on_the_release_code(study_id):
     assert freeze, problems
     tag = "v1.1.0-s2b3" if study_id.startswith("S2B") else "v1.1.0-rc5"
     assert f"freeze tag {tag}" in freeze[0]
+
+
+# ---------------------------------------------------------------------------
+# Codex review of 1.1.0, section 4: other spellings, unregistered ids, the entry point
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("spelling", ["S2-2026/", "./S2-2026", "S2-2026/../S2-2026", "s2b-2026/x", ""])
+def test_a_study_id_that_is_not_one_folder_name_is_refused_before_anything(tmp_path, spelling):
+    args = rs.build_parser().parse_args(["--study-id", spelling, "--run-id", "r", "--model", "claude-sonnet-4-6",
+                                         "--provider", "anthropic", "--max-items", "1",
+                                         "--runs-root", str(tmp_path / "runs")])
+    out = []
+    assert rs.run(args, out=out.append) == rs.EXIT_REFUSED
+    assert any("is not allowed" in o for o in out) and not (tmp_path / "runs").exists()
+
+
+@pytest.mark.parametrize("study_id", ["s2-2026", "S2b-2026", "s2-pilot"])
+def test_another_case_of_a_closed_study_id_is_refused_live(study_id):
+    args = rs.build_parser().parse_args(["--study-id", study_id, "--run-id", "r", *CLOSED["S2-2026"], "--mode", "live",
+                                         "--confirm-live", "--confirm-study", study_id, "--budget-ceiling", "1"])
+    assert any("another spelling of the study" in p for p in rs.live_problems(args, env=FAKE_ENV))
+
+
+def test_a_study_id_without_a_registered_freeze_is_refused_live():
+    args = rs.build_parser().parse_args(["--study-id", "S3-NEW", "--run-id", "r", *CLOSED["S2-2026"], "--mode", "live",
+                                         "--confirm-live", "--confirm-study", "S3-NEW", "--budget-ceiling", "1"])
+    assert any("need a registered freeze" in p for p in rs.live_problems(args, env=FAKE_ENV))
+
+
+@pytest.mark.parametrize("study_id", sorted(CLOSED))
+def test_the_entry_point_refuses_a_closed_study_without_building_a_client(study_id, tmp_path, monkeypatch):
+    """Through run_study2.run, not only live_problems: refused, nothing written, no provider client constructed."""
+    if not _git_checkout():
+        pytest.skip("needs a git checkout with the freeze tags")
+
+    def no_client(*a, **k):
+        raise AssertionError("a provider client was constructed for a closed study")
+    monkeypatch.setattr(rs.providers, "make_client", no_client)
+    monkeypatch.setattr(rs, "load_dotenv", lambda *a, **k: None)
+    args = rs.build_parser().parse_args(["--study-id", study_id, "--run-id", "run-release-check", *CLOSED[study_id],
+                                         "--mode", "live", "--confirm-live", "--confirm-study", study_id,
+                                         "--budget-ceiling", "1", "--runs-root", str(tmp_path / "runs")])
+    out = []
+    assert rs.run(args, env=FAKE_ENV, out=out.append) == rs.EXIT_REFUSED
+    assert any("differ from the freeze tag" in o for o in out)
+    assert not (tmp_path / "runs" / study_id).exists()

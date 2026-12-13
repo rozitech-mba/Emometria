@@ -398,6 +398,20 @@ def freeze_tag(freeze_file: Path):
     return None
 
 
+# Study and run ids are single path components; a different spelling of a closed study id never reaches its folder.
+ID_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}")
+
+
+def id_problems(args) -> list:
+    """Refusals for study and run ids that are not one plain path component (Codex review of 1.1.0, section 4)."""
+    problems = []
+    for flag, value in (("--study-id", args.study_id), ("--run-id", args.run_id)):
+        if not ID_PATTERN.fullmatch(str(value)) or ".." in str(value):
+            problems.append(f"{flag} {value!r} is not allowed: use letters, digits, '.', '_' and '-' only, starting "
+                            f"with a letter or digit (one folder name, no path).")
+    return problems
+
+
 def live_problems(args, repo_root: Path = REPO_ROOT, freeze_file: Path = FREEZE_FILE,
                   env=None, freeze_file_2b: Path = s2b.FREEZE_FILE_2B) -> list:
     """Every reason live mode must be refused, in plain words. Empty list means go."""
@@ -417,6 +431,16 @@ def live_problems(args, repo_root: Path = REPO_ROOT, freeze_file: Path = FREEZE_
         if status != "approved":
             problems.append(f"decisions.yaml is not approved for context {culture} "
                             f"(status: {status or 'missing'}); the PI approves it at Checkpoint 1.")
+    frozen_ids = tuple(s2cfg.STUDY_IDS) + tuple(s2cfg.STUDY2B_IDS)
+    if args.study_id not in frozen_ids:
+        same = [i for i in frozen_ids if i.casefold() == str(args.study_id).casefold()]
+        if same:
+            problems.append(f"The study id {args.study_id!r} is another spelling of the study {same[0]}; live runs "
+                            f"use the exact id, and its freeze applies.")
+        else:
+            problems.append(f"Live runs need a registered freeze: the study id {args.study_id!r} has no freeze file "
+                            f"(study ids with one: {', '.join(frozen_ids)}). A new study needs its own study id, "
+                            f"freeze file and tag in the code before its first paid call.")
     if args.study_id in s2cfg.STUDY_IDS or s2b.is_study2b(args.study_id):
         if s2b.is_study2b(args.study_id):
             freeze_file = freeze_file_2b  # Study 2b: its own freeze file and tags v1.1.0-s2b<n> only
@@ -703,6 +727,11 @@ def checkpoint(records_by_code: dict, paths: dict):
 def run(args, *, client=None, sleep=time.sleep, env=None, out=print) -> int:
     mode = args.mode
     runs_root = Path(args.runs_root)
+    bad_ids = id_problems(args)
+    if bad_ids:
+        for line in bad_ids:
+            out("Refused: " + line)
+        return EXIT_REFUSED
     try:
         refuse_protected_output(runs_root)
         s2b.refuse_study2_paths(args.study_id, (args.runs_root, args.data_dir, args.data_file,
