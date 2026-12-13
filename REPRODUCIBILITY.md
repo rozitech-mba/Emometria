@@ -150,7 +150,7 @@ The sha256 of both Study 2b zips are also recorded in `release_artifacts/*.sha25
 | `v1.1.0-s2b3` | `a3b5b5f` | Study 2b freeze, protocol 1.2 (reasoning uptake rule); the code of every Study 2b research call |
 | `v1.1.0-s2b` | `7cfaea3` | Study 2b state after Checkpoint B2 (analysis complete) |
 
-The request of every Study 2b model and arm is byte-identical to `v1.1.0-s2b2` (`tests/test_study2b_request_body.py`); `study2_providers.py` and `study2_config.py` are byte-identical to that tag (`tests/test_study2b.py`).
+The request of every Study 2b model and arm is byte-identical to `v1.1.0-s2b2` (`tests/test_study2b_request_body.py`); `study2_providers.py` is byte-identical to that tag, and `study2_config.py` is the file of that tag followed by one appended table, the Study 1 API version of W1_007 (`tests/test_study2b.py`).
 
 ### Exact commands (offline)
 
