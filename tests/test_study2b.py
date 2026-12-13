@@ -873,3 +873,19 @@ def test_half_limit_message_at_the_last_rung_names_the_replacement_rule():
     msg = rs.pilot_half_limit_message("german", "s2x", 3, 1025, 2048)
     assert "double the limit and repeat the pass under a new run id" in msg
 
+
+def test_research_budget_counts_model_and_arm(tmp_path):
+    """Study 2b merge note 4: a run of one arm counts nothing from the other arm of the same model, and still
+    counts an earlier run of its own model and arm."""
+    root = tmp_path / "runs"
+    for run, model, arm, cost in (("high-1", "m1", "high", 7.0), ("low-1", "m1", "low", 11.0),
+                                  ("high-other", "m2", "high", 13.0)):
+        d = root / "S2B-2026" / run
+        d.mkdir(parents=True)
+        (d / "progress.json").write_text(json.dumps({"model_id": model, "running_cost_usd": cost}))
+        (d / "run_manifest.json").write_text(json.dumps({"model_id": model, "arm": arm}))
+    me = root / "S2B-2026" / "high-2"
+    assert rs.other_runs_cost(root, me, "S2B-2026", "m1", "high") == pytest.approx(7.0)
+    assert rs.other_runs_cost(root, me, "S2B-2026", "m1", "low") == pytest.approx(11.0)
+    assert rs.other_runs_cost(root, me, "S2B-2026", "m3", "high") == 0.0
+

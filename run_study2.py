@@ -587,11 +587,21 @@ def pilot_half_limit_message(culture: str, code: str, index, output_tokens, limi
     return head + "double the limit and repeat the pass under a new run id."
 
 
-def other_runs_cost(runs_root: Path, exclude_run_dir: Path, study_id: str, model_id: str) -> float:
+def _run_arm(run_dir: Path):
+    """The Study 2b reasoning arm recorded in a run's manifest, or None."""
+    try:
+        return json.loads((Path(run_dir) / "run_manifest.json").read_text(encoding="utf-8")).get("arm")
+    except (OSError, ValueError, json.JSONDecodeError):
+        return None
+
+
+def other_runs_cost(runs_root: Path, exclude_run_dir: Path, study_id: str, model_id: str, arm=None) -> float:
     """Cost recorded by the other live runs that share this run's budget (CP1 reply Section 7).
 
-    Pilot (S2-PILOT): the ceiling covers every pilot run together, so all other pilot runs count.
-    Research run: each model has its own ceiling, so only other runs of the same model count."""
+    Pilot (S2-PILOT, S2B-PILOT): the ceiling covers every pilot run together, so all other pilot runs count.
+    Research run: each model has its own ceiling, so only other runs of the same model count. Study 2b research:
+    each model and arm has its own ceiling, so only other runs of the same model and the same arm (from each run's
+    manifest) count (Study 2b merge note 4)."""
     total = 0.0
     for p in (Path(runs_root) / study_id).glob("*/progress.json"):
         if p.parent.resolve() == Path(exclude_run_dir).resolve():
@@ -600,7 +610,9 @@ def other_runs_cost(runs_root: Path, exclude_run_dir: Path, study_id: str, model
             data = json.loads(p.read_text(encoding="utf-8"))
         except (OSError, ValueError, json.JSONDecodeError):
             continue
-        if s2b.is_pilot(study_id) or data.get("model_id") == model_id:
+        if s2b.is_pilot(study_id):
+            total += float(data.get("running_cost_usd") or 0)
+        elif data.get("model_id") == model_id and (not s2b.is_study2b(study_id) or _run_arm(p.parent) == arm):
             total += float(data.get("running_cost_usd") or 0)
     return total
 
@@ -828,7 +840,8 @@ def run(args, *, client=None, sleep=time.sleep, env=None, out=print) -> int:
                   else s2cfg.PAUSE_CONSECUTIVE_TRANSPORT_FAILURES)
 
     def total_cost():
-        return cost["own"] + (other_runs_cost(runs_root, state.run_dir, args.study_id, args.model)
+        return cost["own"] + (other_runs_cost(runs_root, state.run_dir, args.study_id, args.model,
+                                              getattr(args, "arm", None))
                               if mode == "live" else 0.0)
 
     def pause(reason: str, message: str, culture=None, records_by_code=None, paths=None):
