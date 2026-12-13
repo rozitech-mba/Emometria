@@ -1025,6 +1025,8 @@ def run(args, *, client=None, sleep=time.sleep, env=None, out=print) -> int:
                     recs = records_by_code[code]
                     if len(recs) > i:
                         continue
+                    if mode == "live":
+                        budget_check(culture, records_by_code, paths)   # also before the first call of a resume
                     rec = one_call(items[i], i, culture, code)
                     recs.append(rec)
                     key = cell_key(culture, code, args.replicate)

@@ -668,6 +668,16 @@ def test_live_refuses_a_ceiling_that_is_not_finite_and_positive(tmp_path, synthe
     assert any("finite positive number" in p for p in problems), problems
 
 
+def test_a_resume_above_the_ceiling_makes_no_call(tmp_path, synthetic_prompts, synthetic_data, live_env):
+    """Codex review of 1.1.0: the spending rule is checked before the first call of a resume, not only after it."""
+    args = make_args(tmp_path, synthetic_prompts, synthetic_data, "--budget-ceiling", "0.02")
+    assert run_live(args, live_env, FakeSession()) == rs.EXIT_PAUSED          # paused at 90 percent (18 calls)
+    again = FakeSession()
+    args = make_args(tmp_path, synthetic_prompts, synthetic_data, "--budget-ceiling", "0.02")
+    assert run_live(args, live_env, again) == rs.EXIT_PAUSED
+    assert again.calls == []
+
+
 def test_invalid_rate_pause(tmp_path, synthetic_prompts, synthetic_data, live_env):
     session = FakeSession(lambda b, n: (200, ok_payload("I am not sure", n)))
     args = make_args(tmp_path, synthetic_prompts, synthetic_data, conditions=("s2b",))
