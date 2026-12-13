@@ -185,22 +185,41 @@ def call_api(
     return _call_anthropic(client, system, messages, max_retries, model)
 
 
-def _call_anthropic(client, system, messages, max_retries, model):
-    """Call Anthropic Messages API."""
-    kwargs = {
+def anthropic_request_body(system, messages, model):
+    """The JSON body of a Study 1 Anthropic request (unchanged since 1.0.0)."""
+    body = {
         "model": model,
         "max_tokens": config.MAX_TOKENS,
         "temperature": config.TEMPERATURE,
         "messages": messages,
     }
     if system:
-        kwargs["system"] = [
+        body["system"] = [
             {
                 "type": "text",
                 "text": system,
                 "cache_control": {"type": "ephemeral"},
             }
         ]
+    return body
+
+
+def anthropic_request_kwargs(system, messages, model):
+    """SDK keyword arguments for the same body, in the form the pinned SDK accepts.
+
+    The pinned anthropic SDK takes no temperature keyword; study2_providers sends the
+    sampling fields through extra_body (merged into the same JSON body) and adds the
+    API version recorded for the model in study2_config.py, when one is recorded.
+    """
+    from study2_config import MODELS
+    from study2_providers import anthropic_sdk_kwargs, request_headers
+    decoding = (MODELS.get(model) or {}).get("decoding", {}) if (MODELS.get(model) or {}).get("provider") == "anthropic" else {}
+    return anthropic_sdk_kwargs(anthropic_request_body(system, messages, model), request_headers("anthropic", decoding))
+
+
+def _call_anthropic(client, system, messages, max_retries, model):
+    """Call Anthropic Messages API."""
+    kwargs = anthropic_request_kwargs(system, messages, model)
 
     for attempt in range(max_retries):
         try:

@@ -1,0 +1,20 @@
+# Interface redesign: state of the work package
+
+- BASE: `v1.1.0-rc5`
+- BASE commit: `cf77fbce8c0e483fc2b353b3a98e48f3f267f589` (the freeze commit of rc5; code commit `b5c0fee14331deb7165cb9878def3b9ca88e1f89`)
+- Worktree: `/Users/eryndai/Documents/07_MBA_Dissertation/Emometria_releases/emometria-ui`, branch `ui-refresh`
+- MAIN_CHECKOUT: `/Users/eryndai/Documents/07_MBA_Dissertation/Emometria_releases/emometria-release` (read only; `results/` is read from `MAIN_CHECKOUT/results` by absolute path and never copied into git)
+- Specification: `docs/ui/UI_REDESIGN_SPEC.md` version 3, from `emometria_ui_package_v3.zip` (in `Emometria_releases/`, the folder above the main checkout; version 1 came from `emometria_ui_package.zip` in the main checkout). Neither zip is committed.
+- Environment: `.venv` inside the worktree, Python 3.12.13, from `requirements.txt` plus `requirements-ui.txt`.
+
+## Baseline before any change
+
+`python -m pytest` in the worktree at BASE: 121 passed, 31 failed, 7 errors. Every failure and error comes from `results/` being absent in the worktree (the Study 2 tests verify the Study 1 archive first). With `results/` linked from MAIN_CHECKOUT for the duration of a test run, the suite is run again in step 10.
+
+`python study2_guard.py verify --results-dir MAIN_CHECKOUT/results`: passed (every hash matches `study1_manifest.json`).
+
+## End of the package
+
+- Steps 1 to 10 of Section 12 committed on `ui-refresh` (see `git log v1.1.0-rc5..ui-refresh`).
+- Full suite with `results/` present (a temporary copy of MAIN_CHECKOUT/results in the worktree's ignored `results/`, removed afterwards): 222 passed. `python study2_guard.py verify`: passed before and after. The main checkout was only read.
+- Report: `docs/ui/UI_REPORT.md`. Merge notes: `docs/ui/UI_MERGE_NOTES.md`.
