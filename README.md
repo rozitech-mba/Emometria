@@ -96,13 +96,13 @@ Full detail, hashes and tags: [REPRODUCIBILITY.md](REPRODUCIBILITY.md).
 ```bash
 python study2_guard.py verify                      # the archive matches study1_manifest.json
 python study2_analysis.py reproduce-study1 --check # the published estimates with the reference resampling method
-mkdir -p /tmp/emometria_repro && cd /tmp/emometria_repro && ln -s <repository>/results results
-PYTHONPATH=<repository> python <repository>/build_dissertation_export.py
-PYTHONPATH=<repository> python <repository>/build_severity_analysis.py
-diff -r <repository>/dissertation_ch4_export ./dissertation_ch4_export
+( mkdir -p /tmp/emometria_repro && cd /tmp/emometria_repro && ln -s <repository>/results results
+  PYTHONPATH=<repository> python <repository>/build_dissertation_export.py
+  PYTHONPATH=<repository> python <repository>/build_severity_analysis.py
+  diff -r -x run_metadata.csv <repository>/dissertation_ch4_export ./dissertation_ch4_export )
 ```
 
-The Chapter 4 tables are rebuilt byte for byte; the figures show the same numbers but are not byte-identical (plotting library version), and `run_metadata.csv` differs only in sub-second run times.
+The parentheses keep the `cd` inside a subshell, so the next command starts at the repository root again. The Chapter 4 tables are rebuilt byte for byte; the figures show the same numbers but are not byte-identical (plotting library version). `run_metadata.csv` is left out of the comparison: the script takes the run start and end times from file modification times, and every file of `results.zip` carries the same fixed timestamp (so that the zip rebuilds byte for byte), so the rebuilt run windows have zero length. The original run times are those of the tracked `dissertation_ch4_export/run_metadata.csv` (three windows on 22 May).
 
 **Study 2 and Study 2b.** The raw records are not in git; they are the record packages attached to the release. From the Study 2 package take only its records, so that the tracked tables you compare with stay as they are: `unzip emometria_S2-2026_independent_check_public.zip 'study2_runs/*'` puts them in `study2_runs/S2-2026/`. Unzip the Study 2b package whole at the repository root: `unzip emometria_S2B-2026_independent_check.zip` puts its records in `emometria_S2B-2026_independent_check/records/S2B-2026/` (it touches no tracked file). Then one command recomputes every registered table of both studies from the records and compares it byte for byte with `analysis_study2/`:
 

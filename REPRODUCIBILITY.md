@@ -31,14 +31,14 @@ The Claude Opus 4.6 raw outputs are also in git, in `primary_run_data/claude-opu
 The export scripts write into `dissertation_ch4_export/` relative to the working directory, so run them from an empty folder that links to `results/`, and compare with the committed tables:
 
 ```bash
-mkdir -p /tmp/emometria_repro && cd /tmp/emometria_repro
-ln -s <repository>/results results
-PYTHONPATH=<repository> python <repository>/build_dissertation_export.py
-PYTHONPATH=<repository> python <repository>/build_severity_analysis.py
-diff -r <repository>/dissertation_ch4_export ./dissertation_ch4_export
+( mkdir -p /tmp/emometria_repro && cd /tmp/emometria_repro     # a subshell: the cd ends with it
+  ln -s <repository>/results results
+  PYTHONPATH=<repository> python <repository>/build_dissertation_export.py
+  PYTHONPATH=<repository> python <repository>/build_severity_analysis.py
+  diff -r -x run_metadata.csv <repository>/dissertation_ch4_export ./dissertation_ch4_export )
 ```
 
-Checked on 28 and 30 November 2026 and again for this release: `accuracy_matrix.csv`, `accuracy_aggregate.csv`, `accuracy_by_culture.csv`, `statistical_tests.csv`, `effect_sizes.csv`, `error_severity.csv`, `error_severity_aggregate.csv`, `analysis_summary.md` and `figure_captions.txt` are byte-identical. `run_metadata.csv` differs only in the sub-second part of the run start and end times, which the script reads from file modification times (the archive keeps whole seconds). The six PNG figures under `figures/` re-render with the same values, labels and intervals but are not byte-identical (text and axes shift by a few pixels; two figures differ by up to 16 pixels in size), which comes from the plotting library version (matplotlib 3.11.2 in `requirements.lock`), not from the data.
+Checked on 28 and 30 November 2026 and again for this release: `accuracy_matrix.csv`, `accuracy_aggregate.csv`, `accuracy_by_culture.csv`, `statistical_tests.csv`, `effect_sizes.csv`, `error_severity.csv`, `error_severity_aggregate.csv`, `analysis_summary.md` and `figure_captions.txt` are byte-identical. `run_metadata.csv` is compared separately: the script reads the run start and end times from file modification times. With the files of the original checkout it differs only in the sub-second part (the archive keeps whole seconds); with `results.zip`, whose 72 files all carry one fixed timestamp so that the zip rebuilds byte for byte, the rebuilt windows have zero length. The original run times are those of the tracked `dissertation_ch4_export/run_metadata.csv` (three windows on 22 May). The six PNG figures under `figures/` re-render with the same values, labels and intervals but are not byte-identical (text and axes shift by a few pixels; two figures differ by up to 16 pixels in size), which comes from the plotting library version (matplotlib 3.11.2 in `requirements.lock`), not from the data.
 
 ### The published interval estimates
 
