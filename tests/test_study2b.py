@@ -99,9 +99,10 @@ def test_prompt_manifest_hash_matches_protocol():
         "cfdedbe534fd5de0706b80ec3648fb1ad08253002a3dc03ef56ad02caeeafe7e"
 
 
-def test_protocol_is_version_1_2():
+def test_protocol_is_version_1_3():
+    """Protocol 1.3, the registered version (Study 2b merge note 3; 1.2 was 17d0a76c...)."""
     assert sa.hashlib.sha256((REPO_ROOT / "docs/STUDY2B_PROTOCOL.md").read_bytes()).hexdigest() == \
-        "17d0a76c0640c94264bceda9c1afe4d27e52ed4e1b6a90f079495fbc553641ad"
+        "5e516be9591e64bfcc364846d220ed8b9dc10f123e4cb38d8f271dbe4f89b083"
 
 
 @pytest.mark.parametrize("rel", ["run_study2.py", "study2_providers.py", "study2_config.py"])
