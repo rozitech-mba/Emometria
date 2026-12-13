@@ -1,0 +1,118 @@
+# Clean-machine reproduction of Emometria 1.1.0
+
+Prepared for the principal investigator, Rozi Qzamil, on 13 December 2026. The reproduction was carried out by the AI advisor of the investigator (an Anthropic Claude model), on a machine that had never held the project, following `README.md` and `docs/EXTERNAL_REPRO_TEST.md` as a reader of the release would. The advisor knows the project, so this is not the test by a person from outside that `docs/EXTERNAL_REPRO_TEST.md` asks for; that invitation stays open (Section 7).
+
+## 1. Verdict
+
+The release reproduces. From the four files of the release candidate, with no API key and no call to a model, the machine rebuilt the Study 1 accuracy table and every other Chapter 4 table that the README compares byte for byte, and recomputed every registered table of Study 2 and Study 2b byte for byte, apart from the group headings of the two scenario tables, which `README.md` announces. The whole test suite ran from the source archive with 520 tests passed, none failed and 26 skipped; the skipped tests need the git history or a case-insensitive file system and say so.
+
+## 2. What was reproduced
+
+The fourth release candidate, as the development agent placed it for the advisor, checked against its `SHA256SUMS.txt` (4 of 4 equal) before anything was unpacked.
+
+| file | bytes | sha256 |
+|---|---|---|
+| `emometria-1.1.0-candidate-source.zip` (git archive of `main` at commit `475747a38b251797fff336b83484da984791fce0`) | 22,161,524 | `445d40aedc97b2b20bbe2bbf64040bfbdcc3db77f7cecb40e6cad799a6823d87` |
+| `results.zip` | 992,392 | `cafe33a88c5d6c467c12985ee2419a720624926bef452e22b220e3e4ddea987f` |
+| `emometria_S2-2026_independent_check_public.zip` | 20,544,844 | `535b1b77297a0fc37c0a117087a727f1257b1caddb4004f77f61b13de53e3904` |
+| `emometria_S2B-2026_independent_check.zip` | 31,474,519 | `a563fd9ef462c00942cfee22aa46f9cc109cec16d308678b7d34a1c2a6e34cc9` |
+
+The tag `v1.1.0` is this commit followed by document changes only: this report, the lines that name it, the two presentation rows of the release notes and the release date. `git diff 475747a v1.1.0 --stat` lists them. The three record files are the release assets themselves.
+
+## 3. The machine
+
+| item | value |
+|---|---|
+| operating system | Ubuntu 24.04.5 LTS, Linux, x86-64 |
+| processor and memory | 2 virtual processors (Intel Xeon, 2.30 GHz), 7 GB |
+| Python | 3.12.3 (the release was built and tested with 3.12.13 on macOS) |
+| git | installed (2.43.0), but the unpacked source archive is not a git checkout and has no history or tags |
+| keys and network | no provider key in the environment; the network was used only by `pip install` |
+| environment | a new virtual environment, `pip install -r requirements.lock` |
+
+## 4. Steps and results
+
+All times are from the run log of 13 December 2026, 20:35 to 21:39 UTC.
+
+| step (as in `README.md`) | result | time |
+|---|---|---|
+| New environment and `pip install -r requirements.lock` | installed; `pip freeze` equals the lock, 48 of 48 packages | 14 s |
+| `unzip results.zip`, then `python study2_guard.py verify` | 72 files; "Study 1 archive check passed: every hash matches study1_manifest.json" | 19 s for these four steps together |
+| `python study2_analysis.py reproduce-study1 --check` | "Study 1 reproduction equals the accepted record exactly" | |
+| `build_dissertation_export.py` and `build_severity_analysis.py` in a separate folder, then `diff -r -x run_metadata.csv` | the 7 tables compared and the two text files identical, `accuracy_matrix.csv` included; the 6 PNG figures differ, as the README says | |
+| Record packages placed as the README says | `study2_runs/S2-2026/` and `emometria_S2B-2026_independent_check/` | |
+| `python -m pytest tests/test_release_reproduction.py` | 4 passed, none skipped | 5 min 41 s |
+| Step by step: `study2_analysis.py analyse`, `study2b_analyse.py`, `study2b_reasoning_contrast.py` | Study 2: 11 files written, 10 byte-identical to `analysis_study2/S2-2026/`, `summary.md` included. Study 2b: 15 files written, 14 byte-identical to `analysis_study2/S2B-2026/`, `summary.md` included. The one file that differs in each is `SCENARIO_TABLE.md`, in its group headings only (4 of 305 lines and 6 of 455 lines; every other line is equal), as the README says | 5 min 49 s |
+| `QT_QPA_PLATFORM=offscreen python -m pytest tests -q` | 520 passed, 26 skipped, 0 failed | 51 min 24 s |
+
+The primary-family tables that `docs/EXTERNAL_REPRO_TEST.md` names (Study 2: `claude-sonnet-4-6`; Study 2b: `run-20261129-claude-fable-5-2-low`) are part of the two `summary.md` files, which are byte-identical.
+
+The 26 skipped tests, with the reasons they print:
+
+| file | skipped | reason |
+|---|---|---|
+| `tests/test_study2b.py` | 13 | needs a git checkout with the freeze tags |
+| `tests/test_release_freeze.py` | 8 | needs a git checkout with the freeze tags |
+| `tests/test_ui_request_body.py` | 2 | tag `v1.1.0-s2b3` is not in this repository |
+| `tests/test_study2b_request_body.py` | 1 | tag `v1.1.0-s2b2` is not in this repository |
+| `tests/test_study2_runner.py` | 1 | not a git checkout; the git helpers need one |
+| `tests/test_release_guard.py` | 1 | this file system is case-sensitive, so `Results/` is another folder here (the test is for macOS and Windows) |
+
+From a source archive the suite holds 546 tests, against 628 in a checkout: the identity tests of `tests/test_study2b.py` take their file lists from the freeze tags, which a source archive does not have.
+
+## 5. The report block of `docs/EXTERNAL_REPRO_TEST.md`
+
+```
+Name (optional): AI advisor of the investigator (an Anthropic Claude model)
+Operating system and Python version: Ubuntu 24.04.5 LTS (Linux, x86-64), Python 3.12.3
+
+(a) Steps where README.md was not enough:
+  None in this run. The earlier runs found eight places; all were corrected before this run (Section 6).
+
+(b) Did the numbers match?
+  Study 1, accuracy_matrix.csv:                                identical
+  Study 2, claude-sonnet-4-6 primary-family table:             identical
+  Study 2b, run-20261129-claude-fable-5-2-low primary family:  identical
+  One-command check (tests/test_release_reproduction.py):      passed
+      tests/test_release_reproduction.py ....                                  [100%]
+      ======================== 4 passed in 340.91s (0:05:40) =========================
+  Whole suite (optional):                                      passed
+      520 passed, 26 skipped in 3084.78s (0:51:24)
+
+(c) Time taken:
+  installation:        under 1 minute
+  Study 1 table:       under 1 minute
+  Study 2 table:       2 minutes (step by step), or within the one-command check
+  Study 2b table:      4 minutes (step by step), or within the one-command check
+  total:               12 minutes without the whole suite, 64 minutes with it
+
+Anything else: Section 6 and Section 7 of this report.
+```
+
+## 6. What the earlier runs found
+
+Three runs came before this one, on earlier candidates of the same day (commits `395f843`, `ee90647` and `2728498`). In every run the numbers matched. The runs found eight gaps in the documents and the tests, and each was corrected before the next candidate:
+
+1. The README said `run_metadata.csv` differs only in sub-second run times. With the rebuilt `results.zip` it is not reproduced at all, because its times come from file modification times. The README now says so and leaves the file out of the comparison.
+2. The README gave "about three minutes" for the one-command check. It takes about six minutes on this machine. The README now gives a range.
+3. The suite could not be collected from a source archive, because one test file called git at import. The tests that need the git history now skip with a message, and the documents say so.
+4. The export bundle test failed on Linux (item 8).
+5. The whole suite takes 51 to 55 minutes on this machine, against about 23 on the investigator's Mac. The documents now give a range.
+6. `docs/EXTERNAL_REPRO_TEST.md` named an old count of tests for the one-command check. It now says "all tests passed, none skipped".
+7. One interface test called `git ls-files` and failed in a source archive. It now lists the files from the disk when there is no git checkout.
+8. The export bundle: over 28 fresh builds on this machine, every answer file, table, prompt and PNG chart was byte-identical, and 44 of 46 SVG charts as well. Two SVG charts came in two forms that differ in one coordinate by 0.000001. The cause is not established, and the investigator's Mac gives one form every time. The documents and the test now state and check what holds: the data files byte for byte, the SVG charts to the sixth decimal (`docs/ui/DECISIONS_LOG.md`, decision 14). An earlier diagnosis by the advisor, from one pair of builds, was wrong and is withdrawn there.
+
+A review of the release code by Codex (an OpenAI system) found, independently, the first and the third of these (`docs/CODEX_REVIEW_1.1.0.md`).
+
+## 7. What this reproduction does not cover
+
+- **A person from outside.** The advisor knows the project and its documents. Whether a reader who has never seen the project can follow `README.md` without guessing is still to be tested by such a person, with `docs/EXTERNAL_REPRO_TEST.md`.
+- **The desktop application as a person sees it.** No window was opened on this machine. The interface was exercised by its automated tests, offscreen.
+- **New calls to the models.** No call was made. The reproduction shows that the published tables follow from the published records with the published code. It does not show that the records are what the providers returned; for that the evidence is the run reports, the stored request bodies and response records, and the independent checks (`docs/STUDY2_INDEPENDENT_CHECK.md`, `docs/STUDY2B_INDEPENDENT_CHECK.md`).
+- **The freeze comparisons.** The tests that compare files with the freeze tags need the git history and were skipped here (Section 4). They run in the checkout of the repository, where the development agent reports 628 of 628 passed, none skipped, on the same commit.
+- **Other systems.** One Linux machine and the investigator's Mac. Windows was not tested.
+- **The Study 1 figures and the PNG, PDF and SVG charts** are not reproduced byte for byte, as the documents say; the numbers they show are those of the tables.
+
+## 8. Who did what
+
+The investigator decided that the release is published only if this reproduction matches. The advisor (an AI system, as stated above) ran it and wrote this report. The development agents (AI systems) made the corrections of Section 6 under the investigator's direction. No person outside the project took part.
