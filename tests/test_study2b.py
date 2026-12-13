@@ -86,6 +86,13 @@ def listed_changes() -> list:
     return out
 
 
+def release_path(p: str) -> bool:
+    """What the changes list must name: code, prompts, data and every requirements file. Its own definition, not
+    the runner's, so a file the runner does not read (requirements-ui.txt) is still audited (Codex review of 1.1.0)."""
+    return (p.endswith(".py") or p.startswith(("prompts/", "data/"))
+            or bool(re.fullmatch(r"requirements[^/]*\.(txt|lock)", p)))
+
+
 def covered(path: str, entries: list) -> bool:
     return any(path == e or (e.endswith("/") and path.startswith(e)) or ("*" in e and fnmatch.fnmatch(path, e))
                for e in entries)
@@ -95,9 +102,10 @@ def test_only_the_listed_code_files_differ_from_rc5():
     """Every code, prompt, data or requirements file that differs from v1.1.0-rc5 (committed, staged, modified or
     untracked) is named in docs/RELEASE_1.1.0_CODE_CHANGES.md; nothing is deleted; and every single-file entry
     of the list still differs (W1_003 2b; replaces the two allowlists of the Study 2b freeze)."""
-    status = [line.split("\t") for line in git("diff", "--name-status", BASE_TAG).splitlines() if line]
+    # --no-renames: a moved file shows as deleted and added, so both paths are audited.
+    status = [line.split("\t") for line in git("diff", "--name-status", "--no-renames", BASE_TAG).splitlines() if line]
     untracked = [p for p in git("ls-files", "--others", "--exclude-standard").splitlines() if p]
-    changed = {p for s, p, *_ in status if rs._is_code_path(p)} | {p for p in untracked if rs._is_code_path(p)}
+    changed = {p for s, p, *_ in status if release_path(p)} | {p for p in untracked if release_path(p)}
     deleted = {p for s, p, *_ in status if s == "D"}
     entries = listed_changes()
     assert entries, "docs/RELEASE_1.1.0_CODE_CHANGES.md lists no file"
@@ -114,6 +122,8 @@ def test_the_changes_list_matcher():
     assert covered("ui/pages/run.py", entries) and covered("tests/test_ui_data.py", entries)
     assert covered("run_study2.py", entries)
     assert not covered("uix.py", entries) and not covered("tests/test_study2.py", entries)
+    assert release_path("requirements-ui.txt") and release_path("requirements.lock") and release_path("x/y.py")
+    assert not release_path("docs/README.md") and not release_path("requirements/notes.md")
 
 
 def test_study2_config_lines_untouched():

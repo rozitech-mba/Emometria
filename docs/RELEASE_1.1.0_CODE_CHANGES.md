@@ -26,6 +26,7 @@ Evidence named in the last column:
 | `requirements.txt` | 685d289 | UI merge note line 7: openpyxl 3.1.5 and python-docx 1.2.0 for the interface | none: no package of the studies changes version |
 | `requirements.txt` | W1_006 | fonttools 4.69.1 listed directly (at the version of `requirements.lock`): `ui/reports.py` imports it to embed the fonts in the Word report | none |
 | `requirements.lock` | 685d289 | UI merge note line 7: openpyxl 3.1.5, et_xmlfile 2.0.0, python-docx 1.2.0, lxml 6.2.0 added; every other line unchanged | none |
+| `requirements-ui.txt` | ui-refresh, merged in feb7c84 | the two interface dependencies (openpyxl 3.1.5, python-docx 1.2.0), kept beside `requirements.txt`, which lists them too | none |
 | `run_study2.py` | faa249c, 9a9638a | Study 2b support (freeze tags s2b1 and s2b2): study ids, arms, output limits, Study 2b guards | none for Study 2: its requests are unchanged (E1) and its tables reproduce (E3) |
 | `run_study2.py` | 3545669, 9b38816, 6298d0d, 2afd523 | Study 2b merge notes 1 (pause text at the last rung), 2 (help text of `--output-limit`), 4 (budget per model and arm), 6 (freeze check allows `tools/independent_check_s2b/` and `tools/ops_s2b/`) | none: no request, record or result changes (E2, E3) |
 | `study2_config.py` | faa249c, 9a9638a | Study 2b models and settings appended in their own table | none: every Study 2 line unchanged; identical to `v1.1.0-s2b2` (E4) |
