@@ -9,6 +9,7 @@ year: 2026
 authors:
   - family-names: Qzamil
     given-names: Rozi
+    orcid: "https://orcid.org/0009-0008-0747-8660"
 abstract: >-
   Emometria is a multi-model research platform for evaluating cultural-context
   effects on LLM emotion inference, built on the CuLEmo benchmark
@@ -36,6 +37,7 @@ references:
     authors:
       - family-names: Qzamil
         given-names: Rozi
+        orcid: "https://orcid.org/0009-0008-0747-8660"
     thesis-type: "MBA dissertation"
     institution:
       name: "University of Cumbria / Robert Kennedy College"
