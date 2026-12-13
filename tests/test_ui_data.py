@@ -269,8 +269,14 @@ def test_closed_studies_read_complete_from_the_tracked_record(tmp_path, study, t
     registration text and record, the freeze record, the run report and the analysis folder."""
     import shutil
     import subprocess
-    tracked = subprocess.run(["git", "ls-files", "docs", "prompts/study2", "analysis_study2"], cwd=APP_DIR,
-                             capture_output=True, text=True, check=True).stdout.split()
+    folders = ("docs", "prompts/study2", "analysis_study2")
+    if (APP_DIR / ".git").exists():
+        tracked = subprocess.run(["git", "ls-files", *folders], cwd=APP_DIR,
+                                 capture_output=True, text=True, check=True).stdout.split()
+    else:   # a source archive holds tracked files only (W1_009, from the advisor's clean-machine run)
+        tracked = sorted(p.relative_to(APP_DIR).as_posix() for f in folders for p in (APP_DIR / f).rglob("*")
+                         if p.is_file())
+    assert tracked
     root = tmp_path / "clone"
     for rel in tracked:
         (root / rel).parent.mkdir(parents=True, exist_ok=True)
