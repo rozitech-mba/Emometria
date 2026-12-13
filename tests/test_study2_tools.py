@@ -255,3 +255,51 @@ def test_package_refused_without_records_or_analysis(tmp_path, monkeypatch):
         bic.build("S2-T", tmp_path / "out")
     assert not (tmp_path / "out").exists()
 
+
+# Codex review of 1.1.0, section 1: the packaging tools
+import build_public_package as bpp  # noqa: E402
+import build_results_zip as brz  # noqa: E402
+
+
+def _private_zip(path, home):
+    with zipfile.ZipFile(path, "w") as z:
+        z.writestr("study2_runs/S2-T/run-1/run_manifest.json", f'{{"data_dir": "{home}/x/data"}}')
+        z.writestr("study2_runs/S2-T/run-1/m/german_s2x_rep1.json", "[]")
+        z.writestr("SHA256SUMS.txt", "abc  study2_runs/S2-T/run-1/run_manifest.json\n")
+    return path
+
+
+def test_public_copy_refused_when_another_home_path_remains(tmp_path):
+    priv = _private_zip(tmp_path / "p.zip", "/Users/collector")
+    (tmp_path / "out.zip").write_bytes(b"previous")
+    with pytest.raises(ValueError):
+        bpp.build(priv, tmp_path / "out.zip", "/Users/builder")       # the builder's home, not the collector's
+    assert (tmp_path / "out.zip").read_bytes() == b"previous"            # destination untouched
+    r = bpp.build(priv, tmp_path / "out.zip", "/Users/collector")
+    assert r["redacted_files"] == 1
+    with zipfile.ZipFile(tmp_path / "out.zip") as z:
+        assert b"/Users/" not in z.read("study2_runs/S2-T/run-1/run_manifest.json")
+        assert "SHA256SUMS_private.txt" in z.namelist()
+
+
+def test_residual_home_paths_of_any_user_are_found():
+    assert bpp.residual_home_paths({"a": b"/Users/x/y", "b": b"/home/x/y", "c": b"C:\\Users\\x\\y",
+                                    "d": b"~/y and /usr/lib"}) == ["a", "b", "c"]
+
+
+def test_results_zip_checks_every_input_before_writing(tmp_path):
+    repo = tmp_path / "repo"
+    names = [f"results/m/c{i}_condition1.json" for i in range(72)]
+    for n in names:
+        (repo / n).parent.mkdir(parents=True, exist_ok=True)
+        (repo / n).write_text(n)
+    import hashlib
+    files = {n: hashlib.sha256(n.encode()).hexdigest() for n in names}
+    files[names[-1]] = "0" * 64                                          # the last file does not match
+    (repo / "study1_manifest.json").write_text(json.dumps({"files": files}))
+    (tmp_path / "results.zip").write_bytes(b"previous")
+    with pytest.raises(ValueError):
+        brz.build(tmp_path / "results.zip", repo)
+    assert (tmp_path / "results.zip").read_bytes() == b"previous"
+    assert not list(tmp_path.glob("*.partial"))
+

@@ -18,11 +18,22 @@ from __future__ import annotations
 import argparse
 import hashlib
 import os
+import re
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
 REDACTED_NAMES = ("run_manifest.json", "events.jsonl")
+# Any absolute home-folder path, whoever built the copy (Codex review of 1.1.0, section 1).
+HOME_PATH = re.compile(rb"/Users/[^/\s\"']+/|/home/[^/\s\"']+/|[A-Za-z]:\\\\?Users\\\\?[^\\\s\"']+")
+
+
+def residual_home_paths(entries: dict) -> list:
+    """Names of the entries that still hold an absolute home-folder path of any user."""
+    return sorted(n for n, d in entries.items() if HOME_PATH.search(d))
+
+
 FIXED_TIME = (2026, 11, 30, 0, 0, 0)
 
 
@@ -55,12 +66,22 @@ def build(private: Path, out: Path, home_prefix: str) -> dict:
         if n != "SHA256SUMS_private.txt":
             sums.append(f"{hashlib.sha256(entries[n]).hexdigest()}  {n}")
     entries["SHA256SUMS.txt"] = ("\n".join(sums) + "\n").encode("utf-8")
+    left = residual_home_paths({n: d for n, d in entries.items() if n != "SHA256SUMS_private.txt"})
+    if left:
+        raise ValueError(f"{len(left)} files still hold an absolute home-folder path (first: {left[0]}); "
+                         f"is --home-prefix the home folder of the machine that ran the study? Nothing was written.")
     out.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-        for n in sorted(entries):
-            z.writestr(_info(n), entries[n])
-    left = sum(1 for n, d in entries.items() if prefix in d)
-    return {"files": len(entries), "redacted_files": redacted, "home_prefix_left": left,
+    fd, tmp = tempfile.mkstemp(dir=out.parent, suffix=".partial")
+    os.close(fd)
+    try:
+        with zipfile.ZipFile(tmp, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+            for n in sorted(entries):
+                z.writestr(_info(n), entries[n])
+        os.replace(tmp, out)          # the destination is replaced only after a complete build
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+    return {"files": len(entries), "redacted_files": redacted, "home_prefix_left": 0,
             "sha256": hashlib.sha256(out.read_bytes()).hexdigest(), "bytes": out.stat().st_size}
 
 
@@ -70,7 +91,11 @@ def main(argv=None) -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--home-prefix", default=os.path.expanduser("~"))
     args = ap.parse_args(argv)
-    r = build(Path(args.private), Path(args.out), args.home_prefix)
+    try:
+        r = build(Path(args.private), Path(args.out), args.home_prefix)
+    except ValueError as e:
+        print(f"Refused: {e}")
+        return 1
     print(f"Wrote {Path(args.out).name}: {r['files']} files, {r['redacted_files']} with the home prefix written as ~, "
           f"{r['home_prefix_left']} files still containing it; {r['bytes']:,} bytes; sha256 {r['sha256']}")
     return 0 if r["home_prefix_left"] == 0 else 1

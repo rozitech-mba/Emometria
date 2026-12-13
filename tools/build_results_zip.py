@@ -13,7 +13,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -26,16 +28,27 @@ def build(out: Path, repo_root: Path = REPO_ROOT) -> dict:
     names = sorted(k for k in manifest["files"] if k.startswith("results/"))
     if len(names) != 72:
         raise ValueError(f"study1_manifest.json lists {len(names)} result files, not 72")
+    # Every input is read and checked before anything is written (Codex review of 1.1.0, section 1).
+    datas = {}
+    for name in names:
+        data = (repo_root / name).read_bytes()
+        if hashlib.sha256(data).hexdigest() != manifest["files"][name]:
+            raise ValueError(f"{name} does not match study1_manifest.json; nothing was written")
+        datas[name] = data
     out.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-        for name in names:
-            data = (repo_root / name).read_bytes()
-            if hashlib.sha256(data).hexdigest() != manifest["files"][name]:
-                raise ValueError(f"{name} does not match study1_manifest.json")
-            info = zipfile.ZipInfo(name, FIXED_TIME)
-            info.compress_type = zipfile.ZIP_DEFLATED
-            info.external_attr = 0o644 << 16
-            z.writestr(info, data)
+    fd, tmp = tempfile.mkstemp(dir=out.parent, suffix=".partial")
+    os.close(fd)
+    try:
+        with zipfile.ZipFile(tmp, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+            for name in names:
+                info = zipfile.ZipInfo(name, FIXED_TIME)
+                info.compress_type = zipfile.ZIP_DEFLATED
+                info.external_attr = 0o644 << 16
+                z.writestr(info, datas[name])
+        os.replace(tmp, out)          # the destination is replaced only after a complete build
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
     return {"files": len(names), "bytes": out.stat().st_size, "sha256": hashlib.sha256(out.read_bytes()).hexdigest()}
 
 
