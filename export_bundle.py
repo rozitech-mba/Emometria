@@ -191,13 +191,34 @@ def write_results(sources_, dest: Path, progress=None) -> list:
     return out
 
 
+# The end of collection of each closed study: the last ended_utc of the run manifests (S2-2026: 2026-11-30T13:06Z,
+# S2B-2026: 2026-12-08T10:33Z); used when the records are not on the computer.
+COLLECTION_ENDED = {"S2-2026": "2026-11-30", "S2B-2026": "2026-12-08"}
+
+
+def closed_study_date(src) -> str:
+    """The date a closed study's collection ended, from its run manifests where present (Codex review of 1.1.0)."""
+    records = closed_study_records(src)
+    ends = []
+    for m in sorted(records.glob("run-*/run_manifest.json")) if records is not None else []:
+        man = json.loads(m.read_text(encoding="utf-8"))
+        ends += [i["ended_utc"] for i in man.get("invocations") or [] if i.get("ended_utc")]
+    return max(ends)[:10] if ends else COLLECTION_ENDED.get(Path(src["root"]).name, "")
+
+
 def data_date(sources_) -> str:
-    """The date of the data (latest modification of a record file), so the tables do not change with the export day."""
-    latest = 0.0
+    """The date of the data, so the tables do not change with the export day: for a closed study the end of its
+    collection, otherwise the latest modification of a record file."""
+    latest, dates = 0.0, []
     for src in sources_:
+        if src["kind"] in STUDY2_KINDS:
+            dates.append(closed_study_date(src))
+            continue
         for f, _ in _record_files(src):
             latest = max(latest, f.stat().st_mtime)
-    return datetime.fromtimestamp(latest, tz=timezone.utc).strftime("%Y-%m-%d") if latest else ""
+    if latest:
+        dates.append(datetime.fromtimestamp(latest, tz=timezone.utc).strftime("%Y-%m-%d"))
+    return max((d for d in dates if d), default="")
 
 
 def write_tables_and_figures(sources_, dest: Path, progress=None, print_quality=True, cache_dir=None):

@@ -135,3 +135,11 @@ def test_the_workbook_index_names_the_real_sheets(tmp_path):
     wb = load_workbook(tmp_path / "w.xlsx")
     listed = [r[0].value for r in wb["Index"].iter_rows(min_row=2)]
     assert listed == wb.sheetnames[2:] and len(set(listed)) == 3
+
+
+@pytest.mark.parametrize("kind", sorted(RUNS))
+def test_the_date_of_a_closed_study_is_the_end_of_its_collection(kind):
+    """Codex review of 1.1.0, section 3: not the modification time of a checked-out file."""
+    src = _source(kind)
+    assert EB.data_date([src]) == {"study2": "2026-11-30", "study2b": "2026-12-08"}[kind]
+    assert EB.closed_study_date({**src, "app": Path("/nonexistent")}) == EB.COLLECTION_ENDED[Path(src["root"]).name]
