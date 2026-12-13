@@ -46,7 +46,9 @@ Line counts are approximate and given for orientation, not as a contract.
 | --- | ---: | --- | --- |
 | `__about__.py` | 50 | Platform identity (name, version, author, credits) — single source of truth | `APP_NAME`, `VERSION`, `DESCRIPTION`, `BANNER` |
 | `config.py` | 35 | Operational configuration: default model, endpoints, decoding, pricing, checkpoint cadence | `DEFAULT_MODEL`, `MAX_TOKENS`, `TEMPERATURE`, `CHECKPOINT_EVERY` |
-| `app.py` | 1,818 | PySide6 desktop GUI — the authoritative execution path; provider/model/key selection, run control, live output | Qt widgets; worker threads; `QSettings` |
+| `app.py` | 44 | Thin entry point of the desktop app: application, fonts, theme and the main window; the screens live in `ui/` | `python app.py` |
+| `ui/` | 12,559 (55 files) | Desktop interface: navigation rail with seven screens (Setup, Prompts, Run, Results, Study 2, Export, About) under `ui/pages/`, shared widgets under `ui/widgets/`, data access under `ui/data/`, charts under `ui/charts/`, Word/PDF reports, its own settings store (`ui/settings.py`), and the run engine (the 1.0.0 `LogBridge`, `WorkItem`, `WorkResult`, `ApiWorker`) in `ui/run_engine.py`; fonts in `ui/fonts/` (SIL OFL 1.1, see `NOTICE`) | Qt widgets; worker threads; `QSettings` ("Emometria"/"Emometria 1.1") |
+| `export_bundle.py` | 599 | Project bundle: raw answers, every table (Excel, CSV), every chart (PNG, SVG, PDF), a report (PDF, Word), the prompts as sent, a run record and SHA-256 checksums | `--scope study1/latest-run/study2/all`, `--out` |
 | `run_experiment.py` | 576 | CLI runner — equivalent alternative path; prompt construction, provider dispatch, checkpointing | `CULTURES`, `classify`, `read_json`; `--data-dir/--prompts-dir/--output-dir/--culture/--condition` |
 | `analyse_results.py` | 454 | Summary statistics, per-culture breakdowns, condition comparisons | `--results-dir`, `--output` |
 | `statistical_analysis.py` | 555 | Inferential statistics: omnibus, adjacent contrasts, ordered trend, effect sizes, bootstrap CIs | `--results-dir`, `--output`; `bootstrap_ci_diff` |
