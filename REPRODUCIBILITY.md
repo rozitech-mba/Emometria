@@ -1,99 +1,36 @@
 # Reproducibility
 
-This document is deliberately honest about what can and cannot be reproduced from this repository. Emometria is a faithful research record, and full reproducibility is **not** claimed. Read this before attempting to regenerate any results.
+What can be reproduced from Emometria 1.1.0, with which files, and with which exact commands. Every table of Study 1, Study 2 and Study 2b can be rebuilt from the stored records without any API call. A live re-run of a model is a different matter: providers update their models, so new calls may not return the stored predictions (see "Model drift" at the end).
 
-## What CAN be reproduced
+The raw records are not in git. They are assets of the release v1.1.0 (https://github.com/rozitech-mba/Emometria/releases/tag/v1.1.0): `results.zip` (Study 1), `emometria_S2-2026_independent_check_public.zip` (Study 2) and `emometria_S2B-2026_independent_check.zip` (Study 2b). Their sha256 values are below and in `release_artifacts/RELEASE_NOTES_v1.1.0.md`.
 
-- **The analyses and figures from the included data.** The consolidated tables, statistics, and figures in `dissertation_ch4_export/` are present and can be inspected directly. The Claude Opus 4.6 analyses can be regenerated from the included raw per-item data (see next point).
-- **The Claude Opus 4.6 reproduction.** `primary_run_data/claude-opus-4-6/` contains the full raw per-item classifications for the original Claude Opus 4.6 run (6 cultures × 4 conditions = 24 files, 400 items each). The analysis and visualisation scripts can be pointed at this directory to recompute that model's descriptive and inferential statistics and figures.
-- **A fresh smoke-test classification.** With a valid API key, you can send one or a few items to a model to confirm the pipeline works end-to-end (see Quick start below). This exercises the live classification path without incurring the full cost.
+## One command for Study 2 and Study 2b
 
-## What CANNOT be fully reproduced
-
-- **The original GPT-4o and Gemini 3 Flash Preview raw per-item runs are not included.** Their raw per-item output directories are not in this release. Only their **derived** figures and statistical reports survive, under `primary_run_data/dissertation_results/google--gemini-3-flash-preview/` and `primary_run_data/dissertation_results/openai--gpt-4o/`. You cannot recompute those two models' numbers from raw data in this repository, because the raw data is absent.
-- **The authoritative consolidated numbers are in `dissertation_ch4_export/`.** Because two of the three models' raw inputs are missing, `build_dissertation_export.py` cannot be re-run end-to-end against all three models. Treat `dissertation_ch4_export/` as the authoritative source for the reported numbers, rather than attempting to regenerate it.
-- **Exact live re-runs may differ.** Re-running any model today may not reproduce the original predictions exactly, because providers update their models over time (see the note on drift at the end).
-
-## Required environment variables / API keys
-
-Any live classification requires the relevant credential (see [.env.example](.env.example)):
-
-```
-ANTHROPIC_API_KEY=your_anthropic_api_key_here     # Claude Opus 4.6 (native Anthropic SDK)
-OPENROUTER_API_KEY=your_openrouter_api_key_here   # GPT-4o and Gemini 3 Flash Preview (via OpenRouter)
-```
-
-A single OpenRouter key covers both GPT-4o and Gemini. See [SECURITY.md](SECURITY.md) for key-handling practice.
-
-## Estimated cost and runtime
-
-> **The full experiment costs roughly USD 47 in API fees.** It makes 28,800 model calls (4 conditions × 6 cultures × 3 models × 400 items). Do not run it casually.
-
-As an indication of runtime, the original per-model runs (9,600 calls each) completed in roughly 25 minutes to 3.5 hours depending on the model and provider rate limits (from the recorded run windows in `dissertation_ch4_export/run_metadata.csv`). A single smoke-test classification costs a negligible fraction of a US cent and completes in seconds.
-
-## Expected workflow
-
-A full run follows this order. The desktop GUI ([app.py](app.py)) is the **authoritative** path; the CLI ([run_experiment.py](run_experiment.py)) is an **equivalent alternative** that shares the same core logic and produces identically index-ordered output.
-
-1. **Prepare the dataset.** The benchmark items are already in `data/` (400 per culture).
-2. **Configure the model and provider.** Select the provider, model, and API key (in the GUI, or via CLI flags / environment variables).
-3. **Run classifications.** Execute each culture × condition cell. Predictions are written per cell as `<culture>_condition<N>.json`.
-4. **Validation and checkpointing.** Each prediction is validated against the six-class vocabulary; intermediate results are flushed every 25 items so an interrupted run can resume.
-5. **Run analysis scripts.** Point `analyse_results.py`, `statistical_analysis.py`, and `compare_models.py` at the results directory.
-6. **Generate figures and tables.** Use `visualize_results.py` and `statistical_visualization.py` for figures, and `build_dissertation_export.py` / `build_severity_analysis.py` for the consolidated export (subject to the missing-raw-data caveat above).
-
-### Smoke test (recommended before anything larger)
+Unzip the two record packages at the repository root, put the Study 1 archive in `results/` (below), then:
 
 ```bash
-python run_experiment.py \
-  --data-dir ./data \
-  --prompts-dir ./prompts \
-  --output-dir ./smoke_test \
-  --culture german \
-  --condition 3 \
-  --max-items 1
+python -m pytest tests/test_release_reproduction.py
 ```
 
-Use `--dry-run` to exercise the pipeline with no API call at all.
+It recomputes every registered table of S2-2026 and of S2B-2026 (including the reasoning contrast) from the records with the code of this checkout and compares each byte for byte with `analysis_study2/`. The only difference it allows is the group heading of `SCENARIO_TABLE.md`, which since this release names the run (`## <model> (<role>, run <run id>)`). It takes about three minutes and is skipped, with a message saying what to unzip, where the records are absent.
 
-## Inspecting included artefacts without rerunning costly model calls
+## Study 1 (the MBA dissertation; Emometria 1.0.0)
 
-You do not need an API key, and you do not need to spend anything, to inspect the results:
+### The archive
 
-- Read `dissertation_ch4_export/analysis_summary.md` for the factual summary.
-- Open the CSVs in `dissertation_ch4_export/` (`accuracy_by_culture.csv`, `effect_sizes.csv`, `statistical_tests.csv`, `error_severity.csv`, and others).
-- View the figures in `dissertation_ch4_export/figures/` and `primary_run_data/dissertation_results/*/`.
-- Read the per-model statistical reports (`statistical_report.txt`, `stats_report.json`) under `primary_run_data/dissertation_results/`.
-- To regenerate Claude Opus 4.6 figures from raw data, point the analysis scripts at `primary_run_data/claude-opus-4-6/`.
-
-To test the analysis scripts end-to-end without any real data, generate synthetic results:
+The 72 result files of Study 1 (three models, Claude Opus 4.6, GPT-4o and Gemini 3 Flash Preview; six cultures; four conditions; 400 items each) are the release asset `results.zip` (sha256 `9f59afffd7723206de5468323f0799dc9b8b49bd476c87a377f9d917eeb43355`). Unzip it at the repository root so that they are in `results/` (it also creates a `__MACOSX/` folder of macOS metadata, which can be deleted) and check them:
 
 ```bash
-python generate_dummy_results.py
+python study2_guard.py verify      # every hash matches study1_manifest.json (72 result files, 12 prompts, 6 data files, protocol)
 ```
 
-## Distinguishing primary run data from appendix/probe data
+The Claude Opus 4.6 raw outputs are also in git, in `primary_run_data/claude-opus-4-6/` (24 files), as in version 1.0.0; the derived figures and statistical reports of all three models are in `primary_run_data/dissertation_results/`.
 
-Keep these three sources distinct:
+### Rebuilding every table
 
-| Source | What it is | Status |
-| --- | --- | --- |
-| `dissertation_ch4_export/` | Authoritative consolidated numbers, tables, figures | The reported results |
-| `primary_run_data/` | Primary run detail: Claude raw per-item data + derived figures/stats for all three original models | Supporting records of the primary experiment |
-| `appendix_d_probe/` | Exploratory probe on next-generation models (Appendix D) | **Non-inferential, exploratory; NOT the primary experiment** |
-
-The `appendix_d_probe/` directory uses different, newer models (e.g. claude-opus-4.7, gpt-5.4, gemini-3.1-flash-lite) and is reported in Appendix D of the dissertation as an exploratory probe. Do not mix it with the primary results.
-
-## Note on model drift
-
-Model outputs may drift over time as providers update their models. Unless exact model snapshots are available from the provider, a live re-run may not reproduce the original per-item predictions. The included raw data and consolidated exports are the fixed record of what the studied model versions produced at the time of the experiment.
-
-## Study 1: offline reproduction of every table (Emometria 1.1.0-dev)
-
-When the manuscript's 72 result files are present under `results/` (three folders, 24 files each; identity in `study1_manifest.json`), every Study 1 table can be rebuilt without an API call. The export scripts write into `dissertation_ch4_export/` relative to the working directory, so run them from an empty folder that links to `results/`, and compare with the committed tables:
+The export scripts write into `dissertation_ch4_export/` relative to the working directory, so run them from an empty folder that links to `results/`, and compare with the committed tables:
 
 ```bash
-python study2_guard.py verify                      # the 72 files match the manifest
 mkdir -p /tmp/emometria_repro && cd /tmp/emometria_repro
 ln -s <repository>/results results
 PYTHONPATH=<repository> python <repository>/build_dissertation_export.py
@@ -101,15 +38,36 @@ PYTHONPATH=<repository> python <repository>/build_severity_analysis.py
 diff -r <repository>/dissertation_ch4_export ./dissertation_ch4_export
 ```
 
-Checked on 28 November 2026: `accuracy_matrix.csv`, `accuracy_aggregate.csv`, `accuracy_by_culture.csv`, `statistical_tests.csv`, `effect_sizes.csv`, `error_severity.csv`, `error_severity_aggregate.csv`, `analysis_summary.md` and `figure_captions.txt` are byte-identical. `run_metadata.csv` differs only in the sub-second part of the run start and end times, which the script reads from file modification times (the archive of `results/` keeps whole seconds). Checked again on 30 November 2026 with the same result. The six PNG figures under `figures/` re-render with the same values, labels and intervals but are not byte-identical (text and axes shift by a few pixels; two figures differ by up to 16 pixels in size), which comes from the plotting library version (matplotlib 3.11.2 in `requirements.lock`), not from the data.
+Checked on 28 and 30 November 2026 and again for this release: `accuracy_matrix.csv`, `accuracy_aggregate.csv`, `accuracy_by_culture.csv`, `statistical_tests.csv`, `effect_sizes.csv`, `error_severity.csv`, `error_severity_aggregate.csv`, `analysis_summary.md` and `figure_captions.txt` are byte-identical. `run_metadata.csv` differs only in the sub-second part of the run start and end times, which the script reads from file modification times (the archive keeps whole seconds). The six PNG figures under `figures/` re-render with the same values, labels and intervals but are not byte-identical (text and axes shift by a few pixels; two figures differ by up to 16 pixels in size), which comes from the plotting library version (matplotlib 3.11.2 in `requirements.lock`), not from the data.
 
-The manuscript's interval estimates use the reference method in `tools/study1_reference.py` (the original `audit_recovered.py` is not in the repository); `python study2_analysis.py reproduce-study1` writes the comparison with the published numbers to `analysis_study2/STUDY1_REPRODUCTION.md`.
+### The published interval estimates
 
-## Study 2 reproducibility (Emometria 1.1.0)
+The script that produced the dissertation's intervals (`audit_recovered.py`) was not preserved. `tools/study1_reference.py` implements the method as the dissertation describes it (cluster bootstrap with 10,000 resamples and cluster-swap permutation with 19,999 assignments, seed 42):
+
+```bash
+python study2_analysis.py reproduce-study1 --check   # equals analysis_study2/STUDY1_REPRODUCTION.json exactly
+```
+
+It reproduces every published point estimate and count exactly and the interval bounds to within 0.11 percentage points; the pooled permutation p is 0.00505 against the published 0.0040 (`analysis_study2/STUDY1_REPRODUCTION.md`).
+
+### Inspecting without the archive
+
+`dissertation_ch4_export/` holds the consolidated numbers, tables and figures of Chapter 4 (`analysis_summary.md`, the CSV files, `figures/`); `primary_run_data/dissertation_results/` the per-model statistical reports (`statistical_report.txt`, `stats_report.json`) and figures. `python generate_dummy_results.py` writes synthetic Study 1 results for testing the analysis scripts without any real data. Keep three sources apart: `dissertation_ch4_export/` (the reported results), `primary_run_data/` (supporting records of Study 1) and `appendix_d_probe/` (an exploratory, non-inferential probe of newer models reported in Appendix D of the dissertation; not part of Study 1's inference).
+
+### A new Study 1 run
+
+The Study 1 records were produced with the desktop application of version 1.0.0. In 1.1.0 the desktop application (`python app.py`) and the command-line runner (`run_experiment.py`) send the same request as 1.0.0 (byte-identical request bodies, `tests/test_ui_request_body.py`). Keys go in `.env` (see `.env.example`): `ANTHROPIC_API_KEY` for Claude through the Anthropic SDK, `OPENROUTER_API_KEY` for GPT-4o and Gemini through OpenRouter; see `SECURITY.md`. The full Study 1 makes 28,800 calls and cost roughly 47 USD; the original per-model runs (9,600 calls each) took about 25 minutes to 3.5 hours (`dissertation_ch4_export/run_metadata.csv`). A smoke test first:
+
+```bash
+python run_experiment.py --data-dir ./data --prompts-dir ./prompts --output-dir ./runs \
+  --culture german --condition 3 --max-items 1 --dry-run     # drop --dry-run for one paid call
+```
+
+## Study 2
 
 ### Registration
 
-Study 2 was preregistered on OSF before the first research call: [https://osf.io/hetk3](https://osf.io/hetk3), DOI [10.17605/OSF.IO/HETK3](https://doi.org/10.17605/OSF.IO/HETK3), 28 November 2026, CC-By 4.0. The registered text is `docs/STUDY2_PREREGISTRATION.md` as it stood at commit `299a45f` (sha256 `dd50ebdf748f290e00c98196421eec2a0b8ff1fc1185980a8d8c84b314b272c7`; Section 11 of that file records the registration). Deviations after the freeze: `docs/DEVIATIONS.md`.
+Preregistered on OSF before the first research call: https://osf.io/hetk3, DOI [10.17605/OSF.IO/HETK3](https://doi.org/10.17605/OSF.IO/HETK3), 28 November 2026, CC BY 4.0. The registered text is `docs/STUDY2_PREREGISTRATION.md` as it stood at commit `299a45f` (sha256 `dd50ebdf748f290e00c98196421eec2a0b8ff1fc1185980a8d8c84b314b272c7`; Section 11 of that file records the registration). Deviations after the freeze: `docs/DEVIATIONS.md`.
 
 ### Identity
 
@@ -121,7 +79,8 @@ Study 2 was preregistered on OSF before the first research call: [https://osf.io
 | built prompts (38 files, each with its own sha256) | `prompts/study2/PROMPT_MANIFEST.json` | `cfdedbe534fd5de0706b80ec3648fb1ad08253002a3dc03ef56ad02caeeafe7e` |
 | reference resampling method | `tools/study1_reference.py` | `804abb4bc38b762b589e551ee6b87590f70f0c4b4e109a5393b3abe856fd1308` |
 | prompts and partition archive attached to the registration | `docs/osf_packet/study2_prompts_and_partition.zip` (not in git) | `6ff201d8c8bf76a7867bdac53c905d97c72b27af34cc0ebed41a3cb3fa85009e` |
-| Study 2 records and analysis (independent-check package) | `emometria_S2-2026_independent_check.zip` (release asset) | `e9028b47f56109ad3176bf5dcbd8ebd12153613ba47bb5599131dec254338d8e` |
+| Study 2 record package, private record of identity (kept by the PI) | `emometria_S2-2026_independent_check.zip` | `e9028b47f56109ad3176bf5dcbd8ebd12153613ba47bb5599131dec254338d8e` |
+| Study 2 record package, public copy (release asset; home-folder prefix as `~` in run manifests and event logs only; both SHA256 lists inside) | `emometria_S2-2026_independent_check_public.zip` | `535b1b77297a0fc37c0a117087a727f1257b1caddb4004f77f61b13de53e3904` |
 
 Every Study 2 record carries the sha256 of its system prompt, user message, request body and data file and the code revision; `tools/study2_run_report.py` checks every record against `PROMPT_MANIFEST.json` and the frozen decoding (0 problems for S2-2026).
 
@@ -133,35 +92,82 @@ Every Study 2 record carries the sha256 of its system prompt, user message, requ
 | `v1.1.0-rc2` | `b091023` | pilot cost rule (deviation) |
 | `v1.1.0-rc3` | `6aa6490` | pilot rules applied (Neon reasoning; two models dropped) |
 | `v1.1.0-rc4` | `8e98aa2` | pilot summary tool |
-| `v1.1.0-rc5` | `cf77fbc` | Neon output limit 2048; the code of every research call (registered) |
-| `v1.1.0-s2` | `2492a34` | Study 2 complete: data collection and registered analysis (after the merge of `study2` into `main`); the public release `v1.1.0` will also carry the interface update and Study 2b |
+| `v1.1.0-rc5` | `cf77fbc` | Neon output limit 2048; the code of every Study 2 research call (registered) |
+| `v1.1.0-s2` | `2492a34` | Study 2 complete: data collection and registered analysis |
 
-Between `v1.1.0-rc5` and the end of data collection only documentation changed (the runner refuses to start otherwise). After data collection: the analysis outputs, three offline tools (`tools/study2_run_report.py`, `tools/study2_result_notes.py`, `tools/build_independent_check.py`) and a legend fix in `study2_figures.py`; `study2_analysis.py`, `study2_report.py` and `tools/study1_reference.py` are as tagged in `v1.1.0-rc5`.
-
-### Modes
-
-Offline (default): no provider client, no network, dry-run records only under `study2_runs/_dryrun/`. Live: paid, with explicit confirmation flags, the freeze check and a budget ceiling. Reproducing a Study 2 table never calls an API.
+Between `v1.1.0-rc5` and the end of the Study 2 data collection only documentation changed (the runner refuses to start otherwise). Every code file changed since `v1.1.0-rc5`, with its reason and its effect on any result, is listed in `docs/RELEASE_1.1.0_CODE_CHANGES.md`; a test fails on any change the list does not name.
 
 ### Exact commands (offline)
 
 ```bash
-python study2_guard.py verify                                  # Study 1 archive identity
-python study2_analysis.py reproduce-study1 --check             # equals analysis_study2/STUDY1_REPRODUCTION.json exactly
 python study2_analysis.py validate-synthetic                   # 20 of 20 synthetic checks
 python study2_sensitivity.py                                   # analysis_study2/SENSITIVITY.md
 
-# Study 2: unzip emometria_S2-2026_independent_check.zip at the repository root first
+# Study 2: unzip emometria_S2-2026_independent_check_public.zip at the repository root first
 python tools/study2_run_report.py --study-id S2-2026 --report /tmp/RUN_REPORT.md --invalid-table /tmp/INVALID.md
 python study2_analysis.py analyse --study-id S2-2026 --out-dir /tmp/s2check
 diff analysis_study2/S2-2026/summary.md /tmp/s2check/summary.md
 python study2_report.py --study-id S2-2026
 python study2_figures.py --tables analysis_study2/S2-2026
 python tools/study2_result_notes.py --study-id S2-2026
-python -m pytest tests -q                                      # network blocked inside every test
 ```
 
-Checked on 30 November 2026: a second run of `analyse` gave byte-identical `results.json`, CSV tables, `summary.md` and `SCENARIO_TABLE.md`. Every command is also in `docs/STUDY2_RUNBOOK.md`.
+Every command is also in `docs/STUDY2_RUNBOOK.md`.
 
 ### Requests
 
-The exact JSON body of every call is stored (redacted; no headers) with its sha256; the parser is the Study 1 normalisation, recorded as `parser_version`. Model drift: the continuity model's s2h cells repeat the Study 1 C3 prompt on the Study 1 model and decoding; the comparison is in `analysis_study2/S2-2026/DEVIATIONS_AND_VALIDITY.md` Section 3.
+The exact JSON body of every call is stored (redacted; no headers) with its sha256; the parser is the Study 1 normalisation, recorded as `parser_version`. The continuity model's s2h cells repeat the Study 1 C3 prompt on the Study 1 model and decoding; the comparison with the archived Study 1 records is in `analysis_study2/S2-2026/DEVIATIONS_AND_VALIDITY.md` Section 3.
+
+## Study 2b
+
+### Registration
+
+Preregistered on OSF before the first research call: https://osf.io/nxra9, DOI [10.17605/OSF.IO/NXRA9](https://doi.org/10.17605/OSF.IO/NXRA9), 29 November 2026, 10:25 UTC, CC BY 4.0. The registered text is `docs/STUDY2B_PREREGISTRATION.md` (Section 11 records the registration and the attached files). Deviations D1 to D6: `docs/STUDY2B_DEVIATIONS.md`.
+
+### Identity
+
+| what | file | sha256 |
+|---|---|---|
+| protocol, version 1.3 (registered) | `docs/STUDY2B_PROTOCOL.md` | `5e516be9591e64bfcc364846d220ed8b9dc10f123e4cb38d8f271dbe4f89b083` |
+| built prompts (byte-identical to Study 2) | `prompts/study2/PROMPT_MANIFEST.json` | `cfdedbe534fd5de0706b80ec3648fb1ad08253002a3dc03ef56ad02caeeafe7e` |
+| reference resampling method (as in Study 2) | `tools/study1_reference.py` | `804abb4bc38b762b589e551ee6b87590f70f0c4b4e109a5393b3abe856fd1308` |
+| frozen settings and output limits | `docs/STUDY2B_FREEZE.md` | `db0e76e785505332d0d9d4bc42a35213786015ea0cc03540a0f6515a1f78e793` |
+| Study 2b record package (release asset; records, run report, deviations, analysis; home-folder path already written as `~`) | `emometria_S2B-2026_independent_check.zip` | `a563fd9ef462c00942cfee22aa46f9cc109cec16d308678b7d34a1c2a6e34cc9` |
+| scripts and tables of the Study 2b independent check (release asset) | `STUDY2B_independent_check_scripts.zip` | `11e3f83ffdb1ac1fed14d432787162151b2c14c3dada8353076b9eb6e87c3029` |
+
+The sha256 of both Study 2b zips are also recorded in `release_artifacts/*.sha256`. The record package holds the six runs under `records/S2B-2026/` with a `SHA256SUMS.txt` (380 entries).
+
+### Code tags
+
+| tag | commit | what |
+|---|---|---|
+| `v1.1.0-s2b1` | `faa249c` | Study 2b freeze, protocol 1.0 (pilot of the smallest reasoning level) |
+| `v1.1.0-s2b2` | `9a9638a` | Study 2b freeze, protocol 1.1 (two reasoning arms; the pilot that stands) |
+| `v1.1.0-s2b3` | `a3b5b5f` | Study 2b freeze, protocol 1.2 (reasoning uptake rule); the code of every Study 2b research call |
+| `v1.1.0-s2b` | `7cfaea3` | Study 2b state after Checkpoint B2 (analysis complete) |
+
+The request of every Study 2b model and arm is byte-identical to `v1.1.0-s2b2` (`tests/test_study2b_request_body.py`); `study2_providers.py` and `study2_config.py` are byte-identical to that tag (`tests/test_study2b.py`).
+
+### Exact commands (offline)
+
+```bash
+# unzip emometria_S2B-2026_independent_check.zip at the repository root first
+python study2b_analyse.py --study-id S2B-2026 --runs-root emometria_S2B-2026_independent_check/records --out-dir /tmp/s2bcheck
+python study2b_reasoning_contrast.py --study-id S2B-2026 --runs-root emometria_S2B-2026_independent_check/records --out-dir /tmp/s2bcheck
+diff analysis_study2/S2B-2026/summary.md /tmp/s2bcheck/summary.md
+diff analysis_study2/S2B-2026/REASONING_CONTRAST.md /tmp/s2bcheck/REASONING_CONTRAST.md
+```
+
+## Modes and the freeze rule
+
+`run_study2.py` runs offline by default: no provider client, no network, dry-run records only under `study2_runs/_dryrun/`. Live mode is paid and needs explicit confirmation flags, a budget ceiling and the study's freeze: the code tag of its freeze file must be in the history, with no code, prompt, data or requirements file changed since. On the release code a live run of each closed study id (S2-PILOT, S2-2026, S2B-PILOT, S2B-2026) is refused (`tests/test_release_freeze.py`). Reproducing a table never calls an API.
+
+## Tests
+
+```bash
+python -m pytest tests -q          # network blocked inside every test; the interface tests need QT_QPA_PLATFORM=offscreen
+```
+
+## Model drift
+
+Model outputs may drift as providers update their models. Unless exact model snapshots are available from the provider, a live re-run may not reproduce the original per-item predictions. The stored records and the committed tables are the fixed record of what the models returned at the time of each study.
