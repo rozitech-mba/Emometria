@@ -129,10 +129,10 @@ def _wait_error(attempt: int) -> int:
 
 
 def call(provider: str, client, body: dict, sleep=time.sleep, clock=time.monotonic,
-         max_attempts: int = 3, headers: dict = None) -> ProviderResponse:
+         max_attempts: int = 3, headers: dict = None, timeout: int = 120) -> ProviderResponse:
     """Send one request with the Study 1 retry policy; raise TransportFailure at the end."""
     if provider == "openrouter":
-        return _call_openrouter(client, body, sleep, clock, max_attempts)
+        return _call_openrouter(client, body, sleep, clock, max_attempts, timeout)
     return _call_anthropic(client, body, sleep, clock, max_attempts, headers)
 
 
@@ -164,7 +164,8 @@ def _call_anthropic(client, body, sleep, clock, max_attempts, headers=None):
                 "output_tokens": getattr(u, "output_tokens", None),
                 "cache_creation_input_tokens": getattr(u, "cache_creation_input_tokens", None),
                 "cache_read_input_tokens": getattr(u, "cache_read_input_tokens", None),
-                "reasoning_tokens": None,
+                # Thinking tokens billed (Study 2b, protocol 3.2); None when the response does not report them.
+                "reasoning_tokens": getattr(getattr(u, "output_tokens_details", None), "thinking_tokens", None),
                 "provider_cost_usd": None,
             }
             return ProviderResponse(
@@ -183,14 +184,14 @@ def _call_anthropic(client, body, sleep, clock, max_attempts, headers=None):
     raise TransportFailure(last_class, last_msg, max_attempts - 1, events)
 
 
-def _call_openrouter(session, body, sleep, clock, max_attempts):
+def _call_openrouter(session, body, sleep, clock, max_attempts, timeout=120):
     import requests
     events = []
     last_class, last_msg = "unknown", ""
     for attempt in range(max_attempts):
         t0 = clock()
         try:
-            resp = session.post(OPENROUTER_CHAT_URL, json=body, timeout=120)
+            resp = session.post(OPENROUTER_CHAT_URL, json=body, timeout=timeout)  # 120 s for Study 2
             status = resp.status_code
             if status == 429:
                 last_class, last_msg = "rate_limit_429", resp.text[:300]

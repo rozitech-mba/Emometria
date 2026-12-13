@@ -1,0 +1,1720 @@
+{
+  "runs": [
+    {
+      "run_id": "run-20261128-s2b1-google--gemini-4-argon-L2048",
+      "protocol": "1.0",
+      "model": "google/gemini-4-argon",
+      "arm": "low (protocol 1.0)",
+      "provider": "openrouter",
+      "family": "Google",
+      "choice": "replacement",
+      "output_limit": 2048,
+      "decoding": {
+        "temperature": 0,
+        "max_tokens": 2048,
+        "extra": {
+          "reasoning": {
+            "effort": "low"
+          }
+        }
+      },
+      "calls": 140,
+      "complete_pass": true,
+      "pause_reason": null,
+      "answered": 140,
+      "transport_failures": 0,
+      "valid": 140,
+      "invalid": 0,
+      "invalid_rate": 0.0,
+      "invalid_above_5_percent": false,
+      "provider_model_strings": {
+        "google/gemini-4-argon": 140
+      },
+      "model_string_matches": true,
+      "finish_reasons": {
+        "stop": 140
+      },
+      "length_stops": 0,
+      "output_tokens": {
+        "n": 140,
+        "min": 5,
+        "mean": 5.2,
+        "max": 6
+      },
+      "reasoning_tokens": {
+        "n": 140,
+        "min": 0,
+        "mean": 0,
+        "max": 0
+      },
+      "input_tokens": {
+        "n": 140,
+        "min": 163,
+        "mean": 704.2,
+        "max": 1096
+      },
+      "max_share_of_limit": 0.0029,
+      "limit_rule": {
+        "satisfied": true,
+        "calls_over_half": 0,
+        "calls_not_normal": 0,
+        "action": "limit rule met at 2048"
+      },
+      "measured_cost_usd": 0.204534,
+      "provider_reported_cost_usd": 0.204534,
+      "mean_cost_per_call_usd": 0.001461,
+      "per_code": {
+        "s2a": {
+          "n": 20,
+          "input_cost_per_call": 0.0003356,
+          "output_cost_per_call": 5.250000000000001e-05
+        },
+        "s2b": {
+          "n": 20,
+          "input_cost_per_call": 0.0003935999999999999,
+          "output_cost_per_call": 5.250000000000001e-05
+        },
+        "s2h": {
+          "n": 20,
+          "input_cost_per_call": 0.0021735999999999995,
+          "output_cost_per_call": 5.250000000000001e-05
+        },
+        "s2l": {
+          "n": 20,
+          "input_cost_per_call": 0.0006235999999999999,
+          "output_cost_per_call": 5.250000000000001e-05
+        },
+        "s2m": {
+          "n": 20,
+          "input_cost_per_call": 0.0021456,
+          "output_cost_per_call": 5.250000000000001e-05
+        },
+        "s2x": {
+          "n": 20,
+          "input_cost_per_call": 0.0020016,
+          "output_cost_per_call": 5.250000000000001e-05
+        },
+        "s2xl": {
+          "n": 20,
+          "input_cost_per_call": 0.0021856,
+          "output_cost_per_call": 5.250000000000001e-05
+        }
+      }
+    },
+    {
+      "run_id": "run-20261128-s2b1-claude-opus-5-5-L2048",
+      "protocol": "1.0",
+      "model": "claude-opus-5-5",
+      "arm": "low (protocol 1.0)",
+      "provider": "anthropic",
+      "family": "Anthropic",
+      "choice": "replacement",
+      "output_limit": 2048,
+      "decoding": {
+        "temperature": null,
+        "max_tokens": 2048,
+        "extra": {
+          "thinking": {
+            "type": "adaptive"
+          },
+          "output_config": {
+            "effort": "low"
+          }
+        }
+      },
+      "calls": 140,
+      "complete_pass": true,
+      "pause_reason": null,
+      "answered": 140,
+      "transport_failures": 0,
+      "valid": 140,
+      "invalid": 0,
+      "invalid_rate": 0.0,
+      "invalid_above_5_percent": false,
+      "provider_model_strings": {
+        "claude-opus-5-5": 140
+      },
+      "model_string_matches": true,
+      "finish_reasons": {
+        "end_turn": 140
+      },
+      "length_stops": 0,
+      "output_tokens": {
+        "n": 140,
+        "min": 4,
+        "mean": 13.5,
+        "max": 120
+      },
+      "reasoning_tokens": {
+        "n": 140,
+        "min": 0,
+        "mean": 9.0,
+        "max": 115
+      },
+      "input_tokens": {
+        "n": 140,
+        "min": 150,
+        "mean": 221.5,
+        "max": 466
+      },
+      "max_share_of_limit": 0.0586,
+      "limit_rule": {
+        "satisfied": true,
+        "calls_over_half": 0,
+        "calls_not_normal": 0,
+        "action": "limit rule met at 2048"
+      },
+      "measured_cost_usd": 0.217942,
+      "provider_reported_cost_usd": null,
+      "mean_cost_per_call_usd": 0.001557,
+      "per_code": {
+        "s2a": {
+          "n": 20,
+          "input_cost_per_call": 0.000847,
+          "output_cost_per_call": 0.00015500000000000003
+        },
+        "s2b": {
+          "n": 20,
+          "input_cost_per_call": 0.0010190000000000002,
+          "output_cost_per_call": 9.100000000000002e-05
+        },
+        "s2h": {
+          "n": 20,
+          "input_cost_per_call": 0.0013424000000000003,
+          "output_cost_per_call": 9.100000000000002e-05
+        },
+        "s2l": {
+          "n": 20,
+          "input_cost_per_call": 0.0018429999999999998,
+          "output_cost_per_call": 0.0005380000000000001
+        },
+        "s2m": {
+          "n": 20,
+          "input_cost_per_call": 0.0013322800000000001,
+          "output_cost_per_call": 0.000704
+        },
+        "s2x": {
+          "n": 20,
+          "input_cost_per_call": 0.0012746399999999998,
+          "output_cost_per_call": 9.100000000000002e-05
+        },
+        "s2xl": {
+          "n": 20,
+          "input_cost_per_call": 0.0013468,
+          "output_cost_per_call": 0.00022200000000000006
+        }
+      }
+    },
+    {
+      "run_id": "run-20261128-s2b1-openai--gpt-6.2-astra-L2048",
+      "protocol": "1.0",
+      "model": "openai/gpt-6.2-astra",
+      "arm": "low (protocol 1.0)",
+      "provider": "openrouter",
+      "family": "OpenAI",
+      "choice": "first",
+      "output_limit": 2048,
+      "decoding": {
+        "temperature": null,
+        "max_tokens": 2048,
+        "extra": {
+          "reasoning": {
+            "effort": "low"
+          }
+        }
+      },
+      "calls": 140,
+      "complete_pass": true,
+      "pause_reason": null,
+      "answered": 140,
+      "transport_failures": 0,
+      "valid": 140,
+      "invalid": 0,
+      "invalid_rate": 0.0,
+      "invalid_above_5_percent": false,
+      "provider_model_strings": {
+        "openai/gpt-6.2-astra": 140
+      },
+      "model_string_matches": true,
+      "finish_reasons": {
+        "stop": 140
+      },
+      "length_stops": 0,
+      "output_tokens": {
+        "n": 140,
+        "min": 5,
+        "mean": 5.2,
+        "max": 6
+      },
+      "reasoning_tokens": {
+        "n": 140,
+        "min": 0,
+        "mean": 0,
+        "max": 0
+      },
+      "input_tokens": {
+        "n": 140,
+        "min": 133,
+        "mean": 675.9,
+        "max": 1068
+      },
+      "max_share_of_limit": 0.0029,
+      "limit_rule": {
+        "satisfied": true,
+        "calls_over_half": 0,
+        "calls_not_normal": 0,
+        "action": "limit rule met at 2048"
+      },
+      "measured_cost_usd": 0.912996,
+      "provider_reported_cost_usd": 0.912996,
+      "mean_cost_per_call_usd": 0.006521,
+      "per_code": {
+        "s2a": {
+          "n": 20,
+          "input_cost_per_call": 0.0011032,
+          "output_cost_per_call": 0.00021000000000000004
+        },
+        "s2b": {
+          "n": 20,
+          "input_cost_per_call": 0.0013352000000000001,
+          "output_cost_per_call": 0.00021000000000000004
+        },
+        "s2h": {
+          "n": 20,
+          "input_cost_per_call": 0.010603000000000001,
+          "output_cost_per_call": 0.00021000000000000004
+        },
+        "s2l": {
+          "n": 20,
+          "input_cost_per_call": 0.0022392,
+          "output_cost_per_call": 0.00021000000000000004
+        },
+        "s2m": {
+          "n": 20,
+          "input_cost_per_call": 0.010473,
+          "output_cost_per_call": 0.00021000000000000004
+        },
+        "s2x": {
+          "n": 20,
+          "input_cost_per_call": 0.0077832,
+          "output_cost_per_call": 0.00021000000000000004
+        },
+        "s2xl": {
+          "n": 20,
+          "input_cost_per_call": 0.010643,
+          "output_cost_per_call": 0.00021000000000000004
+        }
+      }
+    },
+    {
+      "run_id": "run-20261128-s2b2-google--gemini-4-carbon-high-L2048",
+      "protocol": "1.1",
+      "model": "google/gemini-4-carbon",
+      "arm": "high",
+      "provider": "openrouter",
+      "family": "Google",
+      "choice": "first",
+      "output_limit": 2048,
+      "decoding": {
+        "temperature": 0,
+        "max_tokens": 2048,
+        "extra": {
+          "reasoning": {
+            "effort": "high"
+          }
+        }
+      },
+      "calls": 15,
+      "complete_pass": false,
+      "pause_reason": "pilot_half_limit",
+      "answered": 15,
+      "transport_failures": 0,
+      "valid": 14,
+      "invalid": 1,
+      "invalid_rate": 0.0667,
+      "invalid_above_5_percent": true,
+      "provider_model_strings": {
+        "google/gemini-4-carbon": 15
+      },
+      "model_string_matches": true,
+      "finish_reasons": {
+        "stop": 14,
+        "length": 1
+      },
+      "length_stops": 1,
+      "output_tokens": {
+        "n": 15,
+        "min": 238,
+        "mean": 601.7,
+        "max": 2048
+      },
+      "reasoning_tokens": {
+        "n": 15,
+        "min": 233,
+        "mean": 596.8,
+        "max": 2045
+      },
+      "input_tokens": {
+        "n": 15,
+        "min": 166,
+        "mean": 728.9,
+        "max": 1092
+      },
+      "max_share_of_limit": 1.0,
+      "limit_rule": {
+        "satisfied": false,
+        "calls_over_half": 1,
+        "calls_not_normal": 1,
+        "action": "a call used more than half of 2048: pass stopped; double to 4096"
+      },
+      "measured_cost_usd": 0.112116,
+      "provider_reported_cost_usd": 0.112116,
+      "mean_cost_per_call_usd": 0.007474,
+      "per_code": {
+        "s2a": {
+          "n": 2,
+          "input_cost_per_call": 0.00033299999999999996,
+          "output_cost_per_call": 0.003195
+        },
+        "s2b": {
+          "n": 2,
+          "input_cost_per_call": 0.00039099999999999996,
+          "output_cost_per_call": 0.00569
+        },
+        "s2h": {
+          "n": 2,
+          "input_cost_per_call": 0.002171,
+          "output_cost_per_call": 0.004784999999999999
+        },
+        "s2l": {
+          "n": 2,
+          "input_cost_per_call": 0.000621,
+          "output_cost_per_call": 0.00405
+        },
+        "s2m": {
+          "n": 2,
+          "input_cost_per_call": 0.002143,
+          "output_cost_per_call": 0.00628
+        },
+        "s2x": {
+          "n": 2,
+          "input_cost_per_call": 0.001999,
+          "output_cost_per_call": 0.007185
+        },
+        "s2xl": {
+          "n": 3,
+          "input_cost_per_call": 0.0021833333333333336,
+          "output_cost_per_call": 0.009293333333333334
+        }
+      }
+    },
+    {
+      "run_id": "run-20261128-s2b2-google--gemini-4-carbon-high-L4096",
+      "protocol": "1.1",
+      "model": "google/gemini-4-carbon",
+      "arm": "high",
+      "provider": "openrouter",
+      "family": "Google",
+      "choice": "first",
+      "output_limit": 4096,
+      "decoding": {
+        "temperature": 0,
+        "max_tokens": 4096,
+        "extra": {
+          "reasoning": {
+            "effort": "high"
+          }
+        }
+      },
+      "calls": 15,
+      "complete_pass": false,
+      "pause_reason": "pilot_half_limit",
+      "answered": 15,
+      "transport_failures": 0,
+      "valid": 14,
+      "invalid": 1,
+      "invalid_rate": 0.0667,
+      "invalid_above_5_percent": true,
+      "provider_model_strings": {
+        "google/gemini-4-carbon": 15
+      },
+      "model_string_matches": true,
+      "finish_reasons": {
+        "stop": 14,
+        "length": 1
+      },
+      "length_stops": 1,
+      "output_tokens": {
+        "n": 15,
+        "min": 322,
+        "mean": 787.5,
+        "max": 4096
+      },
+      "reasoning_tokens": {
+        "n": 15,
+        "min": 317,
+        "mean": 782.6,
+        "max": 4093
+      },
+      "input_tokens": {
+        "n": 15,
+        "min": 166,
+        "mean": 728.9,
+        "max": 1092
+      },
+      "max_share_of_limit": 1.0,
+      "limit_rule": {
+        "satisfied": false,
+        "calls_over_half": 1,
+        "calls_not_normal": 1,
+        "action": "a call used more than half of 4096: pass stopped; double to 8192"
+      },
+      "measured_cost_usd": 0.139986,
+      "provider_reported_cost_usd": 0.139986,
+      "mean_cost_per_call_usd": 0.009332,
+      "per_code": {
+        "s2a": {
+          "n": 2,
+          "input_cost_per_call": 0.00033299999999999996,
+          "output_cost_per_call": 0.00384
+        },
+        "s2b": {
+          "n": 2,
+          "input_cost_per_call": 0.00039099999999999996,
+          "output_cost_per_call": 0.00678
+        },
+        "s2h": {
+          "n": 2,
+          "input_cost_per_call": 0.002171,
+          "output_cost_per_call": 0.005285
+        },
+        "s2l": {
+          "n": 2,
+          "input_cost_per_call": 0.000621,
+          "output_cost_per_call": 0.0038799999999999998
+        },
+        "s2m": {
+          "n": 2,
+          "input_cost_per_call": 0.002143,
+          "output_cost_per_call": 0.008015
+        },
+        "s2x": {
+          "n": 2,
+          "input_cost_per_call": 0.001999,
+          "output_cost_per_call": 0.00634
+        },
+        "s2xl": {
+          "n": 3,
+          "input_cost_per_call": 0.0021833333333333336,
+          "output_cost_per_call": 0.016613333333333334
+        }
+      }
+    },
+    {
+      "run_id": "run-20261128-s2b2-google--gemini-4-carbon-high-L8192",
+      "protocol": "1.1",
+      "model": "google/gemini-4-carbon",
+      "arm": "high",
+      "provider": "openrouter",
+      "family": "Google",
+      "choice": "first",
+      "output_limit": 8192,
+      "decoding": {
+        "temperature": 0,
+        "max_tokens": 8192,
+        "extra": {
+          "reasoning": {
+            "effort": "high"
+          }
+        }
+      },
+      "calls": 15,
+      "complete_pass": false,
+      "pause_reason": "pilot_half_limit",
+      "answered": 15,
+      "transport_failures": 0,
+      "valid": 14,
+      "invalid": 1,
+      "invalid_rate": 0.0667,
+      "invalid_above_5_percent": true,
+      "provider_model_strings": {
+        "google/gemini-4-carbon": 15
+      },
+      "model_string_matches": true,
+      "finish_reasons": {
+        "stop": 14,
+        "length": 1
+      },
+      "length_stops": 1,
+      "output_tokens": {
+        "n": 15,
+        "min": 219,
+        "mean": 1042.9,
+        "max": 8192
+      },
+      "reasoning_tokens": {
+        "n": 15,
+        "min": 214,
+        "mean": 1038.1,
+        "max": 8189
+      },
+      "input_tokens": {
+        "n": 15,
+        "min": 166,
+        "mean": 728.9,
+        "max": 1092
+      },
+      "max_share_of_limit": 1.0,
+      "limit_rule": {
+        "satisfied": false,
+        "calls_over_half": 1,
+        "calls_not_normal": 1,
+        "action": "a call used more than half of 8192: pass stopped; double to 16384"
+      },
+      "measured_cost_usd": 0.178306,
+      "provider_reported_cost_usd": 0.178306,
+      "mean_cost_per_call_usd": 0.011887,
+      "per_code": {
+        "s2a": {
+          "n": 2,
+          "input_cost_per_call": 0.00033299999999999996,
+          "output_cost_per_call": 0.00312
+        },
+        "s2b": {
+          "n": 2,
+          "input_cost_per_call": 0.00039099999999999996,
+          "output_cost_per_call": 0.005825
+        },
+        "s2h": {
+          "n": 2,
+          "input_cost_per_call": 0.002171,
+          "output_cost_per_call": 0.005435
+        },
+        "s2l": {
+          "n": 2,
+          "input_cost_per_call": 0.000621,
+          "output_cost_per_call": 0.00371
+        },
+        "s2m": {
+          "n": 2,
+          "input_cost_per_call": 0.002143,
+          "output_cost_per_call": 0.007560000000000001
+        },
+        "s2x": {
+          "n": 2,
+          "input_cost_per_call": 0.001999,
+          "output_cost_per_call": 0.006489999999999999
+        },
+        "s2xl": {
+          "n": 3,
+          "input_cost_per_call": 0.0021833333333333336,
+          "output_cost_per_call": 0.03072
+        }
+      }
+    },
+    {
+      "run_id": "run-20261128-s2b2-google--gemini-4-carbon-high-L16384",
+      "protocol": "1.1",
+      "model": "google/gemini-4-carbon",
+      "arm": "high",
+      "provider": "openrouter",
+      "family": "Google",
+      "choice": "first",
+      "output_limit": 16384,
+      "decoding": {
+        "temperature": 0,
+        "max_tokens": 16384,
+        "extra": {
+          "reasoning": {
+            "effort": "high"
+          }
+        }
+      },
+      "calls": 15,
+      "complete_pass": false,
+      "pause_reason": "pilot_half_limit",
+      "answered": 15,
+      "transport_failures": 0,
+      "valid": 14,
+      "invalid": 1,
+      "invalid_rate": 0.0667,
+      "invalid_above_5_percent": true,
+      "provider_model_strings": {
+        "google/gemini-4-carbon": 15
+      },
+      "model_string_matches": true,
+      "finish_reasons": {
+        "stop": 14,
+        "length": 1
+      },
+      "length_stops": 1,
+      "output_tokens": {
+        "n": 15,
+        "min": 355,
+        "mean": 1610.4,
+        "max": 16384
+      },
+      "reasoning_tokens": {
+        "n": 15,
+        "min": 350,
+        "mean": 1605.5,
+        "max": 16381
+      },
+      "input_tokens": {
+        "n": 15,
+        "min": 166,
+        "mean": 728.9,
+        "max": 1092
+      },
+      "max_share_of_limit": 1.0,
+      "limit_rule": {
+        "satisfied": false,
+        "calls_over_half": 1,
+        "calls_not_normal": 1,
+        "action": "limit rule not met at 16384"
+      },
+      "measured_cost_usd": 0.263426,
+      "provider_reported_cost_usd": 0.263426,
+      "mean_cost_per_call_usd": 0.017562,
+      "per_code": {
+        "s2a": {
+          "n": 2,
+          "input_cost_per_call": 0.00033299999999999996,
+          "output_cost_per_call": 0.003665
+        },
+        "s2b": {
+          "n": 2,
+          "input_cost_per_call": 0.00039099999999999996,
+          "output_cost_per_call": 0.0065450000000000005
+        },
+        "s2h": {
+          "n": 2,
+          "input_cost_per_call": 0.002171,
+          "output_cost_per_call": 0.0047799999999999995
+        },
+        "s2l": {
+          "n": 2,
+          "input_cost_per_call": 0.000621,
+          "output_cost_per_call": 0.00538
+        },
+        "s2m": {
+          "n": 2,
+          "input_cost_per_call": 0.002143,
+          "output_cost_per_call": 0.00596
+        },
+        "s2x": {
+          "n": 2,
+          "input_cost_per_call": 0.001999,
+          "output_cost_per_call": 0.006835
+        },
+        "s2xl": {
+          "n": 3,
+          "input_cost_per_call": 0.0021833333333333336,
+          "output_cost_per_call": 0.05841000000000001
+        }
+      }
+    },
+    {
+      "run_id": "run-20261128-s2b2-google--gemini-4-argon-high-L2048",
+      "protocol": "1.1",
+      "model": "google/gemini-4-argon",
+      "arm": "high",
+      "provider": "openrouter",
+      "family": "Google",
+      "choice": "replacement",
+      "output_limit": 2048,
+      "decoding": {
+        "temperature": 0,
+        "max_tokens": 2048,
+        "extra": {
+          "reasoning": {
+            "effort": "high"
+          }
+        }
+      },
+      "calls": 20,
+      "complete_pass": false,
+      "pause_reason": "pilot_half_limit",
+      "answered": 20,
+      "transport_failures": 0,
+      "valid": 20,
+      "invalid": 0,
+      "invalid_rate": 0.0,
+      "invalid_above_5_percent": false,
+      "provider_model_strings": {
+        "google/gemini-4-argon": 20
+      },
+      "model_string_matches": true,
+      "finish_reasons": {
+        "stop": 20
+      },
+      "length_stops": 0,
+      "output_tokens": {
+        "n": 20,
+        "min": 99,
+        "mean": 267.7,
+        "max": 1204
+      },
+      "reasoning_tokens": {
+        "n": 20,
+        "min": 94,
+        "mean": 262.7,
+        "max": 1199
+      },
+      "input_tokens": {
+        "n": 20,
+        "min": 166,
+        "mean": 728.5,
+        "max": 1092
+      },
+      "max_share_of_limit": 0.5879,
+      "limit_rule": {
+        "satisfied": false,
+        "calls_over_half": 1,
+        "calls_not_normal": 0,
+        "action": "a call used more than half of 2048: pass stopped; double to 4096"
+      },
+      "measured_cost_usd": 0.082678,
+      "provider_reported_cost_usd": 0.082678,
+      "mean_cost_per_call_usd": 0.004134,
+      "per_code": {
+        "s2a": {
+          "n": 3,
+          "input_cost_per_call": 0.0003333333333333333,
+          "output_cost_per_call": 0.002846666666666667
+        },
+        "s2b": {
+          "n": 2,
+          "input_cost_per_call": 0.00039099999999999996,
+          "output_cost_per_call": 0.00206
+        },
+        "s2h": {
+          "n": 3,
+          "input_cost_per_call": 0.0021713333333333337,
+          "output_cost_per_call": 0.00176
+        },
+        "s2l": {
+          "n": 3,
+          "input_cost_per_call": 0.0006213333333333334,
+          "output_cost_per_call": 0.004763333333333334
+        },
+        "s2m": {
+          "n": 3,
+          "input_cost_per_call": 0.0021433333333333335,
+          "output_cost_per_call": 0.0015199999999999999
+        },
+        "s2x": {
+          "n": 3,
+          "input_cost_per_call": 0.0019993333333333334,
+          "output_cost_per_call": 0.00261
+        },
+        "s2xl": {
+          "n": 3,
+          "input_cost_per_call": 0.0021833333333333336,
+          "output_cost_per_call": 0.0029733333333333335
+        }
+      }
+    },
+    {
+      "run_id": "run-20261128-s2b2-google--gemini-4-argon-high-L4096",
+      "protocol": "1.1",
+      "model": "google/gemini-4-argon",
+      "arm": "high",
+      "provider": "openrouter",
+      "family": "Google",
+      "choice": "replacement",
+      "output_limit": 4096,
+      "decoding": {
+        "temperature": 0,
+        "max_tokens": 4096,
+        "extra": {
+          "reasoning": {
+            "effort": "high"
+          }
+        }
+      },
+      "calls": 29,
+      "complete_pass": false,
+      "pause_reason": "pilot_half_limit",
+      "answered": 29,
+      "transport_failures": 0,
+      "valid": 29,
+      "invalid": 0,
+      "invalid_rate": 0.0,
+      "invalid_above_5_percent": false,
+      "provider_model_strings": {
+        "google/gemini-4-argon": 29
+      },
+      "model_string_matches": true,
+      "finish_reasons": {
+        "stop": 29
+      },
+      "length_stops": 0,
+      "output_tokens": {
+        "n": 29,
+        "min": 86,
+        "mean": 347.9,
+        "max": 2165
+      },
+      "reasoning_tokens": {
+        "n": 29,
+        "min": 81,
+        "mean": 342.9,
+        "max": 2160
+      },
+      "input_tokens": {
+        "n": 29,
+        "min": 166,
+        "mean": 690.5,
+        "max": 1095
+      },
+      "max_share_of_limit": 0.5286,
+      "limit_rule": {
+        "satisfied": false,
+        "calls_over_half": 1,
+        "calls_not_normal": 0,
+        "action": "a call used more than half of 4096: pass stopped; double to 8192"
+      },
+      "measured_cost_usd": 0.14095,
+      "provider_reported_cost_usd": 0.14095,
+      "mean_cost_per_call_usd": 0.00486,
+      "per_code": {
+        "s2a": {
+          "n": 4,
+          "input_cost_per_call": 0.000335,
+          "output_cost_per_call": 0.00254
+        },
+        "s2b": {
+          "n": 4,
+          "input_cost_per_call": 0.000393,
+          "output_cost_per_call": 0.0032775000000000005
+        },
+        "s2h": {
+          "n": 4,
+          "input_cost_per_call": 0.002173,
+          "output_cost_per_call": 0.0022825000000000002
+        },
+        "s2l": {
+          "n": 5,
+          "input_cost_per_call": 0.0006244,
+          "output_cost_per_call": 0.008485999999999999
+        },
+        "s2m": {
+          "n": 4,
+          "input_cost_per_call": 0.002145,
+          "output_cost_per_call": 0.0017125
+        },
+        "s2x": {
+          "n": 4,
+          "input_cost_per_call": 0.002001,
+          "output_cost_per_call": 0.00226
+        },
+        "s2xl": {
+          "n": 4,
+          "input_cost_per_call": 0.0021850000000000003,
+          "output_cost_per_call": 0.002545
+        }
+      }
+    },
+    {
+      "run_id": "run-20261128-s2b2-google--gemini-4-argon-high-L8192",
+      "protocol": "1.1",
+      "model": "google/gemini-4-argon",
+      "arm": "high",
+      "provider": "openrouter",
+      "family": "Google",
+      "choice": "replacement",
+      "output_limit": 8192,
+      "decoding": {
+        "temperature": 0,
+        "max_tokens": 8192,
+        "extra": {
+          "reasoning": {
+            "effort": "high"
+          }
+        }
+      },
+      "calls": 140,
+      "complete_pass": true,
+      "pause_reason": null,
+      "answered": 140,
+      "transport_failures": 0,
+      "valid": 140,
+      "invalid": 0,
+      "invalid_rate": 0.0,
+      "invalid_above_5_percent": false,
+      "provider_model_strings": {
+        "google/gemini-4-argon": 140
+      },
+      "model_string_matches": true,
+      "finish_reasons": {
+        "stop": 140
+      },
+      "length_stops": 0,
+      "output_tokens": {
+        "n": 140,
+        "min": 81,
+        "mean": 329.6,
+        "max": 2083
+      },
+      "reasoning_tokens": {
+        "n": 140,
+        "min": 76,
+        "mean": 324.3,
+        "max": 2078
+      },
+      "input_tokens": {
+        "n": 140,
+        "min": 163,
+        "mean": 704.2,
+        "max": 1096
+      },
+      "max_share_of_limit": 0.2543,
+      "limit_rule": {
+        "satisfied": true,
+        "calls_over_half": 0,
+        "calls_not_normal": 0,
+        "action": "limit rule met at 8192"
+      },
+      "measured_cost_usd": 0.658574,
+      "provider_reported_cost_usd": 0.658574,
+      "mean_cost_per_call_usd": 0.004704,
+      "per_code": {
+        "s2a": {
+          "n": 20,
+          "input_cost_per_call": 0.0003356,
+          "output_cost_per_call": 0.0027065000000000006
+        },
+        "s2b": {
+          "n": 20,
+          "input_cost_per_call": 0.0003935999999999999,
+          "output_cost_per_call": 0.0030789999999999997
+        },
+        "s2h": {
+          "n": 20,
+          "input_cost_per_call": 0.0021735999999999995,
+          "output_cost_per_call": 0.002837
+        },
+        "s2l": {
+          "n": 20,
+          "input_cost_per_call": 0.0006235999999999999,
+          "output_cost_per_call": 0.005481999999999999
+        },
+        "s2m": {
+          "n": 20,
+          "input_cost_per_call": 0.0021456,
+          "output_cost_per_call": 0.0027625
+        },
+        "s2x": {
+          "n": 20,
+          "input_cost_per_call": 0.0020016,
+          "output_cost_per_call": 0.002810499999999999
+        },
+        "s2xl": {
+          "n": 20,
+          "input_cost_per_call": 0.0021856,
+          "output_cost_per_call": 0.0033919999999999983
+        }
+      },
+      "projections": {
+        "full": {
+          "size": "full",
+          "calls": 23200,
+          "expected_usd": 112.76,
+          "expected_per_call_usd": 0.00486,
+          "proposed_ceiling_usd": 146.59,
+          "pause_at_usd": 131.93
+        },
+        "rep1": {
+          "size": "rep1",
+          "calls": 15200,
+          "expected_usd": 71.98,
+          "expected_per_call_usd": 0.004736,
+          "proposed_ceiling_usd": 93.58,
+          "pause_at_usd": 84.22
+        },
+        "primary": {
+          "size": "primary",
+          "calls": 10000,
+          "expected_usd": 50.82,
+          "expected_per_call_usd": 0.005082,
+          "proposed_ceiling_usd": 66.07,
+          "pause_at_usd": 59.46
+        }
+      }
+    },
+    {
+      "run_id": "run-20261128-s2b2-google--gemini-4-argon-low-L8192",
+      "protocol": "1.1",
+      "model": "google/gemini-4-argon",
+      "arm": "low",
+      "provider": "openrouter",
+      "family": "Google",
+      "choice": "replacement",
+      "output_limit": 8192,
+      "decoding": {
+        "temperature": 0,
+        "max_tokens": 8192,
+        "extra": {
+          "reasoning": {
+            "effort": "low"
+          }
+        }
+      },
+      "calls": 140,
+      "complete_pass": true,
+      "pause_reason": null,
+      "answered": 140,
+      "transport_failures": 0,
+      "valid": 140,
+      "invalid": 0,
+      "invalid_rate": 0.0,
+      "invalid_above_5_percent": false,
+      "provider_model_strings": {
+        "google/gemini-4-argon": 140
+      },
+      "model_string_matches": true,
+      "finish_reasons": {
+        "stop": 140
+      },
+      "length_stops": 0,
+      "output_tokens": {
+        "n": 140,
+        "min": 5,
+        "mean": 5.2,
+        "max": 6
+      },
+      "reasoning_tokens": {
+        "n": 140,
+        "min": 0,
+        "mean": 0,
+        "max": 0
+      },
+      "input_tokens": {
+        "n": 140,
+        "min": 163,
+        "mean": 704.2,
+        "max": 1096
+      },
+      "max_share_of_limit": 0.0007,
+      "limit_rule": {
+        "satisfied": true,
+        "calls_over_half": 0,
+        "calls_not_normal": 0,
+        "action": "limit rule met at 8192"
+      },
+      "measured_cost_usd": 0.204534,
+      "provider_reported_cost_usd": 0.204534,
+      "mean_cost_per_call_usd": 0.001461,
+      "per_code": {
+        "s2a": {
+          "n": 20,
+          "input_cost_per_call": 0.0003356,
+          "output_cost_per_call": 5.250000000000001e-05
+        },
+        "s2b": {
+          "n": 20,
+          "input_cost_per_call": 0.0003935999999999999,
+          "output_cost_per_call": 5.250000000000001e-05
+        },
+        "s2h": {
+          "n": 20,
+          "input_cost_per_call": 0.0021735999999999995,
+          "output_cost_per_call": 5.250000000000001e-05
+        },
+        "s2l": {
+          "n": 20,
+          "input_cost_per_call": 0.0006235999999999999,
+          "output_cost_per_call": 5.250000000000001e-05
+        },
+        "s2m": {
+          "n": 20,
+          "input_cost_per_call": 0.0021456,
+          "output_cost_per_call": 5.250000000000001e-05
+        },
+        "s2x": {
+          "n": 20,
+          "input_cost_per_call": 0.0020016,
+          "output_cost_per_call": 5.250000000000001e-05
+        },
+        "s2xl": {
+          "n": 20,
+          "input_cost_per_call": 0.0021856,
+          "output_cost_per_call": 5.250000000000001e-05
+        }
+      },
+      "projections": {
+        "full": {
+          "size": "full",
+          "calls": 23200,
+          "expected_usd": 34.87,
+          "expected_per_call_usd": 0.001503,
+          "proposed_ceiling_usd": 45.33,
+          "pause_at_usd": 40.8
+        }
+      }
+    },
+    {
+      "run_id": "run-20261128-s2b2-openai--gpt-6.2-astra-high-L2048",
+      "protocol": "1.1",
+      "model": "openai/gpt-6.2-astra",
+      "arm": "high",
+      "provider": "openrouter",
+      "family": "OpenAI",
+      "choice": "first",
+      "output_limit": 2048,
+      "decoding": {
+        "temperature": null,
+        "max_tokens": 2048,
+        "extra": {
+          "reasoning": {
+            "effort": "high"
+          }
+        }
+      },
+      "calls": 140,
+      "complete_pass": true,
+      "pause_reason": null,
+      "answered": 140,
+      "transport_failures": 0,
+      "valid": 140,
+      "invalid": 0,
+      "invalid_rate": 0.0,
+      "invalid_above_5_percent": false,
+      "provider_model_strings": {
+        "openai/gpt-6.2-astra": 140
+      },
+      "model_string_matches": true,
+      "finish_reasons": {
+        "stop": 140
+      },
+      "length_stops": 0,
+      "output_tokens": {
+        "n": 140,
+        "min": 5,
+        "mean": 8.3,
+        "max": 208
+      },
+      "reasoning_tokens": {
+        "n": 140,
+        "min": 0,
+        "mean": 2.9,
+        "max": 201
+      },
+      "input_tokens": {
+        "n": 140,
+        "min": 133,
+        "mean": 675.9,
+        "max": 1068
+      },
+      "max_share_of_limit": 0.1016,
+      "limit_rule": {
+        "satisfied": true,
+        "calls_over_half": 0,
+        "calls_not_normal": 0,
+        "action": "limit rule met at 2048"
+      },
+      "measured_cost_usd": 0.930116,
+      "provider_reported_cost_usd": 0.930116,
+      "mean_cost_per_call_usd": 0.006644,
+      "per_code": {
+        "s2a": {
+          "n": 20,
+          "input_cost_per_call": 0.0011032,
+          "output_cost_per_call": 0.0006760000000000003
+        },
+        "s2b": {
+          "n": 20,
+          "input_cost_per_call": 0.0013352000000000001,
+          "output_cost_per_call": 0.00026999999999999995
+        },
+        "s2h": {
+          "n": 20,
+          "input_cost_per_call": 0.010603000000000001,
+          "output_cost_per_call": 0.0002819999999999999
+        },
+        "s2l": {
+          "n": 20,
+          "input_cost_per_call": 0.0022392,
+          "output_cost_per_call": 0.0003179999999999999
+        },
+        "s2m": {
+          "n": 20,
+          "input_cost_per_call": 0.010473,
+          "output_cost_per_call": 0.000232
+        },
+        "s2x": {
+          "n": 20,
+          "input_cost_per_call": 0.0077832,
+          "output_cost_per_call": 0.00030999999999999984
+        },
+        "s2xl": {
+          "n": 20,
+          "input_cost_per_call": 0.010643,
+          "output_cost_per_call": 0.00023799999999999998
+        }
+      },
+      "projections": {
+        "full": {
+          "size": "full",
+          "calls": 23200,
+          "expected_usd": 154.85,
+          "expected_per_call_usd": 0.006674,
+          "proposed_ceiling_usd": 201.3,
+          "pause_at_usd": 181.17
+        },
+        "rep1": {
+          "size": "rep1",
+          "calls": 15200,
+          "expected_usd": 104.87,
+          "expected_per_call_usd": 0.006899,
+          "proposed_ceiling_usd": 136.33,
+          "pause_at_usd": 122.7
+        },
+        "primary": {
+          "size": "primary",
+          "calls": 10000,
+          "expected_usd": 72.5,
+          "expected_per_call_usd": 0.00725,
+          "proposed_ceiling_usd": 94.25,
+          "pause_at_usd": 84.82
+        }
+      }
+    },
+    {
+      "run_id": "run-20261128-s2b2-openai--gpt-6.2-astra-low-L2048",
+      "protocol": "1.1",
+      "model": "openai/gpt-6.2-astra",
+      "arm": "low",
+      "provider": "openrouter",
+      "family": "OpenAI",
+      "choice": "first",
+      "output_limit": 2048,
+      "decoding": {
+        "temperature": null,
+        "max_tokens": 2048,
+        "extra": {
+          "reasoning": {
+            "effort": "low"
+          }
+        }
+      },
+      "calls": 140,
+      "complete_pass": true,
+      "pause_reason": null,
+      "answered": 140,
+      "transport_failures": 0,
+      "valid": 140,
+      "invalid": 0,
+      "invalid_rate": 0.0,
+      "invalid_above_5_percent": false,
+      "provider_model_strings": {
+        "openai/gpt-6.2-astra": 140
+      },
+      "model_string_matches": true,
+      "finish_reasons": {
+        "stop": 140
+      },
+      "length_stops": 0,
+      "output_tokens": {
+        "n": 140,
+        "min": 5,
+        "mean": 5.2,
+        "max": 6
+      },
+      "reasoning_tokens": {
+        "n": 140,
+        "min": 0,
+        "mean": 0,
+        "max": 0
+      },
+      "input_tokens": {
+        "n": 140,
+        "min": 133,
+        "mean": 675.9,
+        "max": 1068
+      },
+      "max_share_of_limit": 0.0029,
+      "limit_rule": {
+        "satisfied": true,
+        "calls_over_half": 0,
+        "calls_not_normal": 0,
+        "action": "limit rule met at 2048"
+      },
+      "measured_cost_usd": 0.912996,
+      "provider_reported_cost_usd": 0.912996,
+      "mean_cost_per_call_usd": 0.006521,
+      "per_code": {
+        "s2a": {
+          "n": 20,
+          "input_cost_per_call": 0.0011032,
+          "output_cost_per_call": 0.00021000000000000004
+        },
+        "s2b": {
+          "n": 20,
+          "input_cost_per_call": 0.0013352000000000001,
+          "output_cost_per_call": 0.00021000000000000004
+        },
+        "s2h": {
+          "n": 20,
+          "input_cost_per_call": 0.010603000000000001,
+          "output_cost_per_call": 0.00021000000000000004
+        },
+        "s2l": {
+          "n": 20,
+          "input_cost_per_call": 0.0022392,
+          "output_cost_per_call": 0.00021000000000000004
+        },
+        "s2m": {
+          "n": 20,
+          "input_cost_per_call": 0.010473,
+          "output_cost_per_call": 0.00021000000000000004
+        },
+        "s2x": {
+          "n": 20,
+          "input_cost_per_call": 0.0077832,
+          "output_cost_per_call": 0.00021000000000000004
+        },
+        "s2xl": {
+          "n": 20,
+          "input_cost_per_call": 0.010643,
+          "output_cost_per_call": 0.00021000000000000004
+        }
+      },
+      "projections": {
+        "full": {
+          "size": "full",
+          "calls": 23200,
+          "expected_usd": 152.29,
+          "expected_per_call_usd": 0.006564,
+          "proposed_ceiling_usd": 197.98,
+          "pause_at_usd": 178.18
+        }
+      }
+    },
+    {
+      "run_id": "run-20261128-s2b2-claude-fable-5-2-high-L2048",
+      "protocol": "1.1",
+      "model": "claude-fable-5-2",
+      "arm": "high",
+      "provider": "anthropic",
+      "family": "Anthropic",
+      "choice": "first",
+      "output_limit": 2048,
+      "decoding": {
+        "temperature": null,
+        "max_tokens": 2048,
+        "extra": {
+          "thinking": {
+            "type": "adaptive"
+          },
+          "output_config": {
+            "effort": "high"
+          }
+        }
+      },
+      "calls": 140,
+      "complete_pass": true,
+      "pause_reason": null,
+      "answered": 140,
+      "transport_failures": 0,
+      "valid": 140,
+      "invalid": 0,
+      "invalid_rate": 0.0,
+      "invalid_above_5_percent": false,
+      "provider_model_strings": {
+        "claude-fable-5-2": 140
+      },
+      "model_string_matches": true,
+      "finish_reasons": {
+        "end_turn": 140
+      },
+      "length_stops": 0,
+      "output_tokens": {
+        "n": 140,
+        "min": 4,
+        "mean": 27.6,
+        "max": 300
+      },
+      "reasoning_tokens": {
+        "n": 140,
+        "min": 0,
+        "mean": 23.1,
+        "max": 295
+      },
+      "input_tokens": {
+        "n": 140,
+        "min": 150,
+        "mean": 221.5,
+        "max": 466
+      },
+      "max_share_of_limit": 0.1465,
+      "limit_rule": {
+        "satisfied": true,
+        "calls_over_half": 0,
+        "calls_not_normal": 0,
+        "action": "limit rule met at 2048"
+      },
+      "measured_cost_usd": 0.490547,
+      "provider_reported_cost_usd": null,
+      "mean_cost_per_call_usd": 0.003504,
+      "per_code": {
+        "s2a": {
+          "n": 20,
+          "input_cost_per_call": 0.001694,
+          "output_cost_per_call": 0.0011959999999999998
+        },
+        "s2b": {
+          "n": 20,
+          "input_cost_per_call": 0.0020380000000000003,
+          "output_cost_per_call": 0.0009040000000000003
+        },
+        "s2h": {
+          "n": 20,
+          "input_cost_per_call": 0.00237415,
+          "output_cost_per_call": 0.0009979999999999998
+        },
+        "s2l": {
+          "n": 20,
+          "input_cost_per_call": 0.0036859999999999996,
+          "output_cost_per_call": 0.0023439999999999997
+        },
+        "s2m": {
+          "n": 20,
+          "input_cost_per_call": 0.0023582799999999995,
+          "output_cost_per_call": 0.0010440000000000002
+        },
+        "s2x": {
+          "n": 20,
+          "input_cost_per_call": 0.0022678900000000003,
+          "output_cost_per_call": 0.0006380000000000003
+        },
+        "s2xl": {
+          "n": 20,
+          "input_cost_per_call": 0.0023810500000000004,
+          "output_cost_per_call": 0.0006040000000000004
+        }
+      },
+      "projections": {
+        "full": {
+          "size": "full",
+          "calls": 23200,
+          "expected_usd": 84.36,
+          "expected_per_call_usd": 0.003636,
+          "proposed_ceiling_usd": 109.67,
+          "pause_at_usd": 98.7
+        },
+        "rep1": {
+          "size": "rep1",
+          "calls": 15200,
+          "expected_usd": 54.01,
+          "expected_per_call_usd": 0.003553,
+          "proposed_ceiling_usd": 70.21,
+          "pause_at_usd": 63.19
+        },
+        "primary": {
+          "size": "primary",
+          "calls": 10000,
+          "expected_usd": 37.4,
+          "expected_per_call_usd": 0.00374,
+          "proposed_ceiling_usd": 48.63,
+          "pause_at_usd": 43.76
+        }
+      }
+    },
+    {
+      "run_id": "run-20261128-s2b2-claude-fable-5-2-low-L2048",
+      "protocol": "1.1",
+      "model": "claude-fable-5-2",
+      "arm": "low",
+      "provider": "anthropic",
+      "family": "Anthropic",
+      "choice": "first",
+      "output_limit": 2048,
+      "decoding": {
+        "temperature": null,
+        "max_tokens": 2048,
+        "extra": {
+          "thinking": {
+            "type": "adaptive"
+          },
+          "output_config": {
+            "effort": "low"
+          }
+        }
+      },
+      "calls": 140,
+      "complete_pass": true,
+      "pause_reason": null,
+      "answered": 140,
+      "transport_failures": 0,
+      "valid": 140,
+      "invalid": 0,
+      "invalid_rate": 0.0,
+      "invalid_above_5_percent": false,
+      "provider_model_strings": {
+        "claude-fable-5-2": 140
+      },
+      "model_string_matches": true,
+      "finish_reasons": {
+        "end_turn": 140
+      },
+      "length_stops": 0,
+      "output_tokens": {
+        "n": 140,
+        "min": 4,
+        "mean": 4.5,
+        "max": 5
+      },
+      "reasoning_tokens": {
+        "n": 140,
+        "min": 0,
+        "mean": 0,
+        "max": 0
+      },
+      "input_tokens": {
+        "n": 140,
+        "min": 150,
+        "mean": 221.5,
+        "max": 466
+      },
+      "max_share_of_limit": 0.0024,
+      "limit_rule": {
+        "satisfied": true,
+        "calls_over_half": 0,
+        "calls_not_normal": 0,
+        "action": "limit rule met at 2048"
+      },
+      "measured_cost_usd": 0.298972,
+      "provider_reported_cost_usd": null,
+      "mean_cost_per_call_usd": 0.002136,
+      "per_code": {
+        "s2a": {
+          "n": 20,
+          "input_cost_per_call": 0.001694,
+          "output_cost_per_call": 0.00018
+        },
+        "s2b": {
+          "n": 20,
+          "input_cost_per_call": 0.0020380000000000003,
+          "output_cost_per_call": 0.00018200000000000003
+        },
+        "s2h": {
+          "n": 20,
+          "input_cost_per_call": 0.0015730000000000002,
+          "output_cost_per_call": 0.00018200000000000003
+        },
+        "s2l": {
+          "n": 20,
+          "input_cost_per_call": 0.0036859999999999996,
+          "output_cost_per_call": 0.00018200000000000003
+        },
+        "s2m": {
+          "n": 20,
+          "input_cost_per_call": 0.0015684000000000004,
+          "output_cost_per_call": 0.00018200000000000003
+        },
+        "s2x": {
+          "n": 20,
+          "input_cost_per_call": 0.0015422,
+          "output_cost_per_call": 0.00018200000000000003
+        },
+        "s2xl": {
+          "n": 20,
+          "input_cost_per_call": 0.001575,
+          "output_cost_per_call": 0.00018200000000000003
+        }
+      },
+      "projections": {
+        "full": {
+          "size": "full",
+          "calls": 23200,
+          "expected_usd": 52.51,
+          "expected_per_call_usd": 0.002263,
+          "proposed_ceiling_usd": 68.26,
+          "pause_at_usd": 61.44
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "model": "google/gemini-4-carbon",
+      "high_passes": [
+        [
+          2048,
+          "a call used more than half of 2048: pass stopped; double to 4096"
+        ],
+        [
+          4096,
+          "a call used more than half of 4096: pass stopped; double to 8192"
+        ],
+        [
+          8192,
+          "a call used more than half of 8192: pass stopped; double to 16384"
+        ],
+        [
+          16384,
+          "limit rule not met at 16384"
+        ]
+      ],
+      "limit": null,
+      "high_ok": false,
+      "low_ok": false,
+      "passes": false,
+      "verdict": "does not pass: limit rule not met in arm High at 16384"
+    },
+    {
+      "model": "google/gemini-4-argon",
+      "high_passes": [
+        [
+          2048,
+          "a call used more than half of 2048: pass stopped; double to 4096"
+        ],
+        [
+          4096,
+          "a call used more than half of 4096: pass stopped; double to 8192"
+        ],
+        [
+          8192,
+          "limit rule met at 8192"
+        ]
+      ],
+      "limit": 8192,
+      "high_ok": true,
+      "low_ok": true,
+      "passes": true,
+      "verdict": "passes at 8192"
+    },
+    {
+      "model": "openai/gpt-6.2-astra",
+      "high_passes": [
+        [
+          2048,
+          "limit rule met at 2048"
+        ]
+      ],
+      "limit": 2048,
+      "high_ok": true,
+      "low_ok": true,
+      "passes": true,
+      "verdict": "passes at 2048"
+    },
+    {
+      "model": "claude-fable-5-2",
+      "high_passes": [
+        [
+          2048,
+          "limit rule met at 2048"
+        ]
+      ],
+      "limit": 2048,
+      "high_ok": true,
+      "low_ok": true,
+      "passes": true,
+      "verdict": "passes at 2048"
+    }
+  ],
+  "pilot_spend_usd": 5.748673,
+  "pilot_spend_protocol_1_1_usd": 4.413201
+}

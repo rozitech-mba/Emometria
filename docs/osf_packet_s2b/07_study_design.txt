@@ -1,0 +1,26 @@
+Experiment with large language models; within-item design (every benchmark item is presented under every condition of its context).
+
+Conditions, contexts, prompts and user message are those of Study 2 (Study 2 protocol Section 3.3). Each context has one template, slot order wrapper opening, opening bridge, content, cues, closing bridge, all in the system message. The user message is identical in every condition and identical to Study 1 condition 3.
+S2-A (s2a): wrapper without country identification (anchor).
+S2-B (s2b): wrapper with country identification (matched base).
+S2-X (s2x): wrapper, bridges, cultural content without cues.
+S2-L (s2l): wrapper, bridges, label cues without content.
+S2-XL (s2xl): wrapper, bridges, content and cues.
+S2-M (s2m): the target context's wrapper and bridges with another context's approved content, verbatim, under the fixed rotation (Germany receives the UAE content, the UAE the Ethiopian, Ethiopia the Indian, India the Mexican, Mexico the German); five cue contexts only.
+S2-H (s2h): the Study 1 condition 3 system prompt, unmodified.
+Contexts: Germany, UAE, Ethiopia, India and Mexico run all seven conditions; the USA runs S2-A, S2-B and S2-X only.
+
+Models (protocol Section 3.1): per provider family the most capable generally available text model on the model listing of 28 November 2026, not marked preview, beta or experimental, reachable on an existing code path; the replacement is the next model below under the same rule; no continuity model. Evidence: docs/STUDY2B_MODELS.md.
+Anthropic: first choice claude-fable-5-2 (Anthropic API), replacement claude-opus-5-5. Run: claude-fable-5-2, which passed the pilot. Output limit 2048.
+OpenAI: first choice openai/gpt-6.2-astra (OpenRouter), replacement openai/gpt-6.2-sol. Run: openai/gpt-6.2-astra, which passed. Output limit 2048.
+Google: first choice google/gemini-4-carbon (OpenRouter), replacement google/gemini-4-argon. Run: google/gemini-4-argon, because Carbon did not meet the limit rule in arm High at 16384. Output limit 8192.
+
+Decoding (protocol 3.2): two reasoning arms per model. Arm Low is the smallest reasoning level the provider documents; arm High is the level named high, the highest level all three providers document under one name. Everything else is the same in the two arms of a model.
+claude-fable-5-2: adaptive thinking at effort low (arm Low) or effort high (arm High); no sampling parameter sent (rejected by the model); the model requires 30-day data retention on the provider side.
+openai/gpt-6.2-astra: reasoning effort low or high; no sampling parameter sent (temperature not supported).
+google/gemini-4-argon: reasoning effort low or high (thinking level low or high); temperature 0, accepted together with reasoning at both levels.
+The output limit counts reasoning tokens on every path; it is one value per model, the same in both arms, never changed during a run. No refusal fallback is sent. The three models are not identically configured.
+
+Size of the arms (protocol 3.2): both arms run the full design (replicate 1 of every condition and replicate 2 of S2-B, S2-X, S2-L and S2-XL in the five cue contexts; 23,200 calls per model and arm). The size of arm High was fixed as the full design by the investigator before registration, on the ground of the measured pilot cost only; the run manifest of every run records it.
+
+Output-limit rule (protocol 3.4, fixed before the pilot): arm High is piloted first from 2048 tokens; if a call uses more than half of the limit, the pass is stopped, the limit is doubled and the pass is repeated, on the ladder 2048, 4096, 8192, 16384; the limit of the model is the first value at which every arm High call ends with a normal finish reason and uses at most half of the limit; arm Low is then piloted at that limit and must meet the same rule. A model passes if, in both arms at its limit, it is reached, returns the requested model identifier, meets the limit rule and returns at most 5 percent invalid replies; a first choice that does not pass is replaced by its family's replacement.
