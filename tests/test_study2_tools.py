@@ -153,3 +153,64 @@ def test_valid_pairs_family_labels_follow_role_and_context():
 def test_valid_pairs_outputs_are_headed_exploratory(tmp_path):
     md = vp.markdown([], "S2-T")
     assert md.startswith("# Exploratory, not registered")
+
+
+# Run report tool, Study 2b path (W1_005)
+import study2b_guard as s2b_guard  # noqa: E402
+
+
+def _s2b_run(root, model="claude-fable-5-2", arm="high", decoding=None, invalid_on_limit=3, other_invalid=2):
+    """One synthetic S2B-2026 run with one full cell (german s2x, replicate 1, 400 items)."""
+    cfg = s2b_guard.model_config("S2B-2026", model, arm)
+    dec = decoding or s2b_guard.decoding_for("S2B-2026", cfg, s2b_guard.frozen_output_limits()[model])
+    pm = json.loads((REPO_ROOT / "prompts/study2/PROMPT_MANIFEST.json").read_text())
+    sha = pm["contexts"]["german"]["files"]["s2x"]["sha256"]
+    run = root / "S2B-2026" / f"run-x-{arm}"
+    (run / "m").mkdir(parents=True)
+    (run / "events.jsonl").write_text("")
+    (run / "run_manifest.json").write_text(json.dumps({
+        "study_id": "S2B-2026", "run_id": run.name, "model_id": model, "arm": arm, "role": "confirmatory",
+        "running_cost_usd": 0.0, "invocations": [
+            {"started_utc": "2026-11-30T13:00:00Z", "ended_utc": "2026-11-30T14:00:00Z", "state": "finished",
+             "args_redacted": {"budget_ceiling": 100.0, "replicate": 1}},
+            {"started_utc": "2026-11-30T15:00:00Z", "ended_utc": "2026-11-30T16:00:00Z", "state": "finished",
+             "args_redacted": {"budget_ceiling": 150.0, "replicate": 2}}]}))
+    recs = []
+    for i in range(400):
+        bad_limit, bad_other = i < invalid_on_limit, invalid_on_limit <= i < invalid_on_limit + other_invalid
+        recs.append({"index": i, "culture_key": "german", "condition_code": "s2x", "replicate": 1,
+                     "valid": not (bad_limit or bad_other), "transport_failure": False,
+                     "finish_reason": "max_tokens" if bad_limit else "end_turn", "retry_count": 0,
+                     "usage": {"input_tokens": 100, "output_tokens": 5}, "prompt_sha256": sha, "decoding": dec,
+                     "model_id": model, "study_id": "S2B-2026", "dry_run": False, "synthetic": False,
+                     "provider_model_string": model, "code_revision": "abc", "raw_response_text":
+                     "x" * 50 if bad_limit else ("disgust" if bad_other else "joy")})
+    (run / "m" / "german_s2x_rep1.json").write_text(json.dumps(recs))
+    return run
+
+
+def test_run_report_tool_handles_a_study2b_run(tmp_path):
+    _s2b_run(tmp_path)
+    report, table, problems = rr.build("S2B-2026", tmp_path)
+    assert sum(len(v) for v in problems.values()) == 0, problems
+    assert table.startswith("# Study 2b: invalid replies per run (model and arm)")
+    assert "## claude-fable-5-2, arm High (confirmatory)" in table
+    assert "Total: 5 invalid of 400 replies (1.25%); 3 of them ended on the output limit (60%)." in table
+    assert "| german | s2x | 5 | - | 5 | 3 | 60% |" in table
+    assert "- 2 x finish reason `end_turn`: `disgust`" in table
+    assert "| 100 / 100/150 |" in report   # ceiling as set (first invocation) / as applied
+
+
+def test_run_report_tool_flags_a_study2b_decoding_that_is_not_the_frozen_one(tmp_path):
+    cfg = s2b_guard.model_config("S2B-2026", "claude-fable-5-2", "high")
+    wrong = s2b_guard.decoding_for("S2B-2026", cfg, 4096)       # frozen limit is 2048
+    _s2b_run(tmp_path, decoding=wrong)
+    _, _, problems = rr.build("S2B-2026", tmp_path)
+    assert any("decoding" in p for v in problems.values() for p in v)
+
+
+def test_run_report_tool_writes_no_study2b_run_report(tmp_path):
+    _s2b_run(tmp_path)
+    assert rr.main(["--study-id", "S2B-2026", "--runs-root", str(tmp_path), "--report", str(tmp_path / "r.md"),
+                    "--invalid-table", str(tmp_path / "t.md")]) == 2
+    assert not (tmp_path / "r.md").exists() and not (tmp_path / "t.md").exists()

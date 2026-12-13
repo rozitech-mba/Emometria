@@ -9,8 +9,15 @@ decoding against study2_config.py, 400 distinct items per cell) and writes:
     Study 1 archive check);
   - the table of invalid replies per model, context and condition, with the share that ended on the output limit.
 
+Study 2b (S2B-2026; W1_005): each run is one model and reasoning arm. Its configuration comes from
+study2_config.STUDY2B_ENTRIES through study2b_guard.model_config with the arm of the run manifest, its expected
+decoding from study2b_guard.decoding_for with the output limit frozen in docs/STUDY2B_FREEZE.md, and its ceilings
+from the run manifest (the first invocation's ceiling as set, every later one as applied). For Study 2b only the
+invalid-reply table is written: its run report is docs/STUDY2B_RUN_REPORT.md, the registered run's own report.
+
     python tools/study2_run_report.py --study-id S2-2026 \
         --report study2_runs/S2-2026/RUN_REPORT.md --invalid-table docs/STUDY2_INVALID_REPLIES.md
+    python tools/study2_run_report.py --study-id S2B-2026 --invalid-table docs/STUDY2B_INVALID_REPLIES.md
 """
 
 from __future__ import annotations
@@ -27,6 +34,7 @@ sys.path.insert(0, str(REPO_ROOT))
 
 import study2_config as s2cfg  # noqa: E402
 import study2_guard  # noqa: E402
+import study2b_guard as s2b  # noqa: E402
 from run_study2 import LENGTH_STOP_REASONS, record_cost  # noqa: E402
 
 # Ceilings as registered (docs/STUDY2_FREEZE.md, docs/STUDY2_PREREGISTRATION.md); the Neon ceiling was raised to
@@ -56,10 +64,35 @@ def load_runs(study_dir: Path) -> list:
     return runs
 
 
-def check_records(run: dict, prompt_manifest: dict) -> list:
+def run_config(study_id: str, manifest: dict) -> tuple:
+    """(configuration, label, expected decoding, registered ceiling) of one run. Study 2: the model's entry in
+    study2_config.MODELS, labelled by the model id. Study 2b: the model and arm entry (study2b_guard.model_config with
+    the arm of the run manifest), labelled "<model>, arm <Arm>", with the decoding of study2b_guard.decoding_for at
+    the output limit frozen in docs/STUDY2B_FREEZE.md and the ceiling of the run's first invocation."""
+    model = manifest["model_id"]
+    if not s2b.is_study2b(study_id):
+        cfg = s2cfg.MODELS[model]
+        return cfg, model, cfg["decoding"], REGISTERED_CEILINGS.get(model)
+    arm = manifest.get("arm")
+    cfg = s2b.model_config(study_id, model, arm)
+    if cfg is None:
+        raise ValueError(f"no study2_config.STUDY2B_ENTRIES entry for {model} with arm {arm}")
+    limit = s2b.frozen_output_limits().get(model)
+    first = manifest["invocations"][0]["args_redacted"].get("budget_ceiling")
+    return cfg, f"{model}, arm {str(arm).capitalize()}", s2b.decoding_for(study_id, cfg, limit), first
+
+
+def run_order(study_id: str, manifest: dict) -> int:
+    if not s2b.is_study2b(study_id):
+        return list(s2cfg.MODELS).index(manifest["model_id"])
+    return list(s2cfg.STUDY2B_ENTRIES).index(s2b.entry_key(manifest["model_id"], manifest.get("arm")))
+
+
+def check_records(run: dict, prompt_manifest: dict, cfg: dict = None, expected_decoding: dict = None) -> list:
     """Problems found in the records of one run (empty list when every check passes)."""
     model = run["manifest"]["model_id"]
-    cfg = s2cfg.MODELS[model]
+    if cfg is None:
+        cfg, _, expected_decoding, _ = run_config(run["manifest"]["study_id"], run["manifest"])
     problems = []
     for (ctx, code, rep), recs in run["cells"].items():
         expected_sha = prompt_manifest["contexts"][ctx]["files"][code]["sha256"]
@@ -72,7 +105,7 @@ def check_records(run: dict, prompt_manifest: dict) -> list:
                 problems.append(f"{tag}: dry_run or synthetic set")
             if r.get("prompt_sha256") != expected_sha:
                 problems.append(f"{tag}: prompt hash {str(r.get('prompt_sha256'))[:12]} is not the built prompt")
-            if r.get("decoding") != cfg["decoding"]:
+            if r.get("decoding") != expected_decoding:
                 problems.append(f"{tag}: decoding {r.get('decoding')} differs from study2_config")
             if r.get("model_id") != model or r.get("study_id") != run["manifest"]["study_id"]:
                 problems.append(f"{tag}: model or study id differs")
@@ -102,12 +135,11 @@ def share(a: int, b: int) -> str:
     return f"{100 * a / b:.0f}%" if b else "-"
 
 
-def build(study_id: str) -> tuple:
-    study_dir = REPO_ROOT / "study2_runs" / study_id
+def build(study_id: str, runs_root: Path = None) -> tuple:
+    study_dir = Path(runs_root or REPO_ROOT / "study2_runs") / study_id
     pm = json.loads((REPO_ROOT / "prompts/study2/PROMPT_MANIFEST.json").read_text(encoding="utf-8"))
     runs = load_runs(study_dir)
-    order = list(s2cfg.MODELS)
-    runs.sort(key=lambda r: order.index(r["manifest"]["model_id"]))
+    runs.sort(key=lambda r: run_order(study_id, r["manifest"]))
 
     L = [f"# Run report: {study_id}", ""]
     L.append("Written by tools/study2_run_report.py from the records under study2_runs/"
@@ -127,12 +159,12 @@ def build(study_id: str) -> tuple:
     pause_lines = []
     strings = {}
     revisions = {}
+    registered = {}
     for run in runs:
         m = run["manifest"]
-        model = m["model_id"]
-        cfg = s2cfg.MODELS[model]
+        cfg, model, expected_decoding, registered[model] = run_config(study_id, m)
         provider, prices = cfg["provider"], cfg["prices_usd_per_m"]
-        all_problems[model] = check_records(run, pm)
+        all_problems[model] = check_records(run, pm, cfg, expected_decoding)
         rows = {k: cell_row(v, provider, prices) for k, v in run["cells"].items()}
         recs = [r for v in run["cells"].values() for r in v]
         tot = {k: sum(r[k] for r in rows.values()) for k in
@@ -184,7 +216,7 @@ def build(study_id: str) -> tuple:
         applied = "/".join(f"{c:g}" for c in t["ceilings_applied"])
         L.append(f"| {model} | `{t['run_id']}` | {t['role']} | {t['cells']} | {t['items']:,} | {t['valid']:,} | "
                  f"{t['invalid']} | {t['invalid_on_limit']} | {t['transport_failures']} | {t['retries']} | "
-                 f"{t['missing']} | {t['cost']:.2f} | {REGISTERED_CEILINGS[model]:g} / {applied} | {t['final_state']} |")
+                 f"{t['missing']} | {t['cost']:.2f} | {registered[model]:g} / {applied} | {t['final_state']} |")
     research = sum(t["cost"] for t in totals.values())
     L += ["", f"Research spend: {research:.2f} USD. With the pilot (2.31 USD): {research + PILOT_SPEND_USD:.2f} USD, "
           f"against the total ceiling of {s2cfg.TOTAL_CEILING_USD:g} USD (registered per-model ceilings sum to "
@@ -262,12 +294,21 @@ def build(study_id: str) -> tuple:
     report = "\n".join(L)
 
     # ---- invalid table (Checkpoint 3)
-    T = ["# Study 2: invalid replies per model, context and condition", "",
-         f"Study {study_id}; written by tools/study2_run_report.py after data collection ended (PI instruction of "
-         "30 November 2026, for Checkpoint 3). An invalid reply is one the Study 1 parser does not map to one of the "
-         "six labels; no transport failure occurred. \"On the output limit\" means the provider's finish reason was a "
-         "length stop (max_tokens, length, MAX_TOKENS). Replicate 2 covers the cue contexts and s2b, s2x, s2l, s2xl "
-         "for the three non-continuity models; each replicate has 400 items per cell.", ""]
+    if s2b.is_study2b(study_id):
+        T = ["# Study 2b: invalid replies per run (model and arm), context and condition", "",
+             f"Study {study_id}; written by tools/study2_run_report.py from the records of the registered run. An "
+             "invalid reply is one the Study 1 parser does not map to one of the six labels; no transport failure "
+             "occurred. \"On the output limit\" means the provider's finish reason was a length stop (max_tokens, "
+             "length, MAX_TOKENS); the stop reason of the other invalid replies is listed with their forms. Every run "
+             "covers replicate 1 of every built condition and replicate 2 of s2b, s2x, s2l, s2xl in the cue contexts; "
+             "each replicate has 400 items per cell. The run report is docs/STUDY2B_RUN_REPORT.md.", ""]
+    else:
+        T = ["# Study 2: invalid replies per model, context and condition", "",
+             f"Study {study_id}; written by tools/study2_run_report.py after data collection ended (PI instruction of "
+             "30 November 2026, for Checkpoint 3). An invalid reply is one the Study 1 parser does not map to one of "
+             "the six labels; no transport failure occurred. \"On the output limit\" means the provider's finish "
+             "reason was a length stop (max_tokens, length, MAX_TOKENS). Replicate 2 covers the cue contexts and s2b, "
+             "s2x, s2l, s2xl for the three non-continuity models; each replicate has 400 items per cell.", ""]
     for model in model_rows:
         rows = totals[model]["rows"]
         t = totals[model]
@@ -313,11 +354,18 @@ def build(study_id: str) -> tuple:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Study 2 run report and invalid-reply table (offline)")
     ap.add_argument("--study-id", default="S2-2026")
-    ap.add_argument("--report", required=True)
+    ap.add_argument("--report", default=None, help="Study 2 only: the run report")
     ap.add_argument("--invalid-table", required=True)
+    ap.add_argument("--runs-root", default=None, help="folder that holds <study id>/run-*/ (default study2_runs/)")
     args = ap.parse_args(argv)
-    report, table, problems = build(args.study_id)
+    if s2b.is_study2b(args.study_id) and args.report:
+        print("Refused: the run report of Study 2b is docs/STUDY2B_RUN_REPORT.md, the registered run's own report; "
+              "this tool writes only the invalid-reply table for Study 2b.")
+        return 2
+    report, table, problems = build(args.study_id, args.runs_root)
     for dest, text in ((args.report, report), (args.invalid_table, table)):
+        if dest is None:
+            continue
         p = Path(dest)
         study2_guard.refuse_protected_output(p)
         p.parent.mkdir(parents=True, exist_ok=True)

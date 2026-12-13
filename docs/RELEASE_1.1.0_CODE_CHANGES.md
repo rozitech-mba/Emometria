@@ -35,6 +35,7 @@ Evidence named in the last column:
 | `study2b_reasoning_contrast.py` | 9a9638a, a3b5b5f | Study 2b reasoning contrast (protocol Section 3.3) | produces the reasoning-contrast tables (E3) |
 | `tools/s2b_pilot_summary.py` | faa249c, 9a9638a | Study 2b pilot summary | none: pilot only |
 | `tools/study2_run_report.py` | ad7cc7b | Study 2 run report and invalid-reply table | none: reads records |
+| `tools/study2_run_report.py` | W1_005 | the Study 2b path: model and arm entry of each run, decoding at the frozen output limit, ceilings from the manifest; the invalid-reply table of S2B-2026; `--runs-root`; `--report` optional and refused for Study 2b | none: reads records; the Study 2 run report and table regenerate byte for byte |
 | `tools/study2_result_notes.py` | c341003 | Study 2 deviations and validity next to the results | none: reads `results.json` |
 | `tools/study2_valid_pairs.py` | 8d0c220 | Study 2 exploratory valid-pairs table (CP3 reply item B) | exploratory, not registered; registered results unchanged |
 | `tools/build_independent_check.py` | c341003 | Study 2 redaction test and record package | none: reads and packages |
@@ -47,7 +48,7 @@ Evidence named in the last column:
 | `tools/ops_s2b/` | 2afd523, d774445 | Study 2b merge notes 6 and 7: operations scripts of the Study 2b runs (launcher with the home path written as `~`) | none: records of how the runs were operated |
 | `tests/test_study2_analysis.py` | 54c24a4 | expected scenario-table heading of note 5 | none |
 | `tests/test_study2_runner.py` | 505066b | symlink test of the archive guard; git test skips outside a checkout | none |
-| `tests/test_study2_tools.py` | c341003, 8d0c220 | tests of the Study 2 post-collection tools | none |
+| `tests/test_study2_tools.py` | c341003, 8d0c220, W1_005 | tests of the Study 2 post-collection tools and of the Study 2b path of the run-report tool | none |
 | `tests/test_study2b.py` | faa249c, 9a9638a, a3b5b5f, 3545669, 84b68a3, 6298d0d, 2afd523, and the release freeze tests | Study 2b tests; merge notes 1, 3, 4, 6; the permanent identity test and this list check (W1_003) | none |
 | `tests/test_study2b_request_body.py` | W1_003 | E2 | none |
 | `tests/test_release_freeze.py` | W1_003 | E5 | none |

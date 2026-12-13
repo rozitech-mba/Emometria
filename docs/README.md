@@ -35,6 +35,7 @@ Study 2b (registered on OSF, DOI 10.17605/OSF.IO/NXRA9)
 - [osf_packet_s2b/](osf_packet_s2b/): the field texts prepared for the OSF form.
 - [STUDY2B_MODELS.md](STUDY2B_MODELS.md): the models and the two reasoning arms.
 - [STUDY2B_FREEZE.md](STUDY2B_FREEZE.md): the frozen settings and output limits, code tag v1.1.0-s2b3.
+- [STUDY2B_INVALID_REPLIES.md](STUDY2B_INVALID_REPLIES.md): invalid replies per run (model and arm), context and condition, with the share that ended on the output limit and the stop reason of the others.
 - [STUDY2B_DEVIATIONS.md](STUDY2B_DEVIATIONS.md): deviations D1 to D6, with reason and the results they could affect.
 - [STUDY2B_INDEPENDENT_CHECK.md](STUDY2B_INDEPENDENT_CHECK.md): the independent recomputation of the results from the raw records (scripts in `../tools/independent_check_s2b/`).
 - [../analysis_study2/S2B-2026/](../analysis_study2/S2B-2026/): the registered tables, `summary.md`, `SCENARIO_TABLE.md` and the reasoning contrast.

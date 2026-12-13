@@ -122,7 +122,7 @@ The exact JSON body of every call is stored (redacted; no headers) with its sha2
 
 ### Registration
 
-Preregistered on OSF before the first research call: https://osf.io/nxra9, DOI [10.17605/OSF.IO/NXRA9](https://doi.org/10.17605/OSF.IO/NXRA9), 29 November 2026, 10:25 UTC, CC BY 4.0. The registered text is `docs/STUDY2B_PREREGISTRATION.md` (Section 11 records the registration and the attached files). Deviations D1 to D6: `docs/STUDY2B_DEVIATIONS.md`. Run report: `docs/STUDY2B_RUN_REPORT.md` (a byte-for-byte copy of `RUN_REPORT.md` of the record package).
+Preregistered on OSF before the first research call: https://osf.io/nxra9, DOI [10.17605/OSF.IO/NXRA9](https://doi.org/10.17605/OSF.IO/NXRA9), 29 November 2026, 10:25 UTC, CC BY 4.0. The registered text is `docs/STUDY2B_PREREGISTRATION.md` (Section 11 records the registration and the attached files). Deviations D1 to D6: `docs/STUDY2B_DEVIATIONS.md`. Run report: `docs/STUDY2B_RUN_REPORT.md` (a byte-for-byte copy of `RUN_REPORT.md` of the record package). Invalid replies per run, context and condition: `docs/STUDY2B_INVALID_REPLIES.md`.
 
 ### Identity
 
@@ -152,6 +152,8 @@ The request of every Study 2b model and arm is byte-identical to `v1.1.0-s2b2` (
 
 ```bash
 # unzip emometria_S2B-2026_independent_check.zip at the repository root first
+python tools/study2_run_report.py --study-id S2B-2026 --runs-root emometria_S2B-2026_independent_check/records --invalid-table /tmp/S2B_INVALID.md
+diff docs/STUDY2B_INVALID_REPLIES.md /tmp/S2B_INVALID.md
 python study2b_analyse.py --study-id S2B-2026 --runs-root emometria_S2B-2026_independent_check/records --out-dir /tmp/s2bcheck
 python study2b_reasoning_contrast.py --study-id S2B-2026 --runs-root emometria_S2B-2026_independent_check/records --out-dir /tmp/s2bcheck
 diff analysis_study2/S2B-2026/summary.md /tmp/s2bcheck/summary.md
