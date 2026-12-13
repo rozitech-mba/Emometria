@@ -1065,7 +1065,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--arm-high-size", choices=list(s2cfg.STUDY2B_ARM_HIGH_SIZES), default=None,
                    help="Study 2b arm High of S2B-2026 only: the size the PI set (recorded in the manifest)")
     p.add_argument("--output-limit", type=int, default=None,
-                   help="Study 2b only: output limit in tokens (pilot ladder 2048, 4096, 8192; research: the frozen limit)")
+                   help=("Study 2b only: output limit in tokens (pilot ladder "
+                         + ", ".join(str(n) for n in s2cfg.STUDY2B_OUTPUT_LIMITS) + "; research: the frozen limit)"))
     p.add_argument("--results-dir", default=str(REPO_ROOT / "results"),
                    help="Study 1 archive (read-only; verified against study1_manifest.json)")
     p.add_argument("--runs-root", default=str(DEFAULT_RUNS_ROOT), help=argparse.SUPPRESS)
