@@ -77,3 +77,23 @@ def test_scenario_table_keeps_the_registered_text_and_names_each_run(study):
     # W2_005: the run id in plain italic, the face of the text view (a code span fell back to a typewriter font)
     assert len(added) == len(runs) and all(l.startswith(f"*Run {r}") and "`" not in l for r, l in zip(runs, added))
     assert re.sub(r"\n\n\*Run [^*]*\(added by the interface\)\*", "", shown) == orig   # every registered byte unchanged
+
+
+def test_the_exported_report_keeps_the_marks_of_each_reasoning_contrast():
+    """After W2_005 the marks stand in one line under the values table; the Word and PDF report sections carry
+    that line as well (export_bundle.study2_report_blocks), so the marks stay beside every reasoning contrast."""
+    import export_bundle as EB
+    from ui.charts import study2 as C2
+    from ui.data import APP_DIR
+    from ui.data import study2 as D
+    adir = D.analysis_dir(APP_DIR, "S2B")
+    if not (adir / "reasoning_contrast_primary.csv").is_file():
+        pytest.skip("analysis_study2/S2B-2026 is absent")
+    src = {"kind": "study2b", "key": "study2b", "label": "Study 2b", "root": adir, "study": "S2B", "app": APP_DIR}
+    texts = [b[1] for b in EB.study2_report_blocks(src) if b[0] == "p"]
+    data = C2.Study2Source(adir, "S2B", APP_DIR)
+    contrasts = [c for c in C2.PRIMARY if any(r["contrast"] == c for r in data.reasoning)]
+    assert len(contrasts) == 4
+    for contrast in contrasts:
+        assert C2.reasoning_marks_line(data, contrast) in texts, contrast
+    assert sum(t.startswith("Marks (protocol Section 3.3): ") for t in texts) == len(contrasts)

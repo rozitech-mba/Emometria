@@ -467,6 +467,9 @@ def study2_report_blocks(src) -> list:
                 block = []
             block.append(j)
         out.append(_block(t, list(range(keep)) + block))
+        contrast = next((c for c, tok in C2.TOKEN.items() if spec.id == f"s2b_rc_{tok}_table"), None)
+        if contrast is not None:              # the protocol's marks, under the values table as on the screen
+            out.append(("p", C2.reasoning_marks_line(data, contrast)))
     return out
 
 
