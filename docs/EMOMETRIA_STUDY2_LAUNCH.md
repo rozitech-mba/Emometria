@@ -1,12 +1,14 @@
-# Emometria Study 2: מפת ההרצה והפרומפטים
+# Emometria Study 2: launch map and prompts
 
-גרסה 2, 28 בנובמבר 2026 (פרוטוקול 1.1). קובץ זה מלווה את `EMOMETRIA_STUDY2_MISSION.md` (המשימה המלאה לסוכן) ואת `STUDY2_PROTOCOL.md` (הפרוטוקול). כאן: מה אתה עושה לפני ההתחלה, איזה פרומפט נכנס לאיזה חלון, ותבניות התשובה שלך בשלוש נקודות העצירה.
+Version 2, 28 November 2026 (protocol 1.1). Written by the advisor for the investigator; "you" is the investigator and "I" is the advisor. This file goes with `EMOMETRIA_STUDY2_MISSION.md` (the full mission for the agent) and `STUDY2_PROTOCOL.md` (the protocol). Here: what you do before the start, which prompt goes into which window, and the templates of your replies at the three stops.
 
-הכלל: הסוכן עובד לבד מתחילת הבנייה ועד השחרור ועוצר שלוש פעמים בלבד (CP1 אחרי הבנייה, CP2 אחרי הפיילוט, CP3 לפני השחרור הציבורי). כל השאר מוכרע מראש בקובץ המשימה.
+The notes were written in Hebrew. This is their English translation, made for release 1.1.0; the prompts, commands and reply templates were in English and are unchanged. The Hebrew original is in the history of the repository, at tag `v1.1.0-rc5`.
+
+The rule: the agent works alone from the start of the build to the release and stops three times only (CP1 after the build, CP2 after the pilot, CP3 before the public release). Everything else is decided in advance in the mission file.
 
 ---
 
-## 0. הכנה (אתה, פעם אחת, כ-10 דקות)
+## 0. Preparation (you, once, about 10 minutes)
 
 In the Emometria working folder (the git repository with `app.py`, `run_experiment.py`, `prompts/`, `data/`):
 
@@ -18,20 +20,20 @@ In the Emometria working folder (the git repository with `app.py`, `run_experime
 
 ---
 
-## 1. מפת החלונות
+## 1. The windows
 
-| חלון | תיקייה | תפקיד | פרומפט | מתי |
+| window | folder | role | prompt | when |
 |---|---|---|---|---|
-| 1 | המאגר הראשי (branch `study2`) | Task 1.0, W1 (runner), אינטגרציה, ואז כל שאר השלבים עד השחרור | L1, אחר כך L4, אחר כך תשובות CP1 / CP2 / CP3 | עכשיו |
-| 2 | `../emometria-s2prompts` | W2: audit, חלוקת משפטים, בניית פרומפטים, סט סינתטי | L2 | כשחלון 1 מדווח "worktrees ready" |
-| 3 | `../emometria-s2analysis` | W3: שחזור Study 1, מודול הניתוח, רגישות, איורים | L3 | כשחלון 1 מדווח "worktrees ready" |
-| 4 (Codex) | המאגר הראשי | קידוד עיוור ואז סקירה ב-CP1; סקירה ב-CP3 | R1a, R1b, R3 | כשדוח CP1 / CP3 מוכן |
+| 1 | the main repository (branch `study2`) | Task 1.0, W1 (runner), the integration, then every later phase up to the release | L1, then L4, then the replies CP1 / CP2 / CP3 | now |
+| 2 | `../emometria-s2prompts` | W2: audit, sentence partition, prompt build, synthetic set | L2 | when Window 1 reports "worktrees ready" |
+| 3 | `../emometria-s2analysis` | W3: reproduction of Study 1, the analysis module, sensitivity, figures | L3 | when Window 1 reports "worktrees ready" |
+| 4 (Codex) | the main repository | blind coding and then a review at CP1; a review at CP3 | R1a, R1b, R3 | when the CP1 / CP3 report is ready |
 
-חלופה בחלון אחד: במקום L1, L2, L3, L4 הדבק את L-ALL בחלון 1 בלבד. אותה משימה, ללא worktrees, סדר W1, W2, W3, אינטגרציה.
+The alternative in one window: instead of L1, L2, L3 and L4, paste L-ALL into Window 1 only. The same mission, without worktrees, in the order W1, W2, W3, integration.
 
 ---
 
-## 2. פרומפטים לחלון 1
+## 2. Prompts for Window 1
 
 ### L1 (Window 1, new conversation)
 
@@ -53,7 +55,7 @@ Read docs/EMOMETRIA_STUDY2_MISSION.md and docs/STUDY2_PROTOCOL.md completely, th
 
 ---
 
-## 3. פרומפטים לחלונות 2 ו-3
+## 3. Prompts for Windows 2 and 3
 
 ### L2 (Window 2, folder `../emometria-s2prompts`, new conversation)
 
@@ -69,7 +71,7 @@ Read docs/EMOMETRIA_STUDY2_MISSION.md completely, then docs/STUDY2_PROTOCOL.md c
 
 ---
 
-## 4. חלופה בחלון אחד
+## 4. The alternative in one window
 
 ### L-ALL (Window 1, new conversation)
 
@@ -79,7 +81,7 @@ Read docs/EMOMETRIA_STUDY2_MISSION.md completely, then docs/STUDY2_PROTOCOL.md c
 
 ---
 
-## 5. סקירה עצמאית ב-Codex (חלון 4, קריאה בלבד)
+## 5. Independent review in Codex (Window 4, read only)
 
 ### R1a (at CP1, Codex, new conversation): blind coding. Run this BEFORE R1b.
 
@@ -101,9 +103,9 @@ You are an independent reviewer. Do not edit any file. On branch main at tag v1.
 
 ---
 
-## 6. תבניות התשובה שלך בנקודות העצירה (חלון 1)
+## 6. The templates of your replies at the stops (Window 1)
 
-לפני שאתה עונה ב-CP1 וב-CP3, שלח לי את `docs/CHECKPOINT_n_REPORT.md`. ב-CP1 גם: `prompts/study2/SENTENCES.json`, `prompts/study2/decisions.yaml`, `docs/review/blind_coding_codex.json` ופלט R1b. אני משווה את ההצעה של הסוכן, הקידוד העיוור של Codex והקידוד העיוור שלי (שנעשה לפני שראיתי את ההצעה), מחשב הסכמה, ומחזיר לך את קובצי `docs/review/` יחד עם התשובה. אני מחזיר לך את התשובה המלאה, כולל ההמלצה לכל משפט.
+Before you reply at CP1 and at CP3, send me `docs/CHECKPOINT_n_REPORT.md`. At CP1 also: `prompts/study2/SENTENCES.json`, `prompts/study2/decisions.yaml`, `docs/review/blind_coding_codex.json` and the output of R1b. I compare the agent's proposal, the blind coding by Codex and my own blind coding (made before I saw the proposal), compute the agreement, and return the `docs/review/` files to you together with the reply. I return the full reply to you, with the recommendation for every sentence.
 
 ### CP1 reply
 
@@ -134,19 +136,19 @@ Record it, start the research run S2-2026 as in the mission, run the analysis wh
 Checkpoint 3. External reproduction test findings: <PASTE THE TESTER'S NOTES, or "none">. Fix them first. The Zenodo switch for rozitech-mba/emometria is on. Push approved. Create the GitHub Release v1.1.0 and tell me when to read the Zenodo DOI.
 ~~~~
 
-אחרי ה-DOI: `Zenodo DOI: <DOI>. Add the badge and the citation line, commit and push. Then the final report.`
+After the DOI: `Zenodo DOI: <DOI>. Add the badge and the citation line, commit and push. Then the final report.`
 
 ---
 
-## 7. צעדים ידניים שלך (הסוכן לא יכול לבצע)
+## 7. Your manual steps (the agent cannot do them)
 
-- **אחרי CP1, לפני הפיילוט**: create `.env` in the repository root with `ANTHROPIC_API_KEY=...` and `OPENROUTER_API_KEY=...` (the file is gitignored). Paste keys only into that file, never into a chat.
-- **אחרי הפיילוט (CP2)**: on osf.io create a project (for example "Emometria Study 2: component separation"), upload the five files listed in `docs/osf_packet/`, create a registration, paste the field texts from `docs/osf_packet/`, submit, and copy the registration URL, the DOI and the timestamp into the CP2 reply.
-- **לפני CP3**: give `docs/EXTERNAL_REPRO_TEST.md` to one person who has never seen the project and collect their notes (they go into the CP3 reply). Then, on zenodo.org, sign in with GitHub and turn the switch on for `rozitech-mba/emometria` in the GitHub repositories list. It must be on before the Release is created, otherwise no DOI is minted.
-- **בזמן הריצה (2b)**: nothing. You can read `study2_runs/S2-2026/PROGRESS.md` at any time. If the run pauses (budget, failures, model string), the agent reports in the fixed form and waits for one word: `resume` or `stop`.
+- **After CP1, before the pilot**: create `.env` in the repository root with `ANTHROPIC_API_KEY=...` and `OPENROUTER_API_KEY=...` (the file is gitignored). Paste keys only into that file, never into a chat.
+- **After the pilot (CP2)**: on osf.io create a project (for example "Emometria Study 2: component separation"), upload the five files listed in `docs/osf_packet/`, create a registration, paste the field texts from `docs/osf_packet/`, submit, and copy the registration URL, the DOI and the timestamp into the CP2 reply.
+- **Before CP3**: give `docs/EXTERNAL_REPRO_TEST.md` to one person who has never seen the project and collect their notes (they go into the CP3 reply). Then, on zenodo.org, sign in with GitHub and turn the switch on for `rozitech-mba/emometria` in the GitHub repositories list. It must be on before the Release is created, otherwise no DOI is minted.
+- **During the run (2b)**: nothing. You can read `study2_runs/S2-2026/PROGRESS.md` at any time. If the run pauses (budget, failures, model string), the agent reports in the fixed form and waits for one word: `resume` or `stop`.
 
 ---
 
-## 8. מה נחשב סיום
+## 8. What counts as done
 
-ראה Mission Section 12 (Definition of done). הדוח האחרון של הסוכן מסמן כל שורה. אחריו נעבור למאמר (Manuscript v3.0), שאינו חלק מהמשימה הזאת.
+See Mission Section 12 (Definition of done). The agent's last report ticks every line. After it we move to the paper (Manuscript v3.0), which is not part of this mission.

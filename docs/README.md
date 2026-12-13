@@ -57,7 +57,7 @@ The release
 Study 2 work package
 
 - [EMOMETRIA_STUDY2_MISSION.md](EMOMETRIA_STUDY2_MISSION.md): the work package of Study 2 given to the development agent.
-- [EMOMETRIA_STUDY2_LAUNCH.md](EMOMETRIA_STUDY2_LAUNCH.md): the investigator's launch notes for Study 2 (in Hebrew).
+- [EMOMETRIA_STUDY2_LAUNCH.md](EMOMETRIA_STUDY2_LAUNCH.md): the advisor's launch notes for the investigator, Study 2 (translated from the Hebrew original for release 1.1.0).
 - [CHECKPOINT_1_REPORT.md](CHECKPOINT_1_REPORT.md), [CHECKPOINT_2_REPORT.md](CHECKPOINT_2_REPORT.md), [CHECKPOINT_3_REPORT.md](CHECKPOINT_3_REPORT.md): the reports at the three checkpoints of Study 2.
 - [CP1_REPLY.md](CP1_REPLY.md): the investigator's reply at Checkpoint 1.
 - [DECISIONS_LOG.md](DECISIONS_LOG.md): implementation decisions of Study 2, in order.
