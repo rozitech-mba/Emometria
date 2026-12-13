@@ -46,6 +46,8 @@ The release
 
 - [RELEASE_1.1.0_CODE_CHANGES.md](RELEASE_1.1.0_CODE_CHANGES.md): every code file changed since the Study 2 freeze, with reason and effect on any result.
 - [EXTERNAL_REPRO_TEST.md](EXTERNAL_REPRO_TEST.md): the one-page reproduction test for a person new to the project.
+- [CODEX_REVIEW_1.1.0.md](CODEX_REVIEW_1.1.0.md): the read-only review of the release candidate by Codex CLI (13 December 2026), unchanged.
+- [CODEX_REVIEW_1.1.0_RESPONSE.md](CODEX_REVIEW_1.1.0_RESPONSE.md): each finding of that review with its assessment, the action taken and the commit; what was not fixed and why.
 - [STUDY2B_MERGE_NOTES.md](STUDY2B_MERGE_NOTES.md) and [ui/UI_MERGE_NOTES.md](ui/UI_MERGE_NOTES.md): what the release merge had to settle for Study 2b and for the interface.
 - [../release_artifacts/](../release_artifacts/): the release notes and the records of the release packages.
 
