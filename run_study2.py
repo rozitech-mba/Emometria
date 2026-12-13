@@ -167,15 +167,22 @@ def _is_code_path(p: str) -> bool:
             or p in ("requirements.txt", "requirements.lock"))
 
 
+# Folders that may differ from a freeze tag without counting as a code change: the scripts of the Study 2b
+# independent check and the Study 2b operations scripts, which enter at the release merge (Study 2b merge note 6).
+# Nothing in them is imported by the runner, the providers, the configuration or the analysis.
+FREEZE_ALLOWED_PREFIXES = ("tools/independent_check_s2b/", "tools/ops_s2b/")
+
+
 def code_files_changed_since(commit: str, repo_root: Path = REPO_ROOT) -> list:
     """Code, prompt, data and requirements files that differ between a commit and the working tree
-    (committed or not). Documentation commits after the freeze tag are allowed; code changes are not."""
+    (committed or not). Documentation commits after the freeze tag are allowed; code changes are not.
+    Files under FREEZE_ALLOWED_PREFIXES are allowed as well."""
     try:
         out = subprocess.run(["git", "diff", "--name-only", commit], cwd=repo_root,
                              capture_output=True, text=True, check=True).stdout.split()
     except Exception:
         return ["(git diff failed)"]
-    return [p for p in out if _is_code_path(p)]
+    return [p for p in out if _is_code_path(p) and not p.startswith(FREEZE_ALLOWED_PREFIXES)]
 
 
 def git_is_ancestor(ancestor: str, descendant: str, repo_root: Path = REPO_ROOT) -> bool:

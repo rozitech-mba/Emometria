@@ -79,6 +79,8 @@ def test_only_the_listed_code_files_differ_from_rc5():
     modified = {p for s, p, *_ in status if s == "M" and rs._is_code_path(p)}
     added = {p for s, p, *_ in status if s == "A" and rs._is_code_path(p)}
     added |= {p for p in untracked if rs._is_code_path(p)}
+    # The two folders of Study 2b merge note 6 may be added (independent check, operations scripts).
+    added = {p for p in added if not p.startswith(rs.FREEZE_ALLOWED_PREFIXES)}
     deleted = {p for s, p, *_ in status if s == "D"}
     assert modified <= ALLOWED_MODIFIED, modified - ALLOWED_MODIFIED
     assert added <= ALLOWED_ADDED, added - ALLOWED_ADDED
@@ -888,4 +890,18 @@ def test_research_budget_counts_model_and_arm(tmp_path):
     assert rs.other_runs_cost(root, me, "S2B-2026", "m1", "high") == pytest.approx(7.0)
     assert rs.other_runs_cost(root, me, "S2B-2026", "m1", "low") == pytest.approx(11.0)
     assert rs.other_runs_cost(root, me, "S2B-2026", "m3", "high") == 0.0
+
+
+def test_freeze_check_allows_only_the_two_merge_note_6_folders(tmp_path):
+    """Study 2b merge note 6: files under tools/independent_check_s2b/ and tools/ops_s2b/ do not count as a code
+    change for the runner's freeze check; any other added .py file still does."""
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    (tmp_path / "a.txt").write_text("x")
+    for args in (["add", "."], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "base"]):
+        subprocess.run(["git", *args], cwd=tmp_path, check=True)
+    for rel in ("tools/independent_check_s2b/x.py", "tools/ops_s2b/y.py", "tools/other.py"):
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text("print(1)\n")
+    subprocess.run(["git", "add", "-A"], cwd=tmp_path, check=True)
+    assert rs.code_files_changed_since("HEAD", tmp_path) == ["tools/other.py"]
 
