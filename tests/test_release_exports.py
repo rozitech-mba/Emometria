@@ -79,3 +79,41 @@ def test_study1_prompts_of_a_bundle_are_the_archive_prompts_not_an_edited_set(tm
     monkeypatch.setattr(EB, "APP_DIR", fake)
     with pytest.raises(EB.BundleError, match="usa_cited.txt"):
         EB.write_prompts(tmp_path / "out4", edited, False, [{"kind": "archive"}])
+
+
+@pytest.mark.parametrize("kind", sorted(RUNS))
+def test_raw_answers_of_a_closed_study_come_from_its_records(kind, tmp_path):
+    """Codex review of 1.1.0, section 3: both record locations and both schemas; study, run and arm in each row."""
+    import csv
+    study_id, n = RUNS[kind]
+    src = _source(kind)
+    if EB.closed_study_records(src) is None:
+        pytest.skip(f"the records of {study_id} are absent")
+    EB.write_results([src], tmp_path / "results")
+    EB._raw_csv(tmp_path / "results", tmp_path / "raw.csv")
+    with open(tmp_path / "raw.csv", newline="", encoding="utf-8") as fh:
+        rows = list(csv.DictReader(fh))
+    expected = sum(len(json.loads(f.read_text(encoding="utf-8")))
+                   for f in EB.closed_study_records(src).glob("run-*/*/*_rep*.json"))
+    assert expected > 0 and len(rows) == expected
+    assert {r["study_id"] for r in rows} == {study_id} and len({r["run_id"] for r in rows}) == n
+    if kind == "study2b":
+        assert {r["arm"] for r in rows} == {"high", "low"}
+
+
+def test_raw_answers_without_records_are_refused(tmp_path):
+    (tmp_path / "results" / "study2b_analysis").mkdir(parents=True)
+    (tmp_path / "results" / "study2b_analysis" / "primary.csv").write_text("a\n")
+    with pytest.raises(EB.BundleError, match="no raw answers"):
+        EB._raw_csv(tmp_path / "results", tmp_path / "raw.csv")
+    assert not (tmp_path / "raw.csv").exists()
+
+
+def test_study2b_records_are_found_in_the_package_folder(tmp_path):
+    app = tmp_path / "app"
+    run = app / "emometria_S2B-2026_independent_check" / "records" / "S2B-2026" / "run-x-high"
+    run.mkdir(parents=True)
+    src = {"kind": "study2b", "root": app / "analysis_study2" / "S2B-2026", "app": app}
+    assert EB.closed_study_records(src) == run.parent
+    (app / "study2_runs" / "S2B-2026" / "run-y-low").mkdir(parents=True)
+    assert EB.closed_study_records(src) == app / "study2_runs" / "S2B-2026"

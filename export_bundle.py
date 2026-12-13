@@ -128,14 +128,26 @@ def _source_prefix(src, n_sources: int) -> str:
     return "run_" + "_".join(sheet_model(m) for m in src["models"])[:8]
 
 
+def closed_study_records(src):
+    """The folder that holds the run folders of a closed study, where a reader unzips its record package: the
+    repository's study2_runs/<study id>/ or, for Study 2b, emometria_S2B-2026_independent_check/records/<study id>/
+    (Codex review of 1.1.0, section 3). None if neither holds a run."""
+    study_id = Path(src["root"]).name
+    app = Path(src.get("app") or APP_DIR)
+    for root in (app / "study2_runs", app / f"emometria_{study_id}_independent_check" / "records"):
+        if any((root / study_id).glob("run-*/")):
+            return root / study_id
+    return None
+
+
 def _record_files(src) -> list:
     """(absolute path, path inside results/) of every raw record file of a source."""
     root = Path(src["root"])
     out = []
     if src["kind"] in STUDY2_KINDS:
         study_id = root.name                                    # S2-2026 or S2B-2026
-        runs_root = Path(src.get("app") or APP_DIR) / "study2_runs" / study_id
-        if runs_root.is_dir():
+        runs_root = closed_study_records(src)
+        if runs_root is not None:
             for f in sorted(runs_root.rglob("*.json")):
                 out.append((f, f"{src['kind']}/{f.relative_to(runs_root).as_posix()}"))
         for f in sorted(root.rglob("*")):
@@ -618,6 +630,11 @@ def build_part(scope: str, part: str, fmt: str, out_dir, results_dir=None, runs_
         if part == "raw":
             write_results(sources_, work / "results")
             if fmt == "json":
+                if not any(f.name.endswith(".json") and ("_condition" in f.name or "_rep" in f.name)
+                           for f in (work / "results").rglob("*.json")):
+                    raise BundleError("There are no raw answers for this choice: the record files are not on this "
+                                      "computer (for Study 2 and Study 2b, unzip the record package at the "
+                                      "repository root first).")
                 return _zip_folder(work / "results", out_dir / f"emometria_raw_answers_{scope}_{stamp}.zip")
             dest = out_dir / f"emometria_raw_answers_{scope}_{stamp}.csv"
             _raw_csv(work / "results", dest)
@@ -685,19 +702,35 @@ def _zip_folder(folder: Path, dest: Path) -> Path:
 
 
 def _raw_csv(folder: Path, dest: Path):
+    """Every item record of the Study 1 schema (<context>_condition<k>.json) and of the Study 2 schema
+    (<context>_<condition>_rep<n>.json), one row each, with the study, run, arm, context, condition and replicate
+    (Codex review of 1.1.0, section 3). Refused when there is no record: no header-only file."""
     import csv
+    import re
     cols = ["file", "index", "question", "gold_emotion", "gold_sentiment", "predicted_emotion", "valid", "correct",
-            "input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"]
+            "input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens",
+            "study_id", "run_id", "arm", "context", "condition", "replicate"]
+    s1, s2 = re.compile(r"(.+)_condition(\d+)\.json"), re.compile(r"(.+)_(s2[a-z]+)_rep(\d+)\.json")
+    files = sorted(f for f in folder.rglob("*.json") if s1.fullmatch(f.name) or s2.fullmatch(f.name))
+    if not files:
+        raise BundleError("There are no raw answers for this choice: the record files are not on this computer "
+                          "(for Study 2 and Study 2b, unzip the record package at the repository root first).")
     with open(dest, "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh, lineterminator="\n")
         w.writerow(cols)
-        for f in sorted(folder.rglob("*_condition*.json")):
+        for f in files:
+            m1 = s1.fullmatch(f.name)
             for r in json.loads(f.read_text(encoding="utf-8")):
                 u = r.get("usage") or {}
+                run = r.get("run_id")
+                arm = next((a for a in ("high", "low") if str(run or "").endswith(f"-{a}")), None) \
+                    if str(r.get("study_id") or "").startswith("S2B") else None
+                where = ([None, None, m1.group(1), m1.group(2), None] if m1 else
+                         [r.get("study_id"), run, r.get("culture_key"), r.get("condition_code"), r.get("replicate")])
                 w.writerow([f.relative_to(folder).as_posix(), r.get("index"), r.get("question"), r.get("gold_emotion"),
                             r.get("gold_sentiment"), r.get("predicted_emotion"), r.get("valid"), r.get("correct"),
                             u.get("input_tokens"), u.get("output_tokens"), u.get("cache_creation_input_tokens"),
-                            u.get("cache_read_input_tokens")])
+                            u.get("cache_read_input_tokens"), *where[:2], arm, *where[2:]])
 
 
 def main(argv=None) -> int:
