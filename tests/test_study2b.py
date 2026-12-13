@@ -849,6 +849,34 @@ def test_reasoning_contrast_end_to_end(tmp_path, synthetic_prompts, s2b_env, mon
                                               "reasoning_contrast_conditions.csv", "REASONING_CONTRAST.md"}
 
 
+def test_reasoning_contrast_applies_the_missing_data_gate(tmp_path, synthetic_prompts, s2b_env, monkeypatch):
+    """Codex review 1.3 (W1_007): a cell with more than four missing items and no recorded resume pass is refused by
+    the reasoning entry point, with the gate of the within-arm analysis (study2_analysis.check_missing_gate)."""
+    data = _real_data(tmp_path)
+    df = data / "german_eng.json"
+    hi = s2b_args(tmp_path, synthetic_prompts, df, "--arm-high-size", "rep1", study="S2B-2026", run="run-high")
+    lo = s2b_args(tmp_path, synthetic_prompts, df, study="S2B-2026", arm="low", run="run-low")
+    s2x_text = (synthetic_prompts / "germany_s2x.txt").read_text().strip()
+
+    def five_fail(b, n):                     # items 0 to 4 of s2x never answer, also not in the end-of-cell pass
+        q = b["messages"][-1]["content"]
+        if b["messages"][0]["content"] == s2x_text and int(q.split("event ")[1].split(" ")[0]) < 5:
+            return 503, {"error": "unavailable"}
+        return payload(b, n, out=5, reasoning=0)
+    assert go(hi, FakeSession(lambda b, n: payload(b, n, out=300, reasoning=290)), s2b_env) == rs.EXIT_OK
+    assert go(lo, FakeSession(five_fail), s2b_env) == rs.EXIT_OK
+    monkeypatch.setattr(rc.ref, "N_BOOT", N_BOOT)
+    mpath = tmp_path / "runs" / "S2B-2026" / "run-low" / "run_manifest.json"
+    man = json.loads(mpath.read_text())
+    assert man["cells"]["german|s2x|rep1"]["resume_pass"]["done"]          # the runner records its pass
+    rc.run("S2B-2026", tmp_path / "runs", data, tmp_path / "ok", n_boot=N_BOOT)
+    del man["cells"]["german|s2x|rep1"]["resume_pass"]                     # a run stopped before the pass
+    mpath.write_text(json.dumps(man))
+    with pytest.raises(sa.AnalysisRefused, match="5 missing items of 40"):
+        rc.run("S2B-2026", tmp_path / "runs", data, tmp_path / "refused", n_boot=N_BOOT)
+    assert not (tmp_path / "refused").exists()
+
+
 def test_reasoning_contrast_loader_refuses_synthetic_and_duplicate_runs(tmp_path, synthetic_prompts, synthetic_data,
                                                                        s2b_env):
     args = s2b_args(tmp_path, synthetic_prompts, synthetic_data, "--max-items", "1", study="S2B-2026", arm="low")

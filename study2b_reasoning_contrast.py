@@ -288,6 +288,14 @@ def run(study_id: str, runs_root: Path, data_dir: Path, out_dir: Path, n_boot=re
             for culture, f in (arm["manifest"].get("data_files") or {}).items():
                 if culture not in items_by_context:
                     items_by_context[culture] = sa.load_items(data_dir, culture, f.get("sha256"))
+    # The registered missing-data gate of the within-arm analysis, the same function (Codex review 1.3, W1_007):
+    # a cell with more than four missing items and no recorded resume pass is refused.
+    sa.check_missing_gate({(arm["run_id"], model_id, culture, code, rep): cell
+                           for model_id, model in arms.items() for arm in model.values()
+                           for rep, by_culture in arm["cells"].items() for culture, by_code in by_culture.items()
+                           for code, cell in by_code.items()},
+                          {arm["run_id"]: arm["manifest"] for model in arms.values() for arm in model.values()},
+                          items_by_context)
     report = analyse(arms, items_by_context, n_boot)
     report["study_id"] = study_id
     write_outputs(report, out_dir)
