@@ -2,7 +2,7 @@
 
 The review is in `docs/CODEX_REVIEW_1.1.0.md`, copied unchanged. Codex CLI 0.167.0 ran read-only in a scratch clone of `main` at commit `f1662a6` on 13 December 2026, with no provider call. Each finding was checked against the code before anything was changed. A real finding was fixed with the smallest change, each fix in its own commit, with a test wherever the finding showed a gap in the tests. Every code change is listed in `docs/RELEASE_1.1.0_CODE_CHANGES.md` (rows marked "Codex review"). A finding whose fix would change a request, a record, a registered result or a frozen file was not fixed; it is reported below with an assessment. No finding was judged wrong. The items left for the investigator were decided on 13 December 2026 (work order W1_007): 1.1, one paid check, made and passed; 1.3, fixed; 6, published as recorded.
 
-The full test suite passed after the fixes: 622 tests, all passed, none skipped (22 minutes, commit `e882cd8`). The registered tables of both studies are still reproduced byte for byte from the records (`tests/test_release_reproduction.py`), and both release assets rebuild to their published sha256.
+The full test suite passed after the fixes: 622 tests, all passed, none skipped (22 minutes, commit `e882cd8`); and again after the decisions of W1_007: 624 tests, all passed, none skipped (21 minutes, commit `8ea1ef8`, the records placed as the documents describe). The registered tables of both studies are still reproduced byte for byte from the records (`tests/test_release_reproduction.py`), and both release assets rebuild to their published sha256.
 
 | # | section | severity (Codex) | finding, in short | assessment | action | commit |
 |---|---|---|---|---|---|---|
