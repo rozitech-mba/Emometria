@@ -2,9 +2,11 @@
 
 All notable changes to Emometria are documented in this file.
 
-## 1.1.0 (Study 2 release, 30 November 2026)
+## 1.1.0 (Study 2, Study 2b and the new interface; release date set at tagging)
 
-Study 2 of Emometria: component separation of the Study 1 cultural prompt, preregistered on OSF before the first research call (https://osf.io/hetk3, DOI 10.17605/OSF.IO/HETK3, 28 November 2026). Nothing in Study 1, its data or its reported numbers changes; the Study 1 archive is verified against `study1_manifest.json`.
+Emometria 1.1.0 adds two preregistered studies and a new desktop interface. Study 2 separates the components of the Study 1 cultural prompt (cultural exposition and label cues) under one fixed wrapper (OSF, DOI 10.17605/OSF.IO/HETK3, registered 28 November 2026). Study 2b runs the same separation for three flagship models at two reasoning levels (OSF, DOI 10.17605/OSF.IO/NXRA9, registered 29 November 2026). Both were registered before their first research call. Nothing in Study 1, its data or its reported numbers changes; the Study 1 archive is verified against `study1_manifest.json`.
+
+### Study 2
 
 Summary of the development line (1.1.0-dev, rc1 to rc5; entries below):
 
@@ -13,7 +15,26 @@ Summary of the development line (1.1.0-dev, rc1 to rc5; entries below):
 - Analysis on the Study 1 reference resampling method (`tools/study1_reference.py`): primary family on the confirmatory models, secondary estimands, replicate stability, interaction, drift, pooled exploratory rows; scenario table; exact Study 1 reproduction check; synthetic validation.
 - Freeze and pilot: rc1 freeze; rc2 pilot cost rule; rc3 pilot rules (Gemini 4 Neon at reasoning effort low; two models dropped); rc4 pilot summary tool; rc5 Neon output limit 2048. All recorded in `docs/DEVIATIONS.md` and `docs/STUDY2_FREEZE.md`.
 
-Interface (merged from branch ui-refresh):
+After rc5:
+
+- Research run `S2-2026` complete (28 to 30 November 2026): four models, 212 cells, 84,800 calls, no missing item, no transport failure, 259.57 USD. Run report `docs/STUDY2_RUN_REPORT.md`; invalid replies per model, context and condition `docs/STUDY2_INVALID_REPLIES.md`. Two run decisions by the PI are in `docs/DEVIATIONS.md` (Neon ceiling 200 USD; Sonnet 5.5 invalid-rate pauses resumed).
+- Analysis outputs under `analysis_study2/S2-2026/` (tables, `summary.md`, `SCENARIO_TABLE.md`, 172 comparison reports, 16 figures, `DEVIATIONS_AND_VALIDITY.md`).
+- New offline tools: `tools/study2_run_report.py` (record checks, run report, invalid-reply table), `tools/study2_result_notes.py` (deviations and cell validity next to the results; continuity drift table), `tools/build_independent_check.py` (redaction test and deterministic independent-check package; sha256 in `release_artifacts/INDEPENDENT_CHECK.md`).
+- `study2_figures.py`: forest-plot legend lists all four contrasts (presentation only).
+- `study2_guard.py` (found in the release dry run; before tag `v1.1.0-s2`): a protected folder that is itself a symlink (for example `results/` linked to an archive kept elsewhere) is now refused under its own name and under its target; before, the guard resolved the symlink first and let the write through. A test that needs a git checkout now skips in a source archive.
+- Checkpoint 3: the PI's independent check of the results (`docs/STUDY2_INDEPENDENT_CHECK.md`, scripts in `tools/independent_check/`; all 40 primary contrasts, the 212 cells and the drift table agree); an exploratory, not registered table of every contrast on pairs with two valid replies (`tools/study2_valid_pairs.py`, `analysis_study2/S2-2026/exploratory_valid_pairs.csv` and `.md`); `results.zip` and a home-folder-redacted copy of the independent-check package planned as release assets (`DATA_NOTICE.md`). Tag `v1.1.0-s2` marks Study 2 complete; the public release `v1.1.0` will also carry the interface update and Study 2b.
+
+### Study 2b
+
+- Registration: OSF, https://osf.io/nxra9, DOI 10.17605/OSF.IO/NXRA9, 29 November 2026, 10:25 UTC, protocol 1.3 (`docs/STUDY2B_PROTOCOL.md`, `docs/STUDY2B_PREREGISTRATION.md`).
+- Freeze tags: `v1.1.0-s2b1` (protocol 1.0, pilot of the smallest reasoning level), `v1.1.0-s2b2` (protocol 1.1, two reasoning arms, the pilot that stands), `v1.1.0-s2b3` (protocol 1.2, reasoning uptake rule; the code of every Study 2b research call); `v1.1.0-s2b` marks the state after Checkpoint B2. Frozen settings and output limits in `docs/STUDY2B_FREEZE.md`; models and arms in `docs/STUDY2B_MODELS.md`.
+- Research run `S2B-2026` (30 November to 8 December 2026): six runs, three models by two reasoning arms, each 23,200 calls (139,200 calls), no missing item, no transport failure. Runner cost by run: claude-fable-5-2 Low 78.40 USD, High 182.15 USD; openai/gpt-6.2-astra Low 83.87 USD, High 134.53 USD; google/gemini-4-argon Low 34.64 USD, High 321.45 USD; 835.05 USD in total by the runner's price table; the four OpenRouter runs were billed 859.23 USD (RUN_REPORT.md in the Study 2b record package).
+- Deviations (`docs/STUDY2B_DEVIATIONS.md`): D1 arm High collected in a separate runs folder; D2 ceilings raised for two runs; D3 both claude-fable-5-2 runs paused on the provider's credit error and resumed; D4 ceiling of google/gemini-4-argon arm High raised; D5 google/gemini-4-argon arm High paused on transport failures and resumed; D6 google/gemini-4-argon arm High paused on the invalid-rate rule and resumed.
+- Analysis outputs under `analysis_study2/S2B-2026/`: the unchanged Study 2 analysis per model and arm (tables, `summary.md`, `SCENARIO_TABLE.md`) and the reasoning contrast (`REASONING_CONTRAST.md`, `reasoning_contrast*.csv`, `reasoning_contrast.json`), from `study2b_analyse.py` and `study2b_reasoning_contrast.py`.
+- Independent check: `docs/STUDY2B_INDEPENDENT_CHECK.md`, scripts in `tools/independent_check_s2b/` (from `STUDY2B_independent_check_scripts.zip`, sha256 recorded in `release_artifacts/`).
+- Changes at the release merge (`docs/STUDY2B_MERGE_NOTES.md`): (1) at the last rung of the output-limit ladder the pause says that the limit rule is not met and the replacement rule applies; (2) the help of `--output-limit` prints the ladder from the configuration; (3) the protocol test checks protocol 1.3, the registered version; (4) the research budget is counted per model and arm; (5) the scenario table names the run in each heading; (6) the scripts of the independent check and the operations scripts enter as `tools/independent_check_s2b/` and `tools/ops_s2b/`, allowed by the runner's freeze check; (7) the launcher enters with the home path written as `~`. None changes a request, a record or a result.
+
+### Interface (merged from branch ui-refresh)
 
 - Interface redesign: navigation rail with step states and a run card, seven screens in the colours of the logo, plain-language progress, money and failure messages (docs/ui/UI_REDESIGN_SPEC.md version 3).
 - Spending ceiling for paid runs from the interface: the run pauses by itself at 90 percent; cost from the usage each response returns and the model's price; unknown price disables paid runs.
@@ -22,15 +43,15 @@ Interface (merged from branch ui-refresh):
 - Fix: the default folder for new runs is `runs/` (the old default `results/` is refused by the archive guard).
 - Fix: the Study 1 runner sends sampling settings in the form the pinned Anthropic SDK accepts (through `study2_providers`), with an unchanged request body.
 
-New in 1.1.0 after rc5:
+### Release merge and checks
 
-- Research run `S2-2026` complete (28 to 30 November 2026): four models, 212 cells, 84,800 calls, no missing item, no transport failure, 259.57 USD. Run report `docs/STUDY2_RUN_REPORT.md`; invalid replies per model, context and condition `docs/STUDY2_INVALID_REPLIES.md`. Two run decisions by the PI are in `docs/DEVIATIONS.md` (Neon ceiling 200 USD; Sonnet 5.5 invalid-rate pauses resumed).
-- Analysis outputs under `analysis_study2/S2-2026/` (tables, `summary.md`, `SCENARIO_TABLE.md`, 172 comparison reports, 16 figures, `DEVIATIONS_AND_VALIDITY.md`).
-- New offline tools: `tools/study2_run_report.py` (record checks, run report, invalid-reply table), `tools/study2_result_notes.py` (deviations and cell validity next to the results; continuity drift table), `tools/build_independent_check.py` (redaction test and deterministic independent-check package; sha256 in `release_artifacts/INDEPENDENT_CHECK.md`).
-- `study2_figures.py`: forest-plot legend lists all four contrasts (presentation only).
-- `study2_guard.py` (found in the release dry run; before tag `v1.1.0-s2`): a protected folder that is itself a symlink (for example `results/` linked to an archive kept elsewhere) is now refused under its own name and under its target; before, the guard resolved the symlink first and let the write through. A test that needs a git checkout now skips in a source archive.
-- Checkpoint 3: the PI's independent check of the results (`docs/STUDY2_INDEPENDENT_CHECK.md`, scripts in `tools/independent_check/`; all 40 primary contrasts, the 212 cells and the drift table agree); an exploratory, not registered table of every contrast on pairs with two valid replies (`tools/study2_valid_pairs.py`, `analysis_study2/S2-2026/exploratory_valid_pairs.csv` and `.md`); `results.zip` and a home-folder-redacted copy of the independent-check package planned as release assets (`DATA_NOTICE.md`). Tag `v1.1.0-s2` marks Study 2 complete; the public release `v1.1.0` will also carry the interface update and Study 2b.
-- Documentation: README (Study 2, the two modes, offline reproduction of every table, new experiments, the audit tool, the synthetic example), REPRODUCIBILITY (identity hashes, tags, registration, exact commands), DATA_NOTICE (CuLEmo licence statements as found; benchmark-derived materials are not relicensed), CITATION 1.1.0, `docs/EXTERNAL_REPRO_TEST.md`.
+- The three lines were merged into `main` in a repository outside any synced folder; the history is published unchanged.
+- Freeze tests after the merge: a permanent identity test (prompts, data, the Study 1 manifest, the reference resampling method, the frozen report and sensitivity scripts, the prompt builder, the Study 1 configuration, both protocols); `docs/RELEASE_1.1.0_CODE_CHANGES.md` lists every code file changed since the Study 2 freeze with reason and effect, and a test fails on any unlisted change; the Study 1, Study 2 and Study 2b request bodies are byte-identical to their freeze tags (`tests/test_ui_request_body.py`, `tests/test_study2b_request_body.py`); a live run of each closed study id is refused (`tests/test_release_freeze.py`).
+- One-command reproduction: `tests/test_release_reproduction.py` recomputes every registered table of S2-2026 and S2B-2026 from the records and compares it byte for byte with `analysis_study2/`.
+- `analysis_study2/STUDY1_REPRODUCTION.md` prints the Study 1 permutation p as 0.00505, its exact value (was rounded to 0.0050); the JSON record is unchanged.
+- `tools/build_public_package.py`: the public copy of a record package, with the home-folder prefix written as `~` in run manifests and event logs only and both SHA256 lists.
+- Dependencies: openpyxl 3.1.5 and python-docx 1.2.0 (with et_xmlfile 2.0.0 and lxml 6.2.0) for the interface. `NOTICE` for the bundled font licences.
+- Documentation: README rewritten for 1.1.0; `docs/README.md`, a map of the documents; REPRODUCIBILITY, DATA_NOTICE and the external reproduction test cover Study 2b; CITATION 1.1.0 with the author's ORCID iD.
 
 ## 1.1.0-rc5 (28 November 2026)
 
