@@ -62,8 +62,11 @@ The Study 1 records were produced with the desktop application of version 1.0.0.
 python run_experiment.py --data-dir ./data --prompts-dir ./prompts --output-dir ./runs/practice \
   --culture german --condition 3 --max-items 1 --dry-run     # free: nothing is sent
 python run_experiment.py --data-dir ./data --prompts-dir ./prompts --output-dir ./runs \
+  --model claude-sonnet-4-6 \
   --culture german --condition 3 --max-items 1               # one paid call, in another folder
 ```
+
+The request body is that of 1.0.0; the HTTP request around it can differ. For a model whose configuration in `study2_config.py` records an Anthropic API version (`claude-sonnet-4-6`: `2023-06-01`), the runner now sends that version as the `anthropic-version` header, because the pinned SDK's default API version rejects a `temperature` field, which the Study 1 body carries (`study2_providers.request_headers`). This combination of SDK, header and `temperature: 0` is the one the Study 2 research run used for `claude-sonnet-4-6`, which is why the paid example names it. The Study 1 default model `claude-opus-4-6` has no recorded API version: its request goes out with the SDK's default version and `temperature: 0`, and has not been checked with a live call in 1.1.0. That check waits for the PI (docs/ui/UI_MERGE_NOTES.md, section 6, item 2); until then, a paid run of the default model may be rejected by the API.
 
 ## Study 2
 
