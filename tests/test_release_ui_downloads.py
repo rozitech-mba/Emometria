@@ -73,6 +73,7 @@ def test_scenario_table_keeps_the_registered_text_and_names_each_run(study):
     if not orig:
         pytest.skip("analysis_study2 is absent")
     assert len(runs) == orig.count("\n## ") and len(set(runs)) == len(runs)
-    added = [l for l in shown.split("\n") if l.startswith("*Run `")]
-    assert len(added) == len(runs) and all(f"`{r}`" in l for r, l in zip(runs, added))
-    assert re.sub(r"\n\n\*Run `[^`]+`[^*]*\*", "", shown) == orig          # every registered byte unchanged
+    added = [l for l in shown.split("\n") if l.startswith("*Run ")]
+    # W2_005: the run id in plain italic, the face of the text view (a code span fell back to a typewriter font)
+    assert len(added) == len(runs) and all(l.startswith(f"*Run {r}") and "`" not in l for r, l in zip(runs, added))
+    assert re.sub(r"\n\n\*Run [^*]*\(added by the interface\)\*", "", shown) == orig   # every registered byte unchanged

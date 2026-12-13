@@ -652,7 +652,7 @@ def _study_data(study):
     return C2.Study2Source(study2.analysis_dir(APP_DIR, study), study)
 
 
-@pytest.mark.parametrize("study, n_rows", [("S2", 296), ("S2B", 924)])
+@pytest.mark.parametrize("study, n_rows", [("S2", 296), ("S2B", 1104)])     # S2B: 924, and 180 pair cells (W2_005)
 def test_study_views_show_the_registered_tables_in_every_place(study, n_rows):
     """Each difference, interval, permutation p and n: registered table (house form of its exact value), screen
     table, chart label and workbook cell (through LibreOffice when installed) show the same digits."""
@@ -716,7 +716,7 @@ def test_study_views_follow_the_house_standard():
                     if col in disp.columns:
                         ps = [r[disp.columns.index(col)] for r in shown]
                         assert all(re.fullmatch(r"\d\.\d{5}", p) and float(p) > 0 for p in ps), ps
-                diff = next(c for c in ("Difference", "High minus Low") if c in disp.columns)
+                diff = next(c for c in ("Difference", C2.RC_DIFF) if c in disp.columns)
                 assert all(re.fullmatch(r"[+-]?\d+\.\d\d", r[disp.columns.index(diff)]) for r in shown)
                 assert all(re.fullmatch(r"\[-?\d+\.\d\d, -?\d+\.\d\d\]", r[disp.columns.index("95% interval")])
                            for r in shown)

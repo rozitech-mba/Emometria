@@ -546,7 +546,8 @@ def scenario_table_with_runs(adir: Path):
     def add(m):
         run = next(it)
         arm = next((a for a in ("high", "low") if str(run).endswith(f"-{a}")), None)
-        return f"{m.group(0)}\n\n*Run `{run}`" + (f", arm {arm.capitalize()}" if arm else "") + " (added by the interface)*"
+        # plain italic in the text view's own face (W2_005): a code span would fall back to a system typewriter font
+        return f"{m.group(0)}\n\n*Run {run}" + (f", arm {arm.capitalize()}" if arm else "") + " (added by the interface)*"
     return _SCENARIO_HEADING.sub(add, md)
 
 

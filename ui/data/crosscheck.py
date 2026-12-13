@@ -314,7 +314,8 @@ def study2_rows(data, sheets: "StudySheets" = None) -> list:
             where = ctx_short(r["context"]) if kind != "pooled" else "five contexts pooled"
             head = f"{name}, {C2.contrast_title(r['contrast'])}" + (", arm High minus arm Low" if kind == "rc" else "")
             diff_col = "High minus Low" if kind == "rc" else "Difference"
-            q = [("difference", pp(r["accuracy_diff"]), dcols.index(diff_col), t.columns.index(diff_col)),
+            ddiff = C2.RC_DIFF if kind == "rc" else diff_col        # the screen header of the reasoning table
+            q = [("difference", pp(r["accuracy_diff"]), dcols.index(ddiff), t.columns.index(diff_col)),
                  ("95% interval", iv(r["accuracy_ci95_low"], r["accuracy_ci95_high"]), dcols.index("95% interval"),
                   None)]
             if kind == "primary":
@@ -322,6 +323,18 @@ def study2_rows(data, sheets: "StudySheets" = None) -> list:
                        t.columns.index("Permutation p")),
                       ("Bonferroni p", F.perm_p_value(Decimal(r["p_bonferroni"])), dcols.index("Bonferroni p"),
                        t.columns.index("Bonferroni p"))]
+            if kind == "rc":                          # W2_005: the pair cells, arm High / arm Low
+                def share_of(v):
+                    return F.share(Decimal(v)) if v not in (None, "") else "not given"
+                q += [("tokens, High / Low", f"{F.number(Decimal(r['mean_reasoning_tokens_high']), 1)} / "
+                       f"{F.number(Decimal(r['mean_reasoning_tokens_low']), 1)}", dcols.index("Tokens,\nHigh / Low"),
+                       None),
+                      ("uptake, High / Low", f"{share_of(r['reasoning_share_high'])} / "
+                       f"{share_of(r['reasoning_share_low'])}", dcols.index("Uptake,\nHigh / Low"),
+                       ("Reasoning uptake, High", "Reasoning uptake, Low")),
+                      ("agreement, High / Low", f"{share_of(r['replicate_agreement_high'])} / "
+                       f"{share_of(r['replicate_agreement_low'])}", dcols.index("Agreement,\nHigh / Low"),
+                       ("Replicate agreement, High", "Replicate agreement, Low"))]
             nkey = "n_items" if kind == "rc" else "n_pairs"
             ncol = "Scenarios" if kind == "rc" else "Scenario pairs"
             q.append(("n", F.count(int(Decimal(r[nkey]))), None, t.columns.index(ncol)))
@@ -338,7 +351,10 @@ def study2_rows(data, sheets: "StudySheets" = None) -> list:
                     # interval on screen has no sign on its bounds (house standard example), so a plus is dropped
                     bounds = [sheets.shown(t.name, i, c).lstrip("+") for c in (lo, hi)]
                     places[f"sheet, {t.name} (CI low, CI high)"] = f"[{bounds[0]}, {bounds[1]}]"
-                else:
+                elif isinstance(tcol, tuple):             # a pair: the two workbook cells, as a spreadsheet shows them
+                    pair = [sheets.shown(t.name, i, t.columns.index(c)) for c in tcol]
+                    places[f"sheet, {t.name} ({tcol[0]}, {tcol[1]})"] = f"{pair[0]} / {pair[1]}"
+                elif tcol is not None:                    # (the mean tokens: the workbook keeps two decimals)
                     places[f"sheet, {t.name}"] = sheets.shown(t.name, i, tcol)
                 rep = report.get(tspec.title, {}).get(dcols[dcol]) if dcol is not None else None
                 if rep is not None:

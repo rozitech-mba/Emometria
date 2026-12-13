@@ -103,3 +103,87 @@ def test_setup_without_archive_and_about_cut_nothing(window, qapp, tmp_path):
     S.set(S.RESULTS_DIR, str(make_source(tmp_path / "archive", n=4)))
     window.state.settings_changed.emit()
     window.resize(1360, 900)
+
+
+def test_no_table_is_wider_than_its_card(window, qapp, tmp_path):
+    """W2_005: the content of every table (the sum of its column widths) fits the width the card gives it, at the
+    three window sizes, in every view of every source: the six Results tabs (Study 1 sources with the three model
+    names), the views of Study 2 and Study 2b, and every other screen. A wider table hides its last columns."""
+    from ui import settings as S
+    from ui.charts import cards_for
+    from ui.widgets.cards import AutoTable
+    from test_ui_round2 import FOLDERS
+    from PySide6.QtWidgets import QTableWidget
+    S.set(S.RESULTS_DIR, str(make_source(tmp_path / "src", models=FOLDERS, n=10)))
+    window.state.settings_changed.emit()
+
+    def wide(root):
+        out = []
+        for t in root.findChildren(QTableWidget):
+            if not t.isVisible():
+                continue
+            hh = t.horizontalHeader()
+            content = sum(hh.sectionSize(j) for j in range(t.columnCount()) if not t.isColumnHidden(j))
+            if content > t.viewport().width() + 2:
+                out.append((t.accessibleName()[:70], content, t.viewport().width()))
+        return out
+
+    checked = 0
+    page = window.pages["results"]
+    window.show_page("results")
+    views = [("archive", tab) for tab in ("overview", "accuracy", "emotions", "statistics", "models", "reports")]
+    views += [("study2", None), ("study2b", None)]
+    for src, tab in views:
+        page.pick_source(src)
+        if tab:
+            page.pick_tab(tab)
+            want = [c.id for c in cards_for(tab, page.data()) if c.table is not None]
+            assert wait_until(qapp, lambda: all(page.findChild(QWidget, cid) is not None for cid in want)
+                              and (not page.task.isVisible() or page.task.text.text() == ""), 180), tab
+        else:
+            assert wait_until(qapp, lambda: page.stack.currentWidget().objectName() == f"results_view_{src}", 60)
+        for size in SIZES:
+            window.resize(*size)
+            _settle(qapp)
+            view = page.stack.currentWidget()
+            assert not wide(view), (src, tab, size, wide(view)[:3])
+            checked += sum(1 for t in view.findChildren(AutoTable) if t.isVisible())
+        window.resize(1360, 900)
+    for key in ("setup", "prompts", "run", "study2", "export", "about"):
+        window.show_page(key)
+        for size in SIZES:
+            window.resize(*size)
+            _settle(qapp)
+            assert not wide(window.pages[key]), (key, size, wide(window.pages[key])[:3])
+    window.resize(1360, 900)
+    page.pick_source("archive")
+    assert checked >= 3 * (6 + 9)           # at least the tables of Study 2 and Study 2b at the three sizes
+
+
+def test_reasoning_values_show_pairs_and_the_marks_line(window, qapp):
+    """W2_005: the reasoning values tables of Study 2b show one column per pair (arm High / arm Low) and the marks of
+    the protocol in one line under the table; the Table download keeps every column."""
+    from ui.charts import study2 as C2
+    from ui.data import study2 as D
+    from ui.widgets.cards import ResultCard
+    window.show_page("results")
+    page = window.pages["results"]
+    page.pick_source("study2b")
+    assert wait_until(qapp, lambda: page.stack.currentWidget().objectName() == "results_view_study2b", 60)
+    view = page.stack.currentWidget()
+    data = C2.Study2Source(D.analysis_dir(D.APP_DIR, "S2B"), "S2B")
+    for c, tok in list(C2.TOKEN.items())[:4]:
+        card = view.findChild(ResultCard, f"s2b_rc_{tok}_table")
+        heads = [card.table.horizontalHeaderItem(j).text() for j in range(card.table.columnCount())]
+        assert heads == ["Model", "Context", "High minus\nLow", "95% interval", "Tokens,\nHigh / Low",
+                         "Uptake,\nHigh / Low", "Agreement,\nHigh / Low"]
+        assert all(" / " in card.table.item(i, 5).text() for i in range(card.table.rowCount()))
+        line = find(card, f"s2b_rc_{tok}_table_marks", QLabel)
+        assert line.text() == C2.reasoning_marks_line(data, c) == "Marks (protocol Section 3.3): none in this contrast"
+        assert line.mapTo(card, QPoint(0, 0)).y() > card.table.mapTo(card, QPoint(0, 0)).y()
+        full = card.spec.table(data, None).columns
+        assert "Marks" in full and "Reasoning uptake, Low" in full and len(full) == 13
+    marked = {"marking": "", "uptake_marking": "low reasoning uptake", "replicate_agreement_note": "",
+              "informative_about_reasoning": "True", "low_reasoning_uptake": "True"}
+    assert C2.reasoning_marks(marked) == "low reasoning uptake"
+    page.pick_source("archive")
