@@ -19,6 +19,7 @@ Evidence named in the last column:
 | `tools/ui_screenshots.py` | 0a9dd61, 34ef123, e46380c, 96460a8, 3d1547f | interface redesign: offscreen screenshots for review | none |
 | `tests/test_ui_*` | ui-refresh, merged in feb7c84; 7ef98fd; 9b15fc9 | interface tests; the request-body test runs against `v1.1.0-s2b3` (UI merge note line 62); the archive is read from this repository only | none |
 | `run_experiment.py` | e3aa324 | interface redesign, CP1 reply Section 10 item 2: the Study 1 runner sends sampling through `study2_providers` in the form the pinned Anthropic SDK accepts | none: the request body is unchanged (E1) |
+| `run_experiment.py` | W1_004 | the usage examples of the module docstring write to `./runs` (the archive guard refuses `./results`); comments only | none: no code changes |
 | `requirements.txt` | 685d289 | UI merge note line 7: openpyxl 3.1.5 and python-docx 1.2.0 for the interface | none: no package of the studies changes version |
 | `requirements.lock` | 685d289 | UI merge note line 7: openpyxl 3.1.5, et_xmlfile 2.0.0, python-docx 1.2.0, lxml 6.2.0 added; every other line unchanged | none |
 | `run_study2.py` | faa249c, 9a9638a | Study 2b support (freeze tags s2b1 and s2b2): study ids, arms, output limits, Study 2b guards | none for Study 2: its requests are unchanged (E1) and its tables reproduce (E3) |
@@ -38,6 +39,7 @@ Evidence named in the last column:
 | `tools/study2_valid_pairs.py` | 8d0c220 | Study 2 exploratory valid-pairs table (CP3 reply item B) | exploratory, not registered; registered results unchanged |
 | `tools/build_independent_check.py` | c341003 | Study 2 redaction test and record package | none: reads and packages |
 | `tools/build_public_package.py` | W1_003 | public copy of a record package: the home-folder prefix written as `~` in `run_manifest.json` and `events.jsonl` only, both SHA256 lists (DATA_NOTICE.md) | none: reads a package, writes a copy; record files untouched |
+| `tools/build_results_zip.py` | W1_004 | the Study 1 archive as a release asset: `results.zip` from the 72 result files of `study1_manifest.json` only, checked against it, deterministic | none: reads the archive, writes a zip |
 | `tools/independent_check/compare.py` | ccc3026 | Study 2 independent check, PI's script, copied unchanged | none |
 | `tools/independent_check/load.py` | ccc3026 | as above | none |
 | `tools/independent_check/primary.py` | ccc3026 | as above | none |

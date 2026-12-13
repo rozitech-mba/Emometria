@@ -9,10 +9,10 @@ Runs four conditions across six cultures using Claude Opus 4.6:
   4. Rich prompt cited — same with inline academic citations
 
 Usage:
-  python run_experiment.py --data-dir ./data --prompts-dir ./prompts --output-dir ./results --api-key sk-...
-  python run_experiment.py --data-dir ./data --prompts-dir ./prompts --output-dir ./results --api-key sk-... --culture german --condition 3
-  python run_experiment.py --data-dir ./data --prompts-dir ./prompts --output-dir ./results --api-key sk-... --max-items 50
-  python run_experiment.py --data-dir ./data --prompts-dir ./prompts --output-dir ./results --api-key sk-... --dry-run
+  python run_experiment.py --data-dir ./data --prompts-dir ./prompts --output-dir ./runs --api-key sk-...
+  python run_experiment.py --data-dir ./data --prompts-dir ./prompts --output-dir ./runs --api-key sk-... --culture german --condition 3
+  python run_experiment.py --data-dir ./data --prompts-dir ./prompts --output-dir ./runs --api-key sk-... --max-items 50
+  python run_experiment.py --data-dir ./data --prompts-dir ./prompts --output-dir ./runs --api-key sk-... --dry-run
 """
 
 import argparse
