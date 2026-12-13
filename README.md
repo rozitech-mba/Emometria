@@ -107,7 +107,7 @@ The parentheses keep the `cd` inside a subshell, so the next command starts at t
 **Study 2 and Study 2b.** The raw records are not in git; they are the record packages attached to the release. From the Study 2 package take only its records, so that the tracked tables you compare with stay as they are: `unzip emometria_S2-2026_independent_check_public.zip 'study2_runs/*'` puts them in `study2_runs/S2-2026/`. Unzip the Study 2b package whole at the repository root: `unzip emometria_S2B-2026_independent_check.zip` puts its records in `emometria_S2B-2026_independent_check/records/S2B-2026/` (it touches no tracked file). Then one command recomputes every registered table of both studies from the records and compares it byte for byte with `analysis_study2/`:
 
 ```bash
-python -m pytest tests/test_release_reproduction.py     # about three minutes; skipped with a message if the records are absent
+python -m pytest tests/test_release_reproduction.py     # three to seven minutes, depending on the computer; skipped with a message if the records are absent
 ```
 
 Or step by step:

@@ -173,15 +173,43 @@ def test_bundle_structure_and_checksums(qapp, tmp_path):
         assert z.read("DATA_NOTICE.md") == (Path(__file__).resolve().parent.parent / "DATA_NOTICE.md").read_bytes()
 
 
+BUILD_IN_ITS_OWN_INTERPRETER = r"""
+import datetime, os, socket, sys
+def refuse(*a, **k):
+    raise OSError("network blocked in the determinism test")
+socket.socket.connect = socket.socket.connect_ex = socket.create_connection = socket.getaddrinfo = refuse
+repo, src, out, runs = sys.argv[1:5]
+sys.path.insert(0, repo)
+import export_bundle as EB
+print(EB.build_bundle("study1", out, results_dir=src, runs_dir=runs, options={"print_quality": False},
+                      now=datetime.datetime(2026, 11, 28, 12, 0)))
+"""
+
+
 def test_bundle_is_deterministic(qapp, tmp_path):
+    """A fresh run reproduces the data files byte for byte: the two bundles are built in two interpreters (W1_007,
+    from the advisor's Linux rehearsal). Inside one process, matplotlib carries plotting state from one figure to the
+    next, so a second build in the same process could differ in one SVG coordinate by 0.000001 on Linux
+    (docs/ui/DECISIONS_LOG.md, decision 14)."""
+    import subprocess
+    import sys
+    repo = Path(__file__).resolve().parent.parent
     src = make_source(tmp_path / "archive", n=20)
-    a = checksums(build(tmp_path, "one", src))
-    b = checksums(build(tmp_path, "two", src))
+    env = {**os.environ, "QT_QPA_PLATFORM": "offscreen", "EMOMETRIA_SETTINGS_FILE": str(tmp_path / "settings.ini")}
+    sums = []
+    for name in ("one", "two"):
+        r = subprocess.run([sys.executable, "-c", BUILD_IN_ITS_OWN_INTERPRETER, str(repo), str(src),
+                            str(tmp_path / name), str(tmp_path / "no_runs")], capture_output=True, text=True,
+                           env=env, cwd=tmp_path)
+        assert r.returncode == 0, r.stderr[-2000:]
+        sums.append(checksums(Path(r.stdout.strip().splitlines()[-1])))
+    a, b = sums
     # Data files: the raw answers, every table, the prompts, and the charts as SVG (the vector form). PNG and PDF
-    # charts are covered by checksums.txt but are not byte-stable across builds in one process: matplotlib
-    # rasterises line markers and orders PDF objects depending on earlier figures (docs/ui/DECISIONS_LOG.md).
+    # charts are covered by checksums.txt but are not byte-stable across builds: matplotlib rasterises line markers
+    # and orders PDF objects depending on earlier figures (docs/ui/DECISIONS_LOG.md).
     data = [n for n in a if n.startswith(DATA_PARTS) and not (n.startswith("figures/") and not n.endswith(".svg"))]
     assert data and all(a[n] == b[n] for n in data), [n for n in data if a[n] != b[n]][:5]
+    assert any(n.startswith("figures/") and n.endswith(".svg") for n in data)
     assert {n for n in a if n.startswith("tables/")} == {n for n in b if n.startswith("tables/")}
 
 

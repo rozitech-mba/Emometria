@@ -12,7 +12,7 @@ At the repository root, take the records from the two record packages (`unzip em
 python -m pytest tests/test_release_reproduction.py
 ```
 
-It recomputes every registered table of S2-2026 and of S2B-2026 (including the reasoning contrast) from the records with the code of this checkout and compares each byte for byte with `analysis_study2/`. The only difference it allows is the group heading of `SCENARIO_TABLE.md`, which since this release names the run (`## <model> (<role>, run <run id>)`). It takes about three minutes and is skipped, with a message saying what to unzip, where the records are absent.
+It recomputes every registered table of S2-2026 and of S2B-2026 (including the reasoning contrast) from the records with the code of this checkout and compares each byte for byte with `analysis_study2/`. The only difference it allows is the group heading of `SCENARIO_TABLE.md`, which since this release names the run (`## <model> (<role>, run <run id>)`). It takes three to seven minutes, depending on the computer, and is skipped, with a message saying what to unzip, where the records are absent.
 
 ## Study 1 (the MBA dissertation; Emometria 1.0.0)
 
