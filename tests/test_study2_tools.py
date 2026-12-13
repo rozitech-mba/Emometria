@@ -1,5 +1,6 @@
 """Tests for the post-collection tools: run report, result notes and the independent-check package."""
 
+import hashlib
 import json
 import sys
 import zipfile
@@ -46,14 +47,16 @@ def test_share_formatting():
 def test_redaction_scan_finds_keys_and_env_values_without_returning_them(tmp_path, monkeypatch):
     monkeypatch.setattr(bic, "REPO_ROOT", tmp_path)
     a = tmp_path / "a.json"
-    a.write_text(json.dumps({"h": f"Bearer {'x' * 30}", "k": FAKE_KEY}))
+    a.write_text(json.dumps({"h": f"Bearer {'x' * 30}"}))      # each kind in its own file (Codex review of 1.1.0)
+    k = tmp_path / "k.json"
+    k.write_text(json.dumps({"k": FAKE_KEY}))
     b = tmp_path / "b.txt"
     b.write_text("plain secretvalue-0123456789abcdef text")
     c = tmp_path / "c.txt"
     c.write_text("nothing here: claude-sonnet-4-6, max_tokens 16")
-    hits = bic.scan([a, b, c], ["secretvalue-0123456789abcdef"])
+    hits = bic.scan([a, k, b, c], ["secretvalue-0123456789abcdef"])
     paths = {h[0] for h in hits}
-    assert paths == {"a.json", "b.txt"}
+    assert paths == {"a.json", "k.json", "b.txt"}
     assert all(FAKE_KEY not in kind and "secretvalue" not in kind for _, kind in hits)
 
 
@@ -78,8 +81,12 @@ def test_package_is_deterministic_and_lists_every_file(tmp_path, monkeypatch):
     with zipfile.ZipFile(d1) as z:
         names = z.namelist()
         sums = z.read("SHA256SUMS.txt").decode()
+        members = {n: z.read(n) for n in names if n != "SHA256SUMS.txt"}
     assert "study2_runs/S2-T/run-1/x.json" in names and "analysis_study2/S2-T/summary.md" in names
-    assert sums.count("\n") == 4
+    # Every member is listed once, under its own name, with the digest of its own bytes (Codex review of 1.1.0).
+    listed = dict(reversed(line.split("  ", 1)) for line in sums.splitlines())
+    assert sorted(listed) == sorted(members) and len(sums.splitlines()) == len(members) == 4
+    assert all(hashlib.sha256(members[n]).hexdigest() == listed[n] for n in members)
 
 
 def test_package_refused_on_a_hit(tmp_path, monkeypatch):
@@ -157,9 +164,16 @@ def test_valid_pairs_family_labels_follow_role_and_context():
     assert all(c[2] == "secondary" for c in vp.contrasts_for("german", "continuity"))
 
 
-def test_valid_pairs_outputs_are_headed_exploratory(tmp_path):
+def test_valid_pairs_outputs_are_headed_exploratory(tmp_path, monkeypatch):
     md = vp.markdown([], "S2-T")
     assert md.startswith("# Exploratory, not registered")
+    # The CSV is headed as well, on its first line (Codex review of 1.1.0).
+    monkeypatch.setattr(vp, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(vp, "run", lambda study_id: [])
+    (tmp_path / "analysis_study2" / "S2-T").mkdir(parents=True)
+    assert vp.main(["--study-id", "S2-T"]) == 0
+    first = (tmp_path / "analysis_study2" / "S2-T" / "exploratory_valid_pairs.csv").read_text().splitlines()[0]
+    assert first.startswith("# Exploratory, not registered")
 
 
 # Run report tool, Study 2b path (W1_005)
