@@ -514,6 +514,42 @@ def scenario_table(adir: Path):
     return None
 
 
+ROLE_ORDER = ("confirmatory", "generalisation", "continuity", "unassigned")    # study2_analysis.ROLE_ORDER
+_SCENARIO_HEADING = re.compile(r"^## (.+) \(([a-z]+)\)$", re.MULTILINE)
+
+
+def scenario_runs(adir: Path) -> list:
+    """The run of each section of SCENARIO_TABLE.md, in order: the groups of the committed results.json in the
+    order study2_analysis.scenario_table writes them (roles in ROLE_ORDER). Empty when the model and role of any
+    section do not match (then nothing is added). The section contents are checked against the records, run by
+    run, by tests/test_release_reproduction.py."""
+    import json
+    md, res = scenario_table(adir), Path(adir) / "results.json"
+    if not md or not res.is_file():
+        return []
+    groups = json.loads(res.read_text(encoding="utf-8")).get("groups") or []
+    ordered = [g for role in ROLE_ORDER for g in groups if g.get("role") == role]
+    heads = _SCENARIO_HEADING.findall(md)
+    if len(heads) != len(ordered) or any((g.get("model_id"), g.get("role")) != h for g, h in zip(ordered, heads)):
+        return []
+    return [g.get("run_id") for g in ordered]
+
+
+def scenario_table_with_runs(adir: Path):
+    """SCENARIO_TABLE.md word for word, with one added line under each section heading naming its run and arm
+    (Codex review of 1.1.0, section 3: the two arms of one model have the same heading in the registered file)."""
+    md, runs = scenario_table(adir), scenario_runs(adir)
+    if not md or not runs:
+        return md
+    it = iter(runs)
+
+    def add(m):
+        run = next(it)
+        arm = next((a for a in ("high", "low") if str(run).endswith(f"-{a}")), None)
+        return f"{m.group(0)}\n\n*Run `{run}`" + (f", arm {arm.capitalize()}" if arm else "") + " (added by the interface)*"
+    return _SCENARIO_HEADING.sub(add, md)
+
+
 def cue_dose(root: Path = APP_DIR) -> dict:
     """{context: {"units", "ids", "tokens"}} from prompts/study2/CUE_DOSE.md."""
     text = _read(CUE_DOSE, root)

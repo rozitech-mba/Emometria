@@ -87,6 +87,9 @@ def compare(out: Path, committed: Path, expected: set) -> list:
         new, old = (out / name).read_bytes(), (committed / name).read_bytes()
         if name == "SCENARIO_TABLE.md":
             check_headings(new.decode("utf-8"), old.decode("utf-8"), committed)
+            # The run the interface names under each committed section is the run recomputed there (Codex review).
+            from ui.data.study2 import scenario_runs
+            assert [run for _, _, run in NEW_HEADING.findall(new.decode("utf-8"))] == scenario_runs(committed)
             new = HEADING.sub(r"\1)", new.decode("utf-8")).encode("utf-8")
         assert new == old, f"{committed.name}/{name} differs from the recomputed table"
     return written

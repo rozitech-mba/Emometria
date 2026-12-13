@@ -417,13 +417,15 @@ def cards(data: Study2Source) -> list:
     from ui.widgets.base import Card, card_header
     from ui.widgets.cards import ResultCard, make_table_widget
     out = [ResultCard(spec, data, None) for spec in specs(data)]
-    md = D.scenario_table(data.adir)
+    md = D.scenario_table_with_runs(data.adir)
     if md:
         c = Card(padding=(22, 18, 22, 20), spacing=12)
         c.setObjectName(f"{data.prefix}_scenario_table")
+        added = md != D.scenario_table(data.adir)
         c.lay.addWidget(card_header("Scenario table", "The registered scenario table, word for word "
                                                       f"({D.STUDIES[data.study]['analysis'].as_posix()}/"
-                                                      "SCENARIO_TABLE.md); no verdict is added here"))
+                                                      "SCENARIO_TABLE.md); no verdict is added here" +
+                                    ("; the line under each model names its run, from results.json" if added else "")))
         v = QTextBrowser()
         v.setProperty("flat", True)
         v.setMarkdown(md)                     # word for word (W2_003, PI decision of 13 December 2026)

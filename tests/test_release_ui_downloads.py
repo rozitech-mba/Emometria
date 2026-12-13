@@ -1,6 +1,7 @@
 """Interface downloads of the closed studies (Codex review of 1.1.0, section 3). Offline; offscreen."""
 
 import os
+import re
 import zipfile
 
 import pytest
@@ -61,3 +62,17 @@ def test_reasoning_cards_show_uptake_agreement_and_marks_of_the_registered_table
     assert seen == len(reg)
     assert C2.reasoning_marks({"low_reasoning_uptake": "True", "informative_about_reasoning": "False"}) == \
         "uninformative about reasoning; low reasoning uptake"
+
+
+@pytest.mark.parametrize("study", ["S2", "S2B"])
+def test_scenario_table_keeps_the_registered_text_and_names_each_run(study):
+    from ui.data import APP_DIR
+    from ui.data import study2 as D
+    adir = D.analysis_dir(APP_DIR, study)
+    orig, shown, runs = D.scenario_table(adir), D.scenario_table_with_runs(adir), D.scenario_runs(adir)
+    if not orig:
+        pytest.skip("analysis_study2 is absent")
+    assert len(runs) == orig.count("\n## ") and len(set(runs)) == len(runs)
+    added = [l for l in shown.split("\n") if l.startswith("*Run `")]
+    assert len(added) == len(runs) and all(f"`{r}`" in l for r, l in zip(runs, added))
+    assert re.sub(r"\n\n\*Run `[^`]+`[^*]*\*", "", shown) == orig          # every registered byte unchanged
