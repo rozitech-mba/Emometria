@@ -1,10 +1,10 @@
 # Architecture
 
-This document describes how Emometria is put together: the pipeline, the design choices behind it, the modules, the on-disk storage model, the validation layer, the configuration surface, and the known limitations. It documents the platform as released; it does not change its behaviour.
+This document describes how Emometria 1.1.0 is put together: the Study 1 pipeline of version 1.0.0 and the design choices behind it, the modules (including the desktop interface and the Study 2 and Study 2b components of 1.1.0), the on-disk storage model, the validation layer, the configuration surface, and the known limitations. The Study 2 and Study 2b runner, guards and analysis are described in `docs/STUDY2_RUNBOOK.md`, `docs/STUDY2_ANALYSIS.md` and `REPRODUCIBILITY.md`.
 
 ## The pipeline
 
-Emometria runs one item at a time through a fixed sequence:
+In Study 1, Emometria runs one item at a time through a fixed sequence:
 
 ```
 CuLEmo Benchmark
@@ -32,9 +32,9 @@ Each item is presented under one condition to one model, the prediction is recor
 
 ## Design principles
 
-- **Provider-agnostic execution.** A single classification path dispatches to either the native Anthropic SDK (Claude) or OpenRouter (GPT-4o, Gemini). The prompt construction, decoding parameters, validation, and output format are identical regardless of provider, so the manipulation under study — cultural context depth — is the only thing that varies across an experiment. This keeps the three models comparable.
+- **Provider-agnostic execution.** A single classification path dispatches to either the native Anthropic SDK (Claude) or OpenRouter (GPT-4o, Gemini). The prompt construction, decoding parameters, validation, and output format are identical regardless of provider, so the manipulation under study (cultural context depth) is the only thing that varies across an experiment. This keeps the three models comparable.
 
-- **Checkpointing.** Intermediate results are flushed to disk every `CHECKPOINT_EVERY` items (default 25). A long run that is interrupted — by a rate limit, a network failure, or the user — does not lose completed work, and the run can resume. Given that a full run is 28,800 calls, durability matters.
+- **Checkpointing.** Intermediate results are flushed to disk every `CHECKPOINT_EVERY` items (default 25). A long run that is interrupted (by a rate limit, a network failure, or the user) does not lose completed work, and the run can resume. Given that a full run is 28,800 calls, durability matters.
 
 - **Audit trail.** Every item's record persists the index, the question, the gold emotion and sentiment, the predicted emotion, validity and correctness flags, and token usage. Nothing about a prediction is inferred after the fact; the stored record is the primary evidence behind every reported number.
 
@@ -44,12 +44,12 @@ Line counts are approximate and given for orientation, not as a contract.
 
 | Module | Lines | Responsibility | Key interfaces |
 | --- | ---: | --- | --- |
-| `__about__.py` | 50 | Platform identity (name, version, author, credits) — single source of truth | `APP_NAME`, `VERSION`, `DESCRIPTION`, `BANNER` |
+| `__about__.py` | 50 | Platform identity (name, version, author, credits); single source of truth | `APP_NAME`, `VERSION`, `DESCRIPTION`, `BANNER` |
 | `config.py` | 35 | Operational configuration: default model, endpoints, decoding, pricing, checkpoint cadence | `DEFAULT_MODEL`, `MAX_TOKENS`, `TEMPERATURE`, `CHECKPOINT_EVERY` |
 | `app.py` | 44 | Thin entry point of the desktop app: application, fonts, theme and the main window; the screens live in `ui/` | `python app.py` |
 | `ui/` | 12,559 (55 files) | Desktop interface: navigation rail with seven screens (Setup, Prompts, Run, Results, Study 2, Export, About) under `ui/pages/`, shared widgets under `ui/widgets/`, data access under `ui/data/`, charts under `ui/charts/`, Word/PDF reports, its own settings store (`ui/settings.py`), and the run engine (the 1.0.0 `LogBridge`, `WorkItem`, `WorkResult`, `ApiWorker`) in `ui/run_engine.py`; fonts in `ui/fonts/` (SIL OFL 1.1, see `NOTICE`) | Qt widgets; worker threads; `QSettings` ("Emometria"/"Emometria 1.1") |
 | `export_bundle.py` | 599 | Project bundle: raw answers, every table (Excel, CSV), every chart (PNG, SVG, PDF), a report (PDF, Word), the prompts as sent, a run record and SHA-256 checksums | `--scope study1/latest-run/study2/all`, `--out` |
-| `run_experiment.py` | 576 | CLI runner — equivalent alternative path; prompt construction, provider dispatch, checkpointing | `CULTURES`, `classify`, `read_json`; `--data-dir/--prompts-dir/--output-dir/--culture/--condition` |
+| `run_experiment.py` | 597 | Study 1 command-line runner: prompt construction, provider dispatch (sampling through `study2_providers` since 1.1.0, with the 1.0.0 request body), checkpointing | `CULTURES`, `classify`, `read_json`; `--data-dir/--prompts-dir/--output-dir/--culture/--condition` |
 | `analyse_results.py` | 454 | Summary statistics, per-culture breakdowns, condition comparisons | `--results-dir`, `--output` |
 | `statistical_analysis.py` | 555 | Inferential statistics: omnibus, adjacent contrasts, ordered trend, effect sizes, bootstrap CIs | `--results-dir`, `--output`; `bootstrap_ci_diff` |
 | `statistical_visualization.py` | 464 | Figures derived from the inferential statistics (forest plot, effect sizes, trend significance) | `--stats-report`, `--output-dir`, `--format` |
@@ -58,8 +58,18 @@ Line counts are approximate and given for orientation, not as a contract.
 | `build_dissertation_export.py` | 861 | Builds the consolidated Chapter 4 export (CSVs, figures, `analysis_summary.md`) | reads `./results/{model}/{culture}_condition{c}.json` |
 | `build_severity_analysis.py` | 331 | Error-severity breakdown (MILD / MODERATE / SEVERE) for Chapter 4 | writes `error_severity*.csv`, `fig6` |
 | `generate_dummy_results.py` | 162 | Synthetic results across the full matrix for testing the analysis path without API calls | writes `./dummy_results/` |
+| `run_study2.py` | 1,108 | Study 2 and Study 2b runner: offline by default; live mode paid and guarded (confirmation flags, freeze check, budget ceiling, pause rules, manifest-verified resume); per-record provenance | `--study-id`, `--run-id`, `--model`, `--provider`, `--mode`, `--arm`, `--output-limit` |
+| `study2_config.py` | 225 | Models, roles, decoding, prices and ceilings of Study 2; the Study 2b models and arms in their own table | `MODELS`, `STUDY2B_ENTRIES` |
+| `study2_providers.py` | 244 | Request bodies, headers and calls for Anthropic and OpenRouter, with the retry policy | `build_request_body`, `request_headers`, `call` |
+| `study2_guard.py` | 202 | Study 1 archive identity (`study1_manifest.json`) and the refusal to write into the archive folders | `verify`, `refuse_protected_output` |
+| `study2b_guard.py` | 162 | Study 2b rules for the runner and the analysis (study ids, arms, output limits, freeze tags) | `model_config`, `decoding_for` |
+| `prompt_audit.py`, `build_study2_prompts.py` | 649, 379 | Sentence-unit audit and partition of the cultural profiles; the builder of the Study 2 conditions with its post-build audit | `--sentences`, `--approve`; `--cue-dose` |
+| `study2_analysis.py` | 969 | Study 2 analysis on the reference resampling method: primary family, secondary estimands, stability, interaction, drift, scenario table; Study 1 reproduction; synthetic validation | `analyse`, `reproduce-study1`, `validate-synthetic` |
+| `study2_report.py`, `study2_figures.py`, `study2_sensitivity.py` | 214, 149, 161 | One report per comparison; black-and-white figures; minimum detectable effects from the Study 1 inputs | `--study-id`, `--tables` |
+| `study2b_analyse.py`, `study2b_reasoning_contrast.py` | 56, 315 | Study 2b analysis: the unchanged Study 2 analysis per model and arm; the reasoning contrast | `--study-id S2B-2026`, `--runs-root`, `--out-dir` |
+| `tools/` | 12 scripts and 3 folders | Reference resampling (`study1_reference.py`), run reports, result notes, packaging of the record packages and of `results.zip`, pilot tools, the independent checks, the Study 2b operations scripts, offscreen screenshots | see each script's docstring |
 
-> **Note on `build_dissertation_export.py`.** This script references model-directory names from the original run (it reads `./results/{model}/...` for the three original models). The original GPT-4o and Gemini raw per-item directories are not in this release, so the script cannot be re-run end-to-end against the missing models. The **authoritative consolidated numbers it originally produced are already present** in `dissertation_ch4_export/` and should be read from there. See [REPRODUCIBILITY.md](../REPRODUCIBILITY.md).
+> **Note on `build_dissertation_export.py`.** This script reads `./results/{model}/{culture}_condition{c}.json` for the three original models. With the Study 1 archive (the release asset `results.zip`) unzipped into `results/`, it rebuilds the Chapter 4 export; the tables are byte-identical to the committed ones (`REPRODUCIBILITY.md`).
 
 ## Storage model
 
@@ -85,7 +95,7 @@ Each file is a list of 400 records. A record has the shape:
 }
 ```
 
-The `index` field is what lets the four conditions be paired for within-item statistical tests. Input data in `data/*.json` is a parallel list of `{ "text_eng", "emotion_eng", "sentiment_eng" }` items, 400 per culture.
+The `index` field is what lets the four conditions be paired for within-item statistical tests. Study 2 and Study 2b records are stored under `study2_runs/<study id>/<run id>/` with a run manifest, an event log and a progress table, and each record adds the redacted request body, the raw response text, the finish reason, provider identifiers, usage as returned, timestamps, latency, retries, decoding and the prompt, data and code hashes. Input data in `data/*.json` is a parallel list of `{ "text_eng", "emotion_eng", "sentiment_eng" }` items, 400 per culture.
 
 ## Validation layer and failure handling
 
@@ -114,7 +124,6 @@ Operational settings live in `config.py`. The domain constants that define the e
 
 ## Known limitations
 
-- **Two models' raw outputs are absent.** Only Claude Opus 4.6 retains raw per-item data; GPT-4o and Gemini survive as derived figures and statistical reports. Authoritative numbers are in `dissertation_ch4_export/`.
-- **`build_dissertation_export.py` cannot be re-run end-to-end** against the three original models, because two of their raw input directories are missing (above).
-- **Per-call timing and retry metadata were not persisted.** `run_metadata.csv` records `retries`, `mean_latency_ms`, and `platform_version` as `not_recorded`, and approximates `run_start`/`run_end` from file modification times.
+- **The Study 1 raw outputs are a release asset.** The raw per-item outputs of all three Study 1 models are in `results.zip` (not in git); Claude Opus 4.6 is also in `primary_run_data/claude-opus-4-6/`. The authoritative consolidated numbers are in `dissertation_ch4_export/`.
+- **Per-call timing and retry metadata were not persisted in Study 1.** `run_metadata.csv` records `retries`, `mean_latency_ms`, and `platform_version` as `not_recorded`, and approximates `run_start`/`run_end` from file modification times. Study 2 and Study 2b persist them in every record.
 - **Outputs may drift over time.** Provider models change; exact reproduction depends on the availability of identical model snapshots.

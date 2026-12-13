@@ -1,5 +1,7 @@
 # Study 2 runbook
 
+This runbook records the commands of the Study 2 work package as they were run (protocol 1.2), and that is its purpose. On the release code a live run of the closed study ids is refused (`tests/test_release_freeze.py`); reproducing the tables needs only the offline commands of `REPRODUCIBILITY.md`.
+
 Every command of the Study 2 mission, copy-ready, run from the repository root (protocol version 1.2; CP1 reply of 28 November 2026). `<YYYYMMDD>` is the start date of a run. Model directory names replace `/` with `--` and `:` with `-` (for example `google--gemini-4-neon`).
 
 Keys live only in `.env` (gitignored): `ANTHROPIC_API_KEY=...` and `OPENROUTER_API_KEY=...`. No command takes a key as an argument, and no command prints one.

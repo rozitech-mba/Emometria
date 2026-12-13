@@ -7,10 +7,10 @@ assignees: ''
 ---
 
 <!--
-Emometria is a completed research release. Please read REPRODUCIBILITY.md first —
-it states what can and cannot be reproduced (notably, the original GPT-4o and
-Gemini raw per-item data is NOT included). If your problem is covered there,
-there may be nothing to fix.
+Emometria is a completed research release. Please read REPRODUCIBILITY.md first:
+it states what can be reproduced and with which files. The raw records are assets
+of the release, not in git (results.zip for Study 1, the record packages for
+Study 2 and Study 2b). If your problem is covered there, there may be nothing to fix.
 -->
 
 ## Environment
@@ -21,14 +21,16 @@ there may be nothing to fix.
 
 ## Execution path
 
-- [ ] Desktop GUI (`app.py`)
-- [ ] CLI runner (`run_experiment.py`)
+- [ ] Desktop application (`app.py`)
+- [ ] Study 1 command-line runner (`run_experiment.py`)
+- [ ] Study 2 / Study 2b runner (`run_study2.py`)
+- [ ] Reproduction test (`tests/test_release_reproduction.py`)
 - [ ] Analysis / visualisation script (please name it)
 
 ## Provider / model (if a live run is involved)
 
 - **Provider:** (Anthropic / OpenRouter / not applicable)
-- **Model:** (e.g. Claude Opus 4.6 / GPT-4o / Gemini 3 Flash Preview / not applicable)
+- **Model:** (e.g. Claude Opus 4.6 / GPT-4o / claude-sonnet-4-6 / google/gemini-4-argon / not applicable)
 
 ## Exact command or action
 
@@ -48,5 +50,5 @@ there may be nothing to fix.
 
 ## Additional context
 
-<!-- Anything else that helps — which artefact directory you were working from
-     (dissertation_ch4_export/, primary_run_data/, appendix_d_probe/), etc. -->
+<!-- Anything else that helps: which artefact directory you were working from
+     (dissertation_ch4_export/, primary_run_data/, appendix_d_probe/, analysis_study2/), etc. -->
