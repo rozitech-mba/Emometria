@@ -36,6 +36,14 @@ Emometria 1.1.0 adds two preregistered studies on the CuLEmo items and a new des
 
 Each of the eight files above was scanned before publication for the home-folder path, the user name of the collecting machine, key patterns and the exact key values used in the runs: no hit. The two presentations were scanned in their text (`pdftotext`) and their metadata in the same way: no hit.
 
+## Added after the release
+
+| file | what | size (bytes) | sha256 |
+|---|---|---|---|
+| `Emometria_Results_Study2_Study2b_v4.pdf` | version 4 of the results presentation (14 December 2026); version 3 above stays as published | 2,734,045 | `99edc8421982c519c91b74d1aec355fba8d25754e8b9a817e2dde7f8e8f51371` |
+
+Version 4 differs from version 3 in three places. The title of slide 10 said that no cue contrast is positive in Ethiopia, India and Mexico; of the 48 cue contrasts there, five point estimates are positive and none of them is below 0.05, so the title now says that no cue contrast is significantly positive. Slide 7 now states which label the cues of each context point to. A new slide 14 shows, for label cues alone, accuracy next to balanced accuracy and macro-F1, the two registered measures of redistribution: balanced accuracy is lower in 38 of 40 comparisons, while macro-F1 is higher in Germany and lower in most other comparisons. These counts are descriptive and not a new test. No table, record or number of the release changed. The file was scanned in the same way as the other files: no hit.
+
 ## Data and licences
 
 CuLEmo-derived materials (the items and the gold labels, including those inside the records and in `results.zip`) remain under their original authors' terms and attribution (Belay et al., 2025) and are not relicensed under MIT; the CuLEmo licence statements are reproduced as found in `DATA_NOTICE.md`, which goes with the data. Emometria code is MIT. The interface fonts are under the SIL Open Font Licence 1.1 (`NOTICE`).

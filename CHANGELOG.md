@@ -5,6 +5,7 @@ All notable changes to Emometria are documented in this file.
 ## After the release, 14 December 2026
 
 - The software DOI is recorded: 10.5281/zenodo.25173346 for version 1.1.0 and 10.5281/zenodo.25173345 for all versions, in `CITATION.cff` (`doi` and `identifiers`), `README.md` (badge and How to cite), `DATA_NOTICE.md` and the release notes. The citation of the interface carries the DOI. No other change; the tag `v1.1.0` is unchanged.
+- A further release asset, `Emometria_Results_Study2_Study2b_v4.pdf` (version 4 of the results presentation; version 3 stays as published): the title of slide 10 says that no cue contrast is significantly positive in Ethiopia, India and Mexico (five of the 48 point estimates are positive, none below 0.05); slide 7 states which label the cues of each context point to; a new slide 14 shows accuracy next to balanced accuracy and macro-F1 for label cues alone (descriptive counts). No table, record or number changed.
 
 ## 1.1.0 (Study 2, Study 2b and the new interface; 14 December 2026)
 
