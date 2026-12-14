@@ -7,7 +7,7 @@ This notice explains the provenance of the data in this repository and separates
 - **Emometria platform code**: every Python module in this repository (`app.py`, `run_experiment.py`, the analysis and visualisation scripts, `config.py`, `__about__.py`, and so on) is original work by Rozi Qzamil, released under the MIT License (see [LICENSE](LICENSE)).
 - **Benchmark data**: the emotion-classification items used by the experiment are derived from the **CuLEmo benchmark (Belay et al., 2025)**, a third-party resource. This data is **not** owned by Emometria and is **not** covered by the MIT License. It remains subject to its original terms.
 
-The two are kept distinct on purpose. The MIT License covers the platform; the benchmark data carries its own terms.
+The two are kept distinct on purpose. The MIT License covers the platform; the benchmark data carries its own terms. The platform is cited as software (`CITATION.cff`): Emometria 1.1.0, DOI [10.5281/zenodo.25173346](https://doi.org/10.5281/zenodo.25173346); all versions, DOI [10.5281/zenodo.25173345](https://doi.org/10.5281/zenodo.25173345).
 
 ## CuLEmo attribution
 

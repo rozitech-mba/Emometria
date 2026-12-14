@@ -298,8 +298,9 @@ def test_about_texts_come_from_the_sources():
     import __about__
     cite = about.citation()
     assert __about__.VERSION in cite and "Qzamil, R. (2026)" in cite
-    # B5: no bracket placeholder; the citation ends after the repository URL until a software DOI exists
-    assert "[" not in cite.replace("[Software]", "") and cite.endswith(__about__.REPOSITORY)
+    # B5: no bracket placeholder; since the release (W1_020) the citation ends with the software DOI of 1.1.0
+    assert "[" not in cite.replace("[Software]", "") and cite.endswith(f"{__about__.REPOSITORY}. "
+                                                                         "https://doi.org/10.5281/zenodo.25173346")
     assert "\u2014" not in about.name_meaning()["sentence"]
     assert about.academic_context()["title"] in __about__.ACADEMIC_CONTEXT
 
@@ -592,13 +593,13 @@ def test_ai_disclosure_is_the_registration_wording():
 
 
 def test_software_doi_is_set_in_one_place(monkeypatch):
-    """Release item C2: no software DOI yet, so the citation ends after the repository URL; the doi field of
-    CITATION.cff is the one place that adds it to every citation."""
+    """Release item C2: the doi field of CITATION.cff is the one place that adds the software DOI to every citation;
+    since the release (W1_020) it holds the DOI of version 1.1.0."""
     import __about__ as A
     data = about.citation_data()
     repo = data.get("repository-code", A.REPOSITORY)          # the citation takes the URL from CITATION.cff
-    assert "doi" not in data
-    assert about.citation().endswith(repo)
+    assert data["doi"] == "10.5281/zenodo.25173346"
+    assert about.citation().endswith(f"{repo}. https://doi.org/10.5281/zenodo.25173346")
     monkeypatch.setattr(about, "citation_data", lambda path=None: {**data, "doi": "10.5281/zenodo.1"})
     assert about.citation().endswith(f"{repo}. https://doi.org/10.5281/zenodo.1")
 
@@ -742,9 +743,10 @@ CFF_1_2_0_KEYS = {"abstract", "authors", "cff-version", "commit", "contact", "da
 
 
 def test_citation_of_the_interface_reads_the_year_of_the_release_date():
-    """W1_015: the year comes from date-released; the citation text is unchanged."""
+    """W1_015: the year comes from date-released; W1_020: the software DOI of version 1.1.0 ends the citation."""
     assert about.citation() == ("Qzamil, R. (2026). Emometria: Measuring Cultural Context Effects on LLM Emotion "
-                                "Inference (version 1.1.0) [Software]. https://github.com/rozitech-mba/Emometria")
+                                "Inference (version 1.1.0) [Software]. https://github.com/rozitech-mba/Emometria. "
+                                "https://doi.org/10.5281/zenodo.25173346")
 
 
 def test_citation_file_uses_only_keys_of_the_cff_1_2_0_schema():

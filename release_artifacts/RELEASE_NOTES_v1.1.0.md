@@ -2,6 +2,8 @@
 
 Released 14 December 2026.
 
+Software DOI: [10.5281/zenodo.25173346](https://doi.org/10.5281/zenodo.25173346) (this version); [10.5281/zenodo.25173345](https://doi.org/10.5281/zenodo.25173345) (all versions).
+
 Emometria 1.1.0 adds two preregistered studies on the CuLEmo items and a new desktop interface. Nothing in Study 1, its data or its reported numbers changes.
 
 - **Study 2** separates the components of the Study 1 cultural prompt (cultural exposition and label cues) under one fixed wrapper. Registered on OSF before the first research call: https://osf.io/hetk3, DOI [10.17605/OSF.IO/HETK3](https://doi.org/10.17605/OSF.IO/HETK3) (28 November 2026). Research run S2-2026: four models in three roles, 212 cells of 400 items, 84,800 calls, no missing item, 259.57 USD (`docs/STUDY2_RUN_REPORT.md`).
@@ -30,9 +32,9 @@ Emometria 1.1.0 adds two preregistered studies on the CuLEmo items and a new des
 | `STUDY2B_independent_check_scripts.zip` | scripts and tables of the Study 2b independent check | 30,037 | `11e3f83ffdb1ac1fed14d432787162151b2c14c3dada8353076b9eb6e87c3029` |
 | `Emometria_Results_Study2_Study2b.pdf` | presentation: the design and the results of Study 2 and Study 2b (CC BY 4.0) | 2,642,808 | `dc2a764e534921a4ebba9142c6dd28d4f6af526ab423b5393b73a41a6741598d` |
 | `Emometria_System_Overview.pdf` | presentation of the application (CC BY 4.0) | 8,873,838 | `e569af6ed22aba6a63effbed733ec1c692378d92e476d9b7edbd746d41cf51bd` |
-| source archive of tag `v1.1.0` | made at tagging | | |
+| source archive of tag `v1.1.0` (`Source code (zip)` below) | made by GitHub from the tag; every file is byte for byte equal to the tag (865 files); size and sha256 as downloaded on 14 December 2026 | 22,167,497 | `be539b1ce51bb5d88c04937ffc95224276941b03b6b5681a5401e0477de89e89` |
 
-Every asset with a sha256 above was scanned before publication for the home-folder path, the user name of the collecting machine, key patterns and the exact key values used in the runs: no hit. The two presentations were scanned in their text (`pdftotext`) and their metadata in the same way: no hit.
+Each of the eight files above was scanned before publication for the home-folder path, the user name of the collecting machine, key patterns and the exact key values used in the runs: no hit. The two presentations were scanned in their text (`pdftotext`) and their metadata in the same way: no hit.
 
 ## Data and licences
 

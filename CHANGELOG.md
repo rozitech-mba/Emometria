@@ -2,6 +2,10 @@
 
 All notable changes to Emometria are documented in this file.
 
+## After the release, 14 December 2026
+
+- The software DOI is recorded: 10.5281/zenodo.25173346 for version 1.1.0 and 10.5281/zenodo.25173345 for all versions, in `CITATION.cff` (`doi` and `identifiers`), `README.md` (badge and How to cite), `DATA_NOTICE.md` and the release notes. The citation of the interface carries the DOI. No other change; the tag `v1.1.0` is unchanged.
+
 ## 1.1.0 (Study 2, Study 2b and the new interface; 14 December 2026)
 
 Emometria 1.1.0 adds two preregistered studies and a new desktop interface. Study 2 separates the components of the Study 1 cultural prompt (cultural exposition and label cues) under one fixed wrapper (OSF, DOI 10.17605/OSF.IO/HETK3, registered 28 November 2026). Study 2b runs the same separation for three flagship models at two reasoning levels (OSF, DOI 10.17605/OSF.IO/NXRA9, registered 29 November 2026). Both were registered before their first research call. Nothing in Study 1, its data or its reported numbers changes; the Study 1 archive is verified against `study1_manifest.json`.

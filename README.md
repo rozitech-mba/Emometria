@@ -9,6 +9,7 @@
 [![Release v1.1.0](https://img.shields.io/badge/release-v1.1.0-orange)](CHANGELOG.md)
 [![Study 2 preregistered](https://img.shields.io/badge/Study%202-preregistered%20OSF-blue)](https://doi.org/10.17605/OSF.IO/HETK3)
 [![Study 2b preregistered](https://img.shields.io/badge/Study%202b-preregistered%20OSF-blue)](https://doi.org/10.17605/OSF.IO/NXRA9)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25173345.svg)](https://doi.org/10.5281/zenodo.25173345)
 
 Emometria is a research platform for measuring how the cultural context given to a large language model changes the emotion it infers for a person in a given cultural context in a described situation. It is built on the CuLEmo benchmark (Belay et al., 2025): 400 situations for each of six cultural contexts, each with a gold emotion label from six classes (anger, fear, sadness, joy, guilt, neutral). It runs the experiments, keeps a provenance record of every call, and rebuilds every reported table from the stored records without calling a model. Version 1.1.0 holds three studies and a desktop application. It is a research record, not a general-purpose library.
 
@@ -183,7 +184,7 @@ emometria/
 
 ## How to cite
 
-Cite the software with [CITATION.cff](CITATION.cff) (GitHub shows it as "Cite this repository"), cite the registrations of Study 2 (DOI 10.17605/OSF.IO/HETK3) and Study 2b (DOI 10.17605/OSF.IO/NXRA9) for those studies, and cite the dissertation for Study 1. Cite the CuLEmo benchmark separately. The software DOI is added here when it exists.
+Cite the software with [CITATION.cff](CITATION.cff) (GitHub shows it as "Cite this repository"), cite the registrations of Study 2 (DOI 10.17605/OSF.IO/HETK3) and Study 2b (DOI 10.17605/OSF.IO/NXRA9) for those studies, and cite the dissertation for Study 1. Cite the CuLEmo benchmark separately. Software DOI: [10.5281/zenodo.25173346](https://doi.org/10.5281/zenodo.25173346) for this version, 1.1.0; [10.5281/zenodo.25173345](https://doi.org/10.5281/zenodo.25173345) for all versions (it resolves to the latest).
 
 Dissertation:
 

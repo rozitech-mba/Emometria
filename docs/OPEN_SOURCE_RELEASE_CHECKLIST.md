@@ -36,7 +36,7 @@ This checklist records the public-presentation layer prepared for the Emometria 
 
 These are not required for the release and are left to the author's discretion:
 
-- [ ] **Archive a release on Zenodo** to obtain a citable DOI, then add the DOI badge and update `CITATION.cff` and `DATA_NOTICE.md` with the real identifiers.
+- [x] **Archive a release on Zenodo** to obtain a citable DOI, then add the DOI badge and update `CITATION.cff` and `DATA_NOTICE.md` with the real identifiers. Done for 1.1.0 (14 December 2026): DOI 10.5281/zenodo.25173346 (this version), 10.5281/zenodo.25173345 (all versions).
 - [ ] **Tag a GitHub release** `v1.0.0` matching `__about__.py`.
 - [x] **Add the authoritative CuLEmo citation** (full bibliographic details and DOI) once confirmed from the original source, replacing the placeholder in `DATA_NOTICE.md`. Done: `CITATION.cff` carries the ACL 2025 citation with DOI 10.18653/v1/2025.acl-long.925, and `DATA_NOTICE.md` the same citation.
 - [ ] **Pin dependency versions** in `requirements.txt` if exact-environment reproduction becomes a priority.

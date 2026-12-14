@@ -72,7 +72,7 @@ English only, for every public item: the application, the repository, both prese
 - Credential line, in the words of the degree certificate: "MBA in Artificial Intelligence, awarded with Distinction (University of Cumbria, delivered with Robert Kennedy College, 2026)". The exact degree title is checked against the certificate before publication. A numeric mark is given only together with its band ("75, in the Distinction band, 70 and above"). No classification is used that the certificate does not state.
 - The distinction belongs to the degree and its dissertation, which is Study 1. It is never placed next to the results of Study 2 or Study 2b, which are new work: "Study 1 is the experiment of the author's MBA dissertation (degree awarded with Distinction)".
 - The credential line appears in the About screen, in the author line of both presentations, in the README and in the author note of the paper.
-- Study 2 registration: https://doi.org/10.17605/OSF.IO/HETK3. Study 2b registration: https://doi.org/10.17605/OSF.IO/NXRA9. Software: [ZENODO DOI AFTER RELEASE].
+- Study 2 registration: https://doi.org/10.17605/OSF.IO/HETK3. Study 2b registration: https://doi.org/10.17605/OSF.IO/NXRA9. Software: https://doi.org/10.5281/zenodo.25173346 (version 1.1.0); https://doi.org/10.5281/zenodo.25173345 (all versions).
 - Licences, confirmed by the PI on 29 November 2026 (the work has no commercial purpose): code MIT; registration texts and presentations CC BY 4.0; CuLEmo scenario texts under their original terms, credited to Belay et al. (2025).
 - AI assistance is disclosed in every public item in the wording of the registration.
 
